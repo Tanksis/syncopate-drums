@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { APP_BUILD, feedbackUrl } from '@/app/feedback'
 import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Button } from '@/components/Button'
 import { headingFace } from '@/components/PanelHeading'
@@ -132,6 +133,19 @@ export function HelpPage({ onClose }: { onClose: () => void }) {
 
           <Section title="About">
             <p className={`m-0 ${PROSE}`}>Syncopate! is a drum practice tool: write rhythm exercises, see the sticking under them, add a groove, and play along with a click.</p>
+            <p className={`m-0 ${PROSE}`}>
+              Something wrong, or an idea?{' '}
+              <a
+                href={feedbackUrl(APP_BUILD)}
+                target="_blank"
+                rel="noopener"
+                className="rounded-sm font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+              >
+                Send feedback
+              </a>
+              <span className="text-mute">: a GitHub issue, opened in a new tab with this version filled in.</span>
+            </p>
+            <p className="m-0 text-xs text-mute tabular-nums">Version {APP_BUILD}</p>
           </Section>
         </div>
       </div>
