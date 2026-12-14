@@ -33,7 +33,7 @@ Where things stood after the redesign sessions of 11–12 December. Work from th
 
 ## 4. Quick win from the travel notes
 
-- [ ] Feedback button (launch list item 6): a link to a form or a GitHub issue template with the app version filled in. About an hour; can slot in anywhere.
+- [x] Feedback button (launch list item 6): a link to a form or a GitHub issue template with the app version filled in. About an hour; can slot in anywhere.
 
 ## 5. Write the follow-up specs
 
