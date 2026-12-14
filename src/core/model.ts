@@ -308,14 +308,16 @@ export function deviceSettingsFrom(stored: Record<string, unknown> | undefined):
       (typeof DEFAULT_DEVICE_SETTINGS[key as keyof DeviceSettings] !== 'boolean' || typeof value === 'boolean') &&
       (!Array.isArray(DEFAULT_DEVICE_SETTINGS[key as keyof DeviceSettings]) || Array.isArray(value)) &&
       (key !== 'theme' || THEMES.includes(value as Theme)) &&
+      (key !== 'libraryTab' || LIBRARY_TABS.includes(value as LibraryTab)) &&
       (key !== 'screen' || SCREENS.includes(value as Screen)) &&
       (key !== 'notationShows' || NOTATION_SHOWS.includes(value as NotationShows)),
   )
   return { ...DEFAULT_DEVICE_SETTINGS, ...Object.fromEntries(known), metronome: metronomeSettingsFrom(stored?.metronome) }
 }
 
-/** The library sidebar's tabs: the drummer's own exercises, the built-in examples and the rudiments. */
-export type LibraryTab = 'library' | 'examples' | 'rudiments'
+/** The Browser's three collections, stored under the original libraryTab key. */
+const LIBRARY_TABS = ['library', 'rudiments', 'examples'] as const
+export type LibraryTab = (typeof LIBRARY_TABS)[number]
 
 export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   countIn: true,
