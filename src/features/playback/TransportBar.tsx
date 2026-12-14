@@ -7,12 +7,12 @@ import { BpmInput, ClickTile } from './TransportControls'
 import { togglePause } from './transport'
 import { usePlaybackKeys } from './usePlaybackKeys'
 
-/** Play: a round button, big enough for a thumb, that a long press doesn't select or call out. */
+/** Play: a square button, big enough for a thumb, that a long press doesn't select or call out. */
 const roundButtonClass =
-  'flex shrink-0 cursor-pointer touch-manipulation select-none items-center justify-center rounded-full border font-semibold [-webkit-touch-callout:none]'
+  'flex shrink-0 cursor-pointer touch-manipulation select-none items-center justify-center rounded-lg border font-semibold [-webkit-touch-callout:none]'
 
 /** The − and + beside the BPM. */
-const stepClass = 'rounded-full border-edge bg-panel text-xl/none font-semibold active:border-accent active:text-accent'
+const stepClass = 'rounded-md border-edge bg-panel text-xl/none font-semibold active:border-accent active:text-accent'
 
 /**
  * The phone layout's transport, over the tab bar within reach of a thumb: play/pause, the tempo

@@ -23,8 +23,8 @@ type ScreenTabsPlace = 'foot' | 'rail' | 'header'
  * The tabs switching between Practice and the Metronome, remembered on this device. Leaving
  * Practice stops the exercise. The arrow keys, Home and End move between them, as in any tab list.
  * At the phone's foot they're a bar of icons over names. On the `rail`, with the phone turned
- * sideways, they're icons only, one over the other; the current one is lit in the accent on a
- * tinted square. In the desktop `header` they're a switch of two names, the current one filled.
+ * sideways, they're icons only, one over the other; the current one is in the ink on a neutral
+ * square. In the desktop `header` they're a switch of two names, the current one filled.
  */
 export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
   const rail = place === 'rail'
@@ -57,7 +57,7 @@ export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
         role="tablist"
         aria-label="Screen"
         onKeyDown={onKeyDown}
-        className="grid shrink-0 grid-cols-2 rounded-chip border border-edge bg-bg p-0.5"
+        className="grid shrink-0 grid-cols-2 rounded-md border border-edge bg-card p-0.5"
       >
         {SCREENS.map((s) => (
           <button
@@ -68,7 +68,7 @@ export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
             tabIndex={s === screen ? 0 : -1}
             onMouseDown={keepFocus}
             onClick={() => choose(s)}
-            className="flex h-7 cursor-pointer items-center justify-center rounded-[calc(var(--radius-chip)-2px)] border-0 bg-transparent text-sm whitespace-nowrap text-mute not-aria-selected:hover:bg-card not-aria-selected:hover:text-ink aria-selected:bg-accent aria-selected:font-semibold aria-selected:text-on-accent px-3.5"
+            className="flex h-7 cursor-pointer items-center justify-center rounded-xs border-0 bg-transparent text-sm whitespace-nowrap text-mute not-aria-selected:hover:bg-hover not-aria-selected:hover:text-ink aria-selected:bg-select aria-selected:font-semibold aria-selected:text-ink px-3.5"
           >
             {/* Each as wide as its name in bold, so the switch keeps its size and place whichever is chosen. */}
             <span className="grid">
@@ -94,7 +94,7 @@ export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
             aria-selected={s === screen}
             tabIndex={s === screen ? 0 : -1}
             onClick={() => choose(s)}
-            className="flex size-10 cursor-pointer touch-manipulation items-center justify-center rounded-[10px] border-0 bg-transparent text-mute active:bg-hover aria-selected:bg-accent-tint aria-selected:text-accent"
+            className="flex size-10 cursor-pointer touch-manipulation items-center justify-center rounded-md border-0 bg-transparent text-mute active:bg-hover aria-selected:bg-select aria-selected:text-ink"
           >
             <span aria-hidden className="flex [&>svg]:size-5">
               {SCREEN_TABS[s].icon}
@@ -119,7 +119,7 @@ export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
           aria-selected={s === screen}
           tabIndex={s === screen ? 0 : -1}
           onClick={() => choose(s)}
-          className="flex h-15 cursor-pointer touch-manipulation flex-col items-center justify-center gap-0.5 border-0 bg-transparent text-xs text-mute aria-selected:font-bold aria-selected:text-accent"
+          className="flex h-15 cursor-pointer touch-manipulation flex-col items-center justify-center gap-0.5 border-0 bg-transparent text-xs text-mute aria-selected:font-bold aria-selected:text-ink"
         >
           <span aria-hidden className="flex [&>svg]:size-5.5">
             {SCREEN_TABS[s].icon}

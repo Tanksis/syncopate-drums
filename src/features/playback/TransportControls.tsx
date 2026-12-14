@@ -186,11 +186,11 @@ export function BpmInput({ className }: { className: string }) {
   )
 }
 
-/** Lit when on (an accent tint, border and text) and dashed in grey when off: the Click and Count-in toggles. */
-const toggleOn = 'border-solid border-accent bg-accent-tint font-semibold text-accent'
+/** A neutral fill and solid border when on, and dashed in grey when off: the Click and Count-in toggles. */
+const toggleOn = 'border-solid border-edge bg-select font-semibold text-ink'
 const toggleOff = 'border-dashed border-edge bg-card text-mute hover:text-ink'
 
-/** A pill-shaped toggle, as tall as the loop chip, with an icon and a word on it. */
+/** A toggle, as tall as the loop chip, with an icon and a word on it. */
 function ToggleChip({ on, label, title, onToggle, children }: { on: boolean; label: string; title: string; onToggle: () => void; children: ReactNode }) {
   return (
     <button
@@ -200,7 +200,7 @@ function ToggleChip({ on, label, title, onToggle, children }: { on: boolean; lab
       title={title}
       onMouseDown={keepFocus}
       onClick={onToggle}
-      className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 whitespace-nowrap ${on ? toggleOn : toggleOff}`}
+      className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-3 whitespace-nowrap ${on ? toggleOn : toggleOff}`}
     >
       {children}
     </button>

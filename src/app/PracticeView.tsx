@@ -23,7 +23,7 @@ export function PracticeViewToggle() {
       aria-pressed={on}
       title={on ? 'Leave the practice view: show the editor and sidebars again (P)' : 'Practice view: fold the editor and sidebars, and let the notation fill the screen (P)'}
       onClick={togglePracticeView}
-      className="h-8 aria-pressed:border-accent aria-pressed:bg-accent-tint aria-pressed:text-accent"
+      className="h-8 aria-pressed:border-edge aria-pressed:bg-select aria-pressed:text-ink"
     >
       <PracticeViewIcon />
       <span>Practice view</span>

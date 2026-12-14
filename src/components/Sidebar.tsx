@@ -66,7 +66,7 @@ export function SidebarHeading({
 export function FullScreenHeading({ name, title, onClose, className = '' }: { name: string; title?: ReactNode; onClose: () => void; className?: string }) {
   return (
     <div className={`flex items-center justify-between gap-2 ${className}`}>
-      {title ?? <h2 className="m-0 font-display text-2xl font-semibold">{name}</h2>}
+      {title ?? <h2 className="m-0 text-2xl font-semibold">{name}</h2>}
       <DoneButton label={`Close ${name.toLowerCase()}`} onClick={onClose} />
     </div>
   )
@@ -91,7 +91,7 @@ export function SidebarRail({ name, side, expanded, onOpen }: { name: string; si
         <span aria-hidden className="text-base/none">
           {CHEVRON[side].open}
         </span>
-        <span className="text-[11px] font-bold tracking-wider [font-variant-caps:var(--heading-caps)] [text-transform:var(--heading-case)] [writing-mode:vertical-rl]">{name}</span>
+        <span className="text-[11px] font-bold tracking-wider uppercase [writing-mode:vertical-rl]">{name}</span>
       </button>
     </div>
   )

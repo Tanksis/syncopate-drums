@@ -24,6 +24,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run check-licenses
+      - run: npm run check-contrast
       - run: npx vitest run
 
   deploy:

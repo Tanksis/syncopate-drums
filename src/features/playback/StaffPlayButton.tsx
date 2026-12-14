@@ -16,7 +16,7 @@ export function StaffPlayButton() {
       // Keep focus off the button, so Space pauses rather than clicking it.
       onMouseDown={keepFocus}
       onClick={togglePlayback}
-      className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-play-button-edge bg-play-button text-base/none text-on-play-button shadow-md shadow-shade/10 hover:opacity-90"
+      className="flex size-11 cursor-pointer items-center justify-center rounded-lg border border-play-button-edge bg-play-button text-base/none text-on-play-button hover:opacity-90"
     >
       <span aria-hidden>{playing ? '■' : '▶'}</span>
     </button>

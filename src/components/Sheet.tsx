@@ -16,7 +16,7 @@ export function Sheet({ title, onDone, children }: { title: string; onDone: () =
     >
       <div className="flex flex-col gap-4 px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="m-0 font-display text-2xl font-semibold">{title}</h2>
+          <h2 className="m-0 text-2xl font-semibold">{title}</h2>
           <DoneButton label={`Close ${title.toLowerCase()}`} onClick={onDone} />
         </div>
         {children}

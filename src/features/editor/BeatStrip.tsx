@@ -240,8 +240,8 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
         className={
           phone
             ? 'flex flex-col'
-            : `flex flex-col gap-1.5 rounded-lg border px-2 pt-1 pb-2 ${selected ? 'border-accent' : looped ? 'border-loop-line' : 'border-line'} ${
-                looped ? 'bg-loop' : selected ? 'bg-select' : 'bg-panel'
+            : `flex flex-col gap-1.5 rounded-lg border px-2 pt-1 pb-2 ${selected ? 'border-accent' : looped ? 'border-loop' : 'border-line'} ${
+                looped ? 'bg-loop-band' : selected ? 'bg-select' : 'bg-panel'
               }`
         }
       >

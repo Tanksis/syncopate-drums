@@ -10,9 +10,9 @@ import { inLoopRange, loopBars, loopLabel, pickLoopBar } from '@/core'
  * The chip's look. Its label keeps room for a range of one-digit bars, so setting a loop or clearing it
  * doesn't widen the chip and move what's beside it.
  */
-const chipClass = 'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 whitespace-nowrap'
+const chipClass = 'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-md border px-2.5 whitespace-nowrap'
 const chipOff = 'border-edge bg-card text-mute hover:border-accent hover:text-ink aria-expanded:border-accent aria-expanded:text-ink'
-const chipOn = 'border-loop-line bg-loop text-loop-ink hover:border-loop-ink aria-expanded:border-loop-ink'
+const chipOn = 'border-loop bg-loop-band text-loop-ink hover:border-loop-ink aria-expanded:border-loop-ink'
 
 /**
  * The loop range as a chip, "Loop · All bars" or the looped bars in the loop's colour, which opens
@@ -83,7 +83,7 @@ function LoopPicker({ large }: { large: boolean }) {
               onMouseDown={keepFocus}
               onClick={() => choose(bar)}
               className={`flex cursor-pointer items-center justify-center rounded-md border font-semibold tabular-nums ${large ? 'h-11 text-base' : 'h-8'} ${
-                on ? 'border-loop-line bg-loop text-loop-ink hover:border-loop-ink' : 'border-edge bg-card text-ink hover:border-accent hover:text-accent'
+                on ? 'border-loop bg-loop-band text-loop-ink hover:border-loop-ink' : 'border-edge bg-card text-ink hover:border-accent hover:text-accent'
               } ${pick === bar ? 'outline-2 outline-offset-1 outline-loop-ink' : ''}`}
             >
               {bar + 1}
@@ -98,7 +98,7 @@ function LoopPicker({ large }: { large: boolean }) {
           loopAll()
           setPick(null)
         }}
-        className="aria-pressed:border-accent aria-pressed:text-accent"
+        className="aria-pressed:bg-select aria-pressed:text-ink"
       >
         All bars
       </Button>

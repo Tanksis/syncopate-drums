@@ -1,6 +1,5 @@
 import type { KeyboardEvent, ReactNode } from 'react'
 import { useId, useRef, useState } from 'react'
-import { LOOK_STYLES, lookName } from '@/app/looks'
 import { useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
 import { Segmented, type SegmentedOption } from '@/components/Segmented'
@@ -84,11 +83,10 @@ export function MetronomeSoundSettings() {
   )
 }
 
-/** How the app looks on this device, on either screen: the theme, the mode, the notation's size and the beat count. */
+/** How the app looks on this device, on either screen: the mode, the notation's size and the beat count. */
 export function AppearanceSettings() {
   return (
     <SettingGroup title="Appearance">
-      <LookChoice />
       <ModeChoice />
       <FitNotationChoice />
       <BeatCountSwitch />
@@ -156,7 +154,6 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
         )}
         {tab === 'appearance' && (
           <>
-            <LookChoice large />
             <ModeChoice stacked />
             <BeatCountSwitch large />
           </>
@@ -192,7 +189,7 @@ function PhoneTabs({ id, tab, onChange }: { id: string; tab: PhoneTab; onChange:
           aria-controls={`${id}-panel`}
           tabIndex={t.id === tab ? 0 : -1}
           onClick={() => onChange(t.id)}
-          className="-mb-px h-11 cursor-pointer touch-manipulation border-0 border-b-3 border-solid border-transparent bg-transparent font-semibold text-mute aria-selected:border-accent aria-selected:text-accent"
+          className="-mb-px h-11 cursor-pointer touch-manipulation border-0 border-b-3 border-solid border-transparent bg-transparent font-semibold text-mute aria-selected:border-ink aria-selected:text-ink"
         >
           {t.name}
         </button>
@@ -573,23 +570,6 @@ function MixRow({ layer, large = false }: { layer: Layer; large?: boolean }) {
       {percent}
       {muteButton}
     </div>
-  )
-}
-
-/** The theme: how the app looks on this device, its look in code (ADR 0013). */
-function LookChoice({ large = false }: { large?: boolean }) {
-  const look = useAppStore((s) => s.device.look)
-  const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
-  return (
-    <Labelled label="Theme" stacked={large}>
-      <SelectMenu
-        label="Theme"
-        large={large}
-        options={LOOK_STYLES.map((style) => ({ value: style.look, label: lookName(style.look) }))}
-        value={look}
-        onChange={(option) => setDeviceSettings({ look: option })}
-      />
-    </Labelled>
   )
 }
 

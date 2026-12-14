@@ -80,7 +80,7 @@ function EditorSheet({
       // Sideways, it covers the screen beside the rail (48 px), not the rail, and keeps clear of a notch on the right.
       className={`fixed right-0 bottom-0 z-20 flex flex-col rounded-t-2xl ${
         orientation === 'landscape' ? 'left-[calc(3rem+env(safe-area-inset-left))] pr-[env(safe-area-inset-right)]' : 'left-0'
-      } border-t border-line bg-panel shadow-[0_-6px_18px_color-mix(in_srgb,var(--color-shade)_8%,transparent)] ${drag || pull ? '' : slideTransition}`}
+      } border-t border-line bg-panel shadow-[0_-6px_18px_color-mix(in_srgb,var(--shade)_8%,transparent)] ${drag || pull ? '' : slideTransition}`}
       style={{ height: EDITOR_SHEET_HEIGHT[orientation], transform }}
     >
       <div {...swipe.props} className="flex h-[18px] shrink-0 touch-pan-x items-center justify-center select-none">
@@ -223,7 +223,7 @@ export function GridEditor({
         <BarActions />
         <div className="ml-auto flex items-center gap-2">
           {!touch && !collapsed && (
-            <Button aria-pressed={helpOpen} title="Keys (?)" onClick={toggleHelp} className="text-xs aria-pressed:border-accent aria-pressed:text-accent">
+            <Button aria-pressed={helpOpen} title="Keys (?)" onClick={toggleHelp} className="text-xs aria-pressed:bg-select aria-pressed:text-ink">
               ? keys
             </Button>
           )}

@@ -1,16 +1,14 @@
-import { loadLookFonts } from '@/app/looks'
 import { useAppStore } from '@/app/store'
 import { SYSTEM_DARK, useSystemDark } from '@/app/useMediaQuery'
-import type { DeviceSettings, Look } from '@/core'
 import { drawnMode } from '@/core'
 
 /**
- * The localStorage keys mirroring the mode and look settings, so the inline script in index.html can
- * apply them before the first paint. IndexedDB stays the source of truth; keep the keys in step with
- * index.html.
+ * The localStorage key mirroring the mode setting, so the inline script in index.html can apply it
+ * before the first paint. IndexedDB stays the source of truth; keep the key in step with index.html.
  */
 const THEME_MIRROR_KEY = 'syncopate-theme'
-const LOOK_MIRROR_KEY = 'syncopate-look'
+/** The key that mirrored the look, before there was one look (ADR 0020): cleared. */
+const OLD_LOOK_MIRROR_KEY = 'syncopate-look'
 
 /** The mode drawn: the setting, with `auto` resolved by the device's. */
 export function useResolvedTheme(): 'light' | 'dark' {
@@ -18,43 +16,37 @@ export function useResolvedTheme(): 'light' | 'dark' {
 }
 
 /**
- * Keeps <html> in step with the look and mode settings and, for `auto`, the device's: `data-look`
- * and `data-theme` switch the design tokens, and the colour scheme darkens the native controls and
- * scrollbars. The look's fonts are loaded, and both settings are mirrored. This runs outside React,
- * so the tokens have changed before anything redraws with them (the notation reads them as it
- * draws). Call it once the device settings have loaded, before the app renders; until then the
- * inline script's look and mode stand.
+ * Keeps <html> in step with the mode setting and, for `auto`, the device's: `data-theme` switches
+ * the design tokens, and the colour scheme darkens the native controls and scrollbars. The setting
+ * is mirrored. This runs outside React, so the tokens have changed before anything redraws with them
+ * (the notation reads them as it draws). Call it once the device settings have loaded, before the
+ * app renders; until then the inline script's mode stands.
  */
 export function followTheme() {
   const media = window.matchMedia(SYSTEM_DARK)
   const root = document.documentElement
   const apply = () => {
-    const { look, theme } = useAppStore.getState().device
-    const mode = drawnMode(theme, media.matches)
-    root.dataset.look = look
+    const mode = drawnMode(useAppStore.getState().device.theme, media.matches)
     root.dataset.theme = mode
     root.style.colorScheme = mode
   }
-  const mirror = ({ look, theme }: DeviceSettings) => {
+  const mirror = (theme: string) => {
     try {
       localStorage.setItem(THEME_MIRROR_KEY, theme)
-      localStorage.setItem(LOOK_MIRROR_KEY, look)
+      localStorage.removeItem(OLD_LOOK_MIRROR_KEY)
     } catch {
-      // Storage blocked: the next launch starts in Warm and Auto until the app loads the settings.
+      // Storage blocked: the next launch starts dark until the app loads the settings.
     }
   }
   // If storage failed to open, the settings are only the defaults, so the inline script's stand.
   if (useAppStore.getState().saving) {
     apply()
-    mirror(useAppStore.getState().device)
+    mirror(useAppStore.getState().device.theme)
   }
-  // The look drawn: the setting, or the inline script's.
-  loadLookFonts(root.dataset.look as Look)
   media.addEventListener('change', apply)
   useAppStore.subscribe((state, previous) => {
-    if (state.device.theme === previous.device.theme && state.device.look === previous.device.look) return
+    if (state.device.theme === previous.device.theme) return
     apply()
-    mirror(state.device)
-    if (state.device.look !== previous.device.look) loadLookFonts(state.device.look)
+    mirror(state.device.theme)
   })
 }
