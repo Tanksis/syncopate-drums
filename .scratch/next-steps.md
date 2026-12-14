@@ -1,0 +1,63 @@
+# Next steps (written 2026-12-12)
+
+Where things stood after the redesign sessions of 11–12 December. Work from the top; the video is deliberately last.
+
+## 1. Land the redesign docs
+
+- [x] Unzip `console-redesign.zip` at the repo root (it adds `docs/adr/0020-one-console-layout-replaces-the-looks.md`, `.scratch/console-redesign/` and this file), commit on a `docs/` branch, merge.
+- [x] Mark ADR 0013 superseded by 0020, and note in ADR 0017 that its entry (the tool palette) is superseded.
+- Design canvas with every screen: https://claude.ai/artifact/2fKPUXaPYrG7Z36rKgcRSw (pages "Visual directions" and "B. Console: the rest").
+
+## 2. Settle the spec's open questions, then triage
+
+- [ ] Dark by default, or Auto (follow the device)?
+- [ ] With a held note selected, does Delete remove the hold or the note?
+- [ ] Should the desktop sheet turn half a page at a time, like the phone's stand view?
+- [ ] **Rework the colours with `/impeccable` before ticket 01.** Run `/impeccable` on the colour palette. I'm not a fan of the current accents:
+  - **Phone screens:** the purple, orange and cyan (dum plum, tek coral, the blue selection and Play button).
+  - **Desktop:** the yellow, orange, purple and cyan (ride gold, snare coral, kick plum, hi-hat mint, the blue selection).
+
+  Keep the jobs the colours do, and change the colours themselves:
+  - one colour per stroke, the same everywhere: dum/kick, tek/snare, ka/hi-hat, plus ride;
+  - one colour for selection and the playhead;
+  - one colour for the loop;
+  - soft strokes outlined.
+
+  They must still read on the dark Console chrome and, where they touch notation, next to the white sheet. Update the spec's "Stroke colours" line and tickets 01, 16 and 17 with the result, then show me the new palette on the canvas boards (Ideas page and B. Console) before building anything with it.
+- [ ] Move the 17 tickets in `.scratch/console-redesign/issues/` from `needs-triage` to `ready-for-agent`. 15 (tempo presets) and 16 (pattern strips) and the one-job phone practice screen in 12 came from Darbuka Companion, approved on 14 December (canvas page "Ideas from Darbuka Companion").
+
+## 3. Build Console
+
+- [ ] Start with 01 (Console tokens, one look) and 07 (note selection in the core); neither is blocked, so they can run side by side. The rest follow the `Blocked by` lines, ending with 13 (stand view) and 14 (the metronome).
+- [ ] Test on a real iPhone: stand view in landscape, the metronome, audio with the silent switch on.
+
+## 4. Quick win from the travel notes
+
+- [ ] Feedback button (launch list item 6): a link to a form or a GitHub issue template with the app version filled in. About an hour; can slot in anywhere.
+
+## 5. Write the follow-up specs
+
+- [ ] **Metronome trainer**: Gap (play some bars, then silence; this is also the call-and-response idea) and Ramp (raise the tempo every few bars). Already drawn in the More sheet on the canvas.
+- [ ] **Darbuka mode**: instrument switch that follows the open exercise, one-line staff, D/T/K strokes, a Rhythms collection (maqsum, saidi, baladi, malfuf). Needs CC0 darbuka samples (find or record). Drawn on the canvas. Use the stroke colours in the console-redesign spec, and the step grid on the canvas (16ths, two rows of two beats, a dash where a stroke rings on). The animated hands wait for your own drawings; the canvas has a stand-in.
+- [ ] Optional: **video overlay view** (`?overlay`): only the notation, white ink, transparent background, Written / Played from the URL, so an OBS Browser Source can show the live app over camera footage. Not needed for the video.
+
+## 6. Build the follow-ups
+
+- [ ] Metronome trainer.
+- [ ] Darbuka mode.
+
+## 7. Last: the LinkedIn video
+
+Record once everything above has shipped, so the app on screen is the finished one.
+
+- Script, recording checklist and post text: [Syncopate! LinkedIn video script](https://claude.ai/artifact/AXuJh5SWmZmfemyzpvkZga). Seven scenes, about 56 seconds: why I built it, one bar played then written, the app flipping between them, a quick look at the rudiments, metronome and clean runs, call and response at 120 BPM, and a plain sign-off.
+- [ ] Prepare the two exercises: one bar of "jazz comping" at 120 BPM, and the call-and-response version. If the trainer has shipped, use Gap (1 bar on, 1 off) instead of the two-bar workaround in the script.
+- [ ] Make the Played and Written overlays: screenshot at 200% zoom, invert to white on black, Image source with Blending Mode Screen over a 45% black band in OBS.
+- [ ] Record the feature clips for scene 5 and the app clip for scene 4.
+- [ ] Set up the seven OBS scenes with hotkeys; check audio sync with a snare-on-the-click test.
+- [ ] Record, cut, burn in captions, post with the link in the first comment.
+
+## Parked
+
+- Desktop wrapper (Electron or Tauri): after v1.0.
+- MIDI input and timing feedback.

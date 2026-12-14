@@ -2,7 +2,7 @@
 
 Date: 2026-10-14
 
-Status: accepted
+Status: superseded by [ADR 0020](0020-one-console-layout-replaces-the-looks.md) (2026-12-14): Console changes the layout, so it can't be a skin. It is the app's one look, and Warm, Studio and the `look` setting go. The mode (Auto, Light, Dark) stays.
 
 The user wants the app's visual style to be a choice. Six of the mocked-up directions became **looks**: Studio, Warm, Bold, Score, Riso and Catalogue (`.scratch/design-and-looks/spec.md`). *Amended 2026-10-15:* only Warm (the default) and Studio remain; see the end. The app already draws every colour from tokens in `src/styles/index.css` and switches light and dark with `data-theme` on `<html>`. Looks reuse that mechanism.
 

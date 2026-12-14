@@ -2,7 +2,7 @@
 
 Date: 2026-10-26
 
-Status: accepted
+Status: accepted, superseded in part (2026-12-14) by [ADR 0020](0020-one-console-layout-replaces-the-looks.md): the tool palette is superseded. Notes are selected with a click and marked in the inspector or with keys (A, G, F, D, O, Z, H). The marks themselves (the model, the scheduling and the notation) stand.
 
 The rudiments need accents, grace notes (flams, drags) and roll strokes (doubles, buzz). Each could be a note of its own or a mark on a note, and each could be written out or written in shorthand:
 
