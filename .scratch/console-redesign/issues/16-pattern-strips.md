@@ -10,7 +10,7 @@
 
 **Core:** `patternStrip(exercise, maxBars)` gives the marks (bar, start, length, kind) so both sizes draw from one source.
 
-**Colours:** from the revised, one-blue `/impeccable` colour pass of 14 December (`.scratch/next-steps.md` step 2), awaiting the user's approval on the canvas. Drum kit strips are one colour (the muted text colour, the selection blue on the open exercise); darbuka strips use the stroke blues.
+**Colours:** from the revised, one-blue `/impeccable` colour pass of 14 December (`.scratch/next-steps.md` step 2), approved by the user on 2026-12-14 on the canvas. Drum kit strips are one colour (the muted text colour, the selection blue on the open exercise); darbuka strips use the stroke blues.
 
 **Blocked by:** 03, 12
 

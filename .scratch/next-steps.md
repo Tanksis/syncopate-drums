@@ -13,7 +13,7 @@ Where things stood after the redesign sessions of 11–12 December. Work from th
 - [x] Dark by default, or Auto (follow the device)?
 - [x] With a held note selected, does Delete remove the hold or the note?
 - [x] Should the desktop sheet turn half a page at a time, like the phone's stand view?
-- [ ] **Rework the colours with `/impeccable` before ticket 01.** Run `/impeccable` on the colour palette. I'm not a fan of the current accents:
+- [x] **Rework the colours with `/impeccable` before ticket 01.** Done 2026-12-14: one blue (the original selection blue, with the strokes and the loop as steps of the same hue), approved on the canvas. Run `/impeccable` on the colour palette. I'm not a fan of the current accents:
   - **Phone screens:** the purple, orange and cyan (dum plum, tek coral, the blue selection and Play button).
   - **Desktop:** the yellow, orange, purple and cyan (ride gold, snare coral, kick plum, hi-hat mint, the blue selection).
 

@@ -11,9 +11,9 @@
 - Check every token pair for WCAG AA, as the current tokens are.
 - **Dark is the default mode** (decided 2026-12-14): with nothing stored, the app and the inline script in `index.html` draw dark. A stored Auto, Light or Dark is kept.
 
-**Colours:** the accent and stroke colours above come from the revised, one-blue `/impeccable` colour pass of 14 December (`.scratch/next-steps.md` step 2), awaiting the user's approval on the canvas ("Proposed palette, revised (14 Dec): one blue" boards). Checked: every value is at least 3:1 on its ground (dark `#17181b`, light `#eceef1`) and its panel. Text may use every value except the dark kick blue `#4074b8` (3.4:1 on the panel, marks only); the light selection `#1f6feb` and light ice blue `#5577ab` reach 4.5:1 on the panel and the sheet but not on the ground, so they carry text only there. The strokes are separated by lightness (about 13 L* a step in dark, 11 in light; CIEDE2000 between neighbours 9.9 to 12.7 in dark, 8.7 to 10.2 in light, about the same under simulated deuteranopia, protanopia and tritanopia). Soft strokes are outlined in the stroke colour.
+**Colours:** the accent and stroke colours above come from the revised, one-blue `/impeccable` colour pass of 14 December (`.scratch/next-steps.md` step 2), approved by the user on 2026-12-14 on the canvas ("Proposed palette, revised (14 Dec): one blue" boards). Checked: every value is at least 3:1 on its ground (dark `#17181b`, light `#eceef1`) and its panel. Text may use every value except the dark kick blue `#4074b8` (3.4:1 on the panel, marks only); the light selection `#1f6feb` and light ice blue `#5577ab` reach 4.5:1 on the panel and the sheet but not on the ground, so they carry text only there. The strokes are separated by lightness (about 13 L* a step in dark, 11 in light; CIEDE2000 between neighbours 9.9 to 12.7 in dark, 8.7 to 10.2 in light, about the same under simulated deuteranopia, protanopia and tritanopia). Soft strokes are outlined in the stroke colour.
 
-**Blocked by:** the user approving the new palette on the canvas (the `/impeccable` pass is done)
+**Blocked by:** none (palette approved 2026-12-14)
 
 **Status:** ready-for-agent
 

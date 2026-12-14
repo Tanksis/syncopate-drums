@@ -10,7 +10,7 @@
 
 **Core:** `limbLanes(exercise, bar)` gives, per limb, the steps it plays and how hard, from the same played groove the Played view and the audio use.
 
-**Colours:** from the revised, one-blue `/impeccable` colour pass of 14 December (`.scratch/next-steps.md` step 2), awaiting the user's approval on the canvas.
+**Colours:** from the revised, one-blue `/impeccable` colour pass of 14 December (`.scratch/next-steps.md` step 2), approved by the user on 2026-12-14 on the canvas.
 
 **Blocked by:** 04
 
