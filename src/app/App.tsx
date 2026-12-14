@@ -14,7 +14,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { EDITOR_SHEET_HEIGHT, GridEditor } from '@/features/editor/GridEditor'
 import { HelpPage } from '@/features/help/HelpPage'
 import { ExampleNotice } from '@/features/library/ExampleNotice'
-import { LibrarySidebar } from '@/features/library/LibrarySidebar'
+import { Browser } from '@/features/library/Browser'
 import { WelcomeCard } from '@/features/library/WelcomeCard'
 import { MetronomePage } from '@/features/metronome/MetronomePage'
 import { MetronomeScreen } from '@/features/metronome/MetronomeScreen'
@@ -84,8 +84,8 @@ export function App() {
       {/* The sidebars stay put under it on both screens; an overlay opens over this, below the header. */}
       <div className={`relative grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] ${layout.library === 'hidden' ? 'grid-cols-[1fr_auto]' : 'grid-cols-[auto_1fr_auto]'}`}>
         {layout.library !== 'hidden' && (
-          <SidebarSlot name="Exercises" side="left" {...sidebars.library}>
-            <LibrarySidebar onCollapse={sidebars.library.onCollapse} />
+          <SidebarSlot name="Browser" side="left" {...sidebars.library}>
+            <Browser onCollapse={sidebars.library.onCollapse} />
           </SidebarSlot>
         )}
 
@@ -256,7 +256,7 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
 
       {/* A swipe on the screen pulls in the exercises from the left, or the settings from the right. */}
       <SidebarFullScreen side="left" open={library.state === 'overlay'} pull={Math.max(0, screenSwipe.offset.x)} onClose={library.onCollapse}>
-        <LibrarySidebar fullScreen onCollapse={library.onCollapse} onHelp={onHelp} />
+        <Browser fullScreen onCollapse={library.onCollapse} onHelp={onHelp} />
       </SidebarFullScreen>
       <SidebarFullScreen side="right" open={settings.state === 'overlay'} pull={Math.min(0, screenSwipe.offset.x)} onClose={settings.onCollapse}>
         <PhoneSettings onDone={settings.onCollapse} />
