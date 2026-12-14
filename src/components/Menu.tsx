@@ -195,7 +195,7 @@ export function Menu({
                     close()
                     item.onSelect()
                   }}
-                  className={`flex cursor-pointer flex-wrap items-center gap-x-2 rounded px-2 text-left whitespace-nowrap ${large ? 'py-3 text-base' : 'py-1.5'} enabled:hover:bg-select focus-visible:bg-select focus-visible:-outline-offset-2 disabled:cursor-default disabled:opacity-40`}
+                  className={`flex cursor-pointer flex-wrap items-center gap-x-2 rounded px-2 text-left whitespace-nowrap ${large ? 'py-3 text-base' : 'py-1.5'} enabled:hover:bg-hover focus-visible:bg-hover focus-visible:-outline-offset-2 disabled:cursor-default disabled:opacity-40`}
                 >
                   <span aria-hidden className="flex w-4 text-accent">
                     {item.checked && <CheckIcon />}

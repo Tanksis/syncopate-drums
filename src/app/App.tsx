@@ -107,7 +107,7 @@ export function App() {
             <ExampleNotice />
             {/* The music on a card, which takes the height the editor leaves, all of it when that's collapsed. */}
             <div className="flex min-h-0 flex-1 flex-col p-3">
-              <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border-(length:--border-card) border-line bg-paper shadow-card">
+              <div data-sheet className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-paper text-ink">
                 <NotationView corner={<StaffPlayButton />} grow={layout.growNotation} />
                 <WelcomeCard onBrowse={sidebarShower(sidebars.library)} />
               </div>
@@ -124,14 +124,14 @@ export function App() {
   )
 }
 
-/** The desktop header's look, on either screen; the look's ornament under it draws in the room its margin keeps. */
-const headerClass = 'mb-(--header-ornament-height) items-center gap-3 border-b border-line bg-card px-4 py-2 shadow-(--header-ornament)'
+/** The desktop header, on either screen. */
+const headerClass = 'items-center gap-3 border-b border-line bg-card px-4 py-2'
 
 /** The app's name, at the start of the desktop header. */
 function Wordmark() {
   return (
-    <h1 className="m-0 shrink-0 font-(family-name:--wordmark-font) text-base font-bold whitespace-nowrap text-(--wordmark-color) [font-style:var(--wordmark-style)] [text-shadow:var(--wordmark-shadow)] [text-transform:var(--wordmark-case)]">
-      Syncopate<span className="text-(--wordmark-bang)">!</span>
+    <h1 className="m-0 shrink-0 text-base font-bold whitespace-nowrap">
+      Syncopate!
     </h1>
   )
 }
@@ -201,13 +201,13 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         {!landscape && (
-          <header className="mb-(--header-ornament-height) flex shrink-0 items-center gap-1 border-b border-line bg-card px-1 pt-[env(safe-area-inset-top)] shadow-(--header-ornament)">
+          <header className="flex shrink-0 items-center gap-1 border-b border-line bg-card px-1 pt-[env(safe-area-inset-top)]">
             <PhoneHeaderButton label="Open exercises" expanded={library.state === 'overlay'} onClick={library.onOpen}>
               <MenuIcon />
             </PhoneHeaderButton>
             <div className="flex min-w-0 flex-1 justify-center text-base">
               {onMetronome ? (
-                <h1 className="m-0 font-display text-lg font-semibold">Metronome</h1>
+                <h1 className="m-0 text-lg font-semibold">Metronome</h1>
               ) : (
                 <ExerciseName className="w-full text-center" />
               )}
@@ -229,7 +229,7 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
         <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
         {/* Sideways there's no header: the name sits over the notation, and the rail's lit icon names the Metronome. */}
         {landscape && !onMetronome && (
-          <div className="flex shrink-0 bg-paper pt-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-3 text-sm">
+          <div data-sheet className="flex shrink-0 bg-paper pt-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-3 text-sm text-ink">
             <ExerciseName className="max-w-full" />
           </div>
         )}
@@ -332,8 +332,8 @@ function SettingsToggle({ state, onOpen, onCollapse }: SidebarControl) {
 
 /**
  * The exercise bar's widths, in px, below which its controls don't all fit while leaving the
- * exercise name its 10 letters or so, measured in each look's fonts with the click off (Warm's need
- * the most: 32 padding, 96 name, a 12 gap and 746 transport): under `full` the Click and Count-in
+ * exercise name its 10 letters or so, measured with the click off (in the widest of the fonts the app
+ * had: 32 padding, 96 name, a 12 gap and 746 transport, which Geist's fit in): under `full` the Click and Count-in
  * chips and the loop chip move to a row under the bar's. The Practice view toggle is in the header,
  * so it takes none of this.
  */

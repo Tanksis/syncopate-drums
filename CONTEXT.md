@@ -48,19 +48,15 @@ How an exercise is practiced rather than what it contains: BPM, loop range, patt
 A tempo an exercise was played cleanly at, and the day: logged with "Played it clean" by the tempo, kept one a day at each BPM, and removable. The sidebar's lists show a small trophy and the best one beside an exercise. A stored exercise keeps its own, which go with it on export and start afresh on a copy; a **Built-in exercise**'s are kept on the device beside it (ADR 0019).
 
 **Device settings**:
-How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, the theme and mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open, which sidebar tab is showing (Library, Rudiments or Examples, by icon), which folders are collapsed and which rudiment families open, whether the grid editor is collapsed, which screen is showing, and the metronome's settings. Kept per device and never exported.
+How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open, which sidebar tab is showing (Library, Rudiments or Examples, by icon), which folders are collapsed and which rudiment families open, whether the grid editor is collapsed, which screen is showing, and the metronome's settings. Kept per device and never exported.
 
 **Mix**:
 How loud each playback layer (click, exercise, groove) plays on this device, and which are muted, set in the Mix panel the desktop header's speaker opens on the Practice screen (on the Metronome screen the same speaker opens the metronome's sound and volume; on a phone, the settings' Mix tab). A muted layer plays nothing, so the drummer can practise against any combination; a muted click still plays the count-in. The click's mute is also in the Practice screen's transport.
 _Avoid_: Volume (for the section)
 
-**Theme**:
-The app's visual style, chosen in Appearance: Warm (the default) or Studio. A theme changes colours, fonts, corners, borders, shadows and a few ornaments, never the layout (ADR 0013). Both come in light and dark. In code it is the `look` (ADR 0013's word), and the code's `theme` is the mode.
-_Avoid_: Look (in the app's text), skin
-
 **Mode**:
-Whether the app draws light or dark: Auto (follows the device), Light or Dark. In code it is the `theme` device setting.
-_Avoid_: Theme (for the mode)
+Whether the app draws light or dark: Auto (follows the device), Light or Dark, chosen in Appearance; Dark is the default. The app has one look, Console, in both (ADR 0020); there is no choice of themes or looks any more. In code it is the `theme` device setting.
+_Avoid_: Theme (for the mode, or for a look: there is one), Look, skin
 
 **Snare row**:
 One of an exercise's two rhythms over the same bars: the notes played on the snare with the hands, written in the hands part. Sticking gives this row's notes their hands; a kick row note gets K only where no hand plays with it.

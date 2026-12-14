@@ -105,7 +105,7 @@ export function SubdivisionGrid({ compact = false }: { compact?: boolean }) {
           aria-pressed={id === subdivision}
           onMouseDown={keepFocus}
           onClick={() => setMetronome({ subdivision: id })}
-          className={`flex ${compact ? 'h-11' : 'h-14'} cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-line bg-card text-ink aria-pressed:border-2 aria-pressed:border-accent aria-pressed:bg-accent-tint`}
+          className={`flex ${compact ? 'h-11' : 'h-14'} cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-line bg-card text-ink aria-pressed:border-2 aria-pressed:border-ink aria-pressed:bg-select`}
         >
           <SubdivisionPicture id={id} size={compact ? 0.85 : 1} />
         </button>

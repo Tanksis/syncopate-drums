@@ -90,7 +90,7 @@ export function HelpPage({ onClose }: { onClose: () => void }) {
           <FullScreenHeading name="Help" onClose={onClose} className="px-4 pt-3.5 pb-2.5" />
         ) : (
           <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-3">
-            <h2 className="m-0 font-display text-xl font-bold">Help</h2>
+            <h2 className="m-0 text-xl font-bold">Help</h2>
             <Button variant="ghost" icon aria-label="Close help" title="Close (Esc)" onClick={onClose}>
               <CloseIcon />
             </Button>
@@ -153,7 +153,7 @@ export function HelpPage({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** One part of the page, under a heading in the theme's heading face. */
+/** One part of the page, under a heading in the heading face. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col gap-2.5">

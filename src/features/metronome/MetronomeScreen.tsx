@@ -14,10 +14,10 @@ import { SubdivisionPicture } from './SubdivisionPicture'
 import { useMetronomeBeat } from './useMetronomeBeat'
 
 /** The − and + beside Play. */
-const stepClass = 'size-13 short:size-11 rounded-full border-edge bg-card text-2xl/none active:border-accent active:text-accent'
+const stepClass = 'size-13 short:size-11 rounded-md border-edge bg-card text-2xl/none active:border-accent active:text-accent'
 
 /** Tap tempo and Sound: round, finger-sized buttons. */
-const pillClass = 'rounded-full! px-5.5!'
+const pillClass = 'px-5.5!'
 
 /**
  * The phone's Metronome screen: the time signature and subdivision at the top, a block per beat,
@@ -155,7 +155,7 @@ export function PlayButton({ className = 'size-19 short:size-16' }: { className?
       aria-label={playing ? 'Stop' : 'Play'}
       onMouseDown={keepFocus}
       onClick={toggleMetronome}
-      className={`flex ${className} shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-play-button-edge bg-play-button text-2xl/none text-on-play-button shadow-card select-none active:opacity-80`}
+      className={`flex ${className} shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-lg border border-play-button-edge bg-play-button text-2xl/none text-on-play-button select-none active:opacity-80`}
     >
       <span aria-hidden>{playing ? '■' : '▶'}</span>
     </button>

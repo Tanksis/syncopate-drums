@@ -95,10 +95,6 @@ describe('stored device settings', () => {
     expect(deviceSettingsFrom(stored)).toEqual({ ...DEFAULT_DEVICE_SETTINGS, countIn: false })
   })
 
-  it('follow the device theme by default', () => {
-    expect(DEFAULT_DEVICE_SETTINGS.theme).toBe('auto')
-  })
-
   it('keep a stored light or dark theme', () => {
     expect(deviceSettingsFrom({ theme: 'dark' }).theme).toBe('dark')
     expect(deviceSettingsFrom({ theme: 'light' }).theme).toBe('light')
@@ -161,9 +157,17 @@ describe('stored device settings', () => {
   })
 })
 
-describe('looks', () => {
-  it('start on Warm', () => {
-    expect(DEFAULT_DEVICE_SETTINGS.look).toBe('warm')
+describe('the mode', () => {
+  it('starts dark on a new device', () => {
+    expect(DEFAULT_DEVICE_SETTINGS.theme).toBe('dark')
+    expect(deviceSettingsFrom(undefined).theme).toBe('dark')
+    expect(deviceSettingsFrom({}).theme).toBe('dark')
+  })
+
+  it('keeps a stored mode', () => {
+    expect(deviceSettingsFrom({ theme: 'auto' }).theme).toBe('auto')
+    expect(deviceSettingsFrom({ theme: 'light' }).theme).toBe('light')
+    expect(deviceSettingsFrom({ theme: 'dark' }).theme).toBe('dark')
   })
 
   it('draw the mode set', () => {
@@ -176,20 +180,12 @@ describe('looks', () => {
     expect(drawnMode('auto', false)).toBe('light')
   })
 
-  it('keep a stored look', () => {
-    expect(deviceSettingsFrom({ look: 'studio' }).look).toBe('studio')
-  })
-
-  it('load a look since removed (Bold, Score, Riso, Catalogue) as Warm', () => {
-    expect(deviceSettingsFrom({ look: 'riso', theme: 'dark' })).toMatchObject({ look: 'warm', theme: 'dark' })
-  })
-
-  it('drop a stored look the app does not have', () => {
-    expect(deviceSettingsFrom({ look: 'neon', countIn: false })).toEqual({ ...DEFAULT_DEVICE_SETTINGS, countIn: false })
-  })
-
-  it('load settings stored before looks with Warm', () => {
-    expect(deviceSettingsFrom({ theme: 'dark' })).toMatchObject({ look: 'warm', theme: 'dark' })
+  it('ignores a stored look, as there is one look now (ADR 0020)', () => {
+    for (const look of ['warm', 'studio', 'riso']) {
+      const settings = deviceSettingsFrom({ look, theme: 'light', countIn: false })
+      expect(settings).toEqual({ ...DEFAULT_DEVICE_SETTINGS, theme: 'light', countIn: false })
+      expect(settings).not.toHaveProperty('look')
+    }
   })
 })
 

@@ -8,7 +8,7 @@ import { useMetronomeKeys } from './useMetronomeKeys'
 import { useMetronomeBeat } from './useMetronomeBeat'
 
 /** The − and + beside the dial. */
-const stepClass = 'size-12 rounded-full border-edge bg-card text-2xl/none text-ink hover:border-accent hover:text-accent active:border-accent active:text-accent'
+const stepClass = 'size-12 rounded-md border-edge bg-card text-2xl/none text-ink hover:border-accent hover:text-accent active:border-accent active:text-accent'
 
 /** The widest a beat block is drawn, in px, with the gap after it. */
 const BLOCK_PITCH = 128
@@ -43,7 +43,7 @@ export function MetronomePage() {
             </BpmStep>
           </div>
           <div className="flex items-center gap-4">
-            <TapTempo tap={tap} className="rounded-full! px-5!">
+            <TapTempo tap={tap} className="px-5!">
               Tap <span className="font-normal text-mute">(T)</span>
             </TapTempo>
             <PlayButton className="size-16" />

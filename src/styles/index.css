@@ -1,230 +1,168 @@
 @import 'tailwindcss';
 
-/* `dark:` styles apply in the dark theme, which <html data-theme="dark"> turns on. */
+/* `dark:` styles apply in the dark mode, which <html data-theme="dark"> turns on. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* `short:` styles apply on a short screen, such as a small phone with its browser's bars showing. */
 @custom-variant short (@media (max-height: 620px));
 
 /*
- * Design tokens: use them as Tailwind utilities, e.g. bg-panel, text-mute, border-line for a divider
- * and border-edge for a control's border (a button, field or cell). Every colour
- * in the app comes from here; the notation reads them as CSS variables when it draws (staff.ts), so
- * they are always emitted (static). The light theme meets WCAG AA: text 4.5:1 against the surface it
- * sits on (the loop fill and a hovered bg-line included), large text, control borders and states 3:1.
- * The dark theme below redefines them to the same targets.
+ * Console's design tokens (ADR 0020), the app's one look, in a light and a dark mode. Use them as
+ * Tailwind utilities: bg-panel, text-mute, border-line for a divider, border-edge for a control's
+ * border (a button, field or cell). Every colour in the app comes from here.
+ *
+ * Each colour is a plain custom property below (`--ink`), set for light on :root and for dark under
+ * :root[data-theme='dark'], and the utilities read it where they are drawn (`@theme inline`), so an
+ * element can set its own. The sheet the notation sits on ([data-sheet]) is white in both modes and
+ * takes the light values, so anything drawn on it, the notation included (staff.ts reads them from
+ * its own element), uses the light colours in both modes.
+ *
+ * Colour has jobs, and every job is one blue (OKLCH hue about 256 in dark, 259 in light):
+ * - the selection blue (accent, or selection): the selection, the playing note, the playhead, Play,
+ *   the focus ring and highlights. On a note it is a ring, a glow or the playhead line, never the
+ *   note's fill. Play is its one filled control. A selected option is a neutral fill (bg-select).
+ * - the strokes (kick, snare, ride, hihat; dum, tek and ka use kick, snare and hihat): lightness
+ *   steps of the same blue, deep to pale as the drum goes from low to high.
+ * - the loop: a low-chroma slate, in the bar ruler only; loop-band is its pale band.
+ *
+ * Contrast (npm run check-contrast checks every pair): text 4.5:1 on every surface it sits on, large
+ * text, control borders, marks and states 3:1. The dark kick blue is a mark only (3.4:1 on the panel);
+ * the light selection blue and hihat carry text only on the panel and the sheet, not the ground.
+ */
+@theme inline {
+  /* The ground behind the panels. */
+  --color-bg: var(--bg);
+  /* The panels: the header, the sidebars, cards, menus and dialogs. */
+  --color-card: var(--card);
+  --color-panel: var(--panel);
+  /* A recessed display, such as the transport's readout. */
+  --color-display: var(--display);
+  /* The sheet the notation is printed on: white in both modes. */
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  /* Dividers between areas: a hairline. */
+  --color-line: var(--line);
+  /* A control's border: buttons, fields, cells, so it reads at 3:1. */
+  --color-edge: var(--edge);
+  /* The fill a ghost control or a menu's item shows on hover or press. */
+  --color-hover: var(--hover);
+  /* A selected option and the selected bars: a neutral fill, never the selection blue. It carries ink, not mute. */
+  --color-select: var(--select);
+  /* The selection blue, and the text or icon on it (Play's). */
+  --color-accent: var(--selection);
+  --color-selection: var(--selection);
+  --color-on-accent: var(--on-selection);
+  /* A pale wash of the selection blue: the current bar's shading in the notation, a hint, the beat playing. */
+  --color-accent-tint: var(--selection-tint);
+  /* The Play button, the one control filled with the selection blue; the notation's marked notes and letters. */
+  --color-play-button: var(--selection);
+  --color-on-play-button: var(--on-selection);
+  --color-play-button-edge: var(--selection);
+  --color-notation-accent: var(--selection);
+  /* The playhead line during playback. */
+  --color-play: var(--selection);
+  --color-danger: var(--danger);
+  /* The strokes, one per drum (and darbuka stroke), steps of the one blue. */
+  --color-kick: var(--kick);
+  --color-snare: var(--snare);
+  --color-ride: var(--ride);
+  --color-hihat: var(--hihat);
+  /* The loop: its slate (the brace and its border), its pale band, and its bar numbers on the band. */
+  --color-loop: var(--loop);
+  --color-loop-band: var(--loop-band);
+  --color-loop-ink: var(--loop-ink);
+  /* Shadows and a dialog's backdrop: dark in both modes. */
+  --color-shade: var(--shade);
+}
+
+/* Light, and the sheet in both modes. */
+:root,
+[data-sheet] {
+  --bg: #eceef1;
+  --card: #ffffff;
+  --panel: #ffffff;
+  --display: #f4f5f7;
+  --paper: #ffffff;
+  --ink: #16181c;
+  --mute: #5d636d;
+  --line: #d9dce1;
+  --edge: #7d838c;
+  --hover: #eef0f3;
+  --select: #e6e8ec;
+  --selection: #1f6feb;
+  --on-selection: #ffffff;
+  --selection-tint: #e9f2ff;
+  --danger: #c0262d;
+  --kick: #06285c;
+  --snare: #164182;
+  --ride: #325b9c;
+  --hihat: #5577ab;
+  --loop: #596d8c;
+  --loop-band: #e4e9f0;
+  --loop-ink: #4f6383;
+  --shade: #16181c;
+}
+
+/* The sheet's native parts (its scrollbars) are light too. */
+[data-sheet] {
+  color-scheme: light;
+}
+
+/*
+ * Dark: <html data-theme="dark"> turns it on; the inline script in index.html sets it before the
+ * first paint, and followTheme (src/app/theme.ts) keeps it in step. It is the default mode.
+ */
+:root[data-theme='dark'] {
+  --bg: #17181b;
+  --card: #1f2024;
+  --panel: #1f2024;
+  --display: #0d0e10;
+  --paper: #ffffff;
+  --ink: #e8e9eb;
+  --mute: #8d929b;
+  --line: #2e3035;
+  --edge: #6e737c;
+  --hover: #26282d;
+  --select: #34363c;
+  --selection: #58a6ff;
+  --on-selection: #0d0e10;
+  --selection-tint: #1a2a40;
+  --danger: #ff7b72;
+  --kick: #4074b8;
+  --snare: #6e97cf;
+  --ride: #9bbae3;
+  --hihat: #c9ddf7;
+  --loop: #b2bfd0;
+  --loop-band: #2a3038;
+  --loop-ink: #b2bfd0;
+  --shade: #000000;
+}
+
+/*
+ * The rest of the look: Geist and Geist Mono (self-hosted, imported in main.tsx), small corners, hairline
+ * borders and no card shadows. Emitted (static) as the notation reads --font-numbers when it draws.
  */
 @theme static {
-  --color-accent: #2158df;
-  /* Text on an accent or danger fill. */
-  --color-on-accent: #fff;
-  /* The current bar's shading in the notation. */
-  --color-accent-tint: #eff6ff;
-  /* The selected bar tab and selected bars in the editor (shown by an accent border too). */
-  --color-select: #e0f2fe;
-  --color-bg: #f5f5f4;
-  --color-card: #fff;
-  /* The notation's surface: the page the music is printed on. */
-  --color-paper: #fff;
-  --color-ink: #1c1917;
-  --color-mute: #6b6560;
-  /* Dividers between areas. */
-  --color-line: #e7e5e4;
-  /* A control's border: buttons, fields, cells, so it reads at 3:1. */
-  --color-edge: #857f7a;
-  --color-panel: #fafaf9;
-  --color-danger: #b91c1c;
-  /* The playhead line during playback, apart from the blue cursor and the amber loop. */
-  --color-play: #059669;
-  /* The kick row's hits in the beat cards, apart from the snare row's ink. */
-  --color-kick: #c2410c;
-  /* The loop range: its shading, border and bar numbers. */
-  --color-loop: #fde68a;
-  --color-loop-line: #d97706;
-  --color-loop-ink: #a14a08;
-  /* Shadows and a dialog's backdrop: dark in both themes. */
-  --color-shade: #1c1917;
-  /*
-   * Colours most looks take from the ones above, and a look whose dividers or accent are its ink
-   * sets apart: the fill a ghost control shows on hover or press (bg-hover), the Play button's fill,
-   * icon and border, and the accent in the notation, where it marks notes and letters among the ink:
-   * the cursor's notes and a changed hand's sticking letter.
-   */
-  --color-hover: var(--color-line);
-  --color-play-button: var(--color-accent);
-  --color-on-play-button: var(--color-on-accent);
-  --color-play-button-edge: var(--color-play-button);
-  --color-notation-accent: var(--color-accent);
-
-  /*
-   * The rest of a look (ADR 0013): its fonts, corners, border weights, shadows and ornaments. These
-   * are Studio's values, the defaults; a look sets every one of them under :root[data-look='…'],
-   * and its dark values under :root[data-look='…'][data-theme='dark']. A look never changes the
-   * layout, sizes or spacing. Each font falls back to the system's until the look's has loaded.
-   */
-  /* The body text (font-sans), headings and the wordmark (font-display), and numbers: the BPM, the
-     beat counts, and the notation's sticking letters and bar numbers (font-numbers, also font-mono). */
+  /* The body text and headings (font-sans), and numbers: the BPM, the beat counts, and the
+     notation's sticking letters and bar numbers (font-numbers, also font-mono). */
   --font-sans: 'Geist', system-ui, sans-serif;
-  --font-display: 'Geist', system-ui, sans-serif;
   --font-numbers: 'Geist Mono', ui-monospace, monospace;
   --font-mono: var(--font-numbers);
 
-  /* Corners: small for controls, large for cards, popovers and dialogs, and a chip's (a segmented
-     control and its options, rounded-chip), which is a look's small corner or a round pill. Tailwind's
-     scale reads them, so rounded-md is small and rounded-lg, -xl and -2xl are large; rounded-full
-     stays a pill. */
-  --radius-small: 0.375rem;
-  --radius-large: 0.75rem;
-  --radius-chip: var(--radius-small);
-  --radius-sm: min(var(--radius-small), 0.25rem);
-  --radius-md: var(--radius-small);
-  --radius-lg: var(--radius-large);
-  --radius-xl: var(--radius-large);
-  --radius-2xl: var(--radius-large);
-  --radius-card: var(--radius-large);
+  /* Corners: 4px for controls, 6px for panels, cards, popovers and dialogs; no pills. rounded-full
+     stays round, for dots and the metronome's dial. */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+  --radius-card: 6px;
 
-  /* Border weights: every plain `border` (a control's or a divider) and the notation's card. */
-  --border-control: 1px;
-  --border-card: 1px;
-  --default-border-width: var(--border-control);
-
-  /* Shadows: the notation's card (shadow-card, under its offset ornament) and menus and dialogs
-     (shadow-popover). Tailwind copies a shadow-* value into its utility, so a look sets these two
-     and the utilities refer to them. */
-  --card-shadow: 0 1px 2px color-mix(in srgb, var(--color-shade) 6%, transparent), 0 4px 16px color-mix(in srgb, var(--color-shade) 7%, transparent);
-  --popover-shadow: 0 10px 15px -3px color-mix(in srgb, var(--color-shade) 10%, transparent), 0 4px 6px -4px color-mix(in srgb, var(--color-shade) 10%, transparent);
-  --shadow-card: var(--card-offset), var(--card-shadow);
-  --shadow-popover: var(--popover-shadow);
-
-  /* Ornaments, the fixed hooks a look may set; `0 0 #0000` is no shadow. A box-shadow under the
-     header and its height, which the header keeps as room below it; a hard offset shadow behind
-     the card; the wordmark's font, style, case, shadow and colour, and the colour of its "!"; and
-     the section headings' case and caps. */
-  --header-ornament: 0 0 #0000;
-  --header-ornament-height: 0px;
-  --card-offset: 0 0 #0000;
-  --wordmark-font: var(--font-display);
-  --wordmark-style: normal;
-  --wordmark-case: none;
-  --wordmark-shadow: none;
-  --wordmark-color: currentColor;
-  --wordmark-bang: currentColor;
-  --heading-case: uppercase;
-  --heading-caps: normal;
-}
-
-/*
- * Studio's dark mode: neutral greys from charcoal to near-black on the notation's paper, with a blue
- * accent, so a chosen option and Play keep their colour beside the playhead, kick and loop. <html data-theme="dark"> turns it
- * on; the inline script in index.html sets it before the first paint, and followTheme
- * (src/app/theme.ts) keeps it in step.
- */
-:root[data-theme='dark'] {
-  --color-accent: #7b97ff;
-  --color-on-accent: #0b0d10;
-  --color-accent-tint: #161c2c;
-  --color-select: #1c2647;
-  --color-bg: #121212;
-  --color-card: #1e1e1e;
-  --color-paper: #0a0a0a;
-  --color-ink: #e0e0e0;
-  --color-mute: #b0b0b0;
-  --color-line: #3a3a3a;
-  --color-edge: #6a6a6a;
-  --color-panel: #181818;
-  --color-danger: #f68080;
-  --color-play: #34d399;
-  --color-kick: #ff8a5c;
-  --color-loop: #43371d;
-  --color-loop-line: #d99a1a;
-  --color-loop-ink: #fcc94a;
-  --color-shade: #000;
-}
-
-/*
- * Warm (ADR 0013), the canvas's "Practice room": warm paper tones, a terracotta accent, DM Sans with
- * Fraunces serif headings and wordmark, rounder corners and round pill chips. Its dark mode is a
- * brown-black room with a lighter terracotta. Both meet the same contrast targets as Studio's.
- */
-:root[data-look='warm'] {
-  --color-accent: #b0442a;
-  --color-on-accent: #fff;
-  --color-accent-tint: #fbefe7;
-  --color-select: #f7e4da;
-  --color-bg: #f4eee6;
-  --color-card: #fffcf7;
-  --color-paper: #fffcf7;
-  --color-ink: #2a211c;
-  --color-mute: #6a5d53;
-  --color-line: #e3d8c9;
-  --color-edge: #8c7b6c;
-  --color-panel: #faf6f0;
-  --color-danger: #a3201b;
-  --color-play: #047857;
-  /* Plum, as the accent is already the orange Studio's kick is. */
-  --color-kick: #7a3e7a;
-  --color-loop: #fde68a;
-  /* Darker than Studio's, for 3:1 against the warmer ground and the selected bar. */
-  --color-loop-line: #b45f06;
-  --color-loop-ink: #a14a08;
-  --color-shade: #2a211c;
-  --color-hover: var(--color-line);
-  --color-play-button: var(--color-accent);
-  --color-on-play-button: var(--color-on-accent);
-  --color-play-button-edge: var(--color-play-button);
-  --color-notation-accent: var(--color-accent);
-
-  --font-sans: 'DM Sans', system-ui, sans-serif;
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-numbers: 'DM Sans', system-ui, sans-serif;
-
-  --radius-small: 0.625rem;
-  --radius-large: 1.125rem;
-  --radius-chip: 999px;
-
-  --border-control: 1px;
-  --border-card: 1px;
-
-  --card-shadow: 0 2px 8px color-mix(in srgb, var(--color-shade) 6%, transparent);
-  --popover-shadow: 0 10px 15px -3px color-mix(in srgb, var(--color-shade) 12%, transparent), 0 4px 6px -4px color-mix(in srgb, var(--color-shade) 10%, transparent);
-
-  --header-ornament: 0 0 #0000;
-  --header-ornament-height: 0px;
-  --card-offset: 0 0 #0000;
-  --wordmark-font: var(--font-display);
-  --wordmark-style: normal;
-  --wordmark-case: none;
-  --wordmark-shadow: none;
-  --wordmark-color: currentColor;
-  --wordmark-bang: currentColor;
-  --heading-case: uppercase;
-  --heading-caps: normal;
-}
-
-:root[data-look='warm'][data-theme='dark'] {
-  --color-accent: #ef8c64;
-  --color-on-accent: #1a1411;
-  --color-accent-tint: #2a1e18;
-  --color-select: #3d261d;
-  --color-bg: #191512;
-  --color-card: #221c18;
-  --color-paper: #14100d;
-  --color-ink: #f3ebe1;
-  --color-mute: #b8a99b;
-  --color-line: #382f28;
-  /* Light enough for 3:1 against the selected and looped bars' fills too. */
-  --color-edge: #93806f;
-  --color-panel: #1d1814;
-  --color-danger: #f68080;
-  --color-play: #34d399;
-  --color-kick: #d69bd6;
-  --color-loop: #43371d;
-  --color-loop-line: #d99a1a;
-  --color-loop-ink: #fcc94a;
-  --color-shade: #000;
-
-  --card-shadow: 0 0 #0000;
-  --popover-shadow: 0 10px 15px -3px color-mix(in srgb, var(--color-shade) 40%, transparent), 0 4px 6px -4px color-mix(in srgb, var(--color-shade) 40%, transparent);
+  /* Menus, popovers and dialogs float over the app; nothing else has a shadow. */
+  --shadow-popover: 0 10px 24px -6px color-mix(in srgb, var(--shade) 28%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--shade) 16%, transparent);
 }
 
 @layer base {
@@ -242,24 +180,24 @@
 
   body {
     @apply overflow-hidden bg-bg font-sans text-sm/[1.4] text-ink;
-    /* Draw only the weights a look loads, rather than smear a fake bold. */
+    /* Draw only the weights the app loads, rather than smear a fake bold. */
     font-synthesis-weight: none;
   }
 
-  /* A focus ring for the keyboard, in the accent, 3:1 against every surface in both themes. */
+  /* A focus ring for the keyboard, in the selection blue, 3:1 against every surface in both modes. */
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
   }
 
-  /* The browser's own surfaces take the look's colours: the caret, selected text and scrollbars. */
+  /* The browser's own surfaces take the app's colours: the caret, selected text and scrollbars. */
   html {
-    caret-color: var(--color-accent);
-    scrollbar-color: var(--color-edge) transparent;
+    caret-color: var(--selection);
+    scrollbar-color: var(--edge) transparent;
   }
 
   ::selection {
-    background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
-    color: var(--color-ink);
+    background-color: color-mix(in srgb, var(--selection) 22%, transparent);
+    color: var(--ink);
   }
 
   /* Tailwind's default placeholder is the text at half strength, short of 4.5:1. */

@@ -1,6 +1,6 @@
 // Fails if any package shipped in the app (a non-dev dependency in package-lock.json)
 // is not MIT, ISC or CC0. Dev tooling (Vite, Vitest, TypeScript) is not shipped and not checked.
-// The looks' self-hosted fonts (`@fontsource/*`) may also be OFL-1.1, and only they (ADR 0013).
+// The self-hosted fonts (`@fontsource/*`, Geist and Geist Mono) may also be OFL-1.1, and only they.
 import { readFileSync } from 'node:fs'
 
 const allowed = new Set(['MIT', 'ISC', 'CC0-1.0'])

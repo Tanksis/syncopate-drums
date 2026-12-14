@@ -35,7 +35,7 @@ const listButtonClass = (open: boolean) => `min-w-0 flex-1 truncate ${rowClass(o
 /** A list row's button, marked when it's the open one, in bold unless its name wraps (`plain`). */
 const rowClass = (open: boolean, { plain = false } = {}) =>
   `cursor-pointer rounded-md border-0 px-2 py-1 text-left ${
-    open ? `bg-accent/10 text-accent ${plain ? '' : 'font-semibold'}` : 'bg-transparent hover:bg-hover'
+    open ? `bg-accent-tint text-ink ${plain ? '' : 'font-semibold'}` : 'bg-transparent hover:bg-hover'
   }`
 
 /** A drop target, outlined in the accent while an exercise is dragged over it; inset, as the list clips. */
@@ -197,7 +197,7 @@ export function LibrarySidebar({ onCollapse, fullScreen = false, onHelp }: { onC
                 onMouseDown={keepFocus}
                 onClick={() => setDeviceSettings({ libraryTab: id })}
                 // On a phone, its name under it, as in the tab bar.
-                className={`group relative flex cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-mute hover:bg-hover hover:text-ink aria-selected:bg-accent/10 aria-selected:text-accent ${
+                className={`group relative flex cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-mute hover:bg-hover hover:text-ink aria-selected:bg-select aria-selected:text-ink ${
                   fullScreen ? 'min-w-16 flex-col gap-0.5 px-2 py-1.5 text-[11px] font-semibold' : 'size-8'
                 }`}
               >

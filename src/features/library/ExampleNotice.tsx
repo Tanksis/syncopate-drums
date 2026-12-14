@@ -31,7 +31,7 @@ export function ExampleNotice() {
   return (
     <div
       className={`flex items-center gap-3 border-b px-4 py-1.5 transition-colors duration-300 ${
-        highlighted ? 'border-loop-line bg-loop text-ink' : 'border-line bg-panel text-mute'
+        highlighted ? 'border-accent bg-accent-tint text-ink' : 'border-line bg-panel text-mute'
       }`}
     >
       <p role="status" className="m-0 flex-1">

@@ -34,9 +34,8 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
   const dispatch = useAppStore((s) => s.dispatch)
   const loopBar = useAppStore((s) => s.loopBar)
   const playing = useAppStore((s) => s.playing)
-  // The notation reads the look's tokens as it draws, so it redraws when the look or mode changes.
+  // The notation reads the tokens as it draws, so it redraws when the mode changes.
   const theme = useResolvedTheme()
-  const look = useAppStore((s) => s.device.look)
   const phone = usePhoneWindow()
   const beatCountOn = useAppStore((s) => s.device.beatCount)
   const beatCount = useBeatCount(beatCountOn)
@@ -49,7 +48,7 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
   /** The staff's width and the notation view's height inside its padding. */
   const [area, setArea] = useState<NotationArea>({ width: 0, height: 0 })
   const [fontsReady, setFontsReady] = useState(false)
-  /** Counts the web fonts loaded, so the notation is measured again in a look's font once it arrives. */
+  /** Counts the web fonts loaded, so the notation is measured again in the numbers font once it arrives. */
   const [fontsLoaded, setFontsLoaded] = useState(0)
   const drawingRef = useRef<Drawing>(undefined)
 
@@ -87,14 +86,15 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
     const drawing = (drawingRef.current = drawExercise(staffRef.current!, exercise, playing ? null : cursor, { ...area, grow }, notationShows))
     // Keep the cursor's line in view as typing runs past the bottom.
     if (!playing) scrollLineIntoView(scrollerRef.current!, staffRef.current!, drawing.line(cursor.bar), coverRef.current?.offsetHeight)
-  }, [exercise, cursor, area, grow, fontsReady, fontsLoaded, playing, theme, look, notationShows])
+  }, [exercise, cursor, area, grow, fontsReady, fontsLoaded, playing, theme, notationShows])
 
   useEffect(() => {
     if (playing) return followPlayback(scrollerRef.current!, staffRef.current!, () => drawingRef.current)
   }, [playing])
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    // The sheet: white in both modes, and everything on it drawn in the light colours.
+    <div data-sheet className="relative flex min-h-0 flex-1 flex-col text-ink">
       <section
         ref={scrollerRef}
         aria-label="Notation view"

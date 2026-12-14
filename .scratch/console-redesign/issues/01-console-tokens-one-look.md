@@ -15,11 +15,21 @@
 
 **Blocked by:** none (palette approved 2026-12-14)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Dark and light tokens in `index.css`, `data-look` removed
-- [ ] `deviceSettingsFrom` ignores a stored `look`; test
-- [ ] Default mode is Dark (settings default and `index.html`); test
-- [ ] Appearance loses the theme picker and keeps the mode
-- [ ] Fraunces and DM Sans removed from `package.json`; the licence check passes
+- [x] Dark and light tokens in `index.css`, `data-look` removed
+- [x] `deviceSettingsFrom` ignores a stored `look`; test
+- [x] Default mode is Dark (settings default and `index.html`); test
+- [x] Appearance loses the theme picker and keeps the mode
+- [x] Fraunces and DM Sans removed from `package.json`; the licence check passes
 - [x] ADR 0013 marked superseded by 0020 (done with the docs, #179); CONTEXT.md loses **Theme** as a look
+
+## Comments
+
+- The colours are plain custom properties (`--ink`, `--selection`…) that the Tailwind utilities read where they are drawn (`@theme inline`). The sheet (`data-sheet`: the notation card on the desktop, the notation view and the welcome overlay on the phone) sets the light values on itself, so the notation and everything on it (its Play button, the Played/Written switch, the beat count, the welcome card) draws in the light colours in both modes; `staff.ts` reads the tokens from its own element.
+- New tokens: `display` (recessed display), `select` (the neutral selected fill), `selection` (alias of `accent`), the strokes `kick`, `snare`, `ride`, `hihat`, and the loop as `loop` (the slate), `loop-band` (its pale band) and `loop-ink`. `loop-line` is gone (now `loop`) and the old `loop` fill is `loop-band`.
+- `npm run check-contrast` (scripts/check-contrast.mjs, also in CI) checks 136 pairs from index.css. Two pairs are held to 3:1, not 4.5:1, and are noted in the script: the selection blue on the current bar's pale wash (`selection-tint`, 4.1:1 in light; the playing note there is a mark), and, as the ticket says, the light selection blue and hi-hat blue on the ground. The neutral selected fill carries ink only (mute on it is under 4.5:1 in dark), so menus now hover with `bg-hover`, not `bg-select`.
+- Neutral selected states (not the selection blue): Segmented, the screen switch and tab bars, the settings tabs on the phone, Click/Count-in when on, Practice view when pressed, an expanded header button, the rhythm sheet's subdivision, the library's tab. Switches fill with the ink when on. `primary` buttons are a neutral raised fill (Play is the only control filled with the blue). The open exercise in the list and the example notice's flash use the pale selection wash with ink text.
+- Pills and round buttons became 4–6px corners (chips, toggles, steppers, Play, the bar tabs' +); dots, beat discs and the metronome dial stay round. Card shadows are gone (the notation card, Play, the welcome card); menus, popovers, dialogs and the phone sheets keep a popover shadow.
+- Geist and Geist Mono are imported once in `main.tsx` (previously lazily per look). The stale `syncopate-look` key is removed from localStorage when the settings load. Help had no text about looks or themes (only a code comment, updated).
+- Left for later tickets: the layout itself (header display, browser, inspector, bar ruler), the stroke colours in the grid and the notation (tokens exist; only the kick row's discs use `kick` today), and the tool palette (ticket for selection editing).

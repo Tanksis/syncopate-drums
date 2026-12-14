@@ -6,19 +6,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Syncopate!</title>
     <script>
-      // Applies the look and mode before the first paint, so a launch shows no frame of the wrong
-      // look, or a light frame in dark. The app mirrors its look and mode settings to these keys
-      // (src/app/theme.ts); without them, or with a look since removed, Warm, following the device
-      // (keep the list in step with LOOKS in src/core/model.ts).
+      // Applies the mode before the first paint, so a launch shows no light frame in dark or the
+      // reverse. The app mirrors its mode setting to this key (src/app/theme.ts); without it, dark,
+      // the default (ADR 0020). A stored Auto follows the device.
       ;(function () {
-        var look, theme
+        var theme
         try {
-          look = localStorage.getItem('syncopate-look')
           theme = localStorage.getItem('syncopate-theme')
         } catch (e) {}
-        if (['warm', 'studio'].indexOf(look) < 0) look = 'warm'
-        if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-        document.documentElement.dataset.look = look
+        if (theme === 'auto') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        if (theme !== 'light') theme = 'dark'
         document.documentElement.dataset.theme = theme
         document.documentElement.style.colorScheme = theme
       })()

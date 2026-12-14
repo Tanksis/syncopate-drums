@@ -27,8 +27,11 @@ import {
   swingOn,
 } from '@/core'
 
-/** A design token from styles/index.css, read when the notation draws so it follows the look and mode. */
-const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim()
+/**
+ * A design token from styles/index.css, read from the element the notation is drawn in when it draws:
+ * the sheet, which takes the light colours in both modes.
+ */
+const tokenIn = (el: Element) => (name: string) => getComputedStyle(el).getPropertyValue(`--${name}`).trim()
 /** Height of the loop band drawn behind the bar numbers of the looped bars. */
 const LOOP_BAND_HEIGHT = 12
 
@@ -36,7 +39,7 @@ const { clefWidth: CLEF_WIDTH, margin: MARGIN, staveTop: STAVE_TOP } = NOTATION_
 
 /**
  * The SVG is drawn in Bravura and Academico, which VexFlow loads as web fonts. The sticking letters
- * and bar numbers are printed in the look's numbers font, read from its token.
+ * and bar numbers are printed in the numbers font, Geist Mono, read from its token.
  */
 export const notationFontsReady: Promise<unknown> = Promise.all([
   document.fonts.load('30px Bravura'),
@@ -444,12 +447,13 @@ export function drawExercise(
   renderer.resize(area.width, Math.ceil((lines * height + STAVE_TOP) * scale))
   const ctx = renderer.getContext()
   ctx.scale(scale, scale)
+  const token = tokenIn(el)
   const colour = {
-    ink: token('color-ink'),
-    notationAccent: token('color-notation-accent'),
-    currentBar: token('color-accent-tint'),
-    loopInk: token('color-loop-ink'),
-    loop: token('color-loop'),
+    ink: token('ink'),
+    notationAccent: token('selection'),
+    currentBar: token('selection-tint'),
+    loopInk: token('loop-ink'),
+    loop: token('loop-band'),
   }
   const font = token('font-numbers')
   const stickings = new Map(sticking(exercise).map((n) => [n.noteId, n]))

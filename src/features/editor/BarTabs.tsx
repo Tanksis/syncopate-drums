@@ -36,11 +36,11 @@ export function BarTabs({ large = false }: { large?: boolean }) {
         {Array.from({ length: barCount }, (_, bar) => {
           const look =
             bar === current
-              ? 'border-accent bg-accent text-on-accent'
+              ? 'border-accent bg-select text-ink ring-1 ring-accent'
               : isSelected(bar)
                 ? 'border-accent bg-select text-ink'
                 : inLoopRange(loopRange, bar)
-                  ? 'border-loop-line bg-loop text-loop-ink'
+                  ? 'border-loop bg-loop-band text-loop-ink'
                   : 'border-edge bg-card text-mute hover:text-accent'
           return (
             <button
@@ -89,7 +89,7 @@ export const MAX_BAR_DOTS = 6
 
 /**
  * The phone's bars, in the row at the foot of the editor sheet: a dot for each, which goes to that
- * bar, the cursor's a pill in the accent, the selection's and the loop range's shaded as their tabs
+ * bar, the cursor's a dot in the accent, the selection's and the loop range's shaded as their tabs
  * would be. The beat cards above swipe between bars too. A dashed + adds a bar of rests at the end
  * and goes to it, as the tabs' + does; a built-in exercise has none. Past MAX_BAR_DOTS bars, "3 / 12" stands
  * in for the dots and opens a list of the bars to go to.
@@ -109,7 +109,7 @@ export function BarDots() {
       : isSelected(bar)
         ? 'w-2 bg-select ring-[1.5px] ring-accent'
         : inLoopRange(loopRange, bar)
-          ? 'w-2 bg-loop ring-[1.5px] ring-loop-line'
+          ? 'w-2 bg-loop-band ring-[1.5px] ring-loop'
           : 'w-2 bg-edge/55'
   return (
     <div aria-label="Bars" className="flex min-w-0 flex-1 items-center justify-center">
@@ -119,7 +119,7 @@ export function BarDots() {
           large
           align="left"
           icon={`${current + 1} / ${barCount}`}
-          buttonClassName="flex h-9 cursor-pointer touch-manipulation items-center rounded-full border border-edge bg-card px-3 text-sm font-semibold text-ink tabular-nums"
+          buttonClassName="flex h-9 cursor-pointer touch-manipulation items-center rounded-md border border-edge bg-card px-3 text-sm font-semibold text-ink tabular-nums"
           items={Array.from({ length: barCount }, (_, bar) => ({
             label: `Bar ${bar + 1}`,
             hint: inLoopRange(loopRange, bar) ? 'looped' : undefined,
@@ -155,7 +155,7 @@ export function BarDots() {
             goTo(barCount - 1)
             dispatch({ type: 'addBar' })
           }}
-          className="ml-1.5 flex size-7 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-dashed border-edge text-sm/none text-mute hover:text-accent"
+          className="ml-1.5 flex size-7 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-md border border-dashed border-edge text-sm/none text-mute hover:text-accent"
         >
           +
         </button>

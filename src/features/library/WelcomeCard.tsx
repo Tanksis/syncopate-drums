@@ -17,8 +17,8 @@ export function WelcomeCard({ onBrowse }: { onBrowse: () => void }) {
   if (!shown) return null
   const dismiss = () => setDeviceSettings({ welcomeDismissed: true })
   return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center bg-paper/70 p-4">
-      <section aria-labelledby="welcome-title" className="relative flex max-w-md flex-col gap-3 rounded-card border border-line bg-card p-5 shadow-popover">
+    <div data-sheet className="absolute inset-0 z-20 flex items-center justify-center bg-paper/70 p-4 text-ink">
+      <section aria-labelledby="welcome-title" className="relative flex max-w-md flex-col gap-3 rounded-card border border-edge bg-card p-5">
         {/* For a finger, 44 px, its cross where the small one's is. */}
         <Button
           variant="ghost"
@@ -29,7 +29,7 @@ export function WelcomeCard({ onBrowse }: { onBrowse: () => void }) {
         >
           <CloseIcon />
         </Button>
-        <h2 id="welcome-title" className="m-0 pr-8 font-display text-xl font-bold">
+        <h2 id="welcome-title" className="m-0 pr-8 text-xl font-bold">
           Welcome to Syncopate!
         </h2>
         <p className="m-0 text-mute">

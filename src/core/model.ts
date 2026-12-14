@@ -259,10 +259,8 @@ export interface DeviceSettings {
    * notation grows to fill the room they leave. Switched only by its toggle (or P), never by Play.
    */
   practiceView: boolean
-  /** Light or dark, or `auto` to follow the device's own setting: the mode (ADR 0013). */
+  /** Light or dark, or `auto` to follow the device's own setting: the mode. Dark is the default (ADR 0020). */
   theme: Theme
-  /** How the app looks: a skin of colours, fonts and ornaments over the one layout (ADR 0013). */
-  look: Look
   /** The screen showing, reopened at launch: Practice or the Metronome (ADR 0014). */
   screen: Screen
   /** The metronome's own settings, its BPM included: an exercise's tempo is never touched. */
@@ -292,11 +290,6 @@ export type Theme = 'auto' | 'light' | 'dark'
 
 export const THEMES: readonly Theme[] = ['auto', 'light', 'dark']
 
-/** The looks, in the order the Theme menu lists them; Warm is the default. */
-export type Look = 'warm' | 'studio'
-
-export const LOOKS: readonly Look[] = ['warm', 'studio']
-
 /** The mode drawn: the setting, with `auto` resolved by the device's. */
 export function drawnMode(theme: Theme, systemDark: boolean): 'light' | 'dark' {
   return theme === 'auto' ? (systemDark ? 'dark' : 'light') : theme
@@ -304,7 +297,7 @@ export function drawnMode(theme: Theme, systemDark: boolean): 'light' | 'dark' {
 
 /**
  * Device settings as stored, over the defaults for any added since. A stored setting the app no
- * longer has (such as `vimKeys`, ADR 0009), a theme, look, screen or notation version it doesn't
+ * longer has (such as `vimKeys`, ADR 0009, or `look`, ADR 0020), a theme, screen or notation version it doesn't
  * have, a yes-or-no setting that isn't a boolean, or a list that isn't an array, is dropped.
  * The metronome is filled in setting by setting (see `metronomeSettingsFrom`).
  */
@@ -315,7 +308,6 @@ export function deviceSettingsFrom(stored: Record<string, unknown> | undefined):
       (typeof DEFAULT_DEVICE_SETTINGS[key as keyof DeviceSettings] !== 'boolean' || typeof value === 'boolean') &&
       (!Array.isArray(DEFAULT_DEVICE_SETTINGS[key as keyof DeviceSettings]) || Array.isArray(value)) &&
       (key !== 'theme' || THEMES.includes(value as Theme)) &&
-      (key !== 'look' || LOOKS.includes(value as Look)) &&
       (key !== 'screen' || SCREENS.includes(value as Screen)) &&
       (key !== 'notationShows' || NOTATION_SHOWS.includes(value as NotationShows)),
   )
@@ -341,8 +333,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   settingsSidebarOpen: true,
   editorCollapsed: false,
   practiceView: false,
-  theme: 'auto',
-  look: 'warm',
+  theme: 'dark',
   screen: 'practice',
   metronome: DEFAULT_METRONOME_SETTINGS,
   welcomeDismissed: false,

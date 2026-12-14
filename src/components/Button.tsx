@@ -11,8 +11,8 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: 'border-accent bg-accent text-on-accent enabled:hover:opacity-90',
-  secondary: 'border-edge bg-card text-ink enabled:hover:border-accent enabled:hover:text-accent aria-expanded:border-accent aria-expanded:text-accent',
+  primary: 'border-edge bg-select font-semibold text-ink enabled:hover:border-ink',
+  secondary: 'border-edge bg-card text-ink enabled:hover:border-accent enabled:hover:text-accent aria-expanded:bg-select aria-expanded:text-ink',
   ghost: 'border-transparent bg-transparent text-mute enabled:hover:bg-hover enabled:hover:text-ink aria-expanded:bg-hover aria-expanded:text-ink',
   danger: 'border-danger bg-danger text-on-accent enabled:hover:opacity-90',
 }

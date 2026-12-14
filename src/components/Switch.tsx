@@ -1,7 +1,7 @@
 import { keepFocus } from './keepFocus'
 
 /**
- * An on/off setting: a track and knob, lit in the accent when on, with its label beside it; the
+ * An on/off setting: a track and knob, filled in the ink when on (a neutral, not the selection blue), with its label beside it; the
  * whole of it is the button. `labelHidden` leaves the label to screen readers and the `title`, where
  * a row has no room for it. A mouse click keeps focus where it was (`keepFocus`).
  */
@@ -31,9 +31,9 @@ export function Switch({
     >
       <span
         aria-hidden
-        className="relative h-5 w-9 shrink-0 rounded-full border border-edge bg-bg transition-colors group-aria-checked:border-accent group-aria-checked:bg-accent"
+        className="relative h-5 w-9 shrink-0 rounded-md border border-edge bg-bg transition-colors group-aria-checked:border-ink group-aria-checked:bg-ink"
       >
-        <span className="absolute top-0.5 left-0.5 size-3.5 rounded-full border border-edge bg-card transition-transform group-aria-checked:translate-x-4 group-aria-checked:border-on-accent group-aria-checked:bg-on-accent" />
+        <span className="absolute top-0.5 left-0.5 size-3.5 rounded-xs border border-edge bg-card transition-transform group-aria-checked:translate-x-4 group-aria-checked:border-bg group-aria-checked:bg-bg" />
       </span>
       {!labelHidden && label}
     </button>
