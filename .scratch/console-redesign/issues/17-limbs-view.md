@@ -14,7 +14,7 @@
 
 **Blocked by:** 04
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] `limbLanes`, tested (straight 8ths, triplet swing, a groove without hi-hat, ghost notes)
 - [ ] Limbs pill and lanes

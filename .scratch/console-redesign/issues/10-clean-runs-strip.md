@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Strip with log and remove
 - [ ] Built-in exercises' runs too (ADR 0019)

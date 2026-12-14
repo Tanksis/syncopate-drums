@@ -9,7 +9,7 @@
 
 **Blocked by:** 03, 04, 08
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] First-run state and Write bar 1
 - [ ] Example links

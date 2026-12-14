@@ -8,7 +8,7 @@
 
 **Blocked by:** 01
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] `positionLabel` in the core, tested in 4/4, 3/4 and 6/8
 - [ ] Header with the switch, Play, transport display and Mix row

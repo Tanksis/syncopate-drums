@@ -11,7 +11,7 @@ Clicking a value opens its control in place (a segmented control or a menu), and
 
 **Blocked by:** 01
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Inspector with the four sections; every practice setting reachable
 - [ ] Folded sections remembered

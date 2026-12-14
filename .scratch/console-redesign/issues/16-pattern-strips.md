@@ -14,7 +14,7 @@
 
 **Blocked by:** 03, 12
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] `patternStrip`, tested (holds, triplet beats, a darbuka bar, more than four bars)
 - [ ] Desktop browser rows

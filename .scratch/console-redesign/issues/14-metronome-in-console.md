@@ -21,7 +21,7 @@ Why: the 12 pictures were a list to learn, and two pairs sounded the same (eight
 
 **Blocked by:** 02
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] `clicks`, `clickLevels`, the migration and `clickPatternName`, tested (every old id, every 4-click pattern, Off clicks scheduled silent)
 - [ ] Desktop page and phone screen as on the canvas; the Rhythm sheet's picture grid and `SubdivisionPicture` removed; the dial kept only as the Ring visual

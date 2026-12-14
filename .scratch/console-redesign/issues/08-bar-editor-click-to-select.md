@@ -10,7 +10,7 @@
 
 **Blocked by:** 04, 07
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Bar editor with add, select, hold
 - [ ] Toolbar with pattern fill and kicks in gaps

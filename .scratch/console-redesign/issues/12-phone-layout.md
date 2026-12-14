@@ -8,7 +8,7 @@
 
 **Blocked by:** 02, 03, 05, 08, 09
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Practice and editing at 390 × 844 and 360 × 740
 - [ ] Tab bar

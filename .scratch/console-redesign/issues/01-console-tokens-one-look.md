@@ -8,15 +8,17 @@
 - Selected options are neutral fills (a lighter panel in dark, a grey in light), never the selection colour.
 - Corners 4–6 px, no pills. Hairline borders, no card shadows.
 - Check every token pair for WCAG AA, as the current tokens are.
+- **Dark is the default mode** (decided 2026-12-14): with nothing stored, the app and the inline script in `index.html` draw dark. A stored Auto, Light or Dark is kept.
 
 **Colours:** the accent and stroke colours are provisional. Take them from the `/impeccable` pass (`.scratch/next-steps.md` step 2), not from the canvas or the spec as it stands.
 
-**Blocked by:** the `/impeccable` colour pass
+**Blocked by:** the `/impeccable` colour pass, and the user approving the new palette on the canvas
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Dark and light tokens in `index.css`, `data-look` removed
 - [ ] `deviceSettingsFrom` ignores a stored `look`; test
+- [ ] Default mode is Dark (settings default and `index.html`); test
 - [ ] Appearance loses the theme picker and keeps the mode
 - [ ] Fraunces and DM Sans removed from `package.json`; the licence check passes
-- [ ] ADR 0013 marked superseded by 0020; CONTEXT.md loses **Theme** as a look
+- [x] ADR 0013 marked superseded by 0020 (done with the docs, #179); CONTEXT.md loses **Theme** as a look
