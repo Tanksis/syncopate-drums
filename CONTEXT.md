@@ -11,24 +11,28 @@ An ordered run of bars practiced as one unit; typically one numbered line from a
 _Avoid_: Line, pattern, piece
 
 **Exercise library**:
-All the exercises saved on this device.
-_Avoid_: Collection, playlist
+All the exercises saved on this device: the **Browser**'s Library.
+_Avoid_: Playlist
 
 **Folder**:
 A named group of exercises in the exercise library, made by the user; one level deep. An exercise is in one folder or in none.
 _Avoid_: Category, tag, collection
 
 **Example**:
-One of the exercises built into the app to show what it does, listed in the sidebar's Examples tab. Never stored and read-only: its practice settings can be changed to try it but aren't kept, and Copy to Library makes an ordinary exercise from it.
+One of the exercises built into the app to show what it does, listed in the **Browser**'s Examples collection. Never stored and read-only: its practice settings can be changed to try it but aren't kept, and Copy to Library makes an ordinary exercise from it.
 _Avoid_: Demo, template, preset
 
 **Rudiment**:
-One of the 40 PAS rudiments, built into the app and listed by PAS number in the sidebar's Rudiments tab in the folding families Rolls, Diddles, Flams and Drags. Read-only like an **Example**, written as the fewest bars that bring it back to its starting hand, with every hand stored as a **Sticking override** and always printed. Its **Lead hand** can be changed to practise it from the left; its sticking mode and pattern can't (ADR 0018). Copy to Library makes an ordinary exercise from it.
+One of the 40 PAS rudiments, built into the app and listed by PAS number in the **Browser**'s Rudiments collection, in the folding families Rolls, Diddles, Flams and Drags. Read-only like an **Example**, written as the fewest bars that bring it back to its starting hand, with every hand stored as a **Sticking override** and always printed. Its **Lead hand** can be changed to practise it from the left; its sticking mode and pattern can't (ADR 0018). Copy to Library makes an ordinary exercise from it.
 _Avoid_: Sticking pattern, lick
 
 **Built-in exercise**:
 An **Example** or a **Rudiment**: an exercise that comes with the app, read-only and never stored, with Copy to Library to make one's own.
 _Avoid_: Preset, template
+
+**Browser**:
+The left sidebar on the desktop (on a phone, the Exercises panel): the instrument switch at its top once darbuka mode exists, then the three **collections**, Library (the **Exercise library**), Rudiments and Examples, each with its count, and under them the chosen collection's tree: its folders (a Rudiment's family is one), which fold, with their exercises indented, the open one in the selection fill. The Library's tree is where exercises are made, filtered, renamed, duplicated, dragged into folders, imported and exported (ADR 0020).
+_Avoid_: Library sidebar, file tree, tabs
 
 **Bar**:
 One measure within an exercise.
@@ -45,10 +49,10 @@ The span of bars within an exercise that repeats during practice; the whole exer
 How an exercise is practiced rather than what it contains: BPM, loop range, pattern, bass drum, hi-hat foot and swing amount. Remembered per exercise.
 
 **Clean run**:
-A tempo an exercise was played cleanly at, and the day: logged with "Played it clean" by the tempo, kept one a day at each BPM, and removable. The sidebar's lists show a small trophy and the best one beside an exercise. A stored exercise keeps its own, which go with it on export and start afresh on a copy; a **Built-in exercise**'s are kept on the device beside it (ADR 0019).
+A tempo an exercise was played cleanly at, and the day: logged with "Played it clean" by the tempo, kept one a day at each BPM, and removable. The **Browser** shows a small trophy and the best one beside an exercise. A stored exercise keeps its own, which go with it on export and start afresh on a copy; a **Built-in exercise**'s are kept on the device beside it (ADR 0019).
 
 **Device settings**:
-How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open, which sidebar tab is showing (Library, Rudiments or Examples, by icon), which folders are collapsed and which rudiment families open, whether the grid editor is collapsed, which screen is showing, and the metronome's settings. Kept per device and never exported.
+How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open, which collection the **Browser** shows (Library, Rudiments or Examples), which folders are collapsed and which rudiment families open, whether the grid editor is collapsed, which screen is showing, and the metronome's settings. Kept per device and never exported.
 
 **Mix**:
 How loud each playback layer (click, exercise, groove) plays on this device, and which are muted, set in the Mix panel the desktop header's speaker opens on the Practice screen (on the Metronome screen the same speaker opens the metronome's sound and volume; on a phone, the settings' Mix tab). A muted layer plays nothing, so the drummer can practise against any combination; a muted click still plays the count-in. The click's mute is also in the Practice screen's transport.

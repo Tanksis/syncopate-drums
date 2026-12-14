@@ -9,9 +9,17 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Browser with collections and tree; everything the Library sidebar does still works
-- [ ] Rudiment families fold as now
-- [ ] Empty Library state
-- [ ] CONTEXT.md: **Browser**
+- [x] Browser with collections and tree; everything the Library sidebar does still works
+- [x] Rudiment families fold as now
+- [x] Empty Library state
+- [x] CONTEXT.md: **Browser**
+
+## Comments
+
+- `LibrarySidebar` is renamed `Browser` (`src/features/library/Browser.tsx`); its desktop rail reads Browser. On the phone its full-screen panel keeps the title Exercises until the tab bar (ticket 12).
+- The collections are a vertical tab list (Library, Rudiments, Examples with counts); the open exercise's collection keeps its blue dot while another shows. The device setting stays `libraryTab`.
+- Folders and rudiment families fold with the app's drawn chevron icon rotated, rather than the ▸ / ▾ text glyphs (the craft floor asks for drawn icons).
+- The empty Library's line drops the old "copy one from Examples" link, as the Examples collection is now a row just above it.
+- The instrument switch's place is a comment at the browser's top; nothing renders until darbuka mode exists. Pattern strips are ticket 16.
