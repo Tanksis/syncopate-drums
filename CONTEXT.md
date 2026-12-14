@@ -48,11 +48,14 @@ The span of bars within an exercise that repeats during practice; the whole exer
 **Practice settings**:
 How an exercise is practiced rather than what it contains: BPM, loop range, pattern, bass drum, hi-hat foot and swing amount. Remembered per exercise.
 
+**Inspector**:
+The right desktop sidebar for Practice settings, arranged as four foldable sections: Time (meter and swing), Groove (pattern and feet), Sticking (mode and lead hand), and Playback (tempo, count-in, loop and click). A setting's value opens its control in place. Folded sections are remembered per device. Rudiments hide Pattern and Sticking mode; their stored hands remain fixed and Lead hand remains available.
+
 **Clean run**:
 A tempo an exercise was played cleanly at, and the day: logged with "Played it clean" by the tempo, kept one a day at each BPM, and removable. The **Browser** shows a small trophy and the best one beside an exercise. A stored exercise keeps its own, which go with it on export and start afresh on a copy; a **Built-in exercise**'s are kept on the device beside it (ADR 0019).
 
 **Device settings**:
-How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open, which collection the **Browser** shows (Library, Rudiments or Examples), which folders are collapsed and which rudiment families open, which screen is showing, and the metronome's settings. Kept per device and never exported. Editing is temporary app state, not a device setting.
+How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open, which collection the **Browser** shows (Library, Rudiments or Examples), which folders are collapsed and which rudiment families open, which **Inspector** sections are folded, which screen is showing, and the metronome's settings. Kept per device and never exported. Editing is temporary app state, not a device setting.
 
 **Mix**:
 How loud each playback layer (click, exercise, groove) plays on this device, and which are muted, set in the Mix panel the desktop header's speaker opens on the Practice screen (on the Metronome screen the same speaker opens the metronome's sound and volume; on a phone, the settings' Mix tab). A muted layer plays nothing, so the drummer can practise against any combination; a muted click still plays the count-in. The click's mute is also in the Practice screen's transport.

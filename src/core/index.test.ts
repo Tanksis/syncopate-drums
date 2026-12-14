@@ -84,6 +84,12 @@ describe('stored device settings', () => {
     expect(deviceSettingsFrom({ countIn: false })).toEqual({ ...DEFAULT_DEVICE_SETTINGS, countIn: false })
   })
 
+  it('remembers folded Inspector sections per device', () => {
+    expect(DEFAULT_DEVICE_SETTINGS.inspectorCollapsedSections).toEqual([])
+    expect(deviceSettingsFrom({ inspectorCollapsedSections: ['Time', 'Playback'] }).inspectorCollapsedSections).toEqual(['Time', 'Playback'])
+    expect(deviceSettingsFrom({ inspectorCollapsedSections: 'Time' }).inspectorCollapsedSections).toEqual([])
+  })
+
   it("fold every rudiment family until one is opened, and drop a stored list that isn't one", () => {
     expect(DEFAULT_DEVICE_SETTINGS.openRudimentFamilies).toEqual([])
     expect(deviceSettingsFrom({ openRudimentFamilies: ['Diddles'] }).openRudimentFamilies).toEqual(['Diddles'])
