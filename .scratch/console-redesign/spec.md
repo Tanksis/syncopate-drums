@@ -14,7 +14,7 @@ One layout, **Console**, in dark and light:
 
 - **Header:** the name, the Practice | Metronome switch, Play, a **transport display** (position as bar . beat . sixteenth, tempo, meter or loop) in a mono face on a recessed panel, a **Mix row** (Click, Line, Groove: each a labelled toggle with its volume, Off when muted), and on the right the Edit / Done editing button.
 - **Browser** (left): the instrument switch (Drum kit | Darbuka, shown once darbuka exists), **Collections** (Library, Rudiments, Examples, with counts) and the selected collection's folder tree.
-- **Desk** (centre): the exercise's name and book, the **bar ruler** (bar numbers, the loop range as an amber brace, the bar being edited in blue), the score as a white **sheet**, and the **clean runs** as a strip of tempo-and-day chips with today's best lit.
+- **Desk** (centre): the exercise's name and book, the **bar ruler** (bar numbers, the loop range as an amber brace, the bar being edited in the selection colour), the score as a white **sheet**, and the **clean runs** as a strip of tempo-and-day chips with today's best lit.
 - **Inspector** (right): the practice settings as label-and-value rows in sections (Time, Groove, Sticking, Playback). While editing, its top shows the **selected note** and the bar.
 - **Editing:** Edit opens the **bar editor** under the sheet: the bar's beats with the snare and kick rows, the positions (1 e & a), the hands under the hits, a sticking pattern box with Fill bar, and Kicks in the gaps. Click an empty position to add a hit, click a hit to select it, drag right to hold. The selected note's hand, dynamic, grace, roll and hold are set in the inspector; Delete removes it. Play loops the bar being edited.
 - **Phone:** a tab bar (Practice, Library, Rudiments, Metronome); the transport display, bar ruler, sheet and Mix row stacked; the transport at the bottom. In editing, the bar is shown as beats 1–2 and 3–4 so every position is a 38 px or larger target, and the selected note's fields come up in a sheet.
@@ -22,7 +22,7 @@ One layout, **Console**, in dark and light:
 - **First run:** an empty Untitled exercise with four empty bars on the sheet, "Write a line from your book", one **Write bar 1** button that enters editing on bar 1, and the examples one click away. No welcome card.
 - **Metronome:** the same header; a large mono tempo with its name, −5 −1 +1 +5 and Tap, a tempo slider 20–300; beats and the subdivision grid; the sound; the beat levels as tall blocks whose fill shows the level, the current beat lit.
 
-Colour has jobs, and nothing else gets one: blue (cyan in dark) for the selection and the playing note, amber for the loop, plum for the kick row. Selected options are neutral fills.
+Colour has jobs, and nothing else gets one: rose for the selection, the playing note, the playhead and Play; amber for the loop; and one colour per stroke (red for the kick, see Stroke colours). Selected options are neutral fills. Every colour has a dark-chrome and a light-chrome value; anything drawn on the white sheet uses the light value in both modes.
 
 ## User Stories
 
@@ -92,7 +92,7 @@ Colour has jobs, and nothing else gets one: blue (cyan in dark) for the selectio
 - **The phone's practice screen does one job** (ticket 12): name, Written | Played, the sheet, Click / Play / Loop, the presets.
 
 - **Limbs view, desktop only** (ticket 17): a third pill beside Written and Played; one row of boxes per limb under the written bar. No Limbs view on the phone.
-- **Stroke colours** (provisional: to be reworked with `/impeccable`, see `.scratch/next-steps.md` step 2), one per stroke everywhere in the app (grid boxes, strips, the editor, captions, the Limbs view): dum plum `#c99be0`, tek coral `#f2865e`, ka mint `#7ee0c3`. The kit uses the same three for kick, snare and hi-hat, plus ride gold `#f2c46d`. Soft strokes are outlined boxes. Cyan stays for selection and the playhead, amber for the loop.
+- **Stroke colours** (from the `/impeccable` colour pass of 14 December, awaiting the user's approval on the canvas), one per stroke everywhere in the app (grid boxes, strips, the editor, captions, the Limbs view), given as dark chrome / light chrome: dum red `#ed5350` / `#900f21`, tek cobalt `#6d8af3` / `#2e49b2`, ka lime `#c3f260` / `#6e7e01`. The kit uses the same three for kick, snare and hi-hat, plus ride verdigris `#5cc6b9` / `#007974`. They step from dark to light as the voice goes from low to high (kick, snare, ride, hi-hat), so they stay apart for colour-blind drummers too. Soft strokes are outlined boxes in the same colour. Rose `#f85da5` / `#b8196f` is the selection, the playhead and Play; amber `#faab35` / `#a0600b` is the loop. On the white sheet, use the light values in both modes.
 
 ## Out of Scope
 
