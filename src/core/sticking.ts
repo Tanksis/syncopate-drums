@@ -2,8 +2,8 @@
 // plays with. Computed once over the whole exercise from bar 1, so it never depends on the loop
 // range or which pass is playing.
 
-import type { Exercise, Hand, Note } from './model'
-import { GRACE_NOTES, TICKS_PER_BEAT, meter, noteId } from './model'
+import type { Bar, Exercise, Hand, Note } from './model'
+import { GRACE_NOTES, TICKS_PER_BEAT, itemTicks, meter, noteId } from './model'
 import type { PlacedItem } from './speller'
 import { placeItems } from './speller'
 
@@ -78,6 +78,23 @@ export function sticking(exercise: Exercise): NoteSticking[] {
       : [],
   )
   return [...snare, ...kicks].sort((a, b) => a.bar - b.bar || a.start - b.start)
+}
+
+/** The bars with the override on the snare note starting at `start` in `bar` set, or cleared. */
+export function withOverride(bars: Bar[], { bar, start }: Pick<NoteSticking, 'bar' | 'start'>, hand: Hand | undefined): Bar[] {
+  let tick = 0
+  const snare = bars[bar].snare.map((item) => {
+    const at = tick
+    tick += itemTicks(item)
+    if (at !== start || item.kind !== 'note') return item
+    return hand ? { ...item, override: hand } : withoutOverride(item)
+  })
+  return bars.map((b, i) => (i === bar ? { ...b, snare } : b))
+}
+
+/** A note without its sticking override. */
+export function withoutOverride<N extends { override?: Hand }>({ override: _, ...rest }: N): Omit<N, 'override'> {
+  return rest
 }
 
 /** How many notes carry a sticking override, shown or hidden. */
