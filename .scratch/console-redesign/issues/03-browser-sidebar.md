@@ -9,7 +9,7 @@
 
 **Blocked by:** 01
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Browser with collections and tree; everything the Library sidebar does still works
 - [ ] Rudiment families fold as now

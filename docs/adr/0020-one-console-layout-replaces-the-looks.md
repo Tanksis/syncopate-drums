@@ -14,7 +14,7 @@ Three directions were mocked up on the design canvas (https://claude.ai/artifact
 
 ADR 0013 made the visual style a choice of skins over one layout, with Warm and Studio left. Console changes the layout (a transport display in the header, a browser on the left, an inspector on the right, a bar ruler), so it can't be a skin under ADR 0013's rules, and keeping Warm and Studio beside it would mean two layouts to build and test.
 
-So Console is the app's one look. Warm and Studio are removed, and with them the `look` device setting, `data-look`, the look-specific fonts and the ornament tokens. The mode (Auto, Light, Dark) stays: Console has a dark and a light version. This supersedes ADR 0013.
+So Console is the app's one look. Warm and Studio are removed, and with them the `look` device setting, `data-look`, the look-specific fonts and the ornament tokens. The mode (Auto, Light, Dark) stays: Console has a dark and a light version. Dark is the default (the user, 2026-12-14); a stored mode is kept. This supersedes ADR 0013.
 
 ### Practice first, editing as a mode
 
@@ -24,7 +24,7 @@ The app opens ready to play: the notation, the transport and the practice settin
 
 ADR 0017 chose a tool palette for note marks: hold a tool (Hit, Accent, Flam …), then tap grid positions. It is a mode, and on the phone modes are easy to lose track of.
 
-In Console, a click on an empty grid position adds a hit, and a click on a hit **selects** it. The selected note's details are set in the **inspector** (a sheet on the phone): its hand (Auto, R or L, which is the sticking override), its dynamic (Normal, Accent, Ghost), its grace (None, Flam, Drag), its roll (None, Double, Buzz) and its hold. Dragging still sets a hold. Delete removes the selected note. With a note selected, keys set its marks (A accent, G ghost, F flam, D drag, O double, Z buzz, H hand; L already loops bars), so marks can be entered from the keyboard too, which ADR 0017 left for later.
+In Console, a click on an empty grid position adds a hit, and a click on a hit **selects** it. The selected note's details are set in the **inspector** (a sheet on the phone): its hand (Auto, R or L, which is the sticking override), its dynamic (Normal, Accent, Ghost), its grace (None, Flam, Drag), its roll (None, Double, Buzz) and its hold. Dragging still sets a hold. Delete removes the selected note, its hold with it (the user, 2026-12-14). With a note selected, keys set its marks (A accent, G ghost, F flam, D drag, O double, Z buzz, H hand; L already loops bars), so marks can be entered from the keyboard too, which ADR 0017 left for later.
 
 The marks themselves (ADR 0017's model, scheduling and notation) don't change. Only the way they are entered does. This supersedes ADR 0017's choice of entry.
 

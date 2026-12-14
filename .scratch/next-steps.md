@@ -10,9 +10,9 @@ Where things stood after the redesign sessions of 11–12 December. Work from th
 
 ## 2. Settle the spec's open questions, then triage
 
-- [ ] Dark by default, or Auto (follow the device)?
-- [ ] With a held note selected, does Delete remove the hold or the note?
-- [ ] Should the desktop sheet turn half a page at a time, like the phone's stand view?
+- [x] Dark by default, or Auto (follow the device)?
+- [x] With a held note selected, does Delete remove the hold or the note?
+- [x] Should the desktop sheet turn half a page at a time, like the phone's stand view?
 - [ ] **Rework the colours with `/impeccable` before ticket 01.** Run `/impeccable` on the colour palette. I'm not a fan of the current accents:
   - **Phone screens:** the purple, orange and cyan (dum plum, tek coral, the blue selection and Play button).
   - **Desktop:** the yellow, orange, purple and cyan (ride gold, snare coral, kick plum, hi-hat mint, the blue selection).
@@ -24,7 +24,7 @@ Where things stood after the redesign sessions of 11–12 December. Work from th
   - soft strokes outlined.
 
   They must still read on the dark Console chrome and, where they touch notation, next to the white sheet. Update the spec's "Stroke colours" line and tickets 01, 16 and 17 with the result, then show me the new palette on the canvas boards (Ideas page and B. Console) before building anything with it.
-- [ ] Move the 17 tickets in `.scratch/console-redesign/issues/` from `needs-triage` to `ready-for-agent`. 15 (tempo presets) and 16 (pattern strips) and the one-job phone practice screen in 12 came from Darbuka Companion, approved on 14 December (canvas page "Ideas from Darbuka Companion").
+- [x] Move the 17 tickets in `.scratch/console-redesign/issues/` from `needs-triage` to `ready-for-agent`. 15 (tempo presets) and 16 (pattern strips) and the one-job phone practice screen in 12 came from Darbuka Companion, approved on 14 December (canvas page "Ideas from Darbuka Companion").
 
 ## 3. Build Console
 

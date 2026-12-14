@@ -1,6 +1,6 @@
 # Spec: Console redesign
 
-Status: needs-triage (drafted from the design canvas on 2026-12-11; not grilled yet)
+Status: ready-for-agent (drafted from the design canvas on 2026-12-11; open questions settled and tickets triaged on 2026-12-14)
 
 Source: the user's goal on 2026-12-11: the app should feel like software, not a website, be obvious to open and use, and not have the "AI-generated" look. Directions were mocked up on the design canvas https://claude.ai/artifact/2fKPUXaPYrG7Z36rKgcRSw; the user chose **B. Console** (pages "Visual directions" and "B. Console: the rest"). Decisions: [ADR 0020](../../docs/adr/0020-one-console-layout-replaces-the-looks.md). Vocabulary follows [`CONTEXT.md`](../../CONTEXT.md).
 
@@ -59,7 +59,7 @@ Colour has jobs, and nothing else gets one: blue (cyan in dark) for the selectio
 
 ### Look
 
-20. As a drummer, the app is dark by default and has a light version, following Auto, Light or Dark as now.
+20. As a drummer, the app is dark by default and has a light version; Auto (follow the device), Light and Dark stay in Appearance.
 
 ## Implementation Decisions
 
@@ -69,7 +69,7 @@ Colour has jobs, and nothing else gets one: blue (cyan in dark) for the selectio
 - **Marks on a selected note:** `withMark(exercise, selection, mark)` and `withHand(exercise, selection, 'auto' | 'R' | 'L')` over the existing mark and sticking-override operations, so the editor and the keys share them.
 - **Stand view pages:** `standPages(barCount, playingBar)`: which two bars fill the two slots, turning half a page at a time; one- and two-bar exercises fill the width and never turn.
 - **Transport position:** `positionLabel(position, meter)` gives bar . beat . sixteenth (or eighth in compound time).
-- **Device settings:** `look` is dropped (a stored one is ignored). `practiceView` and `editorCollapsed` are dropped; `editing` isn't stored. `standFlash: boolean` (default on) is added.
+- **Device settings:** the default mode (`theme`) becomes `dark`. `look` is dropped (a stored one is ignored). `practiceView` and `editorCollapsed` are dropped; `editing` isn't stored. `standFlash: boolean` (default on) is added.
 
 ### App
 
@@ -103,6 +103,9 @@ Colour has jobs, and nothing else gets one: blue (cyan in dark) for the selectio
 
 ## Further Notes
 
-- To settle when this is grilled: dark as the default or Auto; whether Delete on a held note removes the hold or the note; whether the desktop's sheet should get the stand view's half-page turns too.
+- Settled by the user on 2026-12-14:
+  - **Dark is the default mode**, not Auto. A new device (nothing stored) opens dark; a stored Auto, Light or Dark is kept. Ticket 01.
+  - **Delete on a held note removes the whole note**, its hold with it. To shorten a hold, use the Hold field or drag. Ticket 09.
+  - **The desktop sheet turns half a page at a time only when the exercise doesn't fit.** When every bar fits, the sheet shows them all and never turns, as now. When it doesn't, it turns like the stand view: while the last shown line plays, the first line's place takes the next bars, so the line being read never jumps. Ticket 04, using `standPages`' rule (ticket 13).
 - The canvas's notation is hand-drawn; the build keeps VexFlow.
 - The first-pass mockups (page "First pass: layout") used the Warm look and are superseded, but their layout ideas (practice first, edit as a mode, the stand view) carried into Console.

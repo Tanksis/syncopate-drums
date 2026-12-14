@@ -10,7 +10,7 @@
 
 **Blocked by:** none
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] The functions, exported from `src/core/index.ts`
 - [ ] Unit tests: selection on hits and holds, moves across bars, following through a grid switch, clearing on delete, marks and hands through a selection, a lead-hand L mirror

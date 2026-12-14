@@ -9,7 +9,7 @@
 
 **Blocked by:** 01
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] Ruler with loop brace, drag, click and double-click
 - [ ] Edited-bar brace and click-to-edit (with ticket 08)

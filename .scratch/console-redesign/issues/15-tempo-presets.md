@@ -12,7 +12,7 @@ The preset in use is lit; a tempo set any other way (− +, Tap, the keys) light
 
 **Blocked by:** 05, 10
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] `tempoPresets`, tested (no clean runs, a clean run below Normal, one above, rounding)
 - [ ] Desktop Tempo row and inspector section
