@@ -10,8 +10,8 @@
 
 **Blocked by:** none
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The functions, exported from `src/core/index.ts`
-- [ ] Unit tests: selection on hits and holds, moves across bars, following through a grid switch, clearing on delete, marks and hands through a selection, a lead-hand L mirror
-- [ ] CONTEXT.md: **Selected note**
+- [x] The functions, exported from `src/core/index.ts`
+- [x] Unit tests: selection on hits and holds, moves across bars, following through a grid switch, clearing on delete, marks and hands through a selection, a lead-hand L mirror
+- [x] CONTEXT.md: **Selected note**

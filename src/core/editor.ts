@@ -3,13 +3,12 @@
 
 import { REST_FIGURE } from './figures'
 import { fittedPractice } from './groove'
-import type { Bar, Exercise, PatternId, HihatFoot, Hand, Item, LoopRange, Mark, Row, TimeSignature } from './model'
+import type { Bar, Exercise, PatternId, HihatFoot, Item, LoopRange, Mark, Row, TimeSignature } from './model'
 import {
   ROWS,
   TICKS_PER_BEAT,
   beatIndex,
   noteId,
-  itemTicks,
   loopRangeAfterDelete,
   loopRangeAfterInsert,
   meter,
@@ -34,7 +33,7 @@ import {
   toggleTie,
 } from './speller'
 import type { NoteSticking } from './sticking'
-import { mirrored, opposite, overrideCount, sticking } from './sticking'
+import { mirrored, opposite, overrideCount, sticking, withOverride, withoutOverride } from './sticking'
 
 export interface Cursor {
   bar: number
@@ -508,22 +507,6 @@ function edit(state: EditorState, command: Exclude<RecordedCommand, { type: 'und
 
 function overrideTarget(state: EditorState, note: OverrideTarget): NoteSticking | undefined {
   return sticking(state.exercise).find((n) => n.noteId === note.id)
-}
-
-/** The bars with the override on the snare note starting at `start` in `bar` set, or cleared. */
-function withOverride(bars: Bar[], { bar, start }: Pick<NoteSticking, 'bar' | 'start'>, hand: Hand | undefined): Bar[] {
-  let tick = 0
-  const snare = bars[bar].snare.map((item) => {
-    const at = tick
-    tick += itemTicks(item)
-    if (at !== start || item.kind !== 'note') return item
-    return hand ? { ...item, override: hand } : withoutOverride(item)
-  })
-  return bars.map((b, i) => (i === bar ? { ...b, snare } : b))
-}
-
-function withoutOverride<N extends { override?: Hand }>({ override: _, ...rest }: N): Omit<N, 'override'> {
-  return rest
 }
 
 function selectBars(state: EditorState, step: number): EditorState {

@@ -137,6 +137,10 @@ _Avoid_: Toolbar, mode switch
 One place a hit can fall within a beat: one of its four sixteenths, or one of its three triplet eighths when the beat is on the triplet grid. Each beat is on one grid or the other; only the downbeat is on both.
 _Avoid_: Cell, step, slot
 
+**Selected note**:
+The one struck note the editor acts on, picked by clicking a hit, or a position its hold sounds through (ADR 0020). Its hand, note marks and hold are set in the inspector or with keys; the arrow keys move the selection to the next or previous struck note in its row, across bars, and up or down to the other row. It follows its note through edits to its hold and grid switches that keep it, and is cleared when the note goes. A selection is always a hit, never a hold, a rest or a tied continuation.
+_Avoid_: Cursor, focus, active note
+
 **Click**:
 The exercise's metronome sound: every beat of the bar, with beat 1 accented. The Metronome screen has its own clicks.
 _Avoid_: Beep, tick
