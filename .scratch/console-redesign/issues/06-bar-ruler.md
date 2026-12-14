@@ -2,7 +2,7 @@
 
 **What to build:** a thin ruler between the exercise's name and the sheet, one cell per bar with its number.
 
-- The **loop range** is an amber brace over its bars. Dragging across the ruler sets it; a click on one bar loops that bar; a double-click clears it (the whole exercise).
+- The **loop range** is a slate-blue brace over its bars, on a pale band (the loop colour, see ticket 01). Dragging across the ruler sets it; a click on one bar loops that bar; a double-click clears it (the whole exercise).
 - While editing, the bar being edited is a blue brace, and a click on a bar edits it.
 - While playing, the bar being heard has its number lit.
 - It scrolls with the sheet when the exercise has more bars than fit.
