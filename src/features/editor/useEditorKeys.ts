@@ -6,19 +6,24 @@ import { commandForKey } from '@/core'
 /**
  * Turns key presses into editor commands, via the core's key map, while the focus is on the page
  * rather than a control (which Shift+Tab moves into); none while a dialog is open. `?` calls
- * `onHelp` instead, and L loops the cursor bar or the selection (`loopCursorBars`). Esc on a control that doesn't take it hands the keyboard back to the editor.
+ * `onHelp` instead, L loops the cursor bar or the selection (`loopCursorBars`), and Esc leaves editing.
  */
 export function useEditorKeys(onHelp: () => void) {
   const dispatch = useAppStore((s) => s.dispatch)
   const loopCursorBars = useAppStore((s) => s.loopCursorBars)
+  const setEditing = useAppStore((s) => s.setEditing)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (onControl(e.target)) {
-        // A text field's Esc puts its text back; a menu's closes it ahead of this.
-        if (e.key === 'Escape' && !e.target.closest('input:not([type=range]), textarea, select, [contenteditable]')) e.target.blur()
+      if (document.querySelector('dialog[open]')) return
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        if (onControl(e.target) && e.target instanceof HTMLElement) e.target.blur()
+        setEditing(false)
         return
       }
-      if (document.querySelector('dialog[open]')) return
+      if (onControl(e.target)) {
+        return
+      }
       if (e.key === '?' && !e.ctrlKey && !e.altKey && !e.metaKey) {
         e.preventDefault()
         onHelp()
@@ -36,5 +41,5 @@ export function useEditorKeys(onHelp: () => void) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [dispatch, loopCursorBars, onHelp])
+  }, [dispatch, loopCursorBars, onHelp, setEditing])
 }

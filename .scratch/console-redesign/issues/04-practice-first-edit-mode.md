@@ -10,9 +10,9 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Edit / Done editing, Esc
-- [ ] Practice view and the collapsible editor removed; `deviceSettingsFrom` drops their fields; tests
-- [ ] Half-page turns on the desktop sheet when the bars don't fit; none when they do
-- [ ] CONTEXT.md: **Editing**; **Practice view** removed
+- [x] Edit / Done editing, Esc
+- [x] Practice view and the collapsible editor removed; `deviceSettingsFrom` drops their fields; tests
+- [x] Half-page turns on the desktop sheet when the bars don't fit; none when they do
+- [x] CONTEXT.md: **Editing**; **Practice view** removed

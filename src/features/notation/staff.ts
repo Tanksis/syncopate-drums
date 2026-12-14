@@ -351,7 +351,10 @@ export interface BarBox {
  */
 export interface Drawing {
   svg: SVGSVGElement | null
+  lineCount: number
+  barsPerLine: number
   line: (bar: number) => DrawnLine
+  lineIndex: (bar: number) => number
   barBox: (bar: number) => BarBox | undefined
   playheadMark: (position: PlayPosition) => PlayheadMark | undefined
 }
@@ -552,7 +555,15 @@ export function drawExercise(
     if (mark || !written) return mark
     return { x: playheadX(written.anchors, tick), top: written.top, bottom: written.bottom }
   }
-  return { svg: el.querySelector('svg'), line, barBox: (bar: number) => barBoxes[bar], playheadMark }
+  return {
+    svg: el.querySelector('svg'),
+    lineCount: lines,
+    barsPerLine,
+    line,
+    lineIndex: (bar: number) => Math.floor(bar / barsPerLine),
+    barBox: (bar: number) => barBoxes[bar],
+    playheadMark,
+  }
 }
 
 /** A notehead a tie can run from or to: its note, its index in the chord, and its line of staves. */

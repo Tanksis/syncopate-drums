@@ -1,10 +1,7 @@
-// Layout A, "Workstation": one header across the window, and under it library sidebar | the
-// exercise's bar, notation card, editor panel | settings sidebar. Either sidebar collapses to a rail;
-// below 1000 px both are rails that open over the notation, and at 1024 px and below Practice's
-// settings are. The practice view folds both sidebars to rails and the editor to its bar tabs, and
-// grows the notation into the room (`workstationLayout`). The header's switch shows the Metronome
-// page beside the settings sidebar instead, with no library, and swaps the top of the settings
-// sidebar for its own settings.
+// The Console layout: one header across the window, and under it Browser | practice desk | Inspector.
+// Either sidebar collapses to a rail; below 1000 px both open over the notation, and at 1024 px and
+// below Practice's settings are drawers. The editor appears only in editing mode below the notation.
+// The header's switch shows the Metronome beside the settings, without the Browser.
 // Below 640 px, the phone layout: a column of header, notation, transport bar and tab bar, with the
 // editor sheet sliding up over the foot of it, and the sidebars sliding in over the whole screen.
 // Turned sideways, the header and tab bar give way to a rail of icons down the left.
@@ -30,7 +27,6 @@ import { AppearanceButton, SoundButton } from '@/features/settings/SettingsPopov
 import { SettingsSidebar } from '@/app/SettingsSidebar'
 import { useAppStore } from '@/app/store'
 import { useNarrowWindow, usePhoneOrientation, usePhoneWindow, useSettingsDrawerWindow } from '@/app/useMediaQuery'
-import { PracticeViewToggle, usePracticeViewKey } from '@/app/PracticeView'
 import type { SidebarId, SidebarPlace, WorkstationLayout } from '@/app/workstation'
 import { workstationLayout } from '@/app/workstation'
 import { NameInput } from '@/components/NameInput'
@@ -49,7 +45,11 @@ export function App() {
   const phone = usePhoneWindow()
   const [barRef, room] = useExerciseBarRoom()
   const onMetronome = useAppStore((s) => s.device.screen === 'metronome')
-  usePracticeViewKey(!phone && !onMetronome)
+  const editing = useAppStore((s) => s.editing)
+  const setEditing = useAppStore((s) => s.setEditing)
+  useEffect(() => {
+    if (onMetronome) setEditing(false)
+  }, [onMetronome, setEditing])
   // The Help page, over the rest; app state, like the sheets, so no route.
   const [helpOpen, setHelpOpen] = useState(false)
   const help = helpOpen && <HelpPage onClose={() => setHelpOpen(false)} />
@@ -68,8 +68,7 @@ export function App() {
         <ScreenTabs place="header" />
         <div className="flex items-center justify-end gap-3">
           <NotSaving />
-          {/* Practice's own: first in the row, so the buttons after it stay put on the Metronome, where it isn't. */}
-          {!onMetronome && <PracticeViewToggle />}
+          {!onMetronome && <EditModeButton />}
           {/* The same buttons on both screens, so none moves when the screen does; the speaker's panel follows the screen. */}
           <Button size="md" icon aria-label="Help" title="Help and about" onClick={() => setHelpOpen(true)}>
             <HelpIcon />
@@ -105,14 +104,14 @@ export function App() {
               {room === 'compact' && <PlaybackChips className="justify-end" />}
             </div>
             <ExampleNotice />
-            {/* The music on a card, which takes the height the editor leaves, all of it when that's collapsed. */}
+            {/* Practice keeps the sheet in place; editing adds the bar editor below it. */}
             <div className="flex min-h-0 flex-1 flex-col p-3">
               <div data-sheet className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-paper text-ink">
                 <NotationView corner={<StaffPlayButton />} grow={layout.growNotation} />
                 <WelcomeCard onBrowse={sidebarShower(sidebars.library)} />
               </div>
             </div>
-            <GridEditor folded={layout.editorFolded} />
+            {editing && <GridEditor />}
           </main>
         )}
 
@@ -159,14 +158,14 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
   const onMetronome = useAppStore((s) => s.device.screen === 'metronome')
   const orientation = usePhoneOrientation()
   const landscape = orientation === 'landscape'
-  const [editOpen, setEditOpen] = useState(false)
-  // Opening a built-in exercise closes the sheet, so it doesn't come back with the next exercise.
+  const editing = useAppStore((s) => s.editing)
+  const setEditing = useAppStore((s) => s.setEditing)
+  // Built-ins are read-only; changing screens also leaves the editing mode.
   useEffect(() => {
-    if (builtIn) setEditOpen(false)
-  }, [builtIn])
-  const editing = editOpen && !builtIn && !onMetronome
-  const openEditor = useCallback(() => setEditOpen(true), [])
-  const closeEditor = useCallback(() => setEditOpen(false), [])
+    if (builtIn || onMetronome) setEditing(false)
+  }, [builtIn, onMetronome, setEditing])
+  const openEditor = useCallback(() => setEditing(true), [setEditing])
+  const closeEditor = useCallback(() => setEditing(false), [setEditing])
   // A swipe up on the transport or tab bar pulls the sheet up, as Edit opens it.
   const footerSwipe = useSwipe({ up: builtIn || onMetronome ? undefined : openEditor })
   const pull = Math.min(0, footerSwipe.offset.y)
@@ -247,7 +246,12 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
         {/* Under the sheet while it is up, so out of reach. */}
         <div ref={footer} {...footerSwipe.props} inert={editing} className="flex shrink-0 touch-pan-x flex-col">
           {!onMetronome && (
-            <TransportBar slim={landscape} onEdit={builtIn ? undefined : openEditor} onCopy={builtIn ? copyToLibrary : undefined} />
+            <TransportBar
+              slim={landscape}
+              onEdit={builtIn || editing ? undefined : openEditor}
+              onDone={editing ? closeEditor : undefined}
+              onCopy={builtIn ? copyToLibrary : undefined}
+            />
           )}
           {!landscape && <ScreenTabs />}
         </div>
@@ -387,10 +391,30 @@ function useWorkstationLayout(): WorkstationLayout {
   const narrow = useNarrowWindow()
   const settingsDrawer = useSettingsDrawerWindow()
   const screen = useAppStore((s) => s.device.screen)
-  const practiceView = useAppStore((s) => s.device.practiceView)
-  const editorCollapsed = useAppStore((s) => s.device.editorCollapsed)
   const fitNotation = useAppStore((s) => s.device.fitNotation)
-  return workstationLayout(screen, { narrow, settingsDrawer }, { practiceView, editorCollapsed, fitNotation })
+  return workstationLayout(screen, { narrow, settingsDrawer }, { fitNotation })
+}
+
+/** Edit is a transient mode; built-ins offer their copy action in the same place. */
+function EditModeButton() {
+  const editing = useAppStore((s) => s.editing)
+  const setEditing = useAppStore((s) => s.setEditing)
+  const builtIn = useAppStore((s) => isBuiltIn(s.editor.exercise.id))
+  const copyToLibrary = useAppStore((s) => s.duplicateOpenExercise)
+  if (builtIn)
+    return <Button size="md" title="Copy this built-in exercise to edit it" onClick={copyToLibrary}>Copy to Library to edit</Button>
+  return (
+    <Button
+      size="md"
+      variant={editing ? 'primary' : 'secondary'}
+      aria-pressed={editing}
+      title={editing ? 'Done editing' : 'Edit this exercise'}
+      onClick={() => setEditing(!editing)}
+      className={editing ? 'border-accent bg-accent text-on-accent' : ''}
+    >
+      {editing ? 'Done editing' : 'Edit'}
+    </Button>
+  )
 }
 
 /**

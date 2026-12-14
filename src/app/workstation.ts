@@ -1,6 +1,5 @@
-// How the desktop Workstation lays itself out: where each sidebar goes, whether the grid editor is
-// folded to its bar tabs, and whether the notation grows to fill its card. Decided from the screen,
-// the window's width and the device settings, never from playback, so Play moves nothing.
+// How the desktop Workstation lays itself out: where each sidebar goes, and whether the notation
+// grows to fill its card. Decided from the screen, window width and device settings.
 
 import type { DeviceSettings, Screen } from '@/core'
 
@@ -30,29 +29,24 @@ export const windowWidth = (width: number): WindowWidth => ({ narrow: width < NA
 export interface WorkstationLayout {
   library: SidebarPlace
   settings: SidebarPlace
-  /** The grid editor shows only its bar tabs row. */
-  editorFolded: boolean
   /** A short exercise grows to fill the notation card (see `notationFit`). */
   growNotation: boolean
 }
 
 /**
  * The Workstation's layout for a screen, the window's width and the device settings. The
- * library sidebar is hidden on the Metronome, where it has nothing to show beside it. On Practice,
- * the practice view folds both sidebars to drawers and the editor to its bar tabs, and grows the
- * notation whatever Notation's Fit is set to; turned off, the stored choices come back untouched.
+ * library sidebar is hidden on the Metronome, where it has nothing to show beside it. Practice
+ * settings are drawers at narrow widths; notation fit remains a device preference.
  */
 export function workstationLayout(
   screen: Screen,
   { narrow, settingsDrawer }: WindowWidth,
-  device: Pick<DeviceSettings, 'practiceView' | 'editorCollapsed' | 'fitNotation'>,
+  device: Pick<DeviceSettings, 'fitNotation'>,
 ): WorkstationLayout {
   const practice = screen === 'practice'
-  const view = practice && device.practiceView
   return {
-    library: !practice ? 'hidden' : narrow || view ? 'drawer' : 'docked',
-    settings: narrow || (practice && (view || settingsDrawer)) ? 'drawer' : 'docked',
-    editorFolded: view || device.editorCollapsed,
-    growNotation: view || device.fitNotation,
+    library: !practice ? 'hidden' : narrow ? 'drawer' : 'docked',
+    settings: narrow || (practice && settingsDrawer) ? 'drawer' : 'docked',
+    growNotation: device.fitNotation,
   }
 }

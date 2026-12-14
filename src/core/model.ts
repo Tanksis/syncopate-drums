@@ -252,13 +252,6 @@ export interface DeviceSettings {
   librarySidebarOpen: boolean
   /** The settings sidebar is open, not a rail, in a wide window. */
   settingsSidebarOpen: boolean
-  /** The grid editor is collapsed to its header, giving the notation the room. */
-  editorCollapsed: boolean
-  /**
-   * The practice view is on, on a desktop: both sidebars fold to their rails, the grid editor to its bar tabs, and the
-   * notation grows to fill the room they leave. Switched only by its toggle (or P), never by Play.
-   */
-  practiceView: boolean
   /** Light or dark, or `auto` to follow the device's own setting: the mode. Dark is the default (ADR 0020). */
   theme: Theme
   /** The screen showing, reopened at launch: Practice or the Metronome (ADR 0014). */
@@ -333,8 +326,6 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   openRudimentFamilies: [],
   librarySidebarOpen: true,
   settingsSidebarOpen: true,
-  editorCollapsed: false,
-  practiceView: false,
   theme: 'dark',
   screen: 'practice',
   metronome: DEFAULT_METRONOME_SETTINGS,

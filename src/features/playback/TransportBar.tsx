@@ -21,7 +21,7 @@ const stepClass = 'rounded-md border-edge bg-panel text-xl/none font-semibold ac
  * `slim`, with the phone turned sideways, draws it lower, with BPM beside the tempo rather than
  * under it, and keeps it clear of a notch on the right and the home indicator below.
  */
-export function TransportBar({ onEdit, onCopy, slim = false }: { onEdit?: () => void; onCopy?: () => void; slim?: boolean }) {
+export function TransportBar({ onEdit, onDone, onCopy, slim = false }: { onEdit?: () => void; onDone?: () => void; onCopy?: () => void; slim?: boolean }) {
   usePlaybackKeys()
   const step = `${stepClass} ${slim ? 'size-9' : 'size-11'}`
   return (
@@ -52,6 +52,8 @@ export function TransportBar({ onEdit, onCopy, slim = false }: { onEdit?: () => 
         <SlotButton aria-label="Copy to Library" title="Copy to Library: make an editable copy" onClick={onCopy}>
           Copy
         </SlotButton>
+      ) : onDone ? (
+        <SlotButton onClick={onDone}>Done editing</SlotButton>
       ) : (
         onEdit && <SlotButton onClick={onEdit}>Edit</SlotButton>
       )}

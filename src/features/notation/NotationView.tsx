@@ -6,7 +6,8 @@ import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Segmented } from '@/components/Segmented'
 import { playedAsWritten } from '@/core'
 import { BeatCount, useBeatCount } from './BeatCount'
-import { followPlayback, scrollLineIntoView } from './followPlayback'
+import { followPlayback, scrollLineIntoView, scrollLineToTop, visiblePageSize } from './followPlayback'
+import { standPages } from '@/core'
 import type { Drawing, NotationArea } from './staff'
 import { drawExercise, notationFontsReady } from './staff'
 
@@ -85,12 +86,23 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
     // follows the playback rather than the cursor.
     const drawing = (drawingRef.current = drawExercise(staffRef.current!, exercise, playing ? null : cursor, { ...area, grow }, notationShows))
     // Keep the cursor's line in view as typing runs past the bottom.
-    if (!playing) scrollLineIntoView(scrollerRef.current!, staffRef.current!, drawing.line(cursor.bar), coverRef.current?.offsetHeight)
+    if (!playing) {
+      const scroller = scrollerRef.current!
+      const staff = staffRef.current!
+      const pageSize = visiblePageSize(scroller, drawing)
+      if (!phone && drawing.lineCount > pageSize) {
+        const firstLine = standPages(drawing.lineCount, drawing.lineIndex(cursor.bar), pageSize)[0] ?? 0
+        scrollLineToTop(scroller, staff, drawing.line(firstLine * drawing.barsPerLine))
+      } else {
+        if (!phone) scroller.scrollTop = 0
+        scrollLineIntoView(scroller, staff, drawing.line(cursor.bar), coverRef.current?.offsetHeight)
+      }
+    }
   }, [exercise, cursor, area, grow, fontsReady, fontsLoaded, playing, theme, notationShows])
 
   useEffect(() => {
-    if (playing) return followPlayback(scrollerRef.current!, staffRef.current!, () => drawingRef.current)
-  }, [playing])
+    if (playing) return followPlayback(scrollerRef.current!, staffRef.current!, () => drawingRef.current, !phone)
+  }, [playing, phone])
 
   return (
     // The sheet: white in both modes, and everything on it drawn in the light colours.

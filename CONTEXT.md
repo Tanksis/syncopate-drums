@@ -52,7 +52,7 @@ How an exercise is practiced rather than what it contains: BPM, loop range, patt
 A tempo an exercise was played cleanly at, and the day: logged with "Played it clean" by the tempo, kept one a day at each BPM, and removable. The **Browser** shows a small trophy and the best one beside an exercise. A stored exercise keeps its own, which go with it on export and start afresh on a copy; a **Built-in exercise**'s are kept on the device beside it (ADR 0019).
 
 **Device settings**:
-How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open, which collection the **Browser** shows (Library, Rudiments or Examples), which folders are collapsed and which rudiment families open, whether the grid editor is collapsed, which screen is showing, and the metronome's settings. Kept per device and never exported.
+How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open, which collection the **Browser** shows (Library, Rudiments or Examples), which folders are collapsed and which rudiment families open, which screen is showing, and the metronome's settings. Kept per device and never exported. Editing is temporary app state, not a device setting.
 
 **Mix**:
 How loud each playback layer (click, exercise, groove) plays on this device, and which are muted, set in the Mix panel the desktop header's speaker opens on the Practice screen (on the Metronome screen the same speaker opens the metronome's sound and volume; on a phone, the settings' Mix tab). A muted layer plays nothing, so the drummer can practise against any combination; a muted click still plays the count-in. The click's mute is also in the Practice screen's transport.
@@ -76,9 +76,9 @@ _Avoid_: Voice, lane, track
 The standard drum-staff rendering of an exercise and its groove layer, with sticking below; what the user reads from while practicing.
 _Avoid_: Score, sheet
 
-**Practice view**:
-On the desktop, the Practice screen set out for playing rather than editing: both sidebars folded to their rails, the grid editor to its bar tabs, and the notation view grown into the room they leave. It is switched only by its toggle (or P) and remembered per device; Play, stop and the loop never change the layout.
-_Avoid_: Focus mode, full screen, stage mode
+**Editing**:
+The temporary app mode entered with Edit and left with Done editing or Esc. The app opens ready to practise, with the Browser, desk and Inspector visible and no bar editor. On desktop the editor appears below the notation and uses the remaining height; on a phone it opens as a sheet. The notation stays in place. Built-in exercises remain read-only and offer Copy to Library to make an editable exercise.
+_Avoid_: Practice view, focus mode, full screen, stage mode
 
 **As written**:
 An exercise's line alone, as it was entered: straight, on the snare and kick rows, with no groove layer and no feet. When the exercise is played differently (swing, a pattern, the bass drum or the hi-hat foot is on), a Written | Played switch lets the notation view show it (ADR 0016).

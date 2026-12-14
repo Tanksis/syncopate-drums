@@ -100,16 +100,14 @@ describe('stored device settings', () => {
     expect(deviceSettingsFrom({ theme: 'light' }).theme).toBe('light')
   })
 
-  it('load settings stored before the editor could collapse with the editor open', () => {
-    expect(deviceSettingsFrom({ countIn: false, theme: 'dark' }).editorCollapsed).toBe(false)
-  })
-
   it('drop the stored fold of the old General section in the settings sidebar, which is gone', () => {
     expect(deviceSettingsFrom({ settingsSectionOpen: false })).not.toHaveProperty('settingsSectionOpen')
   })
 
-  it('keep a stored collapsed editor', () => {
-    expect(deviceSettingsFrom({ editorCollapsed: true }).editorCollapsed).toBe(true)
+  it('ignore the removed editing mode settings from older device data', () => {
+    const settings = deviceSettingsFrom({ editorCollapsed: true, practiceView: true })
+    expect(settings).not.toHaveProperty('editorCollapsed')
+    expect(settings).not.toHaveProperty('practiceView')
   })
 
   it('load settings stored before the click and groove could mute with both unmuted', () => {
@@ -134,12 +132,6 @@ describe('stored device settings', () => {
     expect(deviceSettingsFrom(undefined).fitNotation).toBe(true)
     expect(deviceSettingsFrom({ fitNotation: false }).fitNotation).toBe(false)
     expect(deviceSettingsFrom({ fitNotation: 'no' }).fitNotation).toBe(true)
-  })
-
-  it('start with the practice view off, keep it on once switched on, and drop a stored one that is not a yes or no', () => {
-    expect(deviceSettingsFrom(undefined).practiceView).toBe(false)
-    expect(deviceSettingsFrom({ practiceView: true }).practiceView).toBe(true)
-    expect(deviceSettingsFrom({ practiceView: 'on' }).practiceView).toBe(false)
   })
 
   it('show the beat count unless that is switched off, and drop a stored one that is not a yes or no', () => {

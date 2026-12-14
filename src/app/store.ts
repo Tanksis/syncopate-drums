@@ -68,6 +68,8 @@ interface AppState {
   /** The Library's folders, in no particular order (the sidebar sorts them). */
   folders: Folder[]
   device: DeviceSettings
+  /** Editing is a transient app mode: it is never saved with device settings. */
+  editing: boolean
   /** False when storage couldn't be opened, so changes are not being saved. */
   saving: boolean
   /** Transport: whether the exercise is playing (or starting). */
@@ -100,6 +102,7 @@ interface AppState {
   setPlaying: (playing: boolean) => void
   setMetronomePlaying: (metronomePlaying: boolean) => void
   setPaused: (paused: PausedAt | undefined) => void
+  setEditing: (editing: boolean) => void
   /** Volumes, the exercise mute, the count-in and the sidebars, kept for this device; `dragging` as for `setBpm`. */
   setDeviceSettings: (settings: Partial<DeviceSettings>, options?: { dragging?: boolean }) => void
   /**
@@ -253,6 +256,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     const deviceNow = { ...device, lastOpenedId: opened.id, libraryTab: tabListing(opened.id), welcomeDismissed: true }
     set({
       editor: newEditorState(opened),
+      editing: false,
       library: place(remaining ?? leave(editor.exercise, library), opened),
       device: deviceNow,
       patternNote: null,
@@ -305,6 +309,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     library: [initialExercise],
     folders: [],
     device: DEFAULT_DEVICE_SETTINGS,
+    editing: false,
     saving: false,
     playing: false,
     metronomePlaying: false,
@@ -361,6 +366,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     setPlaying: (playing) => set({ playing }),
     setMetronomePlaying: (metronomePlaying) => set({ metronomePlaying }),
     setPaused: (paused) => set({ paused }),
+    setEditing: (editing) => set({ editing: editing && !isBuiltIn(get().editor.exercise.id) }),
     setDeviceSettings: (settings, { dragging = false } = {}) => {
       const device = { ...get().device, ...settings }
       set({ device })
@@ -529,7 +535,7 @@ export async function launchApp() {
 
     // Only now does autosave start, so it never stores a placeholder from a launch that failed halfway.
     storage = opened
-    useAppStore.setState({ editor: newEditorState(exercise), library, folders, device: deviceNow, builtInCleanRuns, saving: true })
+    useAppStore.setState({ editor: newEditorState(exercise), library, folders, device: deviceNow, builtInCleanRuns, editing: false, saving: true })
   } catch (error) {
     console.error('Could not open saved exercises', error)
   }
