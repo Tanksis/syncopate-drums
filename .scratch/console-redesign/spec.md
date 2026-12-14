@@ -14,7 +14,7 @@ One layout, **Console**, in dark and light:
 
 - **Header:** the name, the Practice | Metronome switch, Play, a **transport display** (position as bar . beat . sixteenth, tempo, meter or loop) in a mono face on a recessed panel, a **Mix row** (Click, Line, Groove: each a labelled toggle with its volume, Off when muted), and on the right the Edit / Done editing button.
 - **Browser** (left): the instrument switch (Drum kit | Darbuka, shown once darbuka exists), **Collections** (Library, Rudiments, Examples, with counts) and the selected collection's folder tree.
-- **Desk** (centre): the exercise's name and book, the **bar ruler** (bar numbers, the loop range as an amber brace, the bar being edited in blue), the score as a white **sheet**, and the **clean runs** as a strip of tempo-and-day chips with today's best lit.
+- **Desk** (centre): the exercise's name and book, the **bar ruler** (bar numbers, the loop range as a slate-blue brace over a pale band, the bar being edited lit in the selection blue), the score as a white **sheet**, and the **clean runs** as a strip of tempo-and-day chips with today's best lit.
 - **Inspector** (right): the practice settings as label-and-value rows in sections (Time, Groove, Sticking, Playback). While editing, its top shows the **selected note** and the bar.
 - **Editing:** Edit opens the **bar editor** under the sheet: the bar's beats with the snare and kick rows, the positions (1 e & a), the hands under the hits, a sticking pattern box with Fill bar, and Kicks in the gaps. Click an empty position to add a hit, click a hit to select it, drag right to hold. The selected note's hand, dynamic, grace, roll and hold are set in the inspector; Delete removes it. Play loops the bar being edited.
 - **Phone:** a tab bar (Practice, Library, Rudiments, Metronome); the transport display, bar ruler, sheet and Mix row stacked; the transport at the bottom. In editing, the bar is shown as beats 1–2 and 3–4 so every position is a 38 px or larger target, and the selected note's fields come up in a sheet.
@@ -22,7 +22,7 @@ One layout, **Console**, in dark and light:
 - **First run:** an empty Untitled exercise with four empty bars on the sheet, "Write a line from your book", one **Write bar 1** button that enters editing on bar 1, and the examples one click away. No welcome card.
 - **Metronome:** the same header; a large mono tempo with its name, −5 −1 +1 +5 and Tap, a tempo slider 20–300; beats and the subdivision grid; the sound; the beat levels as tall blocks whose fill shows the level, the current beat lit.
 
-Colour has jobs, and nothing else gets one: blue (cyan in dark) for the selection and the playing note, amber for the loop, plum for the kick row. Selected options are neutral fills.
+Colour has jobs, and nothing else gets one, and every job is one blue: the original selection blue for the selection, the playing note, the playhead, Play and highlights; a greyed slate blue for the loop; and a lighter or deeper step of the same blue per stroke (see Stroke colours). **The selection blue is the strongest, most saturated blue and is drawn as a ring, a glow or the playhead line on a note, never as a note's fill**, so a selected or playing stroke keeps its own stroke colour inside the ring. Selected options are neutral fills. Every colour has a dark-chrome and a light-chrome value; anything drawn on the white sheet uses the light value in both modes.
 
 ## User Stories
 
@@ -35,7 +35,7 @@ Colour has jobs, and nothing else gets one: blue (cyan in dark) for the selectio
 ### Practising
 
 4. As a drummer, the transport display shows where the playback is (bar, beat, sixteenth), the tempo, and the meter or the loop, in figures that don't jump about.
-5. As a drummer, I set the loop by dragging across the bar ruler, and see it as an amber brace.
+5. As a drummer, I set the loop by dragging across the bar ruler, and see it as a slate-blue brace.
 6. As a drummer, the Mix row shows which layers play and how loud, and one click mutes or unmutes each; a layer that's off says Off.
 7. As a drummer, the practice settings are one list of labelled rows in the inspector, and I change one by clicking its value.
 8. As a drummer, my clean runs show under the sheet, newest last, with today's lit.
@@ -92,7 +92,7 @@ Colour has jobs, and nothing else gets one: blue (cyan in dark) for the selectio
 - **The phone's practice screen does one job** (ticket 12): name, Written | Played, the sheet, Click / Play / Loop, the presets.
 
 - **Limbs view, desktop only** (ticket 17): a third pill beside Written and Played; one row of boxes per limb under the written bar. No Limbs view on the phone.
-- **Stroke colours** (provisional: to be reworked with `/impeccable`, see `.scratch/next-steps.md` step 2), one per stroke everywhere in the app (grid boxes, strips, the editor, captions, the Limbs view): dum plum `#c99be0`, tek coral `#f2865e`, ka mint `#7ee0c3`. The kit uses the same three for kick, snare and hi-hat, plus ride gold `#f2c46d`. Soft strokes are outlined boxes. Cyan stays for selection and the playhead, amber for the loop.
+- **Stroke colours** (from the revised, one-blue `/impeccable` colour pass of 14 December, approved by the user on 2026-12-14 on the canvas), one per stroke everywhere in the app (grid boxes, strips, the editor, captions, the Limbs view), all steps of the selection blue's hue, given as dark chrome / light chrome: dum deep blue `#4074b8` / `#06285c`, tek mid blue `#6e97cf` / `#164182`, ka ice blue `#c9ddf7` / `#5577ab`. The kit uses the same three for kick, snare and hi-hat, plus ride light blue `#9bbae3` / `#325b9c`. With one hue, lightness tells them apart: they step from deep to pale as the drum goes from low to high (kick, snare, ride, hi-hat), about 13 L* a step in dark and 11 in light, which colour-blind drummers see the same way. The secondary cues stay: each drum keeps its own labelled row or position, soft strokes are outlined boxes in the same colour, and dums are tall in the strips. The selection blue `#58a6ff` / `#1f6feb` is the selection, the playing note, the playhead and Play, always as a ring, glow or line; the slate blue `#b2bfd0` / `#596d8c` is the loop, a brace and pale band in the bar ruler only. On the white sheet, use the light values in both modes.
 
 ## Out of Scope
 
