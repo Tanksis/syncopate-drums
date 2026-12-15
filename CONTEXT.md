@@ -184,6 +184,10 @@ The large count of the bar's beats (1 2 3 4 in 4/4) in the notation view's top-r
 What the app shows: **Practice** (the exercise, its notation and editor) or **Metronome**, switched in the header (ADR 0014). The screen last shown is remembered.
 _Avoid_: Mode (that is light or dark)
 
+**Pattern strip**:
+An exercise's rhythm at a glance in the library: a mark per struck snare note on its grid position, wider where it's held, and a thin line under each bar, over its first four bars. Kicks are left out so it stays readable. Muted, or the selection blue on the open exercise.
+_Avoid_: Thumbnail, preview
+
 **Tab bar**:
 The phone's foot: Practice, Library, Rudiments and the Metronome. Library and Rudiments show the exercises in that collection where Practice was; opening one goes back to Practice. Sideways, a rail down the left holds Practice and the Metronome.
 _Avoid_: Bottom nav

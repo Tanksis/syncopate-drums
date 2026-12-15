@@ -14,8 +14,8 @@
 
 **Blocked by:** 03, 12
 
-**Status:** ready-for-agent
+**Status:** in-progress (the core and the desktop rows in #202; the phone cards and filters next)
 
-- [ ] `patternStrip`, tested (holds, triplet beats, a darbuka bar, more than four bars)
-- [ ] Desktop browser rows
+- [x] `patternStrip`, tested (holds, triplet beats, 6/8, more than four bars; there is no darbuka in the app, so no darbuka bar)
+- [x] Desktop browser rows
 - [ ] Phone library cards and filters
