@@ -6,7 +6,7 @@ import { Inspector } from '@/features/settings/Inspector'
 /**
  * The desktop's settings sidebar, at the same width and in the same state on both screens: the
  * screen's own settings, headed Inspector or Metronome settings: Practice's time, groove and
- * sticking, or the Metronome's time signature and subdivision. It scrolls when it must. The screen's
+ * sticking, or the Metronome's time signature and clicks per beat. It scrolls when it must. The screen's
  * sound (the mix, or the metronome's click and volume) and the appearance are in the header's speaker
  * and Appearance. Its rows are the same at every window width; a wide window gives it a little more
  * room, so a row of four chips such as Swing isn't packed edge to edge, and so does a drawer

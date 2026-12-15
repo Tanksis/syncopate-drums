@@ -3,7 +3,8 @@ import { BpmStep } from '@/features/playback/BpmStep'
 import { BeatBlocks, blockColumns } from './BeatBlocks'
 import { Dial } from './Dial'
 import { PlayButton, TapTempo, useTapTempo } from './MetronomeScreen'
-import { SubdivisionGrid, TimeSignature } from './RhythmSheet'
+import { ClicksPerBeatEditor } from './Clicks'
+import { TimeSignature } from './RhythmSheet'
 import { useMetronomeKeys } from './useMetronomeKeys'
 import { useMetronomeBeat } from './useMetronomeBeat'
 
@@ -16,7 +17,7 @@ const BLOCK_PITCH = 128
 /**
  * The desktop's Metronome page, between the sidebars in place of the notation and editor: the beat
  * blocks over the dial, with − + and Tap tempo and Play beside it, each with its key. The settings
- * sidebar holds its time signature and subdivision (`MetronomeRhythm`), and the header's speaker its
+ * sidebar holds its time signature and clicks per beat (`MetronomeRhythm`), and the header's speaker its
  * sound and volume (`MetronomeSoundSettings`). Space, − + and the arrows, and T work from anywhere
  * on it, and the wheel over the dial changes the BPM.
  */
@@ -60,7 +61,7 @@ export function MetronomeRhythm() {
   return (
     <>
       <TimeSignature compact />
-      <SubdivisionGrid compact />
+      <ClicksPerBeatEditor compact />
     </>
   )
 }

@@ -10,7 +10,7 @@ import { BeatBlocks } from './BeatBlocks'
 import { DIAL_SIZE, Dial } from './Dial'
 import { RhythmSheet } from './RhythmSheet'
 import { SoundSheet } from './SoundSheet'
-import { SubdivisionPicture } from './SubdivisionPicture'
+import { MiniClicks } from './Clicks'
 import { useMetronomeBeat } from './useMetronomeBeat'
 
 /** The − and + beside Play. */
@@ -20,7 +20,7 @@ const stepClass = 'size-13 short:size-11 rounded-md border-edge bg-card text-2xl
 const pillClass = 'px-5.5!'
 
 /**
- * The phone's Metronome screen: the time signature and subdivision at the top, a block per beat,
+ * The phone's Metronome screen: the time signature and clicks per beat at the top, a block per beat,
  * the dial, − Play +, then Tap tempo and the Sound sheet. It fits the screen without scrolling: the
  * dial takes the room the rest leaves, and on a short screen the rest is drawn smaller. Turned
  * sideways (`landscape`), the dial is on the left, as tall as the screen allows, and the rest is
@@ -85,9 +85,9 @@ export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) 
   )
 }
 
-/** The time signature and subdivision, each a small labelled button showing its value (the subdivision's picture); either opens the Rhythm sheet. */
+/** The time signature and the clicks per beat, each a small labelled button showing its value (the clicks as a tiny line and dots); either opens the Rhythm sheet. */
 function RhythmButtons({ landscape, onOpen }: { landscape: boolean; onOpen: () => void }) {
-  const { beats, noteValue, subdivision } = useAppStore((s) => s.device.metronome)
+  const { beats, noteValue, clicks, clickLevels } = useAppStore((s) => s.device.metronome)
   return (
     <div className={`grid grid-cols-2 gap-2 ${landscape ? '' : 'px-4 pt-2.5'}`}>
       <RhythmButton label="Time signature" onClick={onOpen}>
@@ -95,10 +95,10 @@ function RhythmButtons({ landscape, onOpen }: { landscape: boolean; onOpen: () =
           {beats}/{noteValue}
         </b>
       </RhythmButton>
-      <RhythmButton label="Subdivision" onClick={onOpen}>
+      <RhythmButton label="Clicks" onClick={onOpen}>
         {/* On the time signature's 30 px line, so the two sit level. */}
         <span className="flex h-[30px] items-center">
-          <SubdivisionPicture id={subdivision} size={0.75} inline />
+          <MiniClicks clicks={clicks} clickLevels={clickLevels} />
         </span>
       </RhythmButton>
     </div>

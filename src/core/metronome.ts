@@ -2,7 +2,6 @@
 
 import { MAX_VOLUME, TICKS_PER_BEAT, clampBpm } from './units'
 import type { PlayPosition, ScheduledEvent, ScheduleResult } from './schedule'
-import type { Duration, Item } from './model'
 
 /** The metronome goes slower than an exercise; both top out at MAX_BPM. */
 export const MIN_METRONOME_BPM = 20
@@ -30,91 +29,124 @@ export type MetronomeSound = 'beep' | 'woodBlock'
 
 export const METRONOME_SOUNDS: readonly MetronomeSound[] = ['beep', 'woodBlock']
 
-/** The subdivisions, in the order the Rhythm sheet's grid shows them. */
-export type SubdivisionId =
-  | 'quarter'
-  | 'eighths'
-  | 'offbeatEighth'
-  | 'dottedEighth'
-  | 'triplet'
-  | 'tripletFirstRest'
-  | 'tripletMiddleRest'
-  | 'tripletLastRest'
-  | 'sixteenths'
-  | 'eighthTwoSixteenths'
-  | 'twoSixteenthsEighth'
-  | 'sixteenthEighthSixteenth'
+/** How many clicks a beat has: the beat itself and the clicks evenly between. 6 divides TICKS_PER_BEAT; 5 doesn't. */
+export type ClicksPerBeat = 1 | 2 | 3 | 4 | 6
 
-export interface Subdivision {
-  id: SubdivisionId
-  /** What the picture shows, in words: its accessible name. */
+export const CLICKS_PER_BEAT: readonly ClicksPerBeat[] = [1, 2, 3, 4, 6]
+
+/** How a click after the beat plays: tapping its dot cycles Soft → Normal → Off. */
+export type ClickLevel = 'soft' | 'normal' | 'off'
+
+export const CLICK_LEVELS: readonly ClickLevel[] = ['soft', 'normal', 'off']
+
+/** A click's next level when its dot is tapped. */
+export function cycleClickLevel(level: ClickLevel): ClickLevel {
+  return CLICK_LEVELS[(CLICK_LEVELS.indexOf(level) + 1) % CLICK_LEVELS.length]
+}
+
+/** The ticks within a beat where each of its clicks falls, the beat itself first. */
+export function clickTicks(clicks: ClicksPerBeat): number[] {
+  return Array.from({ length: clicks }, (_, i) => (i * TICKS_PER_BEAT) / clicks)
+}
+
+/** The counting syllables of a beat's clicks: 1 e & a, 1 trip let, 1 &, and so on. */
+export function clickSyllables(clicks: ClicksPerBeat, beat = 1): string[] {
+  const rest: Record<ClicksPerBeat, string[]> = { 1: [], 2: ['&'], 3: ['trip', 'let'], 4: ['e', '&', 'a'], 6: ['la', 'li', '&', 'la', 'li'] }
+  return [`${beat}`, ...rest[clicks]]
+}
+
+/** A beat's clicks: how many, and how each after the beat plays. */
+export interface ClickPattern {
+  clicks: ClicksPerBeat
+  /** One per click after the first (the beat, set by its block). */
+  clickLevels: ClickLevel[]
+}
+
+/** Clicks per beat, all Soft after the beat: what choosing a number of clicks gives. */
+export function plainClicks(clicks: ClicksPerBeat): ClickPattern {
+  return { clicks, clickLevels: Array.from({ length: clicks - 1 }, (): ClickLevel => 'soft') }
+}
+
+/** A shortcut that sets the clicks: drawn as a tiny line with its dots. */
+export interface ClickShortcut extends ClickPattern {
   name: string
-  /**
-   * Where the picture's notes fall within one beat, as fractions of it. Onset 0 is the beat
-   * itself; the others are subdivision clicks. A picture whose first onset is rested still plays
-   * the beat: its block decides that.
-   */
-  onsets: readonly number[]
 }
 
-export const SUBDIVISIONS: readonly Subdivision[] = [
-  { id: 'quarter', name: 'Quarter notes', onsets: [0] },
-  { id: 'eighths', name: 'Eighth notes', onsets: [0, 1 / 2] },
-  { id: 'offbeatEighth', name: 'Off-beat eighth', onsets: [1 / 2] },
-  { id: 'dottedEighth', name: 'Dotted eighth and sixteenth', onsets: [0, 3 / 4] },
-  { id: 'triplet', name: 'Triplet', onsets: [0, 1 / 3, 2 / 3] },
-  { id: 'tripletFirstRest', name: 'Triplet, first rested', onsets: [1 / 3, 2 / 3] },
-  { id: 'tripletMiddleRest', name: 'Triplet, middle rested', onsets: [0, 2 / 3] },
-  { id: 'tripletLastRest', name: 'Triplet, last rested', onsets: [0, 1 / 3] },
-  { id: 'sixteenths', name: 'Sixteenth notes', onsets: [0, 1 / 4, 1 / 2, 3 / 4] },
-  { id: 'eighthTwoSixteenths', name: 'Eighth and two sixteenths', onsets: [0, 1 / 2, 3 / 4] },
-  { id: 'twoSixteenthsEighth', name: 'Two sixteenths and eighth', onsets: [0, 1 / 4, 1 / 2] },
-  { id: 'sixteenthEighthSixteenth', name: 'Sixteenth, eighth, sixteenth', onsets: [0, 1 / 4, 3 / 4] },
+const pattern = (name: string, clicks: ClicksPerBeat, marks: string): ClickShortcut => ({
+  name,
+  clicks,
+  clickLevels: [...marks].map((mark): ClickLevel => (mark === 'x' ? 'soft' : 'off')),
+})
+
+/** The Start from shortcuts, in order. Each mark after the beat: x a Soft click, . an Off one. */
+export const CLICK_SHORTCUTS: readonly ClickShortcut[] = [
+  pattern('Quarters', 1, ''),
+  pattern('Eighths', 2, 'x'),
+  pattern('Triplets', 3, 'xx'),
+  pattern('Shuffle', 3, '.x'),
+  pattern('Sixteenths', 4, 'xxx'),
+  pattern('Dotted', 4, '..x'),
+  pattern('Gallop', 4, '.xx'),
+  pattern('Sextuplets', 6, 'xxxxx'),
 ]
 
-/** A subdivision by its id. */
-export function subdivisionOf(id: SubdivisionId): Subdivision {
-  return SUBDIVISIONS.find((s) => s.id === id)!
-}
-
-/** One note or rest of a subdivision's picture. */
-export type PictureNote = Pick<Item, 'duration' | 'dotted'> & { rest: boolean }
-
-/** What a subdivision's picture draws for one beat: its notes and rests, and whether they are a triplet. */
-export interface SubdivisionNotation {
-  triplet: boolean
-  notes: PictureNote[]
-}
-
-/** A straight note's length, as a fraction of the beat, and how it is written. */
-const STRAIGHT_LENGTHS: readonly [number, Duration, boolean][] = [
-  [1, 'quarter', false],
-  [3 / 4, 'eighth', true],
-  [1 / 2, 'eighth', false],
-  [1 / 4, 'sixteenth', false],
-]
-
-/** A straight note or rest lasting `length` of the beat. */
-function straightNote(length: number, rest: boolean): PictureNote {
-  const [, duration, dotted] = STRAIGHT_LENGTHS.find(([l]) => Math.abs(l - length) < 1e-9)!
-  return { duration, dotted, rest }
+/**
+ * The rhythm a beat's clicks make, when it is a common one ("the shuffle", "dotted eighth and
+ * sixteenth"); undefined otherwise. The beat itself always counts as sounding: its block sets it.
+ */
+export function clickPatternName(clicks: ClicksPerBeat, clickLevels: readonly ClickLevel[]): string | undefined {
+  if (clickLevels.length !== clicks - 1) return undefined
+  const marks = ['x', ...clickLevels.map((level) => (level === 'off' ? '.' : 'x'))].join('')
+  const names: Record<string, string> = {
+    x: 'quarter notes',
+    xx: 'eighth notes',
+    'x.': 'quarter notes',
+    xxx: 'triplets',
+    'x.x': 'the shuffle',
+    'x..': 'quarter notes',
+    xxxx: 'sixteenth notes',
+    'x..x': 'dotted eighth and sixteenth',
+    'x.xx': 'the gallop: eighth and two sixteenths',
+    'xxx.': 'two sixteenths and an eighth',
+    'xx.x': 'sixteenth, eighth, sixteenth',
+    'x.x.': 'eighth notes',
+    'x...': 'quarter notes',
+    xxxxxx: 'sextuplets',
+    'x.x.x.': 'triplets',
+    'x..x..': 'eighth notes',
+    'x.....': 'quarter notes',
+  }
+  return names[marks]
 }
 
 /**
- * A subdivision's onsets written out as one beat of notation. A triplet is three eighths, each
- * played or rested; otherwise each note lasts until the next onset, and a gap before the first is a rest.
+ * The clicks an old stored subdivision played (before clicks per beat): the fewest clicks whose
+ * grid holds its onsets, a Soft click on each onset after the beat and an Off one elsewhere. A
+ * picture that rested its first onset still played the beat, so eighths and the off-beat eighth
+ * both become 2 clicks with the second Soft.
  */
-export function subdivisionNotation(id: SubdivisionId): SubdivisionNotation {
-  const onsets = subdivisionOf(id).onsets
-  const onThird = (onset: number, third: number) => Math.abs(onset * 3 - third) < 1e-9
-  if (onsets.some((onset) => onThird(onset, 1) || onThird(onset, 2))) {
-    // Each third of the beat is an eighth, played or rested.
-    const notes = [0, 1, 2].map((third) => ({ duration: 'eighth' as const, dotted: false, rest: !onsets.some((o) => onThird(o, third)) }))
-    return { triplet: true, notes }
-  }
-  const ends = [...onsets.slice(1), 1]
-  const notes = onsets.map((onset, i) => straightNote(ends[i] - onset, false))
-  return { triplet: false, notes: onsets[0] > 0 ? [straightNote(onsets[0], true), ...notes] : notes }
+const SUBDIVISION_ONSETS: Record<string, readonly number[]> = {
+  quarter: [0],
+  eighths: [0, 1 / 2],
+  offbeatEighth: [1 / 2],
+  dottedEighth: [0, 3 / 4],
+  triplet: [0, 1 / 3, 2 / 3],
+  tripletFirstRest: [1 / 3, 2 / 3],
+  tripletMiddleRest: [0, 2 / 3],
+  tripletLastRest: [0, 1 / 3],
+  sixteenths: [0, 1 / 4, 1 / 2, 3 / 4],
+  eighthTwoSixteenths: [0, 1 / 2, 3 / 4],
+  twoSixteenthsEighth: [0, 1 / 4, 1 / 2],
+  sixteenthEighthSixteenth: [0, 1 / 4, 3 / 4],
+}
+
+export function clicksFromSubdivision(id: string): ClickPattern | undefined {
+  const onsets = SUBDIVISION_ONSETS[id]
+  if (!onsets) return undefined
+  const onGrid = (clicks: number) => onsets.every((onset) => Math.abs(onset * clicks - Math.round(onset * clicks)) < 1e-9)
+  const clicks = CLICKS_PER_BEAT.find(onGrid)!
+  const clickLevels = Array.from({ length: clicks - 1 }, (_, i): ClickLevel => (onsets.some((onset) => Math.abs(onset * clicks - (i + 1)) < 1e-9) ? 'soft' : 'off'))
+  return { clicks, clickLevels }
 }
 
 export interface MetronomeSettings {
@@ -125,9 +157,12 @@ export interface MetronomeSettings {
   noteValue: NoteValue
   /** One per beat. */
   levels: BeatLevel[]
-  subdivision: SubdivisionId
+  /** How many clicks each beat has, the beat itself included. */
+  clicks: ClicksPerBeat
+  /** How each click after the beat plays: one per click after the first. */
+  clickLevels: ClickLevel[]
   sound: MetronomeSound
-  /** Every click's volume, beats and subdivisions alike, from 0 (silent) to MAX_VOLUME; 1 is its usual level. */
+  /** Every click's volume, beats and the clicks between alike, from 0 (silent) to MAX_VOLUME; 1 is its usual level. */
   volume: number
 }
 
@@ -141,15 +176,18 @@ export const DEFAULT_METRONOME_SETTINGS: MetronomeSettings = {
   beats: 4,
   noteValue: 4,
   levels: freshLevels(4),
-  subdivision: 'quarter',
+  clicks: 1,
+  clickLevels: [],
   sound: 'beep',
   volume: 1,
 }
 
 /**
- * A metronome as stored, over the defaults for any setting added since. A sound or subdivision the
- * app doesn't have falls back to the default, numbers are kept in range, and the levels are padded
- * with Soft or cut to the beats. A metronome stored before there was one volume takes its beats' volume.
+ * A metronome as stored, over the defaults for any setting added since. A sound or a number of
+ * clicks the app doesn't have falls back to the default, numbers are kept in range, and the levels
+ * are padded with Soft or cut to the beats (the click levels to the clicks). A metronome stored
+ * before there was one volume takes its beats' volume; one stored with a subdivision picture takes
+ * the clicks it played.
  */
 export function metronomeSettingsFrom(stored: unknown): MetronomeSettings {
   const s: Record<string, unknown> = typeof stored === 'object' && stored !== null ? { ...stored } : {}
@@ -168,14 +206,21 @@ export function metronomeSettingsFrom(stored: unknown): MetronomeSettings {
     beats,
     noteValue: oneOf(s.noteValue, NOTE_VALUES, defaults.noteValue),
     levels,
-    subdivision: oneOf(
-      s.subdivision,
-      SUBDIVISIONS.map((sub) => sub.id),
-      defaults.subdivision,
-    ),
+    ...clicksFrom(s),
     sound: oneOf(s.sound, METRONOME_SOUNDS, defaults.sound),
     volume: volume(s.volume ?? s.beatVolume, defaults.volume),
   }
+}
+
+/** The stored clicks, or those an old subdivision played, or a quarter note's. */
+function clicksFrom(s: Record<string, unknown>): ClickPattern {
+  if (CLICKS_PER_BEAT.includes(s.clicks as ClicksPerBeat)) {
+    const clicks = s.clicks as ClicksPerBeat
+    const stored = Array.isArray(s.clickLevels) ? s.clickLevels : []
+    const clickLevels = Array.from({ length: clicks - 1 }, (_, i): ClickLevel => (CLICK_LEVELS.includes(stored[i]) ? stored[i] : 'soft'))
+    return { clicks, clickLevels }
+  }
+  return (typeof s.subdivision === 'string' && clicksFromSubdivision(s.subdivision)) || plainClicks(1)
 }
 
 /** A block's next level when tapped: Accent → Normal → Soft → Off → Accent. */
@@ -199,7 +244,8 @@ export function metronomeSchedule(settings: MetronomeSettings, from: PlayPositio
   const secondsAfter = (ticks: number) => (ticks * 60) / (settings.bpm * TICKS_PER_BEAT)
   let position: PlayPosition = from === 'start' ? { bar: 0, tick: 0 } : from
   if (position.tick >= ticksPerBar) position = { bar: position.bar + 1, tick: 0 }
-  const subdivisionTicks = subdivisionBeatTicks(settings.subdivision)
+  // The clicks after the beat, by their tick within it: an Off one is still scheduled, silent.
+  const between = new Map(clickTicks(settings.clicks).slice(1).map((tick, i) => [tick, settings.clickLevels[i] ?? 'soft']))
   let elapsed = 0
   const events: ScheduledEvent[] = []
   for (let time = 0; time < window; time = secondsAfter(++elapsed)) {
@@ -207,8 +253,10 @@ export function metronomeSchedule(settings: MetronomeSettings, from: PlayPositio
     if (beatTick === 0) {
       const level = settings.levels[position.tick / TICKS_PER_BEAT] ?? 'normal'
       events.push({ time, kind: 'click', instrument: 'click', accent: level === 'accent', level, position })
-    } else if (subdivisionTicks.has(beatTick)) {
-      events.push({ time, kind: 'click', instrument: 'click', accent: false, level: 'subdivision', position })
+    } else if (between.has(beatTick)) {
+      // A Soft click is the old subdivision click; Normal and Off play as a beat block's.
+      const level = between.get(beatTick)!
+      events.push({ time, kind: 'click', instrument: 'click', accent: false, level: level === 'soft' ? 'subdivision' : level, position })
     }
     position = position.tick + 1 < ticksPerBar ? { bar: position.bar, tick: position.tick + 1 } : { bar: position.bar + 1, tick: 0 }
   }
@@ -220,15 +268,9 @@ export function metronomeBeat({ bar, tick }: PlayPosition): { bar: number; beat:
   return { bar, beat: Math.floor(tick / TICKS_PER_BEAT) }
 }
 
-/** The ticks within a beat where a subdivision clicks, leaving out the beat itself. */
-function subdivisionBeatTicks(id: SubdivisionId): Set<number> {
-  const onsets = subdivisionOf(id).onsets
-  return new Set(onsets.map((onset) => Math.round(onset * TICKS_PER_BEAT)).filter((tick) => tick > 0))
-}
-
 /**
  * How loud each kind of click plays at the usual volume, relative to an accent. Normal is a quieter
- * accent, and Soft is exactly a subdivision click (the engine gives them the same pitches too).
+ * accent, and Soft is exactly a Soft click between the beats (the engine gives them the same pitches too).
  */
 const CLICK_GAIN: Record<BeatLevel | 'subdivision', number> = { accent: 1, normal: 0.6, soft: 0.4, off: 0, subdivision: 0.4 }
 
