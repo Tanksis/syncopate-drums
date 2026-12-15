@@ -1,6 +1,6 @@
 # 03. The guide, starting with Call and response
 
-**Status:** ready-for-agent
+**Status:** done (PR #214, 2026-12-15)
 
 **Blocked by:** [02](02-turn-controls.md)
 
