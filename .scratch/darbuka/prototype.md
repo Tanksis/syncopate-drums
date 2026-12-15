@@ -1,5 +1,7 @@
 # Which editor works best at the drum?
 
+**Chosen on 15 December 2026: A, stroke first.** The owner chose A (“Looks perfect”). They also found that the desktop changed too much between Drum kit and Darbuka and that the instrument toggle looked poor. Commit `6fd2a25` keeps one desktop for both instruments and has new instrument tabs, which the owner has yet to review. The comparison below is at `279c8e2`.
+
 The [local prototype](http://localhost:5390/syncopate-drums/?variant=A) compares three ways to enter the same one-bar exercise. Local branch `chore/darbuka-prototype`, commit `279c8e2`. In the `SyncopateDarbukaLab` worktree run `npm run dev -- --port 5390 --strictPort`. Its storage is separate from the live site. The Darbuka copies reset on reload. Open the [phone preview](http://localhost:5390/syncopate-drums/?view=phone&variant=A) on a laptop and choose Rotate to turn the same exercise sideways during playback.
 
 | Editor | Try it | Trade-off |
@@ -8,9 +10,9 @@ The [local prototype](http://localhost:5390/syncopate-drums/?variant=A) compares
 | [B · Three rows](http://localhost:5390/syncopate-drums/?variant=B) | Choose a stroke and its time in one tap. Tap the same hit to remove it. | Fast for replacements. The extra rows take more height and this sketch has no separate hold tool. |
 | [C · Step entry](http://localhost:5390/syncopate-drums/?variant=C) | Clear the bar. Tap Dum, Hold, Tek, Ka. The cursor advances after each entry. | Good for entering a phrase in order. Long gaps need Rest or Skip. |
 
-Use the bottom arrows or the left and right keys to compare the same bar. Select a built-in rhythm in the Browser to practise it or copy it to edit. On a phone, open the menu first. The active editor is encoded in the URL. The controls for comparing editors stay on this branch.
+At `279c8e2`, use the bottom arrows or the left and right keys to compare the same bar. Select a built-in rhythm in the Browser to practise it or copy it to edit. On a phone, open the menu first. The active editor is encoded in the URL. The controls for comparing editors stay on this branch.
 
-**Recommendation pending a player trial.** A keeps the complete two-beat rows in view on a typical phone while representing holds explicitly. Try adding a single Ka to Maqsum, then entering a full alternating line in C. Compare wrong taps and corrections as well as speed. No player preference has been recorded.
+**Why A was recommended.** A keeps the complete two-beat rows in view on a typical phone while representing holds explicitly. Try adding a single Ka to Maqsum, then entering a full alternating line in C. Compare wrong taps and corrections as well as speed.
 
 ## Evidence from the prototype
 

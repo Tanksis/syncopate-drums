@@ -4,7 +4,7 @@
 
 **Blocked by:** 05
 
-Allow entry on new and copied darbuka exercises. The [spec](../spec.md) and [local prototype comparison](../prototype.md) propose **A, stroke first**. Confirm the interaction choice during triage. Keep [ADR 0020](../../../docs/adr/0020-one-console-layout-replaces-the-looks.md) selection behavior intact for drum kit.
+Allow entry on new and copied darbuka exercises. The [spec](../spec.md) and [local prototype comparison](../prototype.md) use **A, stroke first**, which the owner chose on 15 December 2026. Keep [ADR 0020](../../../docs/adr/0020-one-console-layout-replaces-the-looks.md) selection behavior intact for drum kit.
 
 ## RED
 

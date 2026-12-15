@@ -47,7 +47,8 @@ Where things stood after the redesign sessions of 11–12 December. Work from th
 
 - [x] Build [Call and response on Practice](call-and-response/spec.md#build-order) for the video.
 - [x] Build the [Metronome trainer](metronome-trainer/spec.md#build-order).
-- [ ] Choose an editor and triage the [Darbuka tickets](darbuka/spec.md#build-order), then build and verify the mode.
+- [x] Choose a Darbuka editor: [A, stroke first](darbuka/prototype.md) (the owner, 15 December).
+- [ ] Review the shared desktop and instrument tabs in the prototype, triage the [Darbuka tickets](darbuka/spec.md#build-order), then build and verify the mode.
 
 ## 7. Last: the LinkedIn video
 
