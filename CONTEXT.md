@@ -59,6 +59,10 @@ How an exercise is practiced rather than what it contains: BPM, loop range, patt
 **Inspector**:
 The right desktop sidebar for Practice settings, arranged as four foldable sections: Time (meter and swing), Groove (pattern and feet), Sticking (mode and lead hand), and Playback (tempo, count-in, loop and click). A setting's value opens its control in place. Folded sections are remembered per device. Rudiments hide Pattern and Sticking mode; their stored hands remain fixed and Lead hand remains available.
 
+**Tempo presets**:
+Three one-tap tempos on every exercise: **Slow** (80% of Normal, to a whole BPM), **Normal** (the exercise's own tempo) and **Goal** (the best clean run plus 4, or Normal plus 4 before the first). The one the tempo is at is lit; a tempo set any other way lights none. Normal stays where it was when the tempo moves off it, and is set in the inspector's Tempo presets (a tempo at Normal moves with it). Under the sheet beside the clean runs on the desktop; three pills under the transport on a phone, where a long press and a drag sideways sets the tempo.
+_Avoid_: Speed levels, tempo steps
+
 **Clean run**:
 A tempo an exercise was played cleanly at, and the day: logged with "Played it clean at 72" at the end of the strip of chips under the sheet ("64 · 5 Dec", oldest first, the best in the selection blue), kept one a day at each BPM, and removable from its chip's menu. The **Browser** shows a small trophy and the best one beside an exercise. A stored exercise keeps its own, which go with it on export and start afresh on a copy; a **Built-in exercise**'s are kept on the device beside it (ADR 0019).
 

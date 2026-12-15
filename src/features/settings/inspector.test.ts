@@ -8,6 +8,7 @@ describe('practice Inspector rows', () => {
       Groove: ['Pattern', 'Bass drum', 'Hi-hat foot'],
       Sticking: ['Mode', 'Lead'],
       Playback: ['Tempo', 'Count-in', 'Loop', 'Click'],
+      'Tempo presets': [],
     })
   })
 
@@ -17,6 +18,7 @@ describe('practice Inspector rows', () => {
       Groove: ['Bass drum', 'Hi-hat foot'],
       Sticking: ['Lead'],
       Playback: ['Tempo', 'Count-in', 'Loop', 'Click'],
+      'Tempo presets': [],
     })
   })
 })

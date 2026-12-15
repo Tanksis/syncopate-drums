@@ -23,6 +23,7 @@ import { PlayButton } from '@/features/playback/PlayButton'
 import { TransportBar } from '@/features/playback/TransportBar'
 import { CleanRunsSheet, CleanRunsStrip } from '@/features/playback/CleanRuns'
 import { HeaderMix } from '@/features/playback/HeaderMix'
+import { TempoPresetPills, TempoPresetRow } from '@/features/playback/TempoPresets'
 import { TransportDisplay } from '@/features/playback/TransportDisplay'
 import { usePlaybackKeys } from '@/features/playback/usePlaybackKeys'
 import { PhoneSettings } from '@/features/settings/SettingsSidebar'
@@ -263,6 +264,11 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
               onCopy={builtIn ? copyToLibrary : undefined}
             />
           )}
+          {!onMetronome && !landscape && (
+            <div className="bg-card px-3 pb-2">
+              <TempoPresetPills />
+            </div>
+          )}
           {!landscape && <ScreenTabs />}
         </div>
       </div>
@@ -451,9 +457,18 @@ function useSidebars(layout: WorkstationLayout): Record<SidebarId, SidebarContro
   return { library: control('library'), settings: control('settings') }
 }
 
-/** Under the sheet: the clean runs, or on a first visit the examples to hear first, in the same height. */
+/** Under the sheet: the tempo presets and the clean runs, or on a first visit the examples to hear first, in the same height. */
 function UnderSheet() {
-  return useFirstRun() ? <ExampleLinks className="h-8 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" /> : <CleanRunsStrip />
+  if (useFirstRun()) return <ExampleLinks className="h-8 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" />
+  return (
+    <div className="flex h-8 min-w-0 shrink-0 items-center gap-3">
+      <TempoPresetRow />
+      <span aria-hidden className="h-5 w-px shrink-0 bg-line" />
+      <div className="min-w-0 flex-1">
+        <CleanRunsStrip />
+      </div>
+    </div>
+  )
 }
 
 /** A sidebar's grid column: the sidebar itself, or its rail, with the sidebar over the notation as an overlay. */

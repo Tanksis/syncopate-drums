@@ -239,11 +239,11 @@ describe('copying an example to the library', () => {
     expect(copy.bars).toEqual(eighths.bars)
     expect(copy.sticking).toBe('natural')
     expect(copy.leadHand).toBe(eighths.leadHand)
-    expect(copy.practice).toEqual({ ...eighths.practice, bpm: 60 })
+    expect(copy.practice).toEqual({ ...eighths.practice, bpm: 60, normalBpm: eighths.practice.bpm })
   })
 
   it('leaves the example it was copied from as it was', () => {
-    expect(slowed).toEqual({ ...eighths, practice: { ...eighths.practice, bpm: 60 } })
+    expect(slowed).toEqual({ ...eighths, practice: { ...eighths.practice, bpm: 60, normalBpm: eighths.practice.bpm } })
   })
 
   it('is not taken for a leftover example', () => {

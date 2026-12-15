@@ -16,6 +16,9 @@ import {
   marksAt,
   newEditorState,
   newExercise,
+  tempoPresetInUse,
+  tempoPresets,
+  withNormalBpm,
   noteKeyCommand,
   selectedNoteInfo,
   placeItems,
@@ -1396,5 +1399,44 @@ describe("the selected note's hold", () => {
     const first = applyEdit(state, { type: 'selectNote', at: { row: 'snare', bar: 0, beat: 0, position: 0 } })
     expect(selectedNoteInfo(first)).toMatchObject({ ticks: 6, canLengthen: false, canShorten: true })
     expect(applyEdit(first, { type: 'changeHold', by: 1 })).toBe(first)
+  })
+})
+
+describe('the tempo presets', () => {
+  const runs = (...bpms: number[]) => bpms.map((bpm, at) => ({ bpm, at }))
+
+  it('count Slow and Goal from Normal before the first clean run', () => {
+    expect(tempoPresets({ bpm: 72 }, [])).toEqual({ slow: 58, normal: 72, goal: 76 })
+  })
+
+  it('aim Goal at the best clean run plus 4, below Normal or above it', () => {
+    expect(tempoPresets({ bpm: 72 }, runs(60, 64)).goal).toBe(68)
+    expect(tempoPresets({ bpm: 72 }, runs(64, 80, 76)).goal).toBe(84)
+  })
+
+  it('round Slow to a whole BPM', () => {
+    expect(tempoPresets({ bpm: 75 }, []).slow).toBe(60)
+    expect(tempoPresets({ bpm: 73 }, []).slow).toBe(58)
+  })
+
+  it('keep Normal where it was once the tempo moves, and light the preset the tempo is at', () => {
+    const moved = withBpm(withBpm(newExercise({ id: 'e1', now: 0 }), 84), 88)
+    expect(moved.practice).toMatchObject({ bpm: 88, normalBpm: 80 })
+    const presets = tempoPresets(moved.practice, [])
+    expect(tempoPresetInUse(88, presets)).toBeNull()
+    expect(tempoPresetInUse(64, presets)).toBe('slow')
+    expect(tempoPresetInUse(80, presets)).toBe('normal')
+    expect(tempoPresetInUse(84, presets)).toBe('goal')
+  })
+
+  it('move a tempo at Normal with Normal, and leave any other where it is', () => {
+    const exercise = newExercise({ id: 'e1', now: 0 })
+    expect(withNormalBpm(exercise, 90).practice).toMatchObject({ bpm: 90, normalBpm: 90 })
+    expect(withNormalBpm(withBpm(exercise, 70), 90).practice).toMatchObject({ bpm: 70, normalBpm: 90 })
+  })
+
+  it('leave an exercise as it was for the tempo it already has', () => {
+    const exercise = newExercise({ id: 'e1', now: 0 })
+    expect(withBpm(exercise, 80)).toBe(exercise)
   })
 })

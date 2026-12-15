@@ -193,6 +193,11 @@ export function loopLabel(range: LoopRange | null, barCount: number): string {
 
 export interface PracticeSettings {
   bpm: number
+  /**
+   * The Normal tempo preset, when it isn't the tempo itself: set the first time the tempo moves
+   * from it, so Slow and Goal keep counting from it (see `tempoPresets`).
+   */
+  normalBpm?: number
   loopRange: LoopRange | null
   pattern: PatternId
   bassDrum: BassDrum
@@ -377,7 +382,43 @@ export function newExercise({ id, now, folderId = null }: { id: string; now: num
 
 /** The exercise at a new tempo, kept inside the supported range. */
 export function withBpm(exercise: Exercise, bpm: number): Exercise {
-  return { ...exercise, practice: { ...exercise.practice, bpm: clampBpm(bpm) } }
+  const { practice } = exercise
+  if (clampBpm(bpm) === practice.bpm) return exercise
+  // The tempo moving off Normal for the first time keeps Normal where it was.
+  const normalBpm = practice.normalBpm ?? practice.bpm
+  return { ...exercise, practice: { ...practice, bpm: clampBpm(bpm), normalBpm } }
+}
+
+/** The exercise with its Normal tempo preset set; a tempo at Normal moves with it, any other stays. */
+export function withNormalBpm(exercise: Exercise, normalBpm: number): Exercise {
+  const { practice } = exercise
+  const normal = clampBpm(normalBpm)
+  const atNormal = practice.bpm === (practice.normalBpm ?? practice.bpm)
+  return { ...exercise, practice: { ...practice, bpm: atNormal ? normal : practice.bpm, normalBpm: normal } }
+}
+
+/** The three one-tap tempos (after Darbuka Companion's Slow, Normal, Fast). */
+export interface TempoPresets {
+  /** 80% of Normal, to a whole BPM. */
+  slow: number
+  /** The exercise's own tempo. */
+  normal: number
+  /** The best clean run plus 4; Normal plus 4 before the first clean run. */
+  goal: number
+}
+
+export type TempoPreset = keyof TempoPresets
+
+/** An exercise's tempo presets, from its Normal tempo and its clean runs (a built-in's are kept apart, so they are passed in). */
+export function tempoPresets(practice: Pick<PracticeSettings, 'bpm' | 'normalBpm'>, cleanRuns: readonly { bpm: number }[]): TempoPresets {
+  const normal = practice.normalBpm ?? practice.bpm
+  const best = cleanRuns.length ? Math.max(...cleanRuns.map((run) => run.bpm)) : undefined
+  return { slow: clampBpm(normal * 0.8), normal, goal: clampBpm((best ?? normal) + 4) }
+}
+
+/** The preset the tempo is at, Normal first where two are the same; none for a tempo set any other way. */
+export function tempoPresetInUse(bpm: number, presets: TempoPresets): TempoPreset | null {
+  return (['normal', 'slow', 'goal'] as const).find((preset) => presets[preset] === bpm) ?? null
 }
 
 /** Whether the swing feel is on: a swing amount above straight, which the notation writes as triplets (ADR 0006). */
