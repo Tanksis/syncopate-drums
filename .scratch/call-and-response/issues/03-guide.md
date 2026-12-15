@@ -12,8 +12,9 @@ A drummer who has never met Call and response can find out what it is for and ho
 - [x] Nothing opens by itself. There is no tour or pop-up, in keeping with [First run](../../../CONTEXT.md).
 - [x] Use the words of CONTEXT.md and the labels on screen. Keep each entry short enough to read on a phone without much scrolling.
 - [x] Check keyboard, simulated touch and the accessibility tree, in light and dark at 390 × 844 and 1280 × 800.
-- [ ] Check the announcement and return to the “How it works” button with a real screen reader.
 
 ## Comments
 
 Checked in simulated Chromium at both sizes and in both themes with jazz comping playing. Tab from the setting, Enter and touch opened Help on the focused Call and response heading. Escape and the close button returned focus to the trigger while playback continued. The entire entry fit on the phone without scrolling. Opening Help from the desktop header still started at Quick start.
+
+15 December 2026, later: the user asked for the “How it works” links (here, on Gap and on Ramp) and the Call and response switch in the desktop header to go. The controls are clear without them. The Guide stays in Help, and Call and response stays in the Inspector and the phone's settings.

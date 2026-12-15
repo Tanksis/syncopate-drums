@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useAppStore } from '@/app/store'
-import { Switch } from '@/components/Switch'
 import { keepFocus } from '@/components/keepFocus'
 import { CheckIcon, MetronomeIcon, MetronomeOffIcon } from '@/components/icons'
 import { MAX_BPM, MIN_BPM } from '@/core'
@@ -80,15 +79,9 @@ export function CountInToggle() {
 }
 
 /** Whether each pass of the loop range is followed by the same bars in silence, for the drummer to play back; kept for this device. */
-export function CallAndResponseToggle({ header = false }: { header?: boolean } = {}) {
+export function CallAndResponseToggle() {
   const on = useAppStore((s) => s.device.callAndResponse)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
-  if (header) {
-    return (
-      <Switch label="Call and response" checked={on} onChange={(callAndResponse) => setDeviceSettings({ callAndResponse })}
-        title="Listen to the loop, then play it back on your turn" />
-    )
-  }
   return (
     <ToggleChip
       on={on}

@@ -1,6 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { useAppStore } from '@/app/store'
-import { GuideButton } from '@/features/help/HelpPage'
 import { BpmStep } from '@/features/playback/BpmStep'
 import { Switch } from '@/components/Switch'
 import { NoteInspector } from '@/features/editor/NoteInspector'
@@ -135,12 +134,7 @@ function InspectorRow({ name }: { name: RowName }) {
     case 'Loop':
       return <SettingRow name={name} value={loopLabel(practice.loopRange, exercise.bars.length)} control={<LoopControl />} />
     case 'Call and response':
-      return (
-        <div className="flex flex-col">
-          <Switch row label={name} checked={callAndResponse} onChange={(on) => setDeviceSettings({ callAndResponse: on })} />
-          <GuideButton topic="callAndResponse" />
-        </div>
-      )
+      return <Switch row label={name} checked={callAndResponse} onChange={(on) => setDeviceSettings({ callAndResponse: on })} />
     case 'Click':
       return <Switch row label={name} checked={!clickMuted} onChange={(on) => setDeviceSettings({clickMuted: !on})} />
   }
