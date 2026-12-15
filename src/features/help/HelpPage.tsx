@@ -12,7 +12,7 @@ import type { KeyHelpGroup } from '@/features/editor/keyHelp'
 import { KEY_HELP } from '@/features/editor/keyHelp'
 import { KeyGroups } from '@/features/editor/CheatSheet'
 import { METRONOME_KEY_HELP } from '@/features/metronome/useMetronomeKeys'
-import { GUIDE } from './guide'
+import { GUIDE, GUIDE_SCREENS } from './guide'
 
 /** Every key, the editor's and the Metronome page's. */
 const KEYS: KeyHelpGroup[] = [...KEY_HELP, METRONOME_KEY_HELP]
@@ -105,7 +105,7 @@ export function HelpPage({ onClose }: { onClose: () => void }) {
             </Button>
           </div>
         )}
-        <TabStrip id={id} label="Help sections" tabs={TABS} tab={tab} onChange={setTab} className={phone ? 'mx-4' : 'justify-start gap-6 px-5'} />
+        <TabStrip id={id} label="Help sections" tabs={TABS} tab={tab} onChange={setTab} className={phone ? 'mx-4' : 'gap-6 px-5'} />
         {/* Keyed by its tab, so each opens at its top. */}
         <div
           key={tab}
@@ -182,7 +182,7 @@ function Overview({ phone }: { phone: boolean }) {
 
 /** What each practice tool is for, how to use it and an exercise to try, under the screen it's on. */
 function Guide() {
-  return (['Practice', 'Metronome'] as const).map((screen) => (
+  return GUIDE_SCREENS.map((screen) => (
     <Section key={screen} title={screen}>
       {Object.values(GUIDE)
         .filter((item) => item.screen === screen)

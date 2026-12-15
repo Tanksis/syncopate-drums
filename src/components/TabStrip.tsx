@@ -39,8 +39,7 @@ export function TabStrip<T extends string>({
       role="tablist"
       aria-label={label}
       onKeyDown={onKeyDown}
-      style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(max-content, 1fr))` }}
-      className={`grid border-b border-line ${className}`}
+      className={`grid grid-flow-col auto-cols-[minmax(max-content,1fr)] border-b border-line ${className}`}
     >
       {tabs.map((t) => (
         <button

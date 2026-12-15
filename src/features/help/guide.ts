@@ -1,8 +1,10 @@
+export const GUIDE_SCREENS = ['Practice', 'Metronome'] as const
+
 /** Each practice tool has a short explanation and an exercise to try at the kit. */
 interface GuideEntry {
   title: string
   /** The screen it's on. */
-  screen: 'Practice' | 'Metronome'
+  screen: (typeof GUIDE_SCREENS)[number]
   what: string
   why: string
   how: string
