@@ -50,7 +50,7 @@ export function currentMetronomeBpm(): number {
 export function setManualMetronomeBpm(value: number, dragging = false): void {
   const bpm = clampMetronomeBpm(value)
   if (bpm === currentMetronomeBpm()) return
-  cancelRamp()
+  cancelRamp(bpm)
   useAppStore.getState().setMetronome({ bpm, ramp: false }, { dragging })
 }
 

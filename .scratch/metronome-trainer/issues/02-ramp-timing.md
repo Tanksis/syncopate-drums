@@ -15,4 +15,4 @@ Make tempo changes land on downbeats even when the scheduling window straddles t
 
 ## Comments
 
-2026-12-15. All 1,364 tests passed with the Gap timing tests present. The independent core and app type checks passed. Covered the 120 → 130 → 135 example and exact lookahead boundaries, including a split just after the first increase. In simulated Chromium, checked the audio-clock playhead across silent bars, a held tempo, an unchanged manual input, manual override back to the saved start, Stop in silence, restart and reload. The controls and by-ear checks belong to ticket 03.
+2026-12-15. All 1,366 tests passed with the Gap timing tests present. The independent core and app type checks passed. Covered the 120 → 130 → 135 example and exact lookahead boundaries, including a split just after the first increase. In simulated Chromium, checked the audio-clock playhead across silent bars, a held tempo, an unchanged manual input, manual override back to the saved start, Stop in silence, restart and reload. The controls and by-ear checks belong to ticket 03.

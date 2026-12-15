@@ -5,6 +5,7 @@ import {
   beatProgressAt,
   deviceSettingsFrom,
   gapPhase,
+  heardRampBpmAt,
   metronomeSchedule,
   metronomeSettingsFrom,
   plainClicks,
@@ -105,6 +106,28 @@ describe('Ramp at the downbeat', () => {
 })
 
 describe('changes in a run', () => {
+  it('holds the dial at the heard tempo until the meter reset actually sounds', () => {
+    const start = metronomeSchedule(together, 'start', 8.1)
+    const held = { ...together, ramp: false }
+    const middle = metronomeSchedule(held, start.next, 2)
+    const reset = metronomeSchedule(withTimeSignature(held, 4, 8), middle.next, 2)
+    expect(reset.next.ramp).toBeUndefined()
+    const timeline = recordEvents(recordEvents([], middle.events, 0), reset.events, middle.nextTime)
+    const boundary = middle.nextTime + downbeats(reset.events)[0].time
+    expect(heardRampBpmAt(timeline, boundary - 0.01, [])).toBe(130)
+    expect(heardRampBpmAt(timeline, boundary, [])).toBeUndefined()
+  })
+
+  it('shows manual tempo immediately and moves the marker at the new speed from the takeover tick', () => {
+    const { events } = metronomeSchedule(together, 'start', 0.25)
+    const timeline = recordEvents([], events, 0)
+    const changes = [{ time: 0.25, tick: 6, bpm: 60 }, { time: 0.5, tick: 9, bpm: 120 }]
+    expect(heardRampBpmAt(timeline, 0.2, changes)).toBeUndefined()
+    expect(beatProgressAt(timeline, 0.2, 1, changes)?.progress).toBeCloseTo(0.4)
+    expect(beatProgressAt(timeline, 0.375, 1, changes)?.progress).toBeCloseTo(0.625)
+    expect(beatProgressAt(timeline, 0.5625, 1, changes)?.progress).toBeCloseTo(0.875)
+  })
+
   it('keeps Gap in phase while successive Ramp edits resolve on a single downbeat', () => {
     const start = metronomeSchedule(together, 'start', 2.25)
     const interim = metronomeSchedule({ ...together, rampEvery: 1 }, start.next, 0.75)
