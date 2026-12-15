@@ -40,7 +40,7 @@ Where things stood after the redesign sessions of 11–12 December. Work from th
 - [x] Draft the [Metronome trainer spec](metronome-trainer/spec.md) and [three tickets](metronome-trainer/spec.md#build-order) for Gap and Ramp.
 - [x] Confirm that the video uses a played exercise as the call. Draft [Call and response on Practice](call-and-response/spec.md).
 - [x] Settle [longer exercises](call-and-response/spec.md#longer-exercises) (the response is as long as the loop) and [Gap and Ramp together](metronome-trainer/spec.md#gap-and-ramp-together) (an increase waits for the click to return). Both features have tickets ready to build.
-- [x] Draft the [Darbuka spec and seven tickets](darbuka/spec.md), find [CC0 samples](darbuka/samples.md) and compare [three playable editors](darbuka/prototype.md). Animated hands still await the owner’s drawings.
+- [x] Draft the [Darbuka spec and tickets](darbuka/spec.md), find [CC0 samples](darbuka/samples.md) and compare [three playable editors](darbuka/prototype.md). Animated hands still await the owner’s drawings.
 - [ ] Optional: **video overlay view** (`?overlay`): only the notation, white ink, transparent background, Written / Played from the URL, so an OBS Browser Source can show the live app over camera footage. Not needed for the video.
 
 ## 6. Build the follow-ups
@@ -48,7 +48,9 @@ Where things stood after the redesign sessions of 11–12 December. Work from th
 - [x] Build [Call and response on Practice](call-and-response/spec.md#build-order) for the video.
 - [x] Build the [Metronome trainer](metronome-trainer/spec.md#build-order).
 - [x] Choose a Darbuka editor: [A, stroke first](darbuka/prototype.md) (the owner, 15 December).
-- [ ] Confirm the Mix row order in the prototype, triage the [Darbuka tickets](darbuka/spec.md#build-order), then build and verify the mode.
+- [x] Confirm the Mix row order (Groove, Click, Line: the owner, 15 December) and triage the [Darbuka tickets](darbuka/spec.md#build-order).
+- [ ] Build Darbuka, tickets 01–08, starting with [01](darbuka/issues/01-failed-saves.md). It ships on its own.
+- [ ] Try Darbuka by ear and on a real phone, then decide on its release ([09](darbuka/issues/09-owner-checks.md)).
 
 ## 7. Last: the LinkedIn video
 

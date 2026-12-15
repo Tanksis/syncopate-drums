@@ -1,6 +1,6 @@
 # Which editor works best at the drum?
 
-**Chosen on 15 December 2026: A, stroke first.** The owner chose A (“Looks perfect”). They also found that the desktop changed too much between Drum kit and Darbuka and that the instrument toggle looked poor. Commit `6fd2a25` keeps one desktop for both instruments and has new instrument tabs. The owner approved both. Commit `536a59a` proposes putting Groove first in the Mix row, so hiding it for Darbuka leaves no gap. That order is still to confirm. The comparison below is at `279c8e2`.
+**Chosen on 15 December 2026: A, stroke first.** The owner chose A (“Looks perfect”). They also found that the desktop changed too much between Drum kit and Darbuka and that the instrument toggle looked poor. Commit `6fd2a25` keeps one desktop for both instruments and has new instrument tabs. Commit `536a59a` puts Groove first in the Mix row, on the drum kit too, so hiding it for Darbuka leaves no gap. The owner approved all three. The comparison below is at `279c8e2`.
 
 The [local prototype](http://localhost:5390/syncopate-drums/?variant=A) compares three ways to enter the same one-bar exercise. Local branch `chore/darbuka-prototype`, commit `279c8e2`. In the `SyncopateDarbukaLab` worktree run `npm run dev -- --port 5390 --strictPort`. Its storage is separate from the live site. The Darbuka copies reset on reload. Open the [phone preview](http://localhost:5390/syncopate-drums/?view=phone&variant=A) on a laptop and choose Rotate to turn the same exercise sideways during playback.
 
