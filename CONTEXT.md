@@ -109,7 +109,7 @@ An exercise's line alone, as it was entered: straight, on the snare and kick row
 An exercise as the drummer hears it: swung onto the triplet grid, with the groove layer and the feet. The notation view shows it unless As written is chosen; when nothing changes the line in playback, the two are the same.
 
 **Limbs view**:
-The desktop's third choice beside Written and Played: the line as written on the sheet, and under it a row of boxes per limb for the bar being played (ride or hi-hat with the right hand, snare with the left, kick with the right foot, hi-hat with the left foot), a box per step of the bar's grid grouped by beat. A hit is a filled box in its drum's colour, a soft hit an outlined one, and the step being played is ringed in the selection blue. Limbs that play nothing in the bar have no row. Read from the same played groove the audio uses. A phone shows it as played.
+The desktop's third choice beside Written and Played: the line as written on the sheet, and under it what each limb plays in the bar being played, to be read at a glance. A row per limb that plays anywhere in the exercise (ride or hi-hat with the right hand, snare with the left, or both hands with no cymbal, kick with the right foot, hi-hat with the left foot), and a column per step of the bar's grid under its count. A hit is a disc in its drum's colour, larger the louder it is, an accent marked `>`; an empty step is only a speck. Hits that land together are joined by a line. The step being played is one column ringed in the selection blue, and the next bar's first beat follows, faded, to read ahead. Read from the same played groove the audio uses. A phone shows it as played.
 _Avoid_: Piano roll, grid view
 
 **Hands part**:

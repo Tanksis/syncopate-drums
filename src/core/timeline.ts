@@ -67,8 +67,7 @@ export function beatProgressAt(
   time: number,
   secondsPerBeat: number,
 ): { from: PlayPosition; progress: number } | undefined {
-  let last = lastAt(timeline, time)
-  while (last >= 0 && timeline[last].position.tick % TICKS_PER_BEAT !== 0) last--
+  const last = lastBeat(timeline, lastAt(timeline, time))
   if (last < 0) return undefined
   const from = timeline[last]
   return { from: from.position, progress: Math.min(1, Math.max(0, (time - from.time) / secondsPerBeat)) }
@@ -108,19 +107,27 @@ export function beatCountAt({ bar, tick }: PlayPosition, beats: number): Counted
 
 /**
  * The timeline without the entries that no longer matter at `time` or later: what's left gives
- * the same playhead from then on.
+ * the same playhead, and the same progress through the beat, from then on.
  */
 export function trimTimeline(timeline: readonly TimelineEntry[], time: number): TimelineEntry[] {
   const last = lastAt(timeline, time)
   if (last < 0) return [...timeline]
   const hit = lastHit(timeline, last)
-  return hit < 0 || hit === last ? timeline.slice(last) : [timeline[hit], ...timeline.slice(last)]
+  const beat = lastBeat(timeline, last)
+  return timeline.filter((_, i) => i === hit || i === beat || i >= last)
 }
 
 /** The index of the last entry sounding at or before `time`, or -1. */
 function lastAt(timeline: readonly TimelineEntry[], time: number): number {
   let i = -1
   while (i + 1 < timeline.length && timeline[i + 1].time <= time) i++
+  return i
+}
+
+/** The index of the last entry on a beat at or before index `from`, or -1. */
+function lastBeat(timeline: readonly TimelineEntry[], from: number): number {
+  let i = from
+  while (i >= 0 && timeline[i].position.tick % TICKS_PER_BEAT !== 0) i--
   return i
 }
 
