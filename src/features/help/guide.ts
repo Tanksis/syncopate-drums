@@ -1,6 +1,8 @@
 /** Each practice tool has a short explanation and an exercise to try at the kit. */
 interface GuideEntry {
   title: string
+  /** The screen it's on. */
+  screen: 'Practice' | 'Metronome'
   what: string
   why: string
   how: string
@@ -10,6 +12,7 @@ interface GuideEntry {
 export const GUIDE = {
   callAndResponse: {
     title: 'Call and response',
+    screen: 'Practice',
     what: 'On LISTEN, the app plays the loop. On PLAY, the app goes silent for just as many bars while you play it back.',
     why: 'Practise remembering a phrase and keeping time without a click. Can you land on beat 1 when the loop comes back?',
     how: 'Start with a loop of one or two bars. Turn on Call and response under Playback in the Inspector. On a phone, look beside Count-in in Settings. Press Play.',
@@ -17,6 +20,7 @@ export const GUIDE = {
   },
   gap: {
     title: 'Gap',
+    screen: 'Metronome',
     what: 'The Metronome alternates bars of click and silence. Every click drops out, even those between beats. The beat blocks keep moving.',
     why: 'Check your timing. Do you land on beat 1 with the click when it returns?',
     how: 'Turn on Gap beside Play. In More, set Bars on and Bars off under Trainer. Press Play to start with the click. Changes during playback take effect on the next available downbeat.',
@@ -24,6 +28,7 @@ export const GUIDE = {
   },
   ramp: {
     title: 'Ramp',
+    screen: 'Metronome',
     what: 'The Metronome speeds up in steps and holds at your target. Stop returns to your starting tempo.',
     why: 'Build speed without taking your hands off the sticks. Keep each increase small enough to stay relaxed.',
     how: 'Set the starting tempo, then open More and turn on Ramp under Trainer. Choose how many BPM to Add, how often in bars (Every) and the Target BPM. Changing the tempo by hand while it plays turns Ramp off and saves the new start.',
