@@ -8,8 +8,8 @@
 
 **Blocked by:** 02, 03, 05, 08, 09
 
-**Status:** ready-for-agent
+**Status:** in-progress (the tab bar and Practice's header and transport in #200; editing and the selected-note sheet next)
 
 - [ ] Practice and editing at 390 × 844 and 360 × 740
-- [ ] Tab bar
+- [x] Tab bar
 - [ ] Selected-note sheet

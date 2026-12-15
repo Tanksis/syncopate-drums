@@ -69,6 +69,11 @@ interface AppState {
   device: DeviceSettings
   /** Editing is a transient app mode: it is never saved with device settings. */
   editing: boolean
+  /**
+   * On the phone, the Library or Rudiments tab is showing the exercises in place of Practice. Never
+   * saved: the phone opens on Practice or the Metronome. Opening or making an exercise ends it.
+   */
+  browsing: boolean
   /** False when storage couldn't be opened, so changes are not being saved. */
   saving: boolean
   /** Transport: whether the exercise is playing (or starting). */
@@ -101,6 +106,7 @@ interface AppState {
   setMetronomePlaying: (metronomePlaying: boolean) => void
   setPaused: (paused: PausedAt | undefined) => void
   setEditing: (editing: boolean) => void
+  setBrowsing: (browsing: boolean) => void
   /** Volumes, the exercise mute, the count-in and the sidebars, kept for this device; `dragging` as for `setBpm`. */
   setDeviceSettings: (settings: Partial<DeviceSettings>, options?: { dragging?: boolean }) => void
   /**
@@ -283,6 +289,7 @@ export const useAppStore = create<AppState>()((set, get) => {
   function openNew(created: Exercise) {
     if (created.folderId !== null) get().setFolderCollapsed(created.folderId, false)
     switchTo(created, addedOnTop)
+    set({ browsing: false })
   }
 
   /**
@@ -309,6 +316,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     folders: [],
     device: DEFAULT_DEVICE_SETTINGS,
     editing: false,
+    browsing: false,
     saving: false,
     playing: false,
     metronomePlaying: false,
@@ -369,6 +377,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     setMetronomePlaying: (metronomePlaying) => set({ metronomePlaying }),
     setPaused: (paused) => set({ paused }),
     setEditing: (editing) => set({ editing: editing && !isBuiltIn(get().editor.exercise.id) }),
+    setBrowsing: (browsing) => set({ browsing }),
     setDeviceSettings: (settings, { dragging = false } = {}) => {
       const device = { ...get().device, ...settings }
       set({ device })

@@ -16,12 +16,32 @@ const chipOn = 'border-loop bg-loop-band text-loop-ink hover:border-loop-ink ari
 
 /**
  * The loop range as a chip, "Loop · All bars" or the looped bars in the loop's colour, which opens
- * the bar picker under it. `large` for a finger, on the phone.
+ * the bar picker under it. `large` for a finger, on the phone. `tile`, beside the phone's Play, a
+ * tile like Click's: the loop over "Loop", or over the looped bars.
  */
-export function LoopChip({ large = false }: { large?: boolean }) {
+export function LoopChip({ large = false, tile = false }: { large?: boolean; tile?: boolean }) {
   const loopRange = useAppStore((s) => s.editor.exercise.practice.loopRange)
   const barCount = useAppStore((s) => s.editor.exercise.bars.length)
   const label = loopLabel(loopRange, barCount)
+  if (tile)
+    return (
+      <Popover
+        label={`Loop: ${label}`}
+        panelLabel="Loop"
+        title="Choose the bars to loop"
+        buttonClassName={`flex h-12 w-16 shrink-0 cursor-pointer touch-manipulation flex-col items-center justify-center gap-px rounded-xl border text-[11px] font-semibold whitespace-nowrap select-none ${
+          loopRange ? 'border-loop bg-loop-band text-loop-ink' : 'border-edge bg-card text-mute'
+        }`}
+        icon={
+          <>
+            <LoopIcon />
+            <span className="tabular-nums">{loopRange ? label : 'Loop'}</span>
+          </>
+        }
+      >
+        <LoopPicker large />
+      </Popover>
+    )
   return (
     <Popover
       label={`Loop: ${label}`}
