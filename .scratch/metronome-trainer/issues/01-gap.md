@@ -12,4 +12,4 @@ Let a drummer keep time through silent bars and check the next audible downbeat.
 - [ ] Changing Gap while playing follows the [boundary rules](../spec.md#while-playing). Stop, meter changes, rotation, screen changes and starting an exercise follow the spec.
 - [ ] Test 1 on / 1 off, 2 on / 3 off, 1/4, 6/8, 7/8 and 16/16. Cover all clicks-per-beat options, an all-Off bar, a split window, repeated cycles and malformed storage. With Gap off, the existing schedule is unchanged.
 - [ ] Check portrait, landscape and desktop. At 120 BPM in 4/4, hear downbeats at 0 and 4 seconds with no clicks from 2 up to 4 seconds. Confirm Bounce, Ring, Flash and Off retain their behavior.
-- [ ] Define Gap in [CONTEXT.md](../../../CONTEXT.md#metronome) and update Metronome help.
+- [ ] Define Gap in [CONTEXT.md](../../../CONTEXT.md#metronome) and update Metronome help. Add a Gap entry to the [Guide](../../call-and-response/issues/03-guide.md), linked from its controls: what it is for, how to use it and an exercise to try. If the Guide is not built yet, build its section here.
