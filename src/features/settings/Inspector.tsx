@@ -7,14 +7,25 @@ import { Button } from '@/components/Button'
 import { ChevronIcon, MinusIcon, PlusIcon } from '@/components/icons'
 import { Segmented } from '@/components/Segmented'
 import { keepFocus } from '@/components/keepFocus'
-import { isRudiment, loopLabel, patternById, swingPreset, tapTempo } from '@/core'
-import { Choice, HihatFootChoice, PatternPicker, ResetOverrides, Swing, TimeSignatureChoice } from './SettingsSidebar'
+import { isRudiment, loopLabel, patternById, swingLabel, tapTempo } from '@/core'
+import {
+  BASS_DRUM_OPTIONS,
+  Choice,
+  HIHAT_FOOT_OPTIONS,
+  HihatFootChoice,
+  LEAD_HANDS,
+  PatternPicker,
+  ResetOverrides,
+  STICKING_MODES,
+  Swing,
+  TimeSignatureChoice,
+} from './SettingsSidebar'
 
 const SECTIONS = ['Time', 'Groove', 'Sticking', 'Playback'] as const
 type SectionName = (typeof SECTIONS)[number]
 type RowName = 'Meter' | 'Swing' | 'Pattern' | 'Bass drum' | 'Hi-hat foot' | 'Mode' | 'Lead' | 'Tempo' | 'Count-in' | 'Loop' | 'Click'
 
-/** The practice rows available for this exercise; rudiments keep their written pattern and sticking. */
+/** The rows each section shows for this exercise; a rudiment keeps its written pattern and sticking mode. */
 export function practiceInspectorRows(rudiment: boolean): Record<SectionName, RowName[]> {
   return {
     Time: ['Meter', 'Swing'],
@@ -24,7 +35,10 @@ export function practiceInspectorRows(rudiment: boolean): Record<SectionName, Ro
   }
 }
 
-/** Desktop practice settings, grouped into device-foldable sections and opened from their values. */
+/**
+ * The practice settings as label-and-value rows in sections that fold (remembered on the device).
+ * A row's value opens its control in place.
+ */
 export function Inspector() {
   const collapsed = useAppStore((s) => s.device.inspectorCollapsedSections)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
@@ -38,10 +52,11 @@ export function Inspector() {
     <div className="flex flex-col gap-1">
       {SECTIONS.map((section) => (
         <InspectorSection key={section} name={section} collapsed={collapsed.includes(section)} onToggle={() => toggleSection(section)}>
-          {section === 'Time' && <TimeRows />}
-          {section === 'Groove' && <GrooveRows rows={rows.Groove} />}
-          {section === 'Sticking' && <StickingRows rows={rows.Sticking} />}
-          {section === 'Playback' && <PlaybackRows />}
+          {rows[section].map((row) => (
+            <InspectorRow key={row} name={row} />
+          ))}
+          {/* Under Mode, which the changed hands depart from. */}
+          {section === 'Sticking' && rows.Sticking.includes('Mode') && <ResetOverrides />}
         </InspectorSection>
       ))}
     </div>
@@ -62,15 +77,55 @@ function InspectorSection({ name, collapsed, onToggle, children }: { name: Secti
           className="flex h-9 w-full cursor-pointer items-center justify-between border-0 bg-transparent px-1 text-left text-[13px] font-semibold text-ink"
         >
           {name}
-          <span className={collapsed ? '-rotate-90' : ''}><ChevronIcon /></span>
+          <span className={collapsed ? '-rotate-90' : ''}>
+            <ChevronIcon />
+          </span>
         </button>
       </h2>
-      <div id={id} hidden={collapsed} className="flex flex-col gap-1 pb-2">{children}</div>
+      <div id={id} hidden={collapsed} className="flex flex-col gap-1 pb-2">
+        {children}
+      </div>
     </section>
   )
 }
 
-function SettingRow({ name, value, children }: { name: RowName; value: string; children: ReactNode }) {
+/** One setting's row: its value, read from the exercise or the device, and the control it opens. */
+function InspectorRow({ name }: { name: RowName }) {
+  const exercise = useAppStore((s) => s.editor.exercise)
+  const countIn = useAppStore((s) => s.device.countIn)
+  const clickMuted = useAppStore((s) => s.device.clickMuted)
+  const { practice, timeSignature } = exercise
+  switch (name) {
+    case 'Meter':
+      return <SettingRow name={name} value={timeSignature} control={<TimeSignatureChoice />} />
+    case 'Swing':
+      return <SettingRow name={name} value={swingLabel(practice.swing, timeSignature)} control={<Swing />} />
+    case 'Pattern':
+      return <SettingRow name={name} value={patternById(practice.pattern).name} control={<PatternPicker />} />
+    case 'Bass drum':
+      return <SettingRow name={name} value={labelOf(BASS_DRUM_OPTIONS, practice.bassDrum)} control={<BassDrumControl />} />
+    case 'Hi-hat foot':
+      return <SettingRow name={name} value={HIHAT_FOOT_OPTIONS[practice.hihatFoot].label} control={<HihatFootChoice />} />
+    case 'Mode':
+      return <SettingRow name={name} value={labelOf(STICKING_MODES, exercise.sticking)} control={<Choice label="Mode" setting="sticking" options={STICKING_MODES} />} />
+    case 'Lead':
+      return <SettingRow name={name} value={labelOf(LEAD_HANDS, exercise.leadHand)} control={<Choice label="Lead hand" setting="leadHand" options={LEAD_HANDS} />} />
+    case 'Tempo':
+      return <SettingRow name={name} value={`${practice.bpm} BPM`} control={<TempoControl />} />
+    case 'Count-in':
+      return <SettingRow name={name} value={countIn ? 'On' : 'Off'} control={<CountInToggle />} />
+    case 'Loop':
+      return <SettingRow name={name} value={loopLabel(practice.loopRange, exercise.bars.length)} control={<LoopChip />} />
+    case 'Click':
+      return <SettingRow name={name} value={clickMuted ? 'Off' : 'On'} control={<ClickToggle />} />
+  }
+}
+
+/** The label an option table gives a value. */
+const labelOf = <T,>(options: readonly { value: T; label: string }[], value: T) => options.find((option) => option.value === value)?.label ?? String(value)
+
+/** A setting's name and its value; the value, named for its setting, opens the control under the row. */
+function SettingRow({ name, value, control }: { name: RowName; value: string; control: ReactNode }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   return (
@@ -79,6 +134,7 @@ function SettingRow({ name, value, children }: { name: RowName; value: string; c
         <span className="text-sm text-mute">{name}</span>
         <button
           type="button"
+          aria-label={`${name}: ${value}`}
           aria-expanded={open}
           aria-controls={id}
           onMouseDown={keepFocus}
@@ -88,66 +144,19 @@ function SettingRow({ name, value, children }: { name: RowName; value: string; c
           {value}
         </button>
       </div>
-      {open && <div id={id} className="flex flex-col gap-2 py-2">{children}</div>}
+      {open && (
+        <div id={id} className="flex flex-col gap-2 py-2">
+          {control}
+        </div>
+      )}
     </div>
-  )
-}
-
-function TimeRows() {
-  const signature = useAppStore((s) => s.editor.exercise.timeSignature)
-  const swing = useAppStore((s) => s.editor.exercise.practice.swing)
-  return (
-    <>
-      <SettingRow name="Meter" value={signature}><TimeSignatureChoice /></SettingRow>
-      <SettingRow name="Swing" value={swingPreset(swing)?.name ?? `${Math.round(swing * 100)}%`}><Swing /></SettingRow>
-    </>
-  )
-}
-
-function GrooveRows({ rows }: { rows: RowName[] }) {
-  const practice = useAppStore((s) => s.editor.exercise.practice)
-  const pattern = patternById(practice.pattern)
-  const footName: Record<string, string> = { off: 'Off', one: '1', quarters: 'Beats', twoAndFour: '2 & 4', ands: '&s' }
-  return (
-    <>
-      {rows.includes('Pattern') && <SettingRow name="Pattern" value={pattern.name}><PatternPicker /></SettingRow>}
-      <SettingRow name="Bass drum" value={practice.bassDrum === 'off' ? 'Off' : 'Feathered'}><BassDrumControl /></SettingRow>
-      <SettingRow name="Hi-hat foot" value={footName[practice.hihatFoot]}><HihatFootChoice /></SettingRow>
-    </>
   )
 }
 
 function BassDrumControl() {
   const value = useAppStore((s) => s.editor.exercise.practice.bassDrum)
   const setBassDrum = useAppStore((s) => s.setBassDrum)
-  return <Segmented label="Bass drum" fill options={[{ value: 'off' as const, label: 'Off' }, { value: 'feathered' as const, label: 'Feathered' }]} value={value} onChange={setBassDrum} />
-}
-
-function StickingRows({ rows }: { rows: RowName[] }) {
-  const { sticking, leadHand } = useAppStore((s) => s.editor.exercise)
-  return (
-    <>
-      {rows.includes('Mode') && <SettingRow name="Mode" value={{ natural: 'Natural', alternate: 'Alternate', off: 'Off' }[sticking]}><Choice label="Mode" setting="sticking" options={[{ value: 'natural', label: 'Natural' }, { value: 'alternate', label: 'Alternate' }, { value: 'off', label: 'Off' }]} /></SettingRow>}
-      <SettingRow name="Lead" value={leadHand}><Choice label="Lead hand" setting="leadHand" options={[{ value: 'R', label: 'R' }, { value: 'L', label: 'L' }]} /></SettingRow>
-      {rows.includes('Mode') && <ResetOverrides />}
-    </>
-  )
-}
-
-function PlaybackRows() {
-  const bpm = useAppStore((s) => s.editor.exercise.practice.bpm)
-  const countIn = useAppStore((s) => s.device.countIn)
-  const clickMuted = useAppStore((s) => s.device.clickMuted)
-  const loop = useAppStore((s) => s.editor.exercise.practice.loopRange)
-  const bars = useAppStore((s) => s.editor.exercise.bars.length)
-  return (
-    <>
-      <SettingRow name="Tempo" value={`${bpm} BPM`}><TempoControl /></SettingRow>
-      <SettingRow name="Count-in" value={countIn ? 'On' : 'Off'}><CountInToggle /></SettingRow>
-      <SettingRow name="Loop" value={loopLabel(loop, bars)}><LoopChip /></SettingRow>
-      <SettingRow name="Click" value={clickMuted ? 'Off' : 'On'}><ClickToggle /></SettingRow>
-    </>
-  )
+  return <Segmented label="Bass drum" fill options={BASS_DRUM_OPTIONS} value={value} onChange={setBassDrum} />
 }
 
 function TempoControl() {
@@ -161,10 +170,18 @@ function TempoControl() {
   const stepClass = 'size-8 rounded-md border border-edge bg-card text-ink hover:text-accent'
   return (
     <div className="flex items-center gap-2">
-      <BpmStep step={-1} className={stepClass}><MinusIcon /></BpmStep>
-      <span aria-live="polite" className="min-w-16 text-center font-mono tabular-nums">{bpm} BPM</span>
-      <BpmStep step={1} className={stepClass}><PlusIcon /></BpmStep>
-      <Button onPointerDown={(event) => event.button === 0 && tap()} onClick={(event) => event.detail === 0 && tap()}>Tap</Button>
+      <BpmStep step={-1} className={stepClass}>
+        <MinusIcon />
+      </BpmStep>
+      <span aria-live="polite" className="min-w-16 text-center font-mono tabular-nums">
+        {bpm} BPM
+      </span>
+      <BpmStep step={1} className={stepClass}>
+        <PlusIcon />
+      </BpmStep>
+      <Button onPointerDown={(event) => event.button === 0 && tap()} onClick={(event) => event.detail === 0 && tap()}>
+        Tap
+      </Button>
     </div>
   )
 }

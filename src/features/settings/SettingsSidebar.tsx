@@ -374,7 +374,7 @@ function FeetHeading() {
   )
 }
 
-const BASS_DRUM_OPTIONS: SegmentedOption<BassDrum>[] = [
+export const BASS_DRUM_OPTIONS: SegmentedOption<BassDrum>[] = [
   { value: 'off', label: 'Off' },
   { value: 'feathered', label: 'Feathered', title: 'Softly on every beat' },
 ]
@@ -390,7 +390,7 @@ function BassDrumChoice({ large = false }: { large?: boolean }) {
   )
 }
 
-const HIHAT_FOOT_OPTIONS: Record<HihatFoot, { label: string; title: string }> = {
+export const HIHAT_FOOT_OPTIONS: Record<HihatFoot, { label: string; title: string }> = {
   off: { label: 'Off', title: 'No hi-hat foot' },
   one: { label: '1', title: 'On beat 1' },
   quarters: { label: 'Beats', title: 'On every beat' },
@@ -642,13 +642,13 @@ export function ResetOverrides() {
 /** The sticking modes by name, in order; the stored values stay lowercase. */
 const STICKING_MODE_LABELS: Record<StickingMode, string> = { natural: 'Natural', alternate: 'Alternate', off: 'Off' }
 
-const STICKING_MODES: SegmentedOption<StickingMode>[] = Object.entries(STICKING_MODE_LABELS).map(([value, label]) => ({
+export const STICKING_MODES: SegmentedOption<StickingMode>[] = Object.entries(STICKING_MODE_LABELS).map(([value, label]) => ({
   value: value as StickingMode,
   label,
 }))
 
 /** The lead hands, named by their letters as on the staff. */
-const LEAD_HANDS: SegmentedOption<Hand>[] = [
+export const LEAD_HANDS: SegmentedOption<Hand>[] = [
   { value: 'R', label: 'R' },
   { value: 'L', label: 'L' },
 ]

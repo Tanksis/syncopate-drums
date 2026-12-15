@@ -25,6 +25,7 @@ import {
   withBpm,
   withPattern,
   withLoopRange,
+  swingLabel,
   swingPreset,
   withSwing,
 } from './index'
@@ -192,6 +193,14 @@ describe('the swing amount', () => {
     expect(swingPreset(0.75)?.name).toBe('Dotted')
     expect(swingPreset(0.58)).toBeUndefined()
     expect(swingPreset(0.667)).toBeUndefined()
+  })
+
+  it('labels a custom swing to a tenth of a percent, and any swing in compound time as Off', () => {
+    expect(swingLabel(2 / 3, '4/4')).toBe('Triplet')
+    expect(swingLabel(0.625, '4/4')).toBe('62.5%')
+    expect(swingLabel(0.58, '3/4')).toBe('58%')
+    expect(swingLabel(2 / 3, '6/8')).toBe('Off')
+    expect(swingLabel(0.625, '12/8')).toBe('Off')
   })
 })
 

@@ -419,6 +419,15 @@ export function swingPreset(swing: number): SwingPreset | undefined {
   return SWING_PRESETS.find((preset) => Math.abs(preset.swing - swing) < 1e-6)
 }
 
+/**
+ * The swing as a setting reads: its preset's name, or a custom amount to a tenth of a percent (as
+ * it's typed). Compound time swings nothing (ADR 0015), so there it reads Off whatever is stored.
+ */
+export function swingLabel(swing: number, timeSignature: TimeSignature): string {
+  if (meter(timeSignature).compound) return 'Off'
+  return swingPreset(swing)?.name ?? `${Number((swing * 100).toFixed(1))}%`
+}
+
 /** The exercise with a bass drum setting, as it was if it already has that one. */
 export function withBassDrum(exercise: Exercise, bassDrum: BassDrum): Exercise {
   if (bassDrum === exercise.practice.bassDrum) return exercise
