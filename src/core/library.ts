@@ -1,6 +1,6 @@
 // Library rules: which exercise opens (at launch or after a delete), leftover examples, list order, filter, duplicate and discard.
 
-import type { Exercise } from './model'
+import type { Exercise, TimeSignature } from './model'
 import { newExercise } from './model'
 import { builtInExercises, copyExample, exampleExercises, isBuiltIn } from './examples'
 
@@ -95,6 +95,28 @@ export function duplicateExercise(exercise: Exercise, { id, now }: { id: string;
 export function filterByName<E extends Pick<Exercise, 'name'>>(list: E[], filter: string): E[] {
   const needle = filter.toLowerCase()
   return list.filter((e) => e.name.toLowerCase().includes(needle))
+}
+
+/** The phone library's filters (ticket 16): the name, a book, a time signature, and most recent first. */
+export interface CardFilters {
+  name: string
+  /** A folder's id, `'none'` for those in no folder, or `'all'`. */
+  book: string
+  timeSignature: TimeSignature | 'all'
+  recent: boolean
+}
+
+/**
+ * The exercises the phone library's cards show: those whose name contains the filter text, in the
+ * book and time signature chosen, in list order or, `recent`, most recently opened first.
+ */
+export function filterCards<E extends Pick<Exercise, 'name' | 'folderId' | 'timeSignature' | 'lastOpened'>>(list: E[], filters: CardFilters): E[] {
+  const kept = filterByName(list, filters.name).filter(
+    (e) =>
+      (filters.book === 'all' || (filters.book === 'none' ? e.folderId === null : e.folderId === filters.book)) &&
+      (filters.timeSignature === 'all' || e.timeSignature === filters.timeSignature),
+  )
+  return filters.recent ? kept.sort((a, b) => b.lastOpened - a.lastOpened) : kept
 }
 
 /**

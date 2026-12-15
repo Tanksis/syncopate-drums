@@ -10,11 +10,12 @@ import { SelectButtonFace, selectButtonClass } from '@/components/SelectMenu'
 import { SidebarHeading } from '@/components/Sidebar'
 import { BestCleanBpm } from '@/features/playback/CleanRuns'
 import { keepFocus } from '@/components/keepFocus'
-import type { Exercise, Folder, LibraryTab } from '@/core'
-import { RUDIMENT_FAMILIES, exampleExercises, exampleTitle, foldersByName, isBuiltIn, libraryView, rudimentExercises, rudimentList, tabListing } from '@/core'
+import type { CardFilters, Exercise, Folder, LibraryTab } from '@/core'
+import { RUDIMENT_FAMILIES, exampleExercises, exampleTitle, foldersByName, filterCards, isBuiltIn, libraryView, rudimentExercises, rudimentList, tabListing } from '@/core'
 import { downloadExport } from './download'
 import { exerciseCount } from './exerciseCount'
 import { ImportFile } from './ImportFile'
+import { CardFilterRow, CardGrid, ExerciseCard } from './LibraryCards'
 import { PatternStripView } from './PatternStripView'
 import { useExerciseDrop } from './useExerciseDrop'
 
@@ -128,6 +129,14 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
   /** How many exercises the last import stored, shown until the next library action. */
   const [imported, setImported] = useState<number | null>(null)
   const view = libraryView({ library, folders, filter, collapsedIds })
+  /** The phone's card filters besides the name (ticket 16), and the cards they leave. */
+  const [chosenFilters, setCardFilters] = useState<Omit<CardFilters, 'name'>>({ book: 'all', timeSignature: 'all', recent: false })
+  // A book deleted since it was chosen falls back to all of them.
+  const bookGone = !['all', 'none'].includes(chosenFilters.book) && !folders.some((f) => f.id === chosenFilters.book)
+  const cardFilters = bookGone ? { ...chosenFilters, book: 'all' } : chosenFilters
+  const cards = fullScreen ? filterCards(library, { ...cardFilters, name: filter }) : []
+  // A book chosen on the phone can be renamed or deleted there, as a folder's row can on the desktop.
+  const bookShown = fullScreen ? folders.find((f) => f.id === cardFilters.book) : undefined
   // Exercises discarded or deleted since they were ticked drop out here.
   const selected = library.filter((e) => selectedIds.has(e.id))
   const moveMenu = useRef<HTMLDivElement>(null)
@@ -251,7 +260,21 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
       {/* Parts the collections from the showing one's tree. */}
       <span aria-hidden className="h-px shrink-0 bg-line" />
       <div key={tab} role="tabpanel" id={panelId} aria-labelledby={`${panelId}-${tab}`} className="flex min-h-28 flex-1 flex-col gap-2 overflow-y-auto">
-        {tab === 'examples' && (
+        {tab === 'examples' && fullScreen && (
+          <CardGrid label="Examples">
+            {EXAMPLES.map((example) => (
+              <ExerciseCard
+                key={example.id}
+                exercise={example}
+                name={exampleTitle(example)}
+                runs={builtInCleanRuns[example.id]}
+                open={example.id === openId}
+                onOpen={() => openExercise(example.id)}
+              />
+            ))}
+          </CardGrid>
+        )}
+        {tab === 'examples' && !fullScreen && (
           <ul aria-label="Examples" className="m-0 flex list-none flex-col p-0">
             {EXAMPLES.map((example) => (
               <li key={example.id} className="flex items-center gap-1 pr-2">
@@ -290,7 +313,22 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
                     <span className="flex-1">{family}</span>
                     <span className="text-xs font-normal text-mute tabular-nums">{rudiments.length}</span>
                   </button>
-                  {open && (
+                  {open && fullScreen && (
+                    <CardGrid label={family}>
+                      {rudiments.map(({ number, name, id }) => (
+                        <ExerciseCard
+                          key={number}
+                          exercise={RUDIMENT_EXERCISES.get(id)!}
+                          name={name}
+                          meta={`PAS ${number}`}
+                          runs={builtInCleanRuns[id]}
+                          open={id === openId}
+                          onOpen={() => openExercise(id)}
+                        />
+                      ))}
+                    </CardGrid>
+                  )}
+                  {open && !fullScreen && (
                     <ul className="m-0 flex list-none flex-col p-0 pl-4">
                       {/* A rudiment's name wraps under itself, not under its number, rather than being cut short. */}
                       {rudiments.map(({ number, name, id }) => (
@@ -425,7 +463,53 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
                     </div>
                   </div>
                 )}
-                <ul aria-label="Library" className="m-0 flex min-h-20 list-none flex-col overflow-y-auto p-0">
+                {fullScreen && library.length > 0 && <CardFilterRow folders={folders} filters={cardFilters} onChange={setCardFilters} />}
+                {fullScreen && bookShown && (
+                  <div className="flex items-center gap-1 pl-1">
+                    {renamingId === bookShown.id ? (
+                      <NameInput
+                        name={bookShown.name}
+                        label="Folder name"
+                        onDone={(name) => {
+                          if (name !== null) renameFolder(bookShown.id, name)
+                          setRenamingId(null)
+                        }}
+                        className="w-full flex-1 py-1 font-semibold"
+                      />
+                    ) : (
+                      <>
+                        <span className="min-w-0 flex-1 truncate font-semibold">{bookShown.name}</span>
+                        <Button size="lg" onClick={() => setRenamingId(bookShown.id)}>
+                          Rename
+                        </Button>
+                      </>
+                    )}
+                    <Button
+                      size="lg"
+                      onClick={() => setFolderToDelete({ folder: bookShown, count: library.filter((e) => e.folderId === bookShown.id).length })}
+                      className="text-danger!"
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                )}
+                {fullScreen && library.length > 0 && (
+                  <CardGrid label="Library">
+                    {cards.map((exercise) => (
+                      <ExerciseCard
+                        key={exercise.id}
+                        exercise={exercise}
+                        runs={exercise.cleanRuns}
+                        open={exercise.id === openId}
+                        onOpen={() => openExercise(exercise.id)}
+                        selected={selectedIds.has(exercise.id)}
+                        onToggleSelected={() => toggleSelected(exercise.id)}
+                      />
+                    ))}
+                  </CardGrid>
+                )}
+                {fullScreen && library.length > 0 && cards.length === 0 && <p className="m-0 px-1 text-mute">No exercises match.</p>}
+                <ul aria-label="Library" hidden={fullScreen && library.length > 0} className="m-0 flex min-h-20 list-none flex-col overflow-y-auto p-0">
                   {view.folders.map(({ folder, count, expanded, exercises }) => (
                     <li key={folder.id} {...dropProps(folder.id)} className={`flex flex-col ${dropTargetClass(dropTarget === folder.id)}`}>
                       <div className={`group flex items-center gap-0.5 rounded-md pl-1 hover:bg-hover ${rowHeight(fullScreen)}`}>
