@@ -13,10 +13,10 @@ import { useUndoKeys } from '@/features/editor/useEditorKeys'
 import { HelpPage } from '@/features/help/HelpPage'
 import { ExampleNotice } from '@/features/library/ExampleNotice'
 import { Browser } from '@/features/library/Browser'
-import { WelcomeCard } from '@/features/library/WelcomeCard'
 import { MetronomePage } from '@/features/metronome/MetronomePage'
 import { MetronomeScreen } from '@/features/metronome/MetronomeScreen'
 import { ScreenTabs } from '@/features/metronome/ScreenTabs'
+import { ExampleLinks, FirstRunSheet, useFirstRun } from '@/features/library/FirstRun'
 import { BarRuler } from '@/features/notation/BarRuler'
 import { NotationView } from '@/features/notation/NotationView'
 import { PlayButton } from '@/features/playback/PlayButton'
@@ -118,9 +118,9 @@ export function App() {
               <BarRuler />
               <div data-sheet className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-paper text-ink">
                 <NotationView grow={layout.growNotation} />
-                <WelcomeCard onBrowse={sidebarShower(sidebars.library)} />
+                <FirstRunSheet />
               </div>
-              <CleanRunsStrip />
+              <UnderSheet />
             </div>
             {editing && <GridEditor />}
           </main>
@@ -250,7 +250,7 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
           ) : (
             <>
               <NotationView coveredBottom={editing ? underSheet : undefined} />
-              <WelcomeCard onBrowse={sidebarShower(library)} />
+              <FirstRunSheet examples />
             </>
           )}
         </div>
@@ -451,11 +451,9 @@ function useSidebars(layout: WorkstationLayout): Record<SidebarId, SidebarContro
   return { library: control('library'), settings: control('settings') }
 }
 
-/** A handler that shows a sidebar, open or over the screen, leaving it be if it already shows (its open toggles an overlay). */
-function sidebarShower({ state, onOpen }: SidebarControl): () => void {
-  return () => {
-    if (state === 'rail') onOpen()
-  }
+/** Under the sheet: the clean runs, or on a first visit the examples to hear first, in the same height. */
+function UnderSheet() {
+  return useFirstRun() ? <ExampleLinks className="h-8 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" /> : <CleanRunsStrip />
 }
 
 /** A sidebar's grid column: the sidebar itself, or its rail, with the sidebar over the notation as an overlay. */

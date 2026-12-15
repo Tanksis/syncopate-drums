@@ -260,8 +260,6 @@ export interface DeviceSettings {
   screen: Screen
   /** The metronome's own settings, its BPM included: an exercise's tempo is never touched. */
   metronome: MetronomeSettings
-  /** The first visit's welcome card has been closed, so it never shows again. */
-  welcomeDismissed: boolean
   /** On a desktop, a short exercise grows, onto more lines if need be, to fill the notation card, centred in it. */
   fitNotation: boolean
   /** While an exercise plays, the notation card's corner counts the beats of the bar. */
@@ -336,7 +334,6 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   theme: 'dark',
   screen: 'practice',
   metronome: DEFAULT_METRONOME_SETTINGS,
-  welcomeDismissed: false,
   fitNotation: true,
   beatCount: true,
   notationShows: 'played',

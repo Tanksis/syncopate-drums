@@ -6,8 +6,9 @@ import { builtInExercises, copyExample, exampleExercises, isBuiltIn } from './ex
 
 /**
  * The exercise to open at launch: the one last open if it still exists, a built-in one among them,
- * otherwise the most recently opened. A fresh device (nothing ever open, an empty library) opens
- * the first example. Null for a library emptied since, where a new Untitled exercise opens instead.
+ * otherwise the most recently opened. Null for an empty library, a fresh device's included, where
+ * a new Untitled exercise opens instead: a first visit starts on an empty sheet that teaches
+ * (ADR 0020).
  */
 export function exerciseToOpenAtLaunch<E extends Pick<Exercise, 'id' | 'lastOpened'>>(
   library: E[],
@@ -15,7 +16,6 @@ export function exerciseToOpenAtLaunch<E extends Pick<Exercise, 'id' | 'lastOpen
 ): E | Exercise | null {
   const builtIn = builtInExercises().find((e) => e.id === lastOpenedId)
   if (builtIn) return builtIn
-  if (library.length === 0 && lastOpenedId === null) return exampleExercises()[0]
   return lastOpenOrLatest(library, lastOpenedId)
 }
 

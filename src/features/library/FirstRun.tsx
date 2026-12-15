@@ -1,0 +1,80 @@
+import { useAppStore } from '@/app/store'
+import { Button } from '@/components/Button'
+import { exampleExercises, isUnchangedNew } from '@/core'
+
+/**
+ * Whether the drummer is on their first visit: the open exercise is the Untitled one launch made,
+ * untouched, and the library holds nothing else. Writing a note, or opening anything, ends it.
+ */
+export function useFirstRun(): boolean {
+  return useAppStore((s) => !s.editing && isUnchangedNew(s.editor.exercise) && s.library.every((e) => e.id === s.editor.exercise.id))
+}
+
+/**
+ * The first visit's sheet (ADR 0020): four empty bars, faded, under "Write a line from your book",
+ * a line of help, and Write bar 1, which starts editing on bar 1. It covers the sheet it sits on
+ * (its parent, positioned). `examples` adds the example links under it, on a phone, where there's
+ * no strip under the sheet for them.
+ */
+export function FirstRunSheet({ examples = false }: { examples?: boolean }) {
+  const firstRun = useFirstRun()
+  const setEditing = useAppStore((s) => s.setEditing)
+  const dispatch = useAppStore((s) => s.dispatch)
+  if (!firstRun) return null
+  return (
+    <div data-sheet className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-paper px-6 text-center text-ink">
+      <EmptyBars />
+      <h2 className="m-0 text-xl font-bold">Write a line from your book</h2>
+      <p className="m-0 max-w-md text-mute">Click a square in the grid to add a hit. The notation writes itself as you go, with the sticking underneath.</p>
+      <Button
+        variant="primary"
+        size="lg"
+        onClick={() => {
+          dispatch({ type: 'moveTo', bar: 0, beat: 0 })
+          setEditing(true)
+        }}
+      >
+        Write bar 1
+      </Button>
+      {examples && <ExampleLinks className="flex-wrap justify-center" />}
+    </div>
+  )
+}
+
+/**
+ * The examples, to hear what the app does first, each by its name without the "Example:" the
+ * library lists it with. Under the sheet on a first visit, in the clean runs' place.
+ */
+export function ExampleLinks({ className = '' }: { className?: string }) {
+  const openExercise = useAppStore((s) => s.openExercise)
+  return (
+    <p className={`m-0 flex shrink-0 items-center gap-x-3 gap-y-1 text-sm text-mute ${className}`}>
+      Or hear what it does first:
+      {exampleExercises().map((example) => (
+        <button
+          key={example.id}
+          type="button"
+          onClick={() => openExercise(example.id)}
+          className="cursor-pointer border-0 bg-transparent p-0 text-sm text-accent underline-offset-2 hover:underline"
+        >
+          {example.name.replace(/^Example: /, '')}
+        </button>
+      ))}
+    </p>
+  )
+}
+
+/** Four empty bars of a five-line staff, faded: the sheet the drummer is about to fill. */
+function EmptyBars() {
+  return (
+    <div aria-hidden className="flex w-full max-w-2xl opacity-30">
+      {[0, 1, 2, 3].map((bar) => (
+        <div key={bar} className="flex h-10 flex-1 flex-col justify-between border-r border-ink first:border-l">
+          {[0, 1, 2, 3, 4].map((line) => (
+            <span key={line} className="h-px bg-ink" />
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}

@@ -38,11 +38,8 @@ describe('the exercise opened at launch', () => {
     expect(exerciseToOpenAtLaunch([], 'example:jazz-comping')).toEqual(comping)
   })
 
-  it('is the first example on a fresh device: nothing ever open, and an empty library', () => {
-    expect(exerciseToOpenAtLaunch([], null)).toEqual(exampleExercises()[0])
-  })
-
-  it('is none on a device that emptied its library, so a new Untitled exercise opens', () => {
+  it('is none with an empty library, a fresh device included, so a new Untitled exercise opens', () => {
+    expect(exerciseToOpenAtLaunch([], null)).toBeNull()
     expect(exerciseToOpenAtLaunch([], 'deleted')).toBeNull()
   })
 })
