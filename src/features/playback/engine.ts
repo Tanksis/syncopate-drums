@@ -6,9 +6,11 @@
 import type {
   BeatLevel,
   DarbukaSound,
+  DarbukaStroke,
   DeviceSettings,
+  Exercise,
+  ExerciseInstrument,
   Instrument,
-  KitExercise,
   Layer,
   MetronomeSettings,
   MetronomeSound,
@@ -20,9 +22,9 @@ import type {
   TempoChange,
 } from '@/core'
 import {
+  STROKE_SOUND,
   clickHeard,
   heardRampBpmAt,
-  isDarbukaSound,
   layerLevels,
   metronomeClickGain,
   metronomeSchedule,
@@ -59,7 +61,16 @@ const VOLUME_SMOOTHING = 0.02
 const snareCenter = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `oh_snare_center_vl${from + i}`)
 
 /** What a kit sample set is played for: an instrument, the snare's accent, ghost or grace band, or its buzz strokes. */
-type Sound = Exclude<Instrument, 'click' | DarbukaSound> | 'snareAccent' | 'snareGhost' | 'snareGrace' | 'snareBuzz'
+type KitSound = Exclude<Instrument, 'click' | DarbukaSound> | 'snareAccent' | 'snareGhost' | 'snareGrace' | 'snareBuzz'
+type Sound = KitSound | DarbukaSound
+
+/** The recordings a sound is played from, at a fixed velocity. */
+interface SampleSet {
+  files: string[]
+  velocity: number
+  hold?: number
+  varied?: true
+}
 
 /** A ghosted buzz's level, about 6 dB down: the buzz articulation has only three layers, none soft enough. */
 const GHOST_BUZZ_GAIN = 0.5
@@ -76,7 +87,7 @@ const GHOST_BUZZ_GAIN = 0.5
  * under it: soft, but heard. Raised that much, the kick's room tail (two seconds, only about 17 dB
  * down at 300 ms) booms into the next hits, so it is faded out after `hold` seconds.
  */
-const SAMPLES: Record<Sound, { files: string[]; velocity: number; hold?: number; varied?: true }> = {
+const KIT_SAMPLES: Record<KitSound, SampleSet> = {
   snare: { files: snareCenter(13, 17), velocity: 1, varied: true },
   snareAccent: { files: snareCenter(24, 30), velocity: 1, varied: true },
   snareGhost: { files: snareCenter(5, 9), velocity: 1, varied: true },
@@ -91,11 +102,27 @@ const SAMPLES: Record<Sound, { files: string[]; velocity: number; hold?: number;
 }
 
 /**
+ * One take of each darbuka stroke (see public/darbuka/CREDITS.txt), rung out in full however short
+ * the note is written. They were recorded far louder than the kit: over their first 400 ms the Dum
+ * is at -21.5 dB, the Tek at -23.0 and the Ka at -23.1, and the snare's normal band averages -38.7
+ * (RMS). So each is lowered by the difference, to sit level with the kit's line against the click.
+ * Their peaks, all -3 dB, come down to about -19, so strokes ringing over each other don't clip.
+ */
+const DARBUKA_SAMPLES: Record<DarbukaSound, SampleSet> = {
+  dum: { files: ['dum'], velocity: 0.14 },
+  tek: { files: ['tek'], velocity: 0.165 },
+  ka: { files: ['ka'], velocity: 0.165 },
+}
+
+const SAMPLES: Record<Sound, SampleSet> = { ...KIT_SAMPLES, ...DARBUKA_SAMPLES }
+
+/**
  * What the engine plays, read on every tick so edits, tempo and settings changes apply while
- * playing: the open exercise with the device's mix, or the metronome with its own settings.
+ * playing: the open exercise with the device's mix, or the metronome with its own settings. Only the
+ * recordings of the instrument it starts on are loaded, so stop before going to another.
  */
 export type PlaybackSource =
-  | { kind: 'exercise'; exercise: KitExercise; device: DeviceSettings }
+  | { kind: 'exercise'; exercise: Exercise; device: DeviceSettings }
   | { kind: 'metronome'; metronome: MetronomeSettings }
 
 /** The metronome plays on the click layer alone, at its usual level: its own volumes set how loud. */
@@ -104,16 +131,19 @@ const METRONOME_LAYERS: Record<Layer, number> = { click: 1, exercise: 0, groove:
 interface Audio {
   ctx: AudioContext
   layers: Record<Layer, GainNode>
-  buffers: Map<string, AudioBuffer>
 }
 
 let audio: Audio | undefined
-let loading: Promise<void> | undefined
+/** The recordings loaded, by file. They outlast the context that decoded them. */
+const buffers = new Map<string, AudioBuffer>()
+/** Each instrument's load, under way or done. */
+const loads = new Map<ExerciseInstrument, Promise<void>>()
 let worker: Worker | undefined
-/** Bumped by every start and stop, so a start still loading samples knows it was cancelled. */
+/** Bumped by every start, stop and preview, so one still loading samples knows it was cancelled. */
 let generation = 0
 /** The first position not yet scheduled, and the audio-clock time it falls at. */
 let cursor: { position: PlayPosition | 'start'; time: number } | undefined
+/** What is playing, or starting. */
 let read: (() => PlaybackSource) | undefined
 const sources = new Set<AudioScheduledSourceNode>()
 /** Every event scheduled and not yet long past, on the audio clock, for the playhead. */
@@ -129,15 +159,24 @@ const gainTargets: Record<Layer, number> = { ...LAYER_GAIN }
  * Starts playing a source, stopping whatever was playing: an exercise from the count-in, or from
  * `from` to resume after a pause; the metronome from its first beat. Call it from a user gesture
  * (a click or key press), so the browser lets audio start. Resolves once the first sounds are
- * scheduled.
+ * scheduled, or once it's ready if it was cancelled meanwhile; rejects only if it fails while it is
+ * still the one wanted, so a late failure says nothing about a newer start.
  */
 export async function startPlayback(input: () => PlaybackSource, from: PlayPosition | 'start' = 'start'): Promise<void> {
   stopPlayback()
   const mine = generation
-  const { ctx } = await readyAudio()
-  if (mine !== generation) return
   read = input
-  cursor = { position: from, time: ctx.currentTime + START_DELAY }
+  const source = input()
+  try {
+    // The metronome loads the kit's, ready for Practice.
+    await readyAudio(source.kind === 'exercise' ? source.exercise.instrument : 'drum-kit')
+  } catch (error) {
+    if (mine !== generation) return
+    stopPlayback()
+    throw error
+  }
+  if (mine !== generation || !audio) return
+  cursor = { position: from, time: audio.ctx.currentTime + START_DELAY }
   worker ??= createTicker()
   worker.postMessage('start')
   tick()
@@ -147,6 +186,7 @@ export async function startPlayback(input: () => PlaybackSource, from: PlayPosit
 export function stopPlayback(): void {
   generation++
   worker?.postMessage('stop')
+  read = undefined
   cursor = undefined
   timeline = []
   tempoChanges = []
@@ -163,11 +203,32 @@ export function stopPlayback(): void {
  * heard at once. While anything plays it does nothing: the metronome's next click is the sound. Call it
  * from a user gesture.
  */
-export async function previewMetronomeSound(metronome: MetronomeSettings): Promise<void> {
-  const current = await readyAudio()
-  if (cursor) return
-  setLevels(current, METRONOME_LAYERS)
-  CLICK_SOUNDS[metronome.sound](current, current.ctx.currentTime + START_DELAY, 'high', metronomeClickGain('accent', metronome))
+export function previewMetronomeSound(metronome: MetronomeSettings): Promise<void> {
+  return preview('drum-kit', METRONOME_LAYERS, (audio, when) => CLICK_SOUNDS[metronome.sound](audio, when, 'high', metronomeClickGain('accent', metronome)))
+}
+
+/**
+ * Plays one darbuka stroke, to audition it or as it's picked, unless something is playing. It is
+ * heard as the exercise's line would be, at its volume, and not at all with the line muted: mute
+ * means no strokes, wherever they come from. Call it from a user gesture.
+ */
+export function previewStroke(stroke: DarbukaStroke, device: DeviceSettings): Promise<void> {
+  const sound = STROKE_SOUND[stroke]
+  return preview('darbuka', layerLevels(device), (audio, when) => [sample(audio, when, sound, SAMPLES[sound].velocity, audio.layers.exercise)])
+}
+
+/** Plays one sound if nothing is playing or starting. A start, a stop or another preview while it loads drops it. */
+async function preview(
+  instrument: ExerciseInstrument,
+  levels: Record<Layer, number>,
+  start: (audio: Audio, when: number) => AudioScheduledSourceNode[],
+): Promise<void> {
+  if (read) return
+  const mine = ++generation
+  const current = await readyAudio(instrument)
+  if (mine !== generation) return
+  setLevels(current, levels)
+  keep(start(current, current.ctx.currentTime + START_DELAY))
 }
 
 /**
@@ -234,24 +295,36 @@ export function audioInterrupted(): boolean {
 }
 
 /**
- * The audio context, running, with the samples loaded: made on first use. A context that isn't
- * running once it has been started was stopped by the system (on iOS, by leaving the app), and
- * its resume() may wait for good, so a fresh one is made, here in the Play gesture, keeping the
- * samples.
+ * The audio context, running, with an instrument's samples loaded: made on first use. A context that
+ * isn't running once it has been started was stopped by the system (on iOS, by leaving the app), and
+ * its resume() may wait for good, so a fresh one is made, here in the Play gesture.
  */
-async function readyAudio(): Promise<Audio> {
+async function readyAudio(instrument: ExerciseInstrument): Promise<Audio> {
   playThroughSilentSwitch()
   if (audio && audio.ctx.state !== 'running') {
     audio.ctx.close().catch(() => {})
-    audio = { ...createAudio(), buffers: audio.buffers }
+    audio = createAudio()
   }
   const ready = (audio ??= createAudio())
-  loading ??= loadSamples(ready).catch((error) => {
-    loading = undefined // let the next start try again
+  await Promise.all([ready.ctx.resume(), loadRecordings(instrument)])
+  return ready
+}
+
+/**
+ * Loads an instrument's recordings, apart from the other's so a missing file silences only its own.
+ * They're loaded once: while they load every caller waits for the same load, and after a failure
+ * the next call tries again.
+ */
+export function loadRecordings(instrument: ExerciseInstrument): Promise<void> {
+  audio ??= createAudio()
+  const current = loads.get(instrument)
+  if (current) return current
+  const load = loadSamples(instrument).catch((error) => {
+    loads.delete(instrument)
     throw error
   })
-  await Promise.all([ready.ctx.resume(), loading])
-  return ready
+  loads.set(instrument, load)
+  return load
 }
 
 function createAudio(): Audio {
@@ -266,7 +339,8 @@ function createAudio(): Audio {
       return [layer, gain]
     }),
   ) as Record<Layer, GainNode>
-  return { ctx, layers, buffers: new Map() }
+  Object.assign(gainTargets, LAYER_GAIN) // a new context starts unmuted, whatever the last one was set to
+  return { ctx, layers }
 }
 
 /**
@@ -279,15 +353,18 @@ function playThroughSilentSwitch(): void {
   if (session) session.type = 'playback'
 }
 
-async function loadSamples(audio: Audio): Promise<void> {
-  await Promise.all(Object.values(SAMPLES).flatMap((s) => s.files.map((file) => loadSample(audio, file))))
+async function loadSamples(instrument: ExerciseInstrument): Promise<void> {
+  const [sets, path] = instrument === 'darbuka' ? [DARBUKA_SAMPLES, (file: string) => `darbuka/${file}.wav`] : [KIT_SAMPLES, (file: string) => `samples/${file}.flac`]
+  await Promise.all(Object.values(sets).flatMap(({ files }) => files.map((file) => loadSample(file, path(file)))))
 }
 
 /** Fetches and decodes one sample into the buffers, trimmed to its onset. */
-async function loadSample({ ctx, buffers }: Audio, file: string): Promise<void> {
-  const response = await fetch(`${import.meta.env.BASE_URL}samples/${file}.flac`)
+async function loadSample(file: string, path: string): Promise<void> {
+  const response = await fetch(`${import.meta.env.BASE_URL}${path}`)
   if (!response.ok) throw new Error(`Could not load the ${file} sample (${response.status})`)
-  buffers.set(file, trimOnset(ctx, await ctx.decodeAudioData(await response.arrayBuffer())))
+  const data = await response.arrayBuffer()
+  const { ctx } = audio! // the one in use now, if it was replaced while the file loaded
+  buffers.set(file, trimOnset(ctx, await ctx.decodeAudioData(data)))
 }
 
 /** Cuts the silence before a sample's onset, so it sounds exactly when it is started. */
@@ -324,7 +401,7 @@ function tick(): void {
   const result = scheduleSource(source, cursor.position, horizon - cursor.time)
   timeline = trimTimeline(timeline, heardTime(audio.ctx))
   if (tempoChanges.length && timeline.length) tempoChanges = tempoChanges.filter((change) => change.time > timeline[0].time)
-  for (const event of result.events) play(audio, cursor.time + event.time, event, source)
+  for (const event of result.events) keep(startSounds(audio, cursor.time + event.time, event, source))
   timeline = recordEvents(timeline, result.events, cursor.time)
   cursor = { position: result.next, time: cursor.time + result.nextTime }
 }
@@ -345,8 +422,9 @@ function setLevels({ ctx, layers }: Audio, levels: Record<Layer, number>): void 
   }
 }
 
-function play(audio: Audio, when: number, event: ScheduledEvent, playing: PlaybackSource): void {
-  for (const node of startSounds(audio, when, event, playing)) {
+/** Keeps sounds just started until they end, so a stop can cut them off. */
+function keep(nodes: AudioScheduledSourceNode[]): void {
+  for (const node of nodes) {
     sources.add(node)
     node.onended = () => {
       sources.delete(node)
@@ -357,8 +435,6 @@ function play(audio: Audio, when: number, event: ScheduledEvent, playing: Playba
 
 /** Starts an event's sounds, returning their nodes: none for an Off beat. */
 function startSounds(audio: Audio, when: number, event: ScheduledEvent, playing: PlaybackSource): AudioScheduledSourceNode[] {
-  // A PlaybackSource is the kit's alone so far. The kit's sounds never stand in for the darbuka's.
-  if (isDarbukaSound(event.instrument)) throw new Error(`No recording is loaded for the ${event.instrument}`)
   if (event.instrument !== 'click') {
     const sound =
       event.instrument !== 'snare'
@@ -447,7 +523,7 @@ function strike(ctx: AudioContext, when: number, peak: number, decay: number): G
 }
 
 function sample(
-  { ctx, buffers }: Audio,
+  { ctx }: Audio,
   when: number,
   sound: Sound,
   level: number,

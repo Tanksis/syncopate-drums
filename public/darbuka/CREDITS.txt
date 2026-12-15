@@ -1,0 +1,18 @@
+FreePats World Percussion (2020-09-05)
+Darbuka recorded in January 2019 by Xavimart, Gonzalo and Roberto.
+Original editing by Roberto. Audio dedicated to the public domain under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+https://github.com/freepats/world-percussion/blob/e54eb2912a0d6d4444ab205d52f778e27da0fc96/README.txt
+https://github.com/freepats/world-percussion/blob/e54eb2912a0d6d4444ab205d52f778e27da0fc96/LICENSE.txt
+
+Syncopate! converted the recordings to 48 kHz mono PCM16 WAV at -3 dB gain.
+Both rim recordings are labelled tak. The source does not identify the hands.
+
+dum.wav
+https://raw.githubusercontent.com/freepats/world-percussion/e54eb2912a0d6d4444ab205d52f778e27da0fc96/samples/Darbuka/doom_01_03.flac
+
+tek.wav
+https://raw.githubusercontent.com/freepats/world-percussion/e54eb2912a0d6d4444ab205d52f778e27da0fc96/samples/Darbuka/tak_02_06.flac
+
+ka.wav (alternate tak)
+https://raw.githubusercontent.com/freepats/world-percussion/e54eb2912a0d6d4444ab205d52f778e27da0fc96/samples/Darbuka/tak_02_04.flac

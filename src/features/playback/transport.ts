@@ -1,9 +1,9 @@
 // Starting, pausing and stopping playback: the engine plays the exercise or the metronome, one at a
 // time, and the store records which is playing and where a pause resumes.
 
-import { clampMetronomeBpm, type PlayPosition } from '@/core'
+import { clampMetronomeBpm, isKitExercise, type DarbukaStroke, type PlayPosition } from '@/core'
 import { useAppStore } from '@/app/store'
-import { audioInterrupted, cancelRamp, heardRampBpm, pausePlayback, startPlayback, stopPlayback } from './engine'
+import { audioInterrupted, cancelRamp, heardRampBpm, loadRecordings, pausePlayback, previewStroke, startPlayback, stopPlayback } from './engine'
 
 /** Plays from the count-in, or stops if already playing. Call it from a click or key press. */
 export function togglePlayback(): void {
@@ -39,6 +39,36 @@ export function stopExercise(): void {
   if (!playing) return
   stopPlayback()
   setPlaying(false)
+}
+
+// An exercise never carries on into one for another instrument: the engine has only loaded the first one's recordings.
+useAppStore.subscribe((state, before) => {
+  if (state.editor.exercise.instrument !== before.editor.exercise.instrument) stopExercise()
+})
+
+/**
+ * Loads the darbuka's recordings, if they aren't yet, and records how it went for
+ * `DarbukaSoundsMessage`, whose Try again this is. Playing or auditioning a stroke loads them too.
+ */
+export async function loadDarbukaSounds(): Promise<void> {
+  const { darbukaSounds, setDarbukaSounds } = useAppStore.getState()
+  if (darbukaSounds === 'failed') setDarbukaSounds('retrying')
+  try {
+    await loadRecordings('darbuka')
+    setDarbukaSounds('ok')
+  } catch (error) {
+    console.error(error)
+    setDarbukaSounds('failed')
+  }
+}
+
+/**
+ * Plays one darbuka stroke, when it is auditioned or picked in the editor: at the Line's volume, and
+ * silent with the Line muted or anything playing. Call it from a click or key press.
+ */
+export function hearStroke(stroke: DarbukaStroke): void {
+  previewStroke(stroke, useAppStore.getState().device).catch((error: unknown) => console.error(error))
+  void loadDarbukaSounds()
 }
 
 /** The tempo to nudge or drag from, including the hold after Ramp is turned off. */
@@ -80,7 +110,7 @@ export function toggleMetronome(): void {
  * response after it.
  */
 function play(from: PlayPosition | 'start'): void {
-  const { setPlaying, setMetronomePlaying } = useAppStore.getState()
+  const { editor, setPlaying, setMetronomePlaying } = useAppStore.getState()
   setMetronomePlaying(false)
   setPlaying(true)
   startPlayback(() => {
@@ -97,6 +127,7 @@ function play(from: PlayPosition | 'start'): void {
     console.error(error)
     setPlaying(false)
   })
+  if (!isKitExercise(editor.exercise)) void loadDarbukaSounds()
 }
 
 /** How long after the page shows again the audio has to come back by itself. */
