@@ -7,17 +7,13 @@ import type { MenuItem } from '@/components/Menu'
 import { Menu } from '@/components/Menu'
 import { Segmented } from '@/components/Segmented'
 import type { BeatView, EditCommand, EditorState, Mark, PatternGrid, PositionState, Row } from '@/core'
-import { ROWS, TICKS_PER_BEAT, canTieOverBarline, editorBeatViews, marksAt, meter, noteId, parsePattern, slotTicks, sticking } from '@/core'
+import { countLabels, ROWS, TICKS_PER_BEAT, canTieOverBarline, editorBeatViews, marksAt, meter, noteId, parsePattern, slotTicks, sticking } from '@/core'
 import { MARK_GLYPH, samePoint, useGridPress } from './useGridPress'
 
 /** The rows' heights, shared by the label column and every beat, so they line up. */
 const ROW_CLASS = { head: 'h-7', cells: 'h-10', counts: 'h-4', hands: 'h-5' } as const
 
 const ROW_NAME: Record<Row, string> = { snare: 'Snare', kick: 'Kick' }
-
-/** What each grid position of a beat is counted as: 1 e & a, 1 trip let, or in compound time's eighths 1 la li. */
-const countLabels = (beat: number, triplet: boolean, compound: boolean) =>
-  compound ? [`${beat + 1}`, 'la', 'li'] : triplet ? [`${beat + 1}`, 'trip', 'let'] : [`${beat + 1}`, 'e', '&', 'a']
 
 /**
  * The bar editor, under the sheet while editing (ADR 0020): the cursor's bar, as a label column

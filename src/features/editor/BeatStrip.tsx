@@ -8,7 +8,7 @@ import { Menu } from '@/components/Menu'
 import { Segmented } from '@/components/Segmented'
 import { TrashIcon } from '@/components/icons'
 import type { BeatView, EditCommand, EditorState, Mark, PositionState, Row, RowView } from '@/core'
-import { ROWS, canTieOverBarline, editorBeatViews, inLoopRange, isBuiltIn, marksAt, meter } from '@/core'
+import { countLabels, ROWS, canTieOverBarline, editorBeatViews, inLoopRange, isBuiltIn, marksAt, meter } from '@/core'
 import { MARK_GLYPH, useGridPress } from './useGridPress'
 
 /** How each row is named and coloured: the kick row in its own colour, apart from the snare row's ink. */
@@ -16,10 +16,6 @@ const ROW_LOOK: Record<Row, { name: string; disc: string; hold: string }> = {
   snare: { name: 'Snare', disc: 'bg-ink', hold: 'bg-ink/70' },
   kick: { name: 'Kick', disc: 'bg-kick', hold: 'bg-kick/80' },
 }
-
-/** What each grid position of a beat is counted as: 1 e & a, 1 trip let, or in compound time's eighths 1 la li. */
-const countLabels = (beat: number, triplet: boolean, compound: boolean) =>
-  compound ? [`${beat + 1}`, 'la', 'li'] : triplet ? [`${beat + 1}`, 'trip', 'let'] : [`${beat + 1}`, 'e', '&', 'a']
 
 /**
  * The phone's bar of beat cards (the desktop has the bar editor): one bar at a time, the cursor's,

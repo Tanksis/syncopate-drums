@@ -8,7 +8,7 @@
 
 import type { RenderContext, StemmableNote } from 'vexflow/bravura'
 import { Articulation, Beam, Dot, Formatter, Fraction, GhostNote, GraceNote, GraceNoteGroup, Modifier, ModifierPosition, Parenthesis, Renderer, Stave, StaveNote, StaveTie, Stem, Tuplet, Voice } from 'vexflow/bravura'
-import type { Cursor, Drum, Duration, Exercise, Grace, Limb, LoopRange, Meter, NotationShows, NoteSticking, PlayheadAnchor, PlayPosition, Roll, StaffBar, StaffEvent } from '@/core'
+import type { Cursor, Drum, Duration, Exercise, Grace, Limb, LimbLanes, LoopRange, Meter, NotationShows, NoteSticking, PlayheadAnchor, PlayPosition, Roll, StaffBar, StaffEvent } from '@/core'
 import {
   GRACE_NOTES,
   NOTATION_LAYOUT,
@@ -17,6 +17,9 @@ import {
   barTicks,
   compoundValue,
   inLoopRange,
+  limbRows,
+  limbStepAt,
+  limbStepTicks,
   meter,
   minBarWidthFor,
   notationFit,
@@ -27,6 +30,8 @@ import {
   sticking,
   swingOn,
 } from '@/core'
+import type { LimbsLayout } from './drawLimbs'
+import { PAPER_EDGE, drawLimbBar, drawLimbNames, limbLetterSize, limbRowHeight, limbRowY, limbsBottom, limbsHeight } from './drawLimbs'
 
 /**
  * A design token from styles/index.css, read from the element the notation is drawn in when it draws:
@@ -67,6 +72,15 @@ const HAND_ROW_FEET = 9.5
 /** ...or under the feet part's triplet "3"s, when it has a triplet group. */
 const HAND_ROW_FEET_TRIPLETS = 12
 const STAVE_LINE_GAP = 10
+/** Stave lines from the sticking's line up to where the Limbs view's count starts, just clear of the notes... */
+const LIMBS_OVER_HAND_ROW = 1.3
+/** ...or of the feet part's stems, when it is drawn. */
+const LIMBS_OVER_FEET_HAND_ROW = 2.2
+/**
+ * How far the Limbs view's rows run past a line's foot, in the drawing's units: on the last line, into
+ * the view's bottom padding, which holds it even at the largest scale, so nothing scrolls for it.
+ */
+const LIMBS_OVERRUN = 4
 /** Pixels of clickable space around a printed hand. */
 const HAND_HIT_PAD = 3
 /** Pixels of clickable space around a bar number, which is printed small. */
@@ -358,8 +372,11 @@ export interface Drawing {
   linesFitting: (room: number) => number
   line: (bar: number) => DrawnLine
   lineIndex: (bar: number) => number
+  /** The bar's box, to shade while it plays; none in the Limbs view, kept clear for the rows. */
   barBox: (bar: number) => BarBox | undefined
   playheadMark: (position: PlayPosition) => PlayheadMark | undefined
+  /** The Limbs view's counts and hits, which the playhead goes under; null in the other views. */
+  limbMarks: SVGGElement | null
 }
 
 /** Stave lines the playhead line reaches above the top line and below the bottom line. */
@@ -411,6 +428,12 @@ export interface NotationArea {
   standPage?: (number | null)[]
 }
 
+/** The Limbs view's bars (`limbLanes` of each), and whether its rows are shown or only given room. */
+export interface StaffLimbs {
+  bars: readonly LimbLanes[]
+  shown: boolean
+}
+
 /**
  * Draws the whole exercise into `el`, replacing what was there, to fit the area: at its width, and
  * scaled up when the exercise is short enough (the whole SVG is scaled, so hit areas and the
@@ -420,6 +443,8 @@ export interface NotationArea {
  * isn't played as written, `shows` picks the version drawn, and each line is laid out to fit either.
  * Given `page` (see `standPages`), only those lines are drawn, each in its slot from the top, and a
  * `null` slot is left empty; the lines keep the size and layout they have in the whole drawing.
+ * Given `limbs` (the desktop), each line also has room for the Limbs view's rows under the line as
+ * written, shown or not, so switching to it moves nothing either.
  */
 export function drawExercise(
   el: HTMLElement,
@@ -428,6 +453,7 @@ export function drawExercise(
   area: NotationArea,
   shows: NotationShows = 'played',
   page?: (number | null)[],
+  limbs?: StaffLimbs,
 ): Drawing {
   el.replaceChildren()
   const { bars, practice } = exercise
@@ -449,7 +475,13 @@ export function drawExercise(
   const spaceAbove = Math.max(...versions.map((v) => v.spaceAbove))
   /** The bar number's line above the stave, clear of the hands part's stems. */
   const barNumberLine = spaceAbove - SPACE_ABOVE_STAVE
-  const height = (spaceAbove + Math.max(...versions.map((v) => v.handRow)) + 1) * STAVE_LINE_GAP
+  const rows = limbRows(limbs?.bars ?? [])
+  /** Where the limbs' count starts, below the stave's top line. */
+  const limbsTop = (written.handRow - (written.drawnLimbs.includes('feet') ? LIMBS_OVER_FEET_HAND_ROW : LIMBS_OVER_HAND_ROW)) * STAVE_LINE_GAP
+  const height = Math.max(
+    (spaceAbove + Math.max(...versions.map((v) => v.handRow)) + 1) * STAVE_LINE_GAP,
+    rows.length ? spaceAbove * STAVE_LINE_GAP + limbsTop + limbsHeight(rows.length) - LIMBS_OVERRUN : 0,
+  )
   const minBarWidth = Math.max(...versions.map((v) => minBarWidthFor(v.parts)))
   const { standPage } = area
   const fit = standPage ? standFit : notationFit
@@ -469,6 +501,7 @@ export function drawExercise(
     currentBar: token('selection-tint'),
     loopInk: token('loop-ink'),
     loop: token('loop-band'),
+    snare: token('snare'),
   }
   const font = token('font-numbers')
   const stickings = new Map(sticking(exercise).map((n) => [n.noteId, n]))
@@ -485,6 +518,11 @@ export function drawExercise(
    */
   const barAnchors = new Map<number, { anchors: PlayheadAnchor[]; top: number; bottom: number }>()
   const barBoxes: BarBox[] = []
+  /** The Limbs view's guides, under the playhead, and its marks, over it. */
+  const limbGroups = limbs?.shown && rows.length ? { guides: svgGroup(), marks: svgGroup() } : undefined
+  const rowHeight = limbRowHeight(height + LIMBS_OVERRUN - spaceAbove * STAVE_LINE_GAP - limbsTop, rows.length)
+  /** In the Limbs view, each bar's steps by their x, for the playhead. */
+  const limbXs = new Map<number, number[]>()
 
   bars.forEach((_, b) => {
     // Keep the original line breaks for ties, even when the next bar appears to the left.
@@ -541,6 +579,16 @@ export function drawExercise(
       const anchors = writtenAnchors(drawings, { tick: barTicks(barMeter.beats), x: x + w })
       barAnchors.set(b, { anchors, top, bottom })
     }
+    const lanes = limbs?.bars[b]
+    const layout: LimbsLayout = { rows, top: stave.getYForLine(0) + limbsTop, row: rowHeight }
+    /** The steps whose snare hit is printed as its sticking letter. */
+    const lettered = new Set<number>()
+    if (limbGroups && lanes) {
+      const anchors = writtenAnchors(drawings, { tick: barTicks(barMeter.beats), x: x + w })
+      const ticks = limbStepTicks(lanes.steps, anchors.map((a) => a.tick), swingOn(practice) && !compound)
+      limbXs.set(b, ticks.map((tick) => playheadX(anchors, tick)))
+      barAnchors.set(b, { anchors, top, bottom: limbsBottom(layout) })
+    }
     for (const { drawn } of drawings) {
       for (const { event, note } of drawn) {
         if (event.kind !== 'chord' || !(note instanceof StaveNote)) continue
@@ -556,11 +604,36 @@ export function drawExercise(
           if (n.tied && previous) ties.push(...tie(previous, { note, index, line }))
           lastOf.set(n.drum, { note, index, line })
           const noteSticking = n.noteId && !n.tied ? stickings.get(n.noteId) : undefined
-          if (noteSticking) drawSticking(stave, note, noteSticking, handRow, colour.notationAccent, font, markOverrides)
+          if (!noteSticking) continue
+          if (!limbGroups || !lanes) {
+            drawSticking(stave, note, noteSticking, stave.getYForLine(handRow), colour.notationAccent, font, markOverrides)
+          } else if (noteSticking.shown && noteSticking.row === 'snare') {
+            // The rows take the sticking's place, so a hand is printed as its snare hit.
+            const step = limbStepAt(lanes.steps, event.start)
+            const size = limbLetterSize(rowHeight, n.accent ? 'accent' : 'hit')
+            const y = limbRowY(layout, rows.findIndex((row) => row.limb === 'leftHand')) + size * 0.36
+            lettered.add(step)
+            const hand = drawSticking(stave, note, noteSticking, y, colour.notationAccent, font, markOverrides, { size, colour: colour.snare, ghost: n.ghost })
+            for (const text of hand?.querySelectorAll('text') ?? []) {
+              text.classList.add('stroke-paper', '[paint-order:stroke]')
+              text.style.strokeWidth = String(2 * PAPER_EDGE)
+            }
+            if (hand) limbGroups.marks.append(hand)
+          }
         }
       }
     }
+    if (limbGroups && lanes) {
+      if (column === 0) drawLimbNames(limbGroups.marks, layout)
+      drawLimbBar(limbGroups.guides, limbGroups.marks, layout, lanes, limbXs.get(b)!, compound, lettered)
+    }
   })
+  const svg = el.querySelector('svg')
+  if (limbGroups) {
+    svg?.prepend(limbGroups.guides)
+    svg?.append(limbGroups.marks)
+    svg?.classList.add('overflow-visible')
+  }
   ties.forEach((t) => t.setContext(ctx).draw())
   recolour(el, colour.ink)
 
@@ -570,20 +643,31 @@ export function drawExercise(
     return { top, bottom: top + (height + STAVE_TOP) * scale }
   }
   const playheadMark = ({ bar, tick }: PlayPosition) => {
-    const mark = marks.get(`${bar}:${tick}`)
     const written = barAnchors.get(bar)
+    const xs = limbXs.get(bar)
+    const lanes = limbs?.bars[bar]
+    if (written && xs && lanes) return { x: xs[limbStepAt(lanes.steps, tick)], top: written.top, bottom: written.bottom }
+    const mark = marks.get(`${bar}:${tick}`)
     if (mark || !written) return mark
     return { x: playheadX(written.anchors, tick), top: written.top, bottom: written.bottom }
   }
   return {
-    svg: el.querySelector('svg'),
+    svg,
     lineCount: lines,
     linesFitting: (room: number) => Math.max(1, Math.floor((room / scale - STAVE_TOP) / height)),
     line,
     lineIndex: (bar: number) => standPage ? 0 : Math.floor(bar / barsPerLine),
-    barBox: (bar: number) => barBoxes[bar],
+    barBox: (bar: number) => (limbGroups ? undefined : barBoxes[bar]),
     playheadMark,
+    limbMarks: limbGroups?.marks ?? null,
   }
+}
+
+/** An SVG group without the outline VexFlow's drawing gives everything in it. */
+function svgGroup(): SVGGElement {
+  const group = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+  group.setAttribute('stroke', 'none')
+  return group
 }
 
 /** A notehead a tie can run from or to: its note, its index in the chord, and its line of staves. */
@@ -639,21 +723,24 @@ const HAND_SIZE = 12
 const GRACE_HAND_SIZE = 9
 
 /**
- * Prints the shown R, L or K centred under a note, on the given stave line, with a flam's or drag's
+ * Prints the shown R, L or K centred under a note, on the baseline `y`, with a flam's or drag's
  * grace hands small and in lower case just before it (`lR`, `llR`). A hand's group is tagged
  * with the note's id so a click can flip it, and with `markOverrides` an override is printed in the notation's
- * accent colour, with a hover hint. A kick's K has nothing to flip.
+ * accent colour, with a hover hint. A kick's K has nothing to flip. In the Limbs view a hand takes the
+ * look of the snare hit it stands for, in parentheses for a ghost note.
  */
 function drawSticking(
   stave: Stave,
   note: StaveNote,
-  { noteId, shown: label, override, row, graces }: NoteSticking,
-  line: number,
+  { noteId, shown, override, row, graces }: NoteSticking,
+  y: number,
   accent: string,
   font: string,
   markOverrides: boolean,
-) {
-  if (!label) return
+  { size = HAND_SIZE, colour, ghost = false }: { size?: number; colour?: string; ghost?: boolean } = {},
+): SVGGElement | undefined {
+  if (!shown) return
+  const label = ghost ? `(${shown})` : shown
   const marked = markOverrides && override !== undefined
   const ctx = stave.checkContext()
   const flippable = row === 'snare'
@@ -668,11 +755,11 @@ function drawSticking(
     group.append(title)
   }
   ctx.save()
-  ctx.setFont(font, HAND_SIZE, 'bold')
+  ctx.setFont(font, size, 'bold')
   if (marked) ctx.setFillStyle(accent)
+  else if (colour) ctx.setFillStyle(colour)
   const width = ctx.measureText(label).width
   const x = noteCentre(note) - width / 2
-  const y = stave.getYForLine(line)
   ctx.fillText(label, x, y)
   if (graces) {
     const small = graces.join('').toLowerCase()
@@ -680,7 +767,8 @@ function drawSticking(
     ctx.fillText(small, x - ctx.measureText(small).width - 0.5, y)
   }
   // VexFlow's SVG ignores the pointer, so the hand needs its own invisible hit area to be clicked.
-  if (flippable) ctx.pointerRect(x - HAND_HIT_PAD, y - HAND_SIZE - HAND_HIT_PAD, width + 2 * HAND_HIT_PAD, HAND_SIZE + 2 + 2 * HAND_HIT_PAD)
+  if (flippable) ctx.pointerRect(x - HAND_HIT_PAD, y - size - HAND_HIT_PAD, width + 2 * HAND_HIT_PAD, size + 2 + 2 * HAND_HIT_PAD)
   ctx.restore()
   ctx.closeGroup()
+  return group
 }

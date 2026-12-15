@@ -18,3 +18,7 @@
 
 - [x] `limbLanes`, tested (straight 8ths, triplet swing, a groove without hi-hat, ghost notes)
 - [x] Limbs pill and lanes
+
+## Comments
+
+Redrawn on 2026-12-15, as the user found it very hard to read: the boxes were in a panel of their own, away from the notes, and every empty step had a box as heavy as a soft hit's. Of the mockups, the user picked the limbs under the notes, on every line of music, and asked for the cleaner of two looks: a thin playhead line, small marks and no rules along the rows. The panel and its boxes described above are gone; `CONTEXT.md` describes the view as it is now.

@@ -8,8 +8,8 @@ import { schedule } from './schedule'
 /** The four limbs, in the order their rows are shown. */
 export type LimbId = 'rightHand' | 'leftHand' | 'rightFoot' | 'leftFoot'
 
-/** A step a limb plays: hard, soft (a ghost note, or a groove hit played lightly), or nothing. */
-export type LimbStep = 'hit' | 'soft' | null
+/** A step a limb plays: accented, as usual, soft (a ghost note, or a groove hit played lightly), or nothing. */
+export type LimbStep = 'accent' | 'hit' | 'soft' | null
 
 export interface LimbLane {
   limb: LimbId
@@ -40,8 +40,24 @@ export function limbStepAt(steps: readonly number[], tick: number): number {
   return before + Math.floor((grid === 3 && within === 6 ? 8 : within) / (TICKS_PER_BEAT / grid))
 }
 
+/**
+ * The tick of the written line each step of a bar (`LimbLanes.steps`) lies at, given the ticks its
+ * notes and rests are `written` at. A swung beat is played on the triplet grid but written straight,
+ * so its let lies under the written &, unless the beat is itself written as a triplet.
+ */
+export function limbStepTicks(steps: readonly number[], written: readonly number[], swung: boolean): number[] {
+  return steps.flatMap((count, beat) => {
+    const start = beat * TICKS_PER_BEAT
+    const triplet = written.some((tick) => tick === start + TICKS_PER_BEAT / 3 || tick === start + (2 * TICKS_PER_BEAT) / 3)
+    const apart = TICKS_PER_BEAT / (swung && count === 3 && !triplet ? 4 : count)
+    return Array.from({ length: count }, (_, i) => start + i * apart)
+  })
+}
+
 /** A groove hit softer than this is shown as a soft hit. */
 const SOFT = 0.8
+
+const LOUDNESS = { soft: 1, hit: 2, accent: 3 } as const
 
 const LIMB_OF: Record<Exclude<Instrument, 'click'>, LimbId> = {
   ride: 'rightHand',
@@ -74,7 +90,7 @@ export function limbLanes(exercise: Exercise, bar: number): LimbLanes {
 
   const hits = events.flatMap((event) =>
     event.instrument !== 'click' && event.position.bar === bar && !event.grace && !event.secondStroke
-      ? [{ limb: LIMB_OF[event.instrument], instrument: event.instrument, tick: event.position.tick, soft: event.ghost === true || (event.velocity ?? 1) < SOFT }]
+      ? [{ limb: LIMB_OF[event.instrument], instrument: event.instrument, tick: event.position.tick, how: event.accent ? ('accent' as const) : event.ghost || (event.velocity ?? 1) < SOFT ? ('soft' as const) : ('hit' as const) }]
       : [],
   )
   const swung = swingOn(practice) && !compound
@@ -92,8 +108,9 @@ export function limbLanes(exercise: Exercise, bar: number): LimbLanes {
     const lane: LimbStep[] = Array.from({ length: total }, () => null)
     for (const hit of mine) {
       const step = stepOf(hit.tick)
+      const there = lane[step]
       // Two hits on one step (the line's kick and the bass drum's): the harder shows.
-      lane[step] = lane[step] === 'hit' || !hit.soft ? 'hit' : 'soft'
+      if (!there || LOUDNESS[hit.how] > LOUDNESS[there]) lane[step] = hit.how
     }
     const cymbal: 'ride' | 'hihat' = mine.some((hit) => hit.instrument === 'ride' || hit.instrument === 'rideBell') ? 'ride' : 'hihat'
     const { label, drum } =
@@ -108,3 +125,21 @@ export function limbLanes(exercise: Exercise, bar: number): LimbLanes {
   })
   return { steps, lanes }
 }
+
+/** A limb's row in the Limbs view, whichever bar shows: the limb, what it plays and its drum. */
+export type LimbRow = Omit<LimbLane, 'steps'>
+
+/**
+ * The rows for an exercise's bars (`limbLanes` of each): every limb that plays in any of them, in
+ * limb order, so no row comes or goes from bar to bar.
+ */
+export function limbRows(bars: readonly LimbLanes[]): LimbRow[] {
+  return LIMBS.flatMap((limb) => {
+    const lane = bars.flatMap((bar) => bar.lanes).find((l) => l.limb === limb)
+    return lane ? [{ limb, label: lane.label, drum: lane.drum }] : []
+  })
+}
+
+/** What each grid position of a beat (counted from 0) is counted as: 1 e & a, 1 trip let, or in compound time's eighths 1 la li. */
+export const countLabels = (beat: number, triplet: boolean, compound: boolean): string[] =>
+  compound ? [`${beat + 1}`, 'la', 'li'] : triplet ? [`${beat + 1}`, 'trip', 'let'] : [`${beat + 1}`, 'e', '&', 'a']
