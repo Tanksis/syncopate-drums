@@ -83,6 +83,8 @@ interface AppState {
   metronomePlaying: boolean
   /** Where a paused playback resumes, in the exercise it was paused in. */
   paused: PausedAt | undefined
+  /** Whether the darbuka's recordings failed to load, and whether they're being tried again. */
+  darbukaSounds: 'ok' | 'failed' | 'retrying'
   /** How many edits an open built-in exercise has refused, so the read-only notice can flash at each. */
   refusedEdits: number
   dispatch: (command: EditCommand) => void
@@ -106,6 +108,7 @@ interface AppState {
   setPlaying: (playing: boolean) => void
   setMetronomePlaying: (metronomePlaying: boolean) => void
   setPaused: (paused: PausedAt | undefined) => void
+  setDarbukaSounds: (darbukaSounds: AppState['darbukaSounds']) => void
   setEditing: (editing: boolean) => void
   setBrowsing: (browsing: boolean) => void
   /** Volumes, the exercise mute, the count-in and the sidebars, kept for this device; `dragging` as for `setBpm`. */
@@ -322,6 +325,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     playing: false,
     metronomePlaying: false,
     paused: undefined,
+    darbukaSounds: 'ok',
     refusedEdits: 0,
     dispatch: (command) => {
       const { editor } = get()
@@ -377,6 +381,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     setPlaying: (playing) => set({ playing }),
     setMetronomePlaying: (metronomePlaying) => set({ metronomePlaying }),
     setPaused: (paused) => set({ paused }),
+    setDarbukaSounds: (darbukaSounds) => set({ darbukaSounds }),
     setEditing: (editing) => set({ editing: editing && !isBuiltIn(get().editor.exercise.id) }),
     setBrowsing: (browsing) => set({ browsing }),
     setDeviceSettings: (settings, { dragging = false } = {}) => {
