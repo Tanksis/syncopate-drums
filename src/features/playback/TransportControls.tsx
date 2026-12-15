@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useAppStore } from '@/app/store'
+import { Switch } from '@/components/Switch'
 import { keepFocus } from '@/components/keepFocus'
 import { CheckIcon, MetronomeIcon, MetronomeOffIcon } from '@/components/icons'
 import { MAX_BPM, MIN_BPM } from '@/core'
@@ -79,9 +80,15 @@ export function CountInToggle() {
 }
 
 /** Whether each pass of the loop range is followed by the same bars in silence, for the drummer to play back; kept for this device. */
-export function CallAndResponseToggle() {
+export function CallAndResponseToggle({ header = false }: { header?: boolean } = {}) {
   const on = useAppStore((s) => s.device.callAndResponse)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
+  if (header) {
+    return (
+      <Switch label="Call and response" checked={on} onChange={(callAndResponse) => setDeviceSettings({ callAndResponse })}
+        title="Listen to the loop, then play it back on your turn" />
+    )
+  }
   return (
     <ToggleChip
       on={on}
@@ -104,17 +111,6 @@ function useClick() {
     title: muted ? 'Turn the click on' : 'Turn the click off (the count-in still plays)',
     toggle: () => setDeviceSettings({ clickMuted: !muted }),
   }
-}
-
-/** The metronome's click while the exercise plays, as a chip: off, the count-in still clicks. */
-export function ClickToggle() {
-  const click = useClick()
-  return (
-    <ToggleChip on={click.on} label="Click" title={click.title} onToggle={click.toggle}>
-      {click.on ? <MetronomeIcon /> : <MetronomeOffIcon />}
-      <span>{click.on ? 'Click' : 'Click off'}</span>
-    </ToggleChip>
-  )
 }
 
 /** The phone's Click toggle: a tile with the metronome over "Click", or crossed out over "Off". `slim` is a little lower. */

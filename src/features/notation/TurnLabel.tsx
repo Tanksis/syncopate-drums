@@ -1,20 +1,16 @@
 import type { Turn } from '@/core'
 import { useTurn } from '@/features/playback/useTurn'
 
-const WORDS: Record<Turn, string> = { call: 'Listen', response: 'Your turn' }
+const WORDS: Record<Turn, string> = { call: 'Listen', response: 'Play' }
 
-/**
- * Whose turn it is in Call and response, to read from the stool: **Listen** outlined, **Your turn**
- * filled, so the fill alone tells them apart. As wide for either, and invisible without a turn, so
- * nothing beside it moves. `className` sets its size. `TurnAnnouncer` tells screen readers.
- */
+/** Stack both words in one cell so the cue stays still. TurnAnnouncer handles speech. */
 export function TurnLabel({ turn, className }: { turn: Turn | undefined; className: string }) {
   return (
     <div
       aria-hidden
       data-turn={turn}
-      className={`pointer-events-none grid shrink-0 place-items-center rounded-md border font-semibold whitespace-nowrap ${className} ${
-        turn === 'response' ? 'border-accent bg-accent text-on-accent' : 'border-edge bg-card text-ink'
+      className={`pointer-events-none grid shrink-0 items-center justify-items-start border-l-[5px] border-current pl-2.5 font-bold tracking-[0.03em] whitespace-nowrap uppercase ${className} ${
+        turn === 'response' ? 'text-accent' : 'text-ink'
       } ${turn ? '' : 'invisible'}`}
     >
       {(['call', 'response'] as const).map((each) => (
