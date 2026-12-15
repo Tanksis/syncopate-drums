@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { APP_BUILD, feedbackUrl } from '@/app/feedback'
 import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Button } from '@/components/Button'
@@ -10,6 +10,7 @@ import type { KeyHelpGroup } from '@/features/editor/keyHelp'
 import { KEY_HELP } from '@/features/editor/keyHelp'
 import { KeyGroups } from '@/features/editor/CheatSheet'
 import { METRONOME_KEY_HELP } from '@/features/metronome/useMetronomeKeys'
+import { GUIDE, type GuideTopic } from './guide'
 
 /** Every key, the editor's and the Metronome page's. */
 const KEYS: KeyHelpGroup[] = [...KEY_HELP, METRONOME_KEY_HELP]
@@ -65,14 +66,43 @@ const WORDS: [word: string, meaning: string][] = [
   ['Editing', 'Edit opens the bar editor under the notation. Done editing or Esc closes it. Built-in examples and rudiments are read-only; Copy to Library makes an editable exercise.'],
 ]
 
+/** A shortcut from a setting to its entry in Help. Return focus even on devices where taps don't focus buttons. */
+export function GuideButton({ topic }: { topic: GuideTopic }) {
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (open) return () => trigger.current?.focus({ preventScroll: true })
+  }, [open])
+
+  return (
+    <>
+      <button
+        ref={trigger}
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={`How it works for ${GUIDE[topic].title}`}
+        onClick={() => setOpen(true)}
+        className="min-h-8 w-fit shrink-0 cursor-pointer touch-manipulation rounded-sm px-1 text-xs font-semibold whitespace-nowrap text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent pointer-coarse:min-h-11"
+      >
+        How it works
+      </button>
+      {open && <HelpPage topic={topic} onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
 /**
- * Help and About: a quick start, the keys (not on a phone, which has none), the app's words, and
+ * Help and About: a quick start, a guide to the practice tools, the keys (not on a phone, which has none), the app's words, and
  * what the app is. A dialog-sized panel on the
  * desktop, which Escape, ✕ or a click outside closes; on a phone it fills the screen, closed by its Done.
  */
-export function HelpPage({ onClose }: { onClose: () => void }) {
+export function HelpPage({ onClose, topic }: { onClose: () => void; topic?: GuideTopic }) {
   const phone = usePhoneWindow()
   const modal = useModalDialog(onClose)
+  const entry = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    entry.current?.scrollIntoView({ block: 'start' })
+  }, [topic])
   return (
     <dialog
       {...modal}
@@ -108,6 +138,25 @@ export function HelpPage({ onClose }: { onClose: () => void }) {
                 </li>
               ))}
             </ol>
+          </Section>
+
+          <Section title="Guide">
+            {Object.entries(GUIDE).map(([id, item], index) => (
+              <article key={id} className={`flex flex-col gap-2 ${PROSE}`}>
+                <h4
+                  ref={topic === id ? entry : undefined}
+                  data-autofocus={topic === id ? true : undefined}
+                  tabIndex={-1}
+                  className={`m-0 w-fit rounded-sm text-lg font-semibold ${index === 0 ? 'scroll-mt-11' : 'scroll-mt-2'}`}
+                >
+                  {item.title}
+                </h4>
+                <p className="m-0">{item.what}</p>
+                <p className="m-0 text-mute">{item.why}</p>
+                <p className="m-0 text-mute"><strong className="font-semibold text-ink">How to use it. </strong>{item.how}</p>
+                <p className="m-0 text-mute"><strong className="font-semibold text-ink">Try it at the kit. </strong>{item.tryIt}</p>
+              </article>
+            ))}
           </Section>
 
           {!phone && (

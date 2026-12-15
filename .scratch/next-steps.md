@@ -45,7 +45,7 @@ Where things stood after the redesign sessions of 11–12 December. Work from th
 
 ## 6. Build the follow-ups
 
-- [ ] Build [Call and response on Practice](call-and-response/spec.md#build-order) for the video.
+- [x] Build [Call and response on Practice](call-and-response/spec.md#build-order) for the video.
 - [ ] Build the [Metronome trainer](metronome-trainer/spec.md#build-order).
 - [ ] Darbuka mode.
 
