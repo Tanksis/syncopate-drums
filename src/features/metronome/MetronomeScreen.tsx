@@ -11,6 +11,7 @@ import { DIAL_SIZE, Dial } from './Dial'
 import { RhythmSheet } from './RhythmSheet'
 import { SoundSheet } from './SoundSheet'
 import { MiniClicks } from './Clicks'
+import { Flash } from './BeatVisuals'
 import { useMetronomeBeat } from './useMetronomeBeat'
 
 /** The − and + beside Play. */
@@ -20,38 +21,38 @@ const stepClass = 'size-13 short:size-11 rounded-md border-edge bg-card text-2xl
 const pillClass = 'px-5.5!'
 
 /**
- * The phone's Metronome screen: the time signature and clicks per beat at the top, a block per beat,
- * the dial, − Play +, then Tap tempo and the Sound sheet. It fits the screen without scrolling: the
- * dial takes the room the rest leaves, and on a short screen the rest is drawn smaller. Turned
- * sideways (`landscape`), the dial is on the left, as tall as the screen allows, and the rest is
- * stacked beside it, the beat blocks kept full height, since they're watched while it plays.
+ * The phone's Metronome screen (ADR 0020), three things on it: the beat blocks with the bounce at
+ * the top; the tempo wheel in the middle, − and + beside it; Play in thumb reach, with Tap beside
+ * it. Between the blocks and the wheel, three round buttons open sheets: Meter (the time
+ * signature), Clicks (the clicks per beat, shown as a tiny line and dots) and More (sound, volume,
+ * visual). It fits the screen without scrolling: the wheel takes the room the rest leaves, and on a
+ * short screen the rest is drawn smaller. Turned sideways (`landscape`), the wheel is on the left,
+ * as tall as the screen allows, and the rest is stacked beside it.
  */
 export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) {
   const beat = useMetronomeBeat()
   const tap = useTapTempo()
   const [soundOpen, setSoundOpen] = useState(false)
   const [rhythmOpen, setRhythmOpen] = useState(false)
-  const rhythm = <RhythmButtons landscape={landscape} onOpen={() => setRhythmOpen(true)} />
+  const buttons = <RoundButtons onRhythm={() => setRhythmOpen(true)} onMore={() => setSoundOpen(true)} />
   const blocks = <BeatBlocks beat={beat} tall={landscape} />
-  const play = (
-    <div className={`flex items-center justify-center gap-5.5 ${landscape ? '' : 'px-4 pb-3.5 short:pb-2.5'}`}>
+  const steps = (dial: ReactNode) => (
+    <div className="flex h-full min-h-0 w-full items-center justify-center gap-1">
       <BpmStep step={-1} tempo="metronome" className={stepClass}>
         <span aria-hidden>−</span>
       </BpmStep>
-      <PlayButton />
+      {dial}
       <BpmStep step={1} tempo="metronome" className={stepClass}>
         <span aria-hidden>+</span>
       </BpmStep>
     </div>
   )
-  const more = (
-    <div className={`flex justify-center gap-3 ${landscape ? '' : 'px-4 pb-5 short:pb-3'}`}>
+  const play = (
+    <div className={`flex items-center justify-center gap-4 ${landscape ? '' : 'px-4 pb-5 short:pb-3'}`}>
       <TapTempo tap={tap} className={pillClass}>
-        Tap tempo
+        Tap
       </TapTempo>
-      <Button size="lg" onClick={() => setSoundOpen(true)} aria-haspopup="dialog" className={pillClass}>
-        Sound
-      </Button>
+      <PlayButton />
     </div>
   )
   const sheets = (
@@ -62,62 +63,79 @@ export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) 
   )
   if (landscape)
     return (
-      <main aria-label="Metronome" className="flex min-h-0 flex-1 items-center gap-6 overflow-auto bg-bg pr-[max(1.5rem,env(safe-area-inset-right))] pl-6">
+      <main aria-label="Metronome" className="relative flex min-h-0 flex-1 items-center gap-6 overflow-auto bg-bg pr-[max(1.5rem,env(safe-area-inset-right))] pl-6">
+        <Flash />
         <FitDial beat={beat} className="h-full w-[42%] max-w-80 shrink-0" />
         <div className="flex min-w-0 flex-1 flex-col gap-2.5 py-2">
-          {rhythm}
           {blocks}
-          {play}
-          {more}
+          {buttons}
+          <div className="flex items-center justify-center gap-3">
+            <BpmStep step={-1} tempo="metronome" className={stepClass}>
+              <span aria-hidden>−</span>
+            </BpmStep>
+            {play}
+            <BpmStep step={1} tempo="metronome" className={stepClass}>
+              <span aria-hidden>+</span>
+            </BpmStep>
+          </div>
         </div>
         {sheets}
       </main>
     )
   return (
-    <main aria-label="Metronome" className="flex min-h-0 flex-1 flex-col overflow-auto bg-bg">
-      {rhythm}
-      <div className="px-4 pt-3 short:pt-2">{blocks}</div>
-      <FitDial beat={beat} className="min-h-0 flex-[1_1_0] py-3 short:py-2" />
+    <main aria-label="Metronome" className="relative flex min-h-0 flex-1 flex-col overflow-auto bg-bg">
+      <Flash />
+      <div className="px-4 pt-1">{blocks}</div>
+      <div className="px-4 pt-3 short:pt-2">{buttons}</div>
+      <div className="flex min-h-0 flex-[1_1_0] items-center justify-center px-2">{steps(<FitDial beat={beat} className="h-full min-w-0 flex-1 py-3 short:py-2" />)}</div>
       {play}
-      {more}
       {sheets}
     </main>
   )
 }
 
-/** The time signature and the clicks per beat, each a small labelled button showing its value (the clicks as a tiny line and dots); either opens the Rhythm sheet. */
-function RhythmButtons({ landscape, onOpen }: { landscape: boolean; onOpen: () => void }) {
+/**
+ * Meter, Clicks and More: three round buttons, each showing its value (the time signature, the
+ * clicks as a tiny line and dots, a ⋯), under its name. Meter and Clicks open the rhythm's sheet or
+ * panel, More the sound, volume and visual.
+ */
+export function RoundButtons({ onRhythm, onMore, large = false }: { onRhythm: () => void; onMore: () => void; large?: boolean }) {
   const { beats, noteValue, clicks, clickLevels } = useAppStore((s) => s.device.metronome)
   return (
-    <div className={`grid grid-cols-2 gap-2 ${landscape ? '' : 'px-4 pt-2.5'}`}>
-      <RhythmButton label="Time signature" onClick={onOpen}>
-        <b className="font-sans text-[22px]/[30px] tabular-nums">
+    <div className={`flex justify-center ${large ? 'gap-10' : 'gap-6'}`}>
+      <RoundButton label="Meter" large={large} onClick={onRhythm}>
+        <b className="font-sans text-base tabular-nums">
           {beats}/{noteValue}
         </b>
-      </RhythmButton>
-      <RhythmButton label="Clicks" onClick={onOpen}>
-        {/* On the time signature's 30 px line, so the two sit level. */}
-        <span className="flex h-[30px] items-center">
-          <MiniClicks clicks={clicks} clickLevels={clickLevels} />
+      </RoundButton>
+      <RoundButton label="Clicks" large={large} onClick={onRhythm}>
+        <MiniClicks clicks={clicks} clickLevels={clickLevels} />
+      </RoundButton>
+      <RoundButton label="More" large={large} onClick={onMore}>
+        <span aria-hidden className="text-lg/none font-bold">
+          ⋯
         </span>
-      </RhythmButton>
+      </RoundButton>
     </div>
   )
 }
 
-/** A small button with its setting's name over its value. */
-function RhythmButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+/** A round button showing its value, its name under it. */
+function RoundButton({ label, large, onClick, children }: { label: string; large: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      onMouseDown={keepFocus}
-      onClick={onClick}
-      className="flex min-w-0 cursor-pointer touch-manipulation flex-col items-center gap-1.5 rounded-xl border-0 bg-transparent py-1.5 text-ink active:bg-hover"
-    >
+    <span className="flex flex-col items-center gap-1">
+      <button
+        type="button"
+        aria-label={label}
+        aria-haspopup="dialog"
+        onMouseDown={keepFocus}
+        onClick={onClick}
+        className={`flex ${large ? 'size-16' : 'size-14 short:size-12'} cursor-pointer touch-manipulation items-center justify-center rounded-full border border-edge bg-card text-ink hover:border-accent active:bg-hover`}
+      >
+        {children}
+      </button>
       <span className="text-xs text-mute">{label}</span>
-      {children}
-    </button>
+    </span>
   )
 }
 

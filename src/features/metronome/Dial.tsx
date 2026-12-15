@@ -24,11 +24,12 @@ const WHEEL_LINE_PX = 40
  * and any `hint`. Dragging around the ring changes the BPM (clockwise faster), saved once the drag
  * ends; the mouse wheel over it changes it a BPM a notch (up faster), and the arrow keys by one.
  * Each beat's dot is a mark set into the ring, not a handle on it (the whole ring turns): a
- * darker spot for a beat that sounds, a gap for one that's off. While playing, the beat's dot grows
- * out of the ring and takes its level's colour.
+ * darker spot for a beat that sounds, a gap for one that's off. With the Ring visual, while playing,
+ * the beat's dot grows out of the ring and takes its level's colour.
  */
 export function Dial({ beat, size = SIZE, hint }: { beat: number | undefined; size?: number; hint?: string }) {
   const { bpm, levels } = useAppStore((s) => s.device.metronome)
+  const ring = useAppStore((s) => s.device.metronome.visual === 'ring')
   const setMetronome = useAppStore((s) => s.setMetronome)
   // `last` is unset until the drag reaches a point outside the dead centre; `moved` once it changed the BPM.
   const drag = useRef<{ startBpm: number; turned: number; last?: DialPoint; moved: boolean } | undefined>(undefined)
@@ -119,7 +120,7 @@ export function Dial({ beat, size = SIZE, hint }: { beat: number | undefined; si
           <div className="absolute inset-[18px] rounded-full border-10 border-line" />
           {levels.map((level, i) => {
             const angle = (i / levels.length) * 2 * Math.PI - Math.PI / 2
-            const on = beat === i
+            const on = ring && beat === i
             const dot = on ? 34 : 8
             return (
               <span

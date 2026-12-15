@@ -57,6 +57,24 @@ export function playheadAt(timeline: readonly TimelineEntry[], time: number): Pl
 }
 
 /**
+ * How far through its beat the timeline is at `time`, for a marker that moves from beat to beat:
+ * the latest beat heard (a position on a beat, its tick a multiple of TICKS_PER_BEAT) and the
+ * share of the beat since, 0–1, a beat lasting `secondsPerBeat` (the next beat is seldom scheduled
+ * yet). Undefined before the first beat is heard.
+ */
+export function beatProgressAt(
+  timeline: readonly TimelineEntry[],
+  time: number,
+  secondsPerBeat: number,
+): { from: PlayPosition; progress: number } | undefined {
+  let last = lastAt(timeline, time)
+  while (last >= 0 && timeline[last].position.tick % TICKS_PER_BEAT !== 0) last--
+  if (last < 0) return undefined
+  const from = timeline[last]
+  return { from: from.position, progress: Math.min(1, Math.max(0, (time - from.time) / secondsPerBeat)) }
+}
+
+/**
  * Where to carry on after pausing at `time`: the first event not yet heard, so nothing heard is
  * played twice. Undefined when the timeline holds nothing later; the engine then carries on from
  * where it stopped scheduling.

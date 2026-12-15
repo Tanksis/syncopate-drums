@@ -1,7 +1,9 @@
+import { useRef } from 'react'
 import { useAppStore } from '@/app/store'
 import { keepFocus } from '@/components/keepFocus'
 import type { BeatLevel } from '@/core'
 import { cycleLevel } from '@/core'
+import { BOUNCE_HEIGHT, Bounce } from './BeatVisuals'
 
 /** Each level's name, as a block's accessible name says it. */
 const LEVEL_NAMES: Record<BeatLevel, string> = { accent: 'Accent', normal: 'Normal', soft: 'Soft', off: 'Off' }
@@ -21,27 +23,33 @@ const LEVEL_HEIGHT: Record<BeatLevel, string> = { accent: 'h-full', normal: 'h-2
  * A block per beat of the bar: tapping one cycles its level (Accent, Normal, Soft, Off), heard on
  * the next pass. The beat playing now is outlined and tinted. Up to 8 sit in a row; more take two rows.
  * `tall` keeps them full height on a short screen, as beside the dial on a phone turned sideways;
- * `large` draws them taller still, for the desktop's page.
+ * `large` draws them taller still, for the desktop's page. Over them, room for the Bounce visual's
+ * dot to arc from block to block, kept whichever visual is chosen so nothing moves.
  */
 export function BeatBlocks({ beat, tall = false, large = false }: { beat: number | undefined; tall?: boolean; large?: boolean }) {
   const levels = useAppStore((s) => s.device.metronome.levels)
   const setMetronome = useAppStore((s) => s.setMetronome)
+  const row = useRef<HTMLDivElement>(null)
   return (
-    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${blockColumns(levels.length)}, minmax(0, 1fr))` }}>
-      {levels.map((level, i) => (
-        <button
-          key={i}
-          type="button"
-          aria-label={`Beat ${i + 1}: ${LEVEL_NAMES[level]}. Tap to change`}
-          onMouseDown={keepFocus}
-          onClick={() => setMetronome({ levels: levels.map((l, j) => (j === i ? cycleLevel(l) : l)) })}
-          className={`flex cursor-pointer touch-manipulation items-end rounded-xl p-1 ${blockHeight(levels.length > 8, tall, large)} ${
-            beat === i ? 'border-2 border-ink bg-accent-tint' : `bg-card ${level === 'off' ? 'border border-dashed border-edge' : 'border border-line'}`
-          }`}
-        >
-          <span className={`block w-full rounded-lg ${LEVEL_HEIGHT[level]} ${LEVEL_COLOUR[level]}`} />
-        </button>
-      ))}
+    <div ref={row} className="relative" style={{ paddingTop: BOUNCE_HEIGHT + 16 }}>
+      <Bounce blocks={row} />
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${blockColumns(levels.length)}, minmax(0, 1fr))` }}>
+        {levels.map((level, i) => (
+          <button
+            key={i}
+            type="button"
+            data-beat-block
+            aria-label={`Beat ${i + 1}: ${LEVEL_NAMES[level]}. Tap to change`}
+            onMouseDown={keepFocus}
+            onClick={() => setMetronome({ levels: levels.map((l, j) => (j === i ? cycleLevel(l) : l)) })}
+            className={`flex cursor-pointer touch-manipulation items-end rounded-xl p-1 ${blockHeight(levels.length > 8, tall, large)} ${
+              beat === i ? 'border-2 border-ink bg-accent-tint' : `bg-card ${level === 'off' ? 'border border-dashed border-edge' : 'border border-line'}`
+            }`}
+          >
+            <span className={`block w-full rounded-lg ${LEVEL_HEIGHT[level]} ${LEVEL_COLOUR[level]}`} />
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

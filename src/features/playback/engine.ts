@@ -23,6 +23,7 @@ import {
   metronomeClickGain,
   metronomeSchedule,
   pickStroke,
+  beatProgressAt,
   playheadAt,
   recordEvents,
   resumePosition,
@@ -180,6 +181,15 @@ export function pausePlayback(): PlayPosition | undefined {
 export function playhead(): Playhead | undefined {
   if (!audio || !cursor) return undefined
   return playheadAt(timeline, heardTime(audio.ctx))
+}
+
+/**
+ * How far through the beat heard the metronome is, timed from the audio clock like the playhead:
+ * the beat heard and the share of it since, a beat lasting 60 / BPM. Undefined when stopped.
+ */
+export function beatProgress(bpm: number): ReturnType<typeof beatProgressAt> {
+  if (!audio || !cursor) return undefined
+  return beatProgressAt(timeline, heardTime(audio.ctx), 60 / bpm)
 }
 
 /** The audio-clock time of the sound reaching the speakers now. */
