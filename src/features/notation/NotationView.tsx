@@ -25,7 +25,7 @@ const LIMBS = { value: 'limbs', label: 'Limbs', title: 'The line as written, and
  * sheet, and the cursor's line is kept above it; nothing is laid out again. Given `grow` (the
  * desktop, with Appearance's Notation on Fit), a short exercise grows to fill the view, and the staff
  * is centred in it top to bottom. While an exercise plays, the beat count shows in the top-right
- * corner, and with Call and response on, whose turn it is beside it. The top padding always holds room for them, even when stopped or switched off, so the
+ * corner, and with Call and response on, whose turn it is on the left. The top padding always holds room for them, even when stopped or switched off, so the
  * staff neither covers them nor moves (or is laid out again) when Play starts or the switch changes.
  * When the exercise isn't played as written, a Written | Played switch sits at the top left, in the
  * same padding, and switching moves nothing: each line is laid out for both versions (ADR 0016).
@@ -129,7 +129,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
 
   return (
     // The sheet: white in both modes, and everything on it drawn in the light colours.
-    <div data-sheet className="relative flex min-h-0 flex-1 flex-col text-ink">
+    <div data-sheet className="@container relative flex min-h-0 flex-1 flex-col text-ink">
       <section
         ref={scrollerRef}
         aria-label="Notation view"
@@ -160,10 +160,19 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
       </section>
       {corner && <div className="absolute top-2.5 left-2.5 z-10">{corner}</div>}
       {!standPage && (
-        <div className={`pointer-events-none absolute z-10 flex items-center ${phone ? 'top-2 right-3 gap-4 max-[350px]:gap-2' : 'top-3 right-5 gap-6'}`}>
-          {turn && <TurnLabel turn={turn} className={phone ? 'h-8 px-2 text-xl/none max-[350px]:px-1.5 max-[350px]:text-base/none' : 'h-9 px-3 text-3xl/none'} />}
-          {beatCount && <BeatCount count={beatCount} small={phone} />}
-        </div>
+        <>
+          {turn && (
+            <TurnLabel
+              turn={turn}
+              className={`absolute z-10 leading-[1.05] ${corner ? 'left-16' : 'left-4'} ${phone ? 'top-3 text-[23px]' : 'top-[15px] text-[29px]'}`}
+            />
+          )}
+          {beatCount && (
+            <div className={`pointer-events-none absolute z-10 ${phone ? 'top-2 right-3' : 'top-3 right-5'}`}>
+              <BeatCount count={beatCount} small={phone} />
+            </div>
+          )}
+        </>
       )}
       {limbs && limbBars && <LimbsReadout bars={limbBars} compound={meter(exercise.timeSignature).compound} />}
       {!standPage && (!asWritten || !phone) && (
@@ -173,8 +182,8 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
           value={showsValue}
           onChange={(value) => setDeviceSettings({ notationShows: value })}
           small
-          // Beside the play button, centred on it.
-          className={`absolute z-10 ${corner ? 'top-4.5 left-16' : 'top-2.5 left-4'}`}
+          // Leave both ends clear for the cue and count on sheets wide enough for all three.
+          className={`absolute z-10 ${turn ? 'top-2.5 left-1/2 -translate-x-1/2 @max-[560px]:hidden' : corner ? 'top-4.5 left-16' : 'top-2.5 left-4'}`}
         />
       )}
     </div>

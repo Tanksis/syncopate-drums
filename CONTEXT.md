@@ -179,7 +179,7 @@ _Avoid_: Beep, tick
 One bar of click, in the exercise's time signature, played before an exercise starts.
 
 **Call and response**:
-Playing the **Loop range**, then leaving the same bars silent for the drummer to play back, over and over. The app's pass is the **call**, labelled **Listen**, and the drummer's the **response**, labelled **Your turn**; each is a **turn**. Line, groove and click are all silent in the response, while the beat count, bar shading and page turns carry on. The label shows while playing, beside the beat count or in the **Stand view** header, even with the beat count off. Off at first, switched in the Inspector's Playback section or the phone's settings, on this device. Editing has no response.
+Playing the **Loop range**, then leaving the same bars silent for the drummer to play back, over and over. The app's pass is the **call**, labelled **LISTEN**, and the drummer's the **response**, labelled **PLAY**. Each is a **turn**. Line, groove and click are all silent in the response, while the beat count, bar shading and page turns carry on. The label shows while playing, at the top left of the sheet or in the **Stand view** header, even with the beat count off. Off at first, switched in the wide desktop header, the Inspector's Playback section or the phone's settings, on this device. Editing has no response.
 _Avoid_: Trading, echo, question and answer
 
 **Beat count**:

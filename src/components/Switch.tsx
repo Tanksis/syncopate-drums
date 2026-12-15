@@ -11,12 +11,14 @@ export function Switch({
   onChange,
   title,
   labelHidden = false,
+  row = false,
 }: {
   label: string
   checked: boolean
   onChange: (checked: boolean) => void
   title?: string
   labelHidden?: boolean
+  row?: boolean
 }) {
   return (
     <button
@@ -27,7 +29,7 @@ export function Switch({
       title={title}
       onMouseDown={keepFocus}
       onClick={() => onChange(!checked)}
-      className="group inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md whitespace-nowrap"
+      className={`group inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md whitespace-nowrap ${row ? 'min-h-9 w-full flex-row-reverse justify-between px-1 text-sm text-ink hover:bg-hover' : ''}`}
     >
       <span
         aria-hidden

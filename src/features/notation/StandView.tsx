@@ -44,7 +44,7 @@ export function StandView() {
           <div className="truncate text-sm text-mute tabular-nums">{count?.countIn && 'Count-in · '}{label}</div>
         </div>
         {/* Its room is kept through the count-in, so the header doesn't shift. */}
-        {callAndResponse && <TurnLabel turn={turn} className="h-11 px-3 text-2xl/none max-[680px]:px-2 max-[680px]:text-xl/none" />}
+        {callAndResponse && <TurnLabel turn={turn} className="text-2xl/none max-[680px]:text-xl/none" />}
         {/* The four slots stay put. Only beats in this meter are numbered and light up. */}
         <div aria-hidden className="flex shrink-0 gap-1.5">
           {[0, 1, 2, 3].map((beat) => (

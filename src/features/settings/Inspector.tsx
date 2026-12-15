@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { useAppStore } from '@/app/store'
 import { BpmStep } from '@/features/playback/BpmStep'
-import { CallAndResponseToggle, ClickToggle, CountInToggle } from '@/features/playback/TransportControls'
+import { Switch } from '@/components/Switch'
 import { NoteInspector } from '@/features/editor/NoteInspector'
 import { TempoPresetRows } from '@/features/playback/TempoPresets'
 import { Button } from '@/components/Button'
@@ -107,6 +107,7 @@ function InspectorSection({ name, collapsed, onToggle, children }: { name: Secti
 /** One setting's row: its value, read from the exercise or the device, and the control it opens. */
 function InspectorRow({ name }: { name: RowName }) {
   const exercise = useAppStore((s) => s.editor.exercise)
+  const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   const countIn = useAppStore((s) => s.device.countIn)
   const callAndResponse = useAppStore((s) => s.device.callAndResponse)
   const clickMuted = useAppStore((s) => s.device.clickMuted)
@@ -129,13 +130,13 @@ function InspectorRow({ name }: { name: RowName }) {
     case 'Tempo':
       return <SettingRow name={name} value={`${practice.bpm} BPM`} control={<TempoControl />} />
     case 'Count-in':
-      return <SettingRow name={name} value={countIn ? 'On' : 'Off'} control={<CountInToggle />} />
+      return <Switch row label={name} checked={countIn} onChange={(on) => setDeviceSettings({countIn: on})} />
     case 'Loop':
       return <SettingRow name={name} value={loopLabel(practice.loopRange, exercise.bars.length)} control={<LoopControl />} />
     case 'Call and response':
-      return <SettingRow name={name} value={callAndResponse ? 'On' : 'Off'} control={<CallAndResponseToggle />} />
+      return <Switch row label={name} checked={callAndResponse} onChange={(on) => setDeviceSettings({callAndResponse: on})} />
     case 'Click':
-      return <SettingRow name={name} value={clickMuted ? 'Off' : 'On'} control={<ClickToggle />} />
+      return <Switch row label={name} checked={!clickMuted} onChange={(on) => setDeviceSettings({clickMuted: !on})} />
   }
 }
 
