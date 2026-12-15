@@ -12,8 +12,10 @@ The preset in use is lit; a tempo set any other way (− +, Tap, the keys) light
 
 **Blocked by:** 05, 10
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `tempoPresets`, tested (no clean runs, a clean run below Normal, one above, rounding)
-- [ ] Desktop Tempo row and inspector section
-- [ ] Phone pills
+- [x] `tempoPresets`, tested (no clean runs, a clean run below Normal, one above, rounding)
+- [x] Desktop Tempo row and inspector section
+- [x] Phone pills
+
+Decided while building (2026-12-14): Normal is stored apart from the tempo (`practice.normalBpm`, optional: missing means the tempo itself). The first move off it keeps it, so − + leave it, and Slow and Goal keep counting from it. A long press on a phone pill then a drag sets the tempo itself, from that preset.

@@ -3,6 +3,7 @@ import { useAppStore } from '@/app/store'
 import { BpmStep } from '@/features/playback/BpmStep'
 import { ClickToggle, CountInToggle } from '@/features/playback/TransportControls'
 import { NoteInspector } from '@/features/editor/NoteInspector'
+import { TempoPresetRows } from '@/features/playback/TempoPresets'
 import { Button } from '@/components/Button'
 import { ChevronIcon, MinusIcon, PlusIcon } from '@/components/icons'
 import { Segmented } from '@/components/Segmented'
@@ -21,7 +22,7 @@ import {
   TimeSignatureChoice,
 } from './SettingsSidebar'
 
-const SECTIONS = ['Time', 'Groove', 'Sticking', 'Playback'] as const
+const SECTIONS = ['Time', 'Groove', 'Sticking', 'Playback', 'Tempo presets'] as const
 type SectionName = (typeof SECTIONS)[number]
 type RowName = 'Meter' | 'Swing' | 'Pattern' | 'Bass drum' | 'Hi-hat foot' | 'Mode' | 'Lead' | 'Tempo' | 'Count-in' | 'Loop' | 'Click'
 
@@ -32,6 +33,8 @@ export function practiceInspectorRows(rudiment: boolean): Record<SectionName, Ro
     Groove: [...(rudiment ? [] : ['Pattern' as const]), 'Bass drum', 'Hi-hat foot'],
     Sticking: [...(rudiment ? [] : ['Mode' as const]), 'Lead'],
     Playback: ['Tempo', 'Count-in', 'Loop', 'Click'],
+    // Its rows are the presets' own (`TempoPresetRows`).
+    'Tempo presets': [],
   }
 }
 
@@ -68,6 +71,7 @@ export function Inspector() {
           ))}
           {/* Under Mode, which the changed hands depart from. */}
           {section === 'Sticking' && rows.Sticking.includes('Mode') && <ResetOverrides />}
+          {section === 'Tempo presets' && <TempoPresetRows />}
         </InspectorSection>
       ))}
     </div>

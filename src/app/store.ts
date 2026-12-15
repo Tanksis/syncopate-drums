@@ -33,6 +33,7 @@ import {
   updatedInPlace,
   withBpm,
   withCleanRun,
+  withNormalBpm,
   withoutCleanRun,
   withBassDrum,
   withHihatFoot,
@@ -81,6 +82,8 @@ interface AppState {
   dispatch: (command: EditCommand) => void
   /** `dragging` marks a slider drag: its many small changes are saved once they settle. */
   setBpm: (bpm: number, options?: { dragging?: boolean }) => void
+  /** Sets the exercise's Normal tempo preset; a tempo at Normal moves with it. */
+  setNormalBpm: (bpm: number) => void
   /** The swing amount, 0.5 (straight) to 0.75; `dragging` as for `setBpm`. */
   setSwing: (swing: number, options?: { dragging?: boolean }) => void
   /** The pattern played and drawn with the exercise; what it also changed is kept in `patternNote`. */
@@ -323,6 +326,11 @@ export const useAppStore = create<AppState>()((set, get) => {
       const { editor } = get()
       const exercise = withBpm(editor.exercise, bpm)
       change(exercise, { ...editor, exercise }, { debounced: dragging })
+    },
+    setNormalBpm: (bpm) => {
+      const { editor } = get()
+      const exercise = withNormalBpm(editor.exercise, bpm)
+      change(exercise, { ...editor, exercise })
     },
     setSwing: (swing, { dragging = false } = {}) => {
       const { editor } = get()
