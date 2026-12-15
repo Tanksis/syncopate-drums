@@ -1,5 +1,8 @@
-/** The public repository, where feedback arrives as issues. */
-const REPOSITORY = 'https://github.com/Tanksis/syncopate-drums'
+/**
+ * The feedback form, on Tally: kept apart from the repository, which is to be private. Its hidden
+ * `version` field is filled in from the link.
+ */
+const FEEDBACK_FORM = 'https://tally.so/r/e5BX7q'
 
 /**
  * The app's build: the package version and the short commit it was built from (`0.0.0+4d9cc72`),
@@ -7,11 +10,7 @@ const REPOSITORY = 'https://github.com/Tanksis/syncopate-drums'
  */
 export const APP_BUILD: string = __APP_BUILD__
 
-/**
- * The address of a new issue on the feedback form (`.github/ISSUE_TEMPLATE/feedback.yml`) with its
- * App version field filled in with `build`.
- */
+/** The address of the feedback form with its hidden `version` field filled in with `build`. */
 export function feedbackUrl(build: string): string {
-  const query = new URLSearchParams({ template: 'feedback.yml', version: build })
-  return `${REPOSITORY}/issues/new?${query}`
+  return `${FEEDBACK_FORM}?${new URLSearchParams({ version: build })}`
 }
