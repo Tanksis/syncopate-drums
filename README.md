@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/mark.svg">
+  <img src="public/brand/mark-light.svg" alt="" height="48">
+</picture>
+
 # Syncopate!
 
 A drum practice app for working through rhythm books such as Ted Reed's *Syncopation*, on a laptop or a phone. You enter a line on a grid, one beat at a time, and see it on a drum staff with the sticking printed under the notes. You can add a jazz groove or a hi-hat foot on top and play along: looping hard bars, at any tempo, with swing. A separate Metronome screen covers practice that isn't an exercise.

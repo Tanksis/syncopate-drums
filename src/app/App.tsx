@@ -36,6 +36,7 @@ import { useAppStore } from '@/app/store'
 import { type PhoneOrientation, useNarrowWindow, usePhoneOrientation, usePhoneWindow, useSettingsDrawerWindow } from '@/app/useMediaQuery'
 import type { SidebarId, SidebarPlace, WorkstationLayout } from '@/app/workstation'
 import { workstationLayout } from '@/app/workstation'
+import { Wordmark } from '@/components/Logo'
 import { NameInput } from '@/components/NameInput'
 import type { Side } from '@/components/Sidebar'
 import { SidebarFullScreen, SidebarOverlay, SidebarRail } from '@/components/Sidebar'
@@ -141,15 +142,6 @@ export function App() {
 
 /** The desktop header, on either screen. */
 const headerClass = 'items-center gap-3 border-b border-line bg-card px-4 py-2'
-
-/** The app's name, at the start of the desktop header. */
-function Wordmark() {
-  return (
-    <h1 className="m-0 shrink-0 text-base font-bold whitespace-nowrap">
-      Syncopate!
-    </h1>
-  )
-}
 
 type PhoneProps = { sidebars: Record<SidebarId, SidebarControl>; onHelp: () => void }
 
