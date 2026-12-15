@@ -2,8 +2,8 @@
 
 import type { KitExercise } from './model'
 import { DEFAULT_DEVICE_SETTINGS, TICKS_PER_BEAT, meter, swingOn } from './model'
-import type { Instrument } from './schedule'
-import { schedule } from './schedule'
+import type { DarbukaSound, Instrument } from './schedule'
+import { isDarbukaSound, schedule } from './schedule'
 
 /** The four limbs, in the order their rows are shown. */
 export type LimbId = 'rightHand' | 'leftHand' | 'rightFoot' | 'leftFoot'
@@ -59,7 +59,7 @@ const SOFT = 0.8
 
 const LOUDNESS = { soft: 1, hit: 2, accent: 3 } as const
 
-const LIMB_OF: Record<Exclude<Instrument, 'click'>, LimbId> = {
+const LIMB_OF: Record<Exclude<Instrument, 'click' | DarbukaSound>, LimbId> = {
   ride: 'rightHand',
   rideBell: 'rightHand',
   hihatClosed: 'rightHand',
@@ -89,7 +89,7 @@ export function limbLanes(exercise: KitExercise, bar: number): LimbLanes {
   const { events } = schedule({ ...exercise, practice: played }, played, { ...DEFAULT_DEVICE_SETTINGS, countIn: false }, { bar, tick: 0 }, window)
 
   const hits = events.flatMap((event) =>
-    event.instrument !== 'click' && event.position.bar === bar && !event.grace && !event.secondStroke
+    event.instrument !== 'click' && !isDarbukaSound(event.instrument) && event.position.bar === bar && !event.grace && !event.secondStroke
       ? [{ limb: LIMB_OF[event.instrument], instrument: event.instrument, tick: event.position.tick, how: event.accent ? ('accent' as const) : event.ghost || (event.velocity ?? 1) < SOFT ? ('soft' as const) : ('hit' as const) }]
       : [],
   )

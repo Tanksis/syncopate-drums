@@ -5,6 +5,7 @@
 
 import type {
   BeatLevel,
+  DarbukaSound,
   DeviceSettings,
   Instrument,
   KitExercise,
@@ -21,6 +22,7 @@ import type {
 import {
   clickHeard,
   heardRampBpmAt,
+  isDarbukaSound,
   layerLevels,
   metronomeClickGain,
   metronomeSchedule,
@@ -56,8 +58,8 @@ const VOLUME_SMOOTHING = 0.02
 /** Virtuosity's snare-center velocity layers from `from` to `to`, a band of nearby loudness. */
 const snareCenter = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `oh_snare_center_vl${from + i}`)
 
-/** What a sample set is played for: an instrument, the snare's accent, ghost or grace band, or its buzz strokes. */
-type Sound = Exclude<Instrument, 'click'> | 'snareAccent' | 'snareGhost' | 'snareGrace' | 'snareBuzz'
+/** What a kit sample set is played for: an instrument, the snare's accent, ghost or grace band, or its buzz strokes. */
+type Sound = Exclude<Instrument, 'click' | DarbukaSound> | 'snareAccent' | 'snareGhost' | 'snareGrace' | 'snareBuzz'
 
 /** A ghosted buzz's level, about 6 dB down: the buzz articulation has only three layers, none soft enough. */
 const GHOST_BUZZ_GAIN = 0.5
@@ -355,6 +357,8 @@ function play(audio: Audio, when: number, event: ScheduledEvent, playing: Playba
 
 /** Starts an event's sounds, returning their nodes: none for an Off beat. */
 function startSounds(audio: Audio, when: number, event: ScheduledEvent, playing: PlaybackSource): AudioScheduledSourceNode[] {
+  // A PlaybackSource is the kit's alone so far. The kit's sounds never stand in for the darbuka's.
+  if (isDarbukaSound(event.instrument)) throw new Error(`No recording is loaded for the ${event.instrument}`)
   if (event.instrument !== 'click') {
     const sound =
       event.instrument !== 'snare'

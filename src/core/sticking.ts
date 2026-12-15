@@ -2,7 +2,7 @@
 // plays with. Computed once over the whole exercise from bar 1, so it never depends on the loop
 // range or which pass is playing.
 
-import type { Bar, KitExercise, Hand, Note } from './model'
+import type { Bar, DarbukaStroke, KitExercise, Hand, Note } from './model'
 import { GRACE_NOTES, TICKS_PER_BEAT, itemTicks, meter, noteId } from './model'
 import type { PlacedItem } from './speller'
 import { placeItems } from './speller'
@@ -51,6 +51,12 @@ export const opposite = (hand: Hand): Hand => (hand === 'R' ? 'L' : 'R')
  * L. An override is stored as for a right lead (ADR 0018), so it flips with the Lead hand.
  */
 export const mirrored = (hand: Hand, lead: Hand): Hand => (lead === 'L' ? opposite(hand) : hand)
+
+/**
+ * The hand that plays a darbuka stroke: the lead hand for a Dum and a Tek, the other for a Ka. A cue
+ * only: changing the lead changes no stroke and no sound.
+ */
+export const strokeHand = (stroke: DarbukaStroke, lead: Hand): Hand => (stroke === 'K' ? opposite(lead) : lead)
 
 /**
  * A hand for each struck note of the snare row, and K for each struck kick with no struck snare

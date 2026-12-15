@@ -28,8 +28,11 @@ const RUDIMENT_EXERCISES = new Map(rudimentExercises().map((exercise) => [exerci
 const RUDIMENT_LIST = rudimentList()
 const RUDIMENTS_BY_FAMILY = RUDIMENT_FAMILIES.map((family) => ({ family, rudiments: RUDIMENT_LIST.filter((r) => r.family === family) }))
 
+/** The kit's collections; the darbuka's Rhythms isn't listed until there's an instrument switch. */
+type Collection = Exclude<LibraryTab, 'rhythms'>
+
 /** The collections, the drummer's own first and the examples last. */
-const COLLECTIONS: { id: LibraryTab; label: string }[] = [
+const COLLECTIONS: { id: Collection; label: string }[] = [
   { id: 'library', label: 'Library' },
   { id: 'rudiments', label: 'Rudiments' },
   { id: 'examples', label: 'Examples' },
@@ -147,7 +150,7 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
     if (focused instanceof HTMLElement && moveMenu.current?.contains(focused)) focused.blur()
   }
   const panelId = useId()
-  const counts: Record<LibraryTab, number> = { library: library.length, rudiments: RUDIMENT_LIST.length, examples: EXAMPLES.length }
+  const counts: Record<Collection, number> = { library: library.length, rudiments: RUDIMENT_LIST.length, examples: EXAMPLES.length }
 
   const toggleSelected = (id: string) =>
     setSelectedIds((ids) => {

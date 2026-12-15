@@ -4,6 +4,7 @@
 import type { EditCommand } from './editor'
 import type { Bar, Dynamic, Exercise, KitExercise, LibraryTab, PracticeSettings, Row, TimeSignature } from './model'
 import { MIN_SWING, TRIPLET_SWING, meter, newExercise, restBar } from './model'
+import { isRhythm, rhythmExercises } from './rhythms'
 import { isRudiment, rudimentExercises } from './rudiments'
 import { markStruckSnare, setBeat } from './speller'
 
@@ -148,19 +149,19 @@ export function exampleTitle(example: Exercise): string {
   return name.startsWith(EXAMPLE_NAME_PREFIX) ? name.slice(EXAMPLE_NAME_PREFIX.length) : name
 }
 
-/** Whether an id is a built-in exercise's, an example's or a rudiment's: read-only and never stored. */
+/** Whether an id is a built-in exercise's, an example's, a rudiment's or a rhythm's: read-only and never stored. */
 export function isBuiltIn(id: string): boolean {
-  return isExample(id) || isRudiment(id)
+  return isExample(id) || isRudiment(id) || isRhythm(id)
 }
 
-/** The built-in exercises: the examples, then the rudiments. */
-export function builtInExercises(): KitExercise[] {
-  return [...exampleExercises(), ...rudimentExercises()]
+/** The built-in exercises of both instruments: the examples, the rudiments, then the darbuka's rhythms. */
+export function builtInExercises(): Exercise[] {
+  return [...exampleExercises(), ...rudimentExercises(), ...rhythmExercises()]
 }
 
-/** The sidebar tab that lists an exercise: Examples for an example, Rudiments for a rudiment, otherwise Library. */
+/** The sidebar tab that lists an exercise: Examples for an example, Rudiments for a rudiment, Rhythms for a rhythm, otherwise Library. */
 export function tabListing(id: string): LibraryTab {
-  return isExample(id) ? 'examples' : isRudiment(id) ? 'rudiments' : 'library'
+  return isExample(id) ? 'examples' : isRudiment(id) ? 'rudiments' : isRhythm(id) ? 'rhythms' : 'library'
 }
 
 /**
@@ -208,12 +209,12 @@ export function exampleAccepts(command: EditCommand): boolean {
 }
 
 /**
- * Whether an open built-in exercise takes this edit command: an example's rule, and a rudiment's,
- * which also takes a change of Lead hand alone, since it is practised leading with either hand
- * (ADR 0018). Its sticking mode stays put: the hands are the rudiment.
+ * Whether an open built-in exercise takes this edit command: an example's rule, and a rudiment's or
+ * a rhythm's, which also takes a change of Lead hand alone, since it is practised leading with
+ * either hand (ADR 0018). A rudiment's sticking mode stays put: the hands are the rudiment.
  */
 export function builtInAccepts(id: string, command: EditCommand): boolean {
-  if (isRudiment(id) && command.type === 'setExerciseSettings') return Object.keys(command.settings).every((key) => key === 'leadHand')
+  if ((isRudiment(id) || isRhythm(id)) && command.type === 'setExerciseSettings') return Object.keys(command.settings).every((key) => key === 'leadHand')
   return exampleAccepts(command)
 }
 

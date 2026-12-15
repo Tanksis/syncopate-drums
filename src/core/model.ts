@@ -78,10 +78,10 @@ export const ROWS: readonly Row[] = ['snare', 'kick']
 export type Limb = 'hands' | 'feet'
 
 /**
- * A struck note's id: `bar:tick` in the snare row, which sticking overrides are keyed by, and
- * `kick:bar:tick` in the kick row.
+ * A struck note's id: `bar:tick` in the snare row, which sticking overrides are keyed by,
+ * `kick:bar:tick` in the kick row, and `darbuka:bar:tick` on a darbuka exercise's one line.
  */
-export function noteId(row: Row, bar: number, tick: number): string {
+export function noteId(row: Row | 'darbuka', bar: number, tick: number): string {
   return row === 'snare' ? `${bar}:${tick}` : `${row}:${bar}:${tick}`
 }
 export type StickingMode = 'natural' | 'alternate' | 'off'
@@ -267,6 +267,9 @@ export function darbukaBarLength(timeSignature: DarbukaTimeSignature): number {
   return meter(timeSignature).beats * 4
 }
 
+/** How many ticks a darbuka bar's sixteenth lasts. */
+export const TICKS_PER_SIXTEENTH = TICKS_PER_BEAT / 4
+
 /** An exercise on the darbuka: one line of strokes, always played as it's written. */
 export interface DarbukaExercise extends ExerciseBase {
   instrument: 'darbuka'
@@ -308,7 +311,7 @@ export interface DeviceSettings {
   grooveMuted: boolean
   /** The exercise open when the app was last used, reopened at launch. */
   lastOpenedId: string | null
-  /** The library sidebar's tab: the drummer's own exercises, the built-in examples or the rudiments. */
+  /** The library sidebar's tab: the drummer's own exercises, the built-in examples, the rudiments or the darbuka rhythms. */
   libraryTab: LibraryTab
   /** The Library folders shown collapsed on this device. */
   collapsedFolderIds: string[]
@@ -380,8 +383,8 @@ export function deviceSettingsFrom(stored: Record<string, unknown> | undefined):
   return { ...DEFAULT_DEVICE_SETTINGS, ...Object.fromEntries(known), metronome: metronomeSettingsFrom(stored?.metronome) }
 }
 
-/** The Browser's three collections, stored under the original libraryTab key. */
-const LIBRARY_TABS = ['library', 'rudiments', 'examples'] as const
+/** The Browser's collections, the darbuka's Rhythms among them, stored under the original libraryTab key. */
+const LIBRARY_TABS = ['library', 'rudiments', 'examples', 'rhythms'] as const
 export type LibraryTab = (typeof LIBRARY_TABS)[number]
 
 export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {

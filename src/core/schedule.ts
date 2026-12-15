@@ -2,9 +2,9 @@
 // Musical position (bar, tick) is the source of truth. Each call converts ticks to seconds from
 // the position it is given, at the BPM it is given, so a tempo change only affects what comes next.
 
-import type { DeviceSettings, KitExercise, Grace, LoopRange, Note, PracticeSettings, Row } from './model'
+import type { DarbukaExercise, DarbukaStroke, DeviceSettings, Exercise, KitExercise, Grace, LoopRange, Note, Row } from './model'
 import type { BeatLevel, GapCycle, RampInterval } from './metronome'
-import { MIN_SWING, ROWS, TICKS_PER_BEAT, barTicks, itemTicks, loopBars, meter, noteId } from './model'
+import { MIN_SWING, ROWS, TICKS_PER_BEAT, TICKS_PER_SIXTEENTH, barTicks, isKitExercise, itemTicks, loopBars, meter, noteId } from './model'
 import { grooveHitsByTick } from './groove'
 import { placeItems } from './speller'
 
@@ -32,6 +32,18 @@ export type Instrument =
   | 'rideBell'
   | 'hihatClosed'
   | 'hihatPedal'
+  | DarbukaSound
+
+/** The darbuka's sounds, one for each stroke. */
+export type DarbukaSound = 'dum' | 'tek' | 'ka'
+
+/** The sound of each stroke: K is a Ka, never a kick. */
+export const STROKE_SOUND: Record<DarbukaStroke, DarbukaSound> = { D: 'dum', T: 'tek', K: 'ka' }
+
+/** Whether a sound is the darbuka's, which only a darbuka exercise plays. */
+export function isDarbukaSound(instrument: Instrument): instrument is DarbukaSound {
+  return Object.values<Instrument>(STROKE_SOUND).includes(instrument)
+}
 
 export interface ScheduledEvent {
   /** Seconds after the position the window started from. */
@@ -84,21 +96,21 @@ export interface ScheduleResult {
  * With Call and response on, each pass of the loop range (the call) is followed by the same bars
  * as the response: their beats are scheduled, so the position keeps moving, and nothing else. Those
  * clicks aren't heard (see `clickHeard`). A range jumped to from past its end starts with its call.
+ *
+ * A darbuka exercise keeps the same clock: its strokes sound where they're written, with no groove
+ * and no swing.
  */
-export function schedule(
-  exercise: KitExercise,
-  practice: PracticeSettings,
+export function schedule<E extends Exercise>(
+  exercise: E,
+  practice: E['practice'],
   device: DeviceSettings,
   from: PlayPosition | 'start',
   window: number,
 ): ScheduleResult {
   const secondsPerTick = 60 / practice.bpm / TICKS_PER_BEAT
-  // In compound time each beat is already three eighths, so nothing is swung (ADR 0015).
-  const swing = meter(exercise.timeSignature).compound ? MIN_SWING : effectiveSwing(practice.swing, practice.bpm)
-  const struck = ROWS.map((row) => ({ row, notes: struckNotes(exercise, row) }))
-  const barMeter = meter(exercise.timeSignature)
-  const { beats } = barMeter
-  const groove = grooveHitsByTick(practice, barMeter)
+  const played: E = { ...exercise, practice }
+  const { swing, struck, groove, strokes } = isKitExercise(played) ? kitPart(played) : darbukaPart(played)
+  const { beats } = meter(exercise.timeSignature)
   const loop = loopBars(practice.loopRange, exercise.bars.length)
   const ticksPerBar = barTicks(beats)
   let position: PlayPosition
@@ -142,6 +154,10 @@ export function schedule(
         events.push({ time: second, kind: 'exercise', instrument, accent: false, ...ghost, secondStroke: true, position })
       }
     }
+    const stroke = sounds ? strokes[bar]?.get(tick) : undefined
+    if (stroke) {
+      events.push({ time, kind: 'exercise', instrument: STROKE_SOUND[stroke], accent: false, noteId: noteId('darbuka', bar, tick), position })
+    }
     if (sounds) {
       for (const { instrument, velocity } of groove.get(tick) ?? []) {
         // One drum is played once: a kick row's hit replaces the groove's bass drum there.
@@ -154,6 +170,36 @@ export function schedule(
   // Swing can move a groove's & past a triplet note later in the beat, so put the events in time order.
   events.sort((a, b) => a.time - b.time)
   return { events, next: position, nextTime: elapsed * secondsPerTick }
+}
+
+/** What an exercise plays over its beats. */
+interface Part {
+  /** The first eighth's share of the beat: 0.5 is straight. */
+  swing: number
+  /** The kit's rows with the notes each strikes, per bar, by tick. */
+  struck: { row: Row; notes: Map<number, Strike>[] }[]
+  /** The groove layer's hits in every bar, by tick. */
+  groove: ReturnType<typeof grooveHitsByTick>
+  /** The darbuka's strokes, per bar, by tick. */
+  strokes: Map<number, DarbukaStroke>[]
+}
+
+function kitPart(exercise: KitExercise): Part {
+  const { practice } = exercise
+  const barMeter = meter(exercise.timeSignature)
+  return {
+    // In compound time each beat is already three eighths, so nothing is swung (ADR 0015).
+    swing: barMeter.compound ? MIN_SWING : effectiveSwing(practice.swing, practice.bpm),
+    struck: ROWS.map((row) => ({ row, notes: struckNotes(exercise, row) })),
+    groove: grooveHitsByTick(practice, barMeter),
+    strokes: [],
+  }
+}
+
+/** A held stroke is only written longer: it sounds once, where it's struck. */
+function darbukaPart({ bars }: DarbukaExercise): Part {
+  const strokes = bars.map(({ attacks }) => new Map(attacks.map(({ stroke, position }) => [position * TICKS_PER_SIXTEENTH, stroke])))
+  return { swing: MIN_SWING, struck: [], groove: new Map(), strokes }
 }
 
 /**

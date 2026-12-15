@@ -14,7 +14,8 @@ export function exerciseToOpenAtLaunch<E extends Pick<Exercise, 'id' | 'lastOpen
   library: E[],
   lastOpenedId: string | null,
 ): E | KitExercise | null {
-  const builtIn = builtInExercises().find((e) => e.id === lastOpenedId)
+  // Practice is the kit's alone so far, so a darbuka rhythm counts as nothing last open.
+  const builtIn = builtInExercises().filter(isKitExercise).find((e) => e.id === lastOpenedId)
   if (builtIn) return builtIn
   return lastOpenOrLatest(library, lastOpenedId)
 }

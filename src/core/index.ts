@@ -19,6 +19,8 @@ export * from './timeline'
 export * from './transfer'
 export * from './examples'
 export * from './rudiments'
+// rhythmBar stays out: its text form is only how the rhythms are written, never how one is stored.
+export { isRhythm, rhythmExercises, rhythmTip } from './rhythms'
 export * from './folders'
 export * from './notationFit'
 export * from './percent'
