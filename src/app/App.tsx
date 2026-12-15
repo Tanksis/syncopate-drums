@@ -9,6 +9,7 @@
 import type { ReactNode, RefObject } from 'react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { EDITOR_SHEET_HEIGHT, GridEditor } from '@/features/editor/GridEditor'
+import { useUndoKeys } from '@/features/editor/useEditorKeys'
 import { HelpPage } from '@/features/help/HelpPage'
 import { ExampleNotice } from '@/features/library/ExampleNotice'
 import { Browser } from '@/features/library/Browser'
@@ -50,6 +51,7 @@ export function App() {
   useEffect(() => {
     if (onMetronome) setEditing(false)
   }, [onMetronome, setEditing])
+  useUndoKeys(!editing && !onMetronome)
   // The Help page, over the rest; app state, like the sheets, so no route.
   const [helpOpen, setHelpOpen] = useState(false)
   const help = helpOpen && <HelpPage onClose={() => setHelpOpen(false)} />
@@ -249,7 +251,6 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
             <TransportBar
               slim={landscape}
               onEdit={builtIn || editing ? undefined : openEditor}
-              onDone={editing ? closeEditor : undefined}
               onCopy={builtIn ? copyToLibrary : undefined}
             />
           )}

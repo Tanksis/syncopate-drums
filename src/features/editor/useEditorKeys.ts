@@ -43,3 +43,23 @@ export function useEditorKeys(onHelp: () => void) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [dispatch, loopCursorBars, onHelp, setEditing])
 }
+
+/**
+ * Ctrl+Z and Ctrl+Shift+Z while `active` (practising, when the editor's keys aren't on), so a
+ * change made from the settings, such as a new time signature, can still be taken back.
+ */
+export function useUndoKeys(active: boolean) {
+  const dispatch = useAppStore((s) => s.dispatch)
+  useEffect(() => {
+    if (!active) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]') || onControl(e.target)) return
+      const command = commandForKey(e)
+      if (command?.type !== 'undo' && command?.type !== 'redo') return
+      e.preventDefault()
+      dispatch(command)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [active, dispatch])
+}

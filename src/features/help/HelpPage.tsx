@@ -53,7 +53,7 @@ const WORDS: [word: string, meaning: string][] = [
   ['Kick row', 'The notes played on the bass drum with the feet: the bottom row. Each beat is on sixteenths or triplets, for both rows.'],
   [
     'Sticking',
-    'The hand, R or L, under each snare note, and K under a kick no hand plays with. Natural ties each hand to a place in the beat, so the hands keep moving through rests; Alternate swaps hands on every note; Off shows none. Click a hand on the staff to swap it.',
+    'The hand, R or L, under each snare note, and K under a kick no hand plays with. Natural ties each hand to a place in the beat, so the hands keep moving through rests; Alternate swaps hands on every note; Off shows none. While editing, click a hand on the staff to swap it.',
   ],
   ['Groove', 'Drum-set parts played and written with the exercise: a pattern on the hands, such as the jazz ride, and the feet under it.'],
   ['Bass drum', 'Off, or feathered: played softly on every beat, with any pattern or none.'],
