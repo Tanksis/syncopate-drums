@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MetronomeSettings, ScheduledEvent } from './index'
-import { DEFAULT_DEVICE_SETTINGS, DEFAULT_METRONOME_SETTINGS, SUBDIVISIONS, deviceSettingsFrom, cycleLevel, dialBpm, dialTurn, metronomeBeat, metronomeClickGain, metronomeSchedule, tapTempo, tempoName, wheelSteps, playheadAt, recordEvents, subdivisionNotation, withTimeSignature } from './index'
+import { DEFAULT_DEVICE_SETTINGS, DEFAULT_METRONOME_SETTINGS, CLICK_SHORTCUTS, clickPatternName, clickSyllables, clicksFromSubdivision, cycleClickLevel, deviceSettingsFrom, cycleLevel, dialBpm, dialTurn, metronomeBeat, metronomeClickGain, metronomeSchedule, tapTempo, tempoName, wheelSteps, playheadAt, recordEvents, withTimeSignature } from './index'
 
 const at120: MetronomeSettings = { ...DEFAULT_METRONOME_SETTINGS, bpm: 120, levels: ['accent', 'normal', 'normal', 'normal'] }
 
@@ -14,7 +14,8 @@ describe('metronome defaults', () => {
       beats: 4,
       noteValue: 4,
       levels: ['accent', 'soft', 'soft', 'soft'],
-      subdivision: 'quarter',
+      clicks: 1,
+      clickLevels: [],
       sound: 'beep',
     })
   })
@@ -39,8 +40,8 @@ describe('withTimeSignature', () => {
   })
 
   it('keeps the other settings', () => {
-    const fast = { ...DEFAULT_METRONOME_SETTINGS, bpm: 160, subdivision: 'triplet' as const }
-    expect(withTimeSignature(fast, 3, 4)).toMatchObject({ bpm: 160, subdivision: 'triplet', levels: ['accent', 'soft', 'soft'] })
+    const fast: MetronomeSettings = { ...DEFAULT_METRONOME_SETTINGS, bpm: 160, clicks: 3, clickLevels: ['soft', 'off'] }
+    expect(withTimeSignature(fast, 3, 4)).toMatchObject({ bpm: 160, clicks: 3, clickLevels: ['soft', 'off'], levels: ['accent', 'soft', 'soft'] })
   })
 })
 
@@ -120,56 +121,83 @@ describe('metronomeSchedule', () => {
   })
 })
 
-describe('subdivisions', () => {
-  it('are the twelve pictures of the Rhythm sheet, in its order', () => {
-    expect(SUBDIVISIONS.map((s) => s.id)).toEqual([
-      'quarter',
-      'eighths',
-      'offbeatEighth',
-      'dottedEighth',
-      'triplet',
-      'tripletFirstRest',
-      'tripletMiddleRest',
-      'tripletLastRest',
-      'sixteenths',
-      'eighthTwoSixteenths',
-      'twoSixteenthsEighth',
-      'sixteenthEighthSixteenth',
-    ])
-  })
-
+describe('clicks per beat', () => {
   /** One beat at 60 BPM: each click's time and level. */
-  const oneBeat = (subdivision: MetronomeSettings['subdivision']) =>
-    metronomeSchedule({ ...DEFAULT_METRONOME_SETTINGS, bpm: 60, subdivision }, 'start', 1).events.map((e) => [
+  const oneBeat = (clicks: MetronomeSettings['clicks'], clickLevels: MetronomeSettings['clickLevels']) =>
+    metronomeSchedule({ ...DEFAULT_METRONOME_SETTINGS, bpm: 60, clicks, clickLevels }, 'start', 1).events.map((e) => [
       Math.round(e.time * 1000) / 1000,
       e.level,
     ])
 
-  it.each([
-    ['quarter', [0]],
-    ['eighths', [0, 0.5]],
-    ['offbeatEighth', [0, 0.5]],
-    ['dottedEighth', [0, 0.75]],
-    ['triplet', [0, 0.333, 0.667]],
-    ['tripletFirstRest', [0, 0.333, 0.667]],
-    ['tripletMiddleRest', [0, 0.667]],
-    ['tripletLastRest', [0, 0.333]],
-    ['sixteenths', [0, 0.25, 0.5, 0.75]],
-    ['eighthTwoSixteenths', [0, 0.5, 0.75]],
-    ['twoSixteenthsEighth', [0, 0.25, 0.5]],
-    ['sixteenthEighthSixteenth', [0, 0.25, 0.75]],
-  ] as const)('%s clicks the beat and then its subdivision onsets', (id, times) => {
-    expect(oneBeat(id)).toEqual(times.map((t, i) => [t, i === 0 ? 'accent' : 'subdivision']))
+  it('click the beat and then each click evenly between, a Soft one as the old subdivision click', () => {
+    expect(oneBeat(1, [])).toEqual([[0, 'accent']])
+    expect(oneBeat(2, ['soft'])).toEqual([[0, 'accent'], [0.5, 'subdivision']])
+    expect(oneBeat(3, ['soft', 'normal'])).toEqual([[0, 'accent'], [0.333, 'subdivision'], [0.667, 'normal']])
+    expect(oneBeat(6, ['soft', 'soft', 'soft', 'soft', 'soft']).map(([t]) => t)).toEqual([0, 0.167, 0.333, 0.5, 0.667, 0.833])
   })
 
-  it('keep a rested first onset in the picture but leave the beat to its block', () => {
-    expect(SUBDIVISIONS.find((s) => s.id === 'offbeatEighth')?.onsets).toEqual([1 / 2])
-    expect(SUBDIVISIONS.find((s) => s.id === 'tripletFirstRest')?.onsets).toEqual([1 / 3, 2 / 3])
+  it('schedule an Off click silent, so it keeps its place', () => {
+    expect(oneBeat(4, ['off', 'off', 'soft'])).toEqual([[0, 'accent'], [0.25, 'off'], [0.5, 'off'], [0.75, 'subdivision']])
+    expect(metronomeClickGain('off', DEFAULT_METRONOME_SETTINGS)).toBe(0)
+  })
+
+  it('cycle a click Soft, Normal, Off', () => {
+    expect([cycleClickLevel('soft'), cycleClickLevel('normal'), cycleClickLevel('off')]).toEqual(['normal', 'off', 'soft'])
+  })
+
+  it('count each click with its syllable', () => {
+    expect(clickSyllables(4, 2)).toEqual(['2', 'e', '&', 'a'])
+    expect(clickSyllables(3)).toEqual(['1', 'trip', 'let'])
+    expect(clickSyllables(2)).toEqual(['1', '&'])
+  })
+
+  it.each([
+    ['xxx', 'sixteenth notes'],
+    ['xx.', 'two sixteenths and an eighth'],
+    ['x.x', 'sixteenth, eighth, sixteenth'],
+    ['x..', undefined],
+    ['.xx', 'the gallop: eighth and two sixteenths'],
+    ['.x.', 'eighth notes'],
+    ['..x', 'dotted eighth and sixteenth'],
+    ['...', 'quarter notes'],
+  ] as const)('name every 4-click pattern: 1 then %s', (marks, name) => {
+    const levels = [...marks].map((m): 'soft' | 'off' => (m === 'x' ? 'soft' : 'off'))
+    expect(clickPatternName(4, levels)).toBe(name)
+  })
+
+  it('name the shuffle, triplets and sextuplets, and a Normal click as sounding', () => {
+    expect(clickPatternName(3, ['off', 'soft'])).toBe('the shuffle')
+    expect(clickPatternName(3, ['normal', 'soft'])).toBe('triplets')
+    expect(clickPatternName(6, ['soft', 'soft', 'soft', 'soft', 'soft'])).toBe('sextuplets')
+    expect(clickPatternName(4, ['soft'])).toBeUndefined()
+  })
+
+  it('offer the shortcuts in order, each named for its rhythm', () => {
+    expect(CLICK_SHORTCUTS.map((c) => c.name)).toEqual(['Quarters', 'Eighths', 'Triplets', 'Shuffle', 'Sixteenths', 'Dotted', 'Gallop', 'Sextuplets'])
+    for (const { clicks, clickLevels } of CLICK_SHORTCUTS) expect(clickPatternName(clicks, clickLevels)).toBeDefined()
+  })
+
+  it.each([
+    ['quarter', 1, []],
+    ['eighths', 2, ['soft']],
+    ['offbeatEighth', 2, ['soft']],
+    ['dottedEighth', 4, ['off', 'off', 'soft']],
+    ['triplet', 3, ['soft', 'soft']],
+    ['tripletFirstRest', 3, ['soft', 'soft']],
+    ['tripletMiddleRest', 3, ['off', 'soft']],
+    ['tripletLastRest', 3, ['soft', 'off']],
+    ['sixteenths', 4, ['soft', 'soft', 'soft']],
+    ['eighthTwoSixteenths', 4, ['off', 'soft', 'soft']],
+    ['twoSixteenthsEighth', 4, ['soft', 'soft', 'off']],
+    ['sixteenthEighthSixteenth', 4, ['soft', 'off', 'soft']],
+  ] as const)('read an old stored %s as the clicks it played', (id, clicks, clickLevels) => {
+    expect(clicksFromSubdivision(id)).toEqual({ clicks, clickLevels })
+    expect(deviceSettingsFrom({ metronome: { subdivision: id } }).metronome).toMatchObject({ clicks, clickLevels })
   })
 
   it('click on every beat of the bar, an Off beat included', () => {
     const levels: MetronomeSettings['levels'] = ['accent', 'off']
-    const { events } = metronomeSchedule({ ...at120, beats: 2, levels, subdivision: 'eighths' }, 'start', 1)
+    const { events } = metronomeSchedule({ ...at120, beats: 2, levels, clicks: 2, clickLevels: ['soft'] }, 'start', 1)
     expect(heard(events)).toEqual([
       [0, 'accent', '0:0'],
       [0.25, 'subdivision', '0:6'],
@@ -267,7 +295,8 @@ describe('stored device settings', () => {
       beats: 7,
       noteValue: 8,
       levels: ['accent', 'normal', 'soft', 'off', 'accent', 'normal', 'normal'],
-      subdivision: 'tripletMiddleRest',
+      clicks: 3,
+      clickLevels: ['off', 'normal'],
       sound: 'woodBlock',
       volume: 0.8,
     }
@@ -278,9 +307,14 @@ describe('stored device settings', () => {
     expect(deviceSettingsFrom({ metronome: { bpm: 70 } }).metronome).toEqual({ ...DEFAULT_METRONOME_SETTINGS, bpm: 70 })
   })
 
-  it('fall back to the default sound or subdivision for one the app does not have', () => {
-    const { metronome } = deviceSettingsFrom({ metronome: { sound: 'gong', subdivision: 'quintuplet' } })
-    expect(metronome).toMatchObject({ sound: 'beep', subdivision: 'quarter' })
+  it('fall back to the default sound or clicks for ones the app does not have', () => {
+    expect(deviceSettingsFrom({ metronome: { sound: 'gong', subdivision: 'quintuplet' } }).metronome).toMatchObject({ sound: 'beep', clicks: 1, clickLevels: [] })
+    expect(deviceSettingsFrom({ metronome: { clicks: 5 } }).metronome).toMatchObject({ clicks: 1, clickLevels: [] })
+  })
+
+  it('pad or cut the stored click levels to the clicks', () => {
+    expect(deviceSettingsFrom({ metronome: { clicks: 4, clickLevels: ['off'] } }).metronome.clickLevels).toEqual(['off', 'soft', 'soft'])
+    expect(deviceSettingsFrom({ metronome: { clicks: 2, clickLevels: ['normal', 'off', 'off'] } }).metronome.clickLevels).toEqual(['normal'])
   })
 
   it('fall back to the beep for a sound since taken out', () => {
@@ -349,7 +383,7 @@ describe('metronomeClickGain', () => {
     expect(gain('normal')).toBeCloseTo(0.6)
   })
 
-  it('plays Soft exactly as loud as a subdivision click', () => {
+  it('plays a Soft beat exactly as loud as a Soft click between the beats', () => {
     expect(gain('soft')).toBe(gain('subdivision'))
     expect(gain('soft', { volume: 1.3 })).toBe(gain('subdivision', { volume: 1.3 }))
   })
@@ -363,11 +397,11 @@ describe('metronomeClickGain', () => {
 
 describe('metronomeBeat', () => {
   // Eighths at 120 BPM in 4/4: a beat every 0.5 s, an & 0.25 s after each, scheduled from time 10.
-  const eighths: MetronomeSettings = { ...at120, subdivision: 'eighths' }
+  const eighths: MetronomeSettings = { ...at120, clicks: 2, clickLevels: ['soft'] }
   const timeline = recordEvents([], metronomeSchedule(eighths, 'start', 4).events, 10)
   const beatHeardAt = (time: number) => metronomeBeat(playheadAt(timeline, time)!.position)
 
-  it('is the beat heard, counted from 0, held through its subdivision clicks', () => {
+  it('is the beat heard, counted from 0, held through the clicks between', () => {
     expect(beatHeardAt(10)).toEqual({ bar: 0, beat: 0 })
     expect(beatHeardAt(10.3)).toEqual({ bar: 0, beat: 0 })
     expect(beatHeardAt(10.5)).toEqual({ bar: 0, beat: 1 })
@@ -402,35 +436,5 @@ describe('the dial', () => {
   it("stops at the metronome's slowest and fastest", () => {
     expect(dialBpm(30, -1)).toBe(20)
     expect(dialBpm(280, 2)).toBe(300)
-  })
-})
-
-describe('subdivisionNotation', () => {
-  it('draws a quarter as one quarter note', () => {
-    expect(subdivisionNotation('quarter')).toEqual({ triplet: false, notes: [{ duration: 'quarter', dotted: false, rest: false }] })
-  })
-  const note = (duration: string, rest = false, dotted = false) => ({ duration, dotted, rest })
-
-  it('writes the off-beat eighth as an eighth rest then an eighth', () => {
-    expect(subdivisionNotation('offbeatEighth')).toEqual({ triplet: false, notes: [note('eighth', true), note('eighth')] })
-  })
-
-  it('writes uneven straight patterns at their lengths', () => {
-    expect(subdivisionNotation('dottedEighth').notes).toEqual([note('eighth', false, true), note('sixteenth')])
-    expect(subdivisionNotation('sixteenthEighthSixteenth').notes).toEqual([note('sixteenth'), note('eighth'), note('sixteenth')])
-  })
-  it('writes a triplet as three eighths, a rested one as an eighth rest', () => {
-    expect(subdivisionNotation('triplet')).toEqual({ triplet: true, notes: [note('eighth'), note('eighth'), note('eighth')] })
-    expect(subdivisionNotation('tripletFirstRest').notes).toEqual([note('eighth', true), note('eighth'), note('eighth')])
-    expect(subdivisionNotation('tripletMiddleRest').notes).toEqual([note('eighth'), note('eighth', true), note('eighth')])
-    expect(subdivisionNotation('tripletLastRest').notes).toEqual([note('eighth'), note('eighth'), note('eighth', true)])
-  })
-  it('fills exactly one beat for every subdivision', () => {
-    const length = { quarter: 1, eighth: 1 / 2, sixteenth: 1 / 4 }
-    for (const { id } of SUBDIVISIONS) {
-      const { triplet, notes } = subdivisionNotation(id)
-      const total = notes.reduce((sum, n) => sum + length[n.duration] * (n.dotted ? 1.5 : 1), 0) * (triplet ? 2 / 3 : 1)
-      expect(total, id).toBeCloseTo(1)
-    }
   })
 })

@@ -3,19 +3,18 @@ import { useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
 import { SettingGroup } from '@/components/SettingGroup'
 import { Sheet } from '@/components/Sheet'
-import { keepFocus } from '@/components/keepFocus'
-import { MAX_BEATS, NOTE_VALUES, SUBDIVISIONS, subdivisionOf, withTimeSignature } from '@/core'
-import { SubdivisionPicture } from './SubdivisionPicture'
+import { MAX_BEATS, NOTE_VALUES, withTimeSignature } from '@/core'
+import { ClicksPerBeatEditor } from './Clicks'
 
 /**
  * The phone's Rhythm sheet: the time signature between its beats and note-value steppers (a change
- * resets the blocks) and the subdivision's pictures.
+ * resets the blocks) and the clicks per beat.
  */
 export function RhythmSheet({ onDone }: { onDone: () => void }) {
   return (
     <Sheet title="Rhythm" onDone={onDone}>
       <TimeSignature />
-      <SubdivisionGrid />
+      <ClicksPerBeatEditor />
     </Sheet>
   )
 }
@@ -87,44 +86,6 @@ function Stepper({ label, more, fewer, compact }: { label: string; more: Step; f
       {step(more, '+')}
       <span className="text-xs text-mute">{label}</span>
       {step(fewer, '−')}
-    </div>
-  )
-}
-
-/** The 12 subdivisions' pictures, the chosen one marked and named above them; `compact` as for `TimeSignature`. */
-export function SubdivisionGrid({ compact = false }: { compact?: boolean }) {
-  const subdivision = useAppStore((s) => s.device.metronome.subdivision)
-  const setMetronome = useAppStore((s) => s.setMetronome)
-  const subdivisionName = <span className={`text-mute ${compact ? 'text-xs' : 'text-[13px]'}`}>{subdivisionOf(subdivision).name}</span>
-  const grid = (
-    <div className="grid grid-cols-4 gap-1.5">
-      {SUBDIVISIONS.map(({ id }) => (
-        <button
-          key={id}
-          type="button"
-          aria-pressed={id === subdivision}
-          onMouseDown={keepFocus}
-          onClick={() => setMetronome({ subdivision: id })}
-          className={`flex ${compact ? 'h-11' : 'h-14'} cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-line bg-card text-ink aria-pressed:border-2 aria-pressed:border-ink aria-pressed:bg-select`}
-        >
-          <SubdivisionPicture id={id} size={compact ? 0.85 : 1} />
-        </button>
-      ))}
-    </div>
-  )
-  if (compact)
-    return (
-      <SettingGroup title="Subdivision" aside={subdivisionName}>
-        {grid}
-      </SettingGroup>
-    )
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="font-semibold">Subdivision</span>
-        {subdivisionName}
-      </div>
-      {grid}
     </div>
   )
 }

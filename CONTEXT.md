@@ -185,7 +185,7 @@ What the app shows: **Practice** (the exercise, its notation and editor) or **Me
 _Avoid_: Mode (that is light or dark)
 
 **Metronome**:
-The screen that plays a click on its own, with its own BPM, time signature, subdivision, beat levels and sound, remembered on the device. Not part of any exercise.
+The screen that plays a click on its own, with its own BPM, time signature, clicks per beat, beat levels and sound, remembered on the device. Not part of any exercise.
 
 **Time signature**:
 An exercise's beats per bar, written at the start of its staff: 4/4, 3/4, 2/4, 6/8 or 12/8, and 4/4 for a new exercise. It is part of the exercise, not a practice setting: changing it cuts each bar to its first beats or pads it with rest beats, and can be undone. The metronome has its own, any of 1–16 over 2, 4, 8 or 16, its BPM counting that note value.
@@ -195,11 +195,12 @@ An exercise's beats per bar, written at the start of its staff: 4/4, 3/4, 2/4, 6
 _Avoid_: Triple time
 
 **Beat level**:
-How a metronome beat plays: Accent, Normal, Soft or Off, set by tapping its beat block. Accent is the loudest, high click; Normal is the same high click, quieter, a lighter accent; Soft is exactly a subdivision click. A changed time signature resets them to beat 1 Accent and the rest Soft.
+How a metronome beat plays: Accent, Normal, Soft or Off, set by tapping its beat block. Accent is the loudest, high click; Normal is the same high click, quieter, a lighter accent; Soft is exactly a Soft click between the beats. A changed time signature resets them to beat 1 Accent and the rest Soft.
 _Avoid_: Volume (for a single beat)
 
-**Subdivision**:
-The rhythm clicked inside each beat, with the same low click as a Soft beat: quarters (none), eighths, an off-beat eighth, dotted eighth and sixteenth, triplets, or a triplet or sixteenth grouping with rests. Picked from small notation pictures.
+**Clicks per beat**:
+How many clicks each metronome beat has (1, 2, 3, 4 or 6), the beat itself and the rest evenly between, drawn as one beat: a line to the next beat with a dot where each click falls, under its counting syllable (1 e & a, 1 trip let). The beat's own mark is set by its block; each other dot is tapped to cycle Soft (the same low click as a Soft beat), Normal and Off. A common rhythm is named ("the shuffle"), and Start from shortcuts (Quarters, Eighths, Triplets, Shuffle, Sixteenths, Dotted, Gallop, Sextuplets) set the clicks. It replaced twelve subdivision pictures, which a stored metronome is read as.
+_Avoid_: Subdivision (the old pictures), pattern
 
 ### Sticking
 
