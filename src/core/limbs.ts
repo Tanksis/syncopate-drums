@@ -40,6 +40,20 @@ export function limbStepAt(steps: readonly number[], tick: number): number {
   return before + Math.floor((grid === 3 && within === 6 ? 8 : within) / (TICKS_PER_BEAT / grid))
 }
 
+/**
+ * The tick of the written line each step of a bar (`LimbLanes.steps`) lies at, given the ticks its
+ * notes and rests are `written` at. A swung beat is played on the triplet grid but written straight,
+ * so its let lies under the written &, unless the beat is itself written as a triplet.
+ */
+export function limbStepTicks(steps: readonly number[], written: readonly number[], swung: boolean): number[] {
+  return steps.flatMap((count, beat) => {
+    const start = beat * TICKS_PER_BEAT
+    const triplet = written.some((tick) => tick === start + TICKS_PER_BEAT / 3 || tick === start + (2 * TICKS_PER_BEAT) / 3)
+    const apart = TICKS_PER_BEAT / (swung && count === 3 && !triplet ? 4 : count)
+    return Array.from({ length: count }, (_, i) => start + i * apart)
+  })
+}
+
 /** A groove hit softer than this is shown as a soft hit. */
 const SOFT = 0.8
 

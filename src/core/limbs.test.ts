@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { limbLanes, limbRows } from './limbs'
+import { limbLanes, limbRows, limbStepTicks } from './limbs'
 import type { Exercise, PracticeSettings } from './model'
 import { newExercise } from './model'
 import { applyEdit, newEditorState } from './editor'
@@ -57,5 +57,23 @@ describe('limbRows', () => {
     const kick = limbLanes(exercise({ bassDrum: 'feathered' }), 0)
     expect(limbRows([kick, snare]).map((row) => row.limb)).toEqual(['leftHand', 'rightFoot'])
     expect(limbRows([])).toEqual([])
+  })
+})
+
+describe('limbStepTicks', () => {
+  it('spreads each beat\'s steps evenly over it', () => {
+    expect(limbStepTicks([4, 3], [0, 12], false)).toEqual([0, 3, 6, 9, 12, 16, 20])
+  })
+
+  it('puts a swung let under the & it is written as', () => {
+    expect(limbStepTicks([3, 3], [0, 6, 12], true)).toEqual([0, 3, 6, 12, 15, 18])
+  })
+
+  it('keeps a beat written as a triplet on its own notes, swung or not', () => {
+    expect(limbStepTicks([3, 3], [0, 4, 8, 12, 18], true)).toEqual([0, 4, 8, 12, 15, 18])
+  })
+
+  it('leaves swung sixteenths where they are written', () => {
+    expect(limbStepTicks([4], [0, 3, 6, 9], true)).toEqual([0, 3, 6, 9])
   })
 })

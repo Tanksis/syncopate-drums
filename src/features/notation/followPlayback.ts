@@ -55,8 +55,8 @@ export function followPlayback(
     } else shade.remove()
     const mark = head?.hit && current?.playheadMark(head.hit)
     if (mark && current?.svg) {
-      // A redraw replaces the SVG, so the line moves into the new one.
-      if (marker.parentNode !== current.svg) current.svg.append(marker)
+      // A redraw replaces the SVG, so the line moves into the new one, under the Limbs view's counts and hits.
+      if (marker.parentNode !== current.svg) current.svg.insertBefore(marker, current.limbMarks)
       marker.setAttribute('x1', String(mark.x))
       marker.setAttribute('x2', String(mark.x))
       marker.setAttribute('y1', String(mark.top))
@@ -86,10 +86,10 @@ export function followPlayback(
   }
 }
 
-/** The notation area's height inside its padding, less what covers its foot (the Limbs panel, `data-covered`). */
+/** The notation area's height inside its padding. */
 function roomFor(scroller: HTMLElement): number {
   const style = getComputedStyle(scroller)
-  return scroller.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - Number(scroller.dataset.covered ?? 0)
+  return scroller.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
 }
 
 /** Scrolls the notation view just enough to show the whole of a line, above `covered` px at its foot. */

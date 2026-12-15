@@ -21,4 +21,4 @@
 
 ## Comments
 
-Redrawn on 2026-12-15, as the user found it very hard to read. Every empty step had a box as heavy as a soft hit's, so the hits were lost among them. Empty steps are now specks, and loudness is the size of a hit's disc (accents too, which weren't shown). Rows no longer come and go from bar to bar, the counts sit over their steps, hits together are joined, the step playing is one lit column, and the next bar's first beat shows ahead, as sight-readers look about a beat ahead ([review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8612695/)). This replaces the boxes described above.
+Redrawn on 2026-12-15, as the user found it very hard to read: the boxes were in a panel of their own, away from the notes, and every empty step had a box as heavy as a soft hit's. Of the mockups, the user picked the limbs under the notes, on every line of music, and asked for the cleaner of two looks: a thin playhead line, small marks and no rules along the rows. The panel and its boxes described above are gone; `CONTEXT.md` describes the view as it is now.
