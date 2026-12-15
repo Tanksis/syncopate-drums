@@ -3,7 +3,7 @@
 
 import { REST_FIGURE } from './figures'
 import { fittedPractice } from './groove'
-import type { Bar, Exercise, PatternId, HihatFoot, Item, LoopRange, Mark, Row, TimeSignature } from './model'
+import type { Bar, Exercise, Hand, PatternId, HihatFoot, Item, LoopRange, Mark, Row, TimeSignature } from './model'
 import {
   ROWS,
   TICKS_PER_BEAT,
@@ -18,8 +18,8 @@ import {
 } from './model'
 import type { PatternGrid, PatternStep } from './pattern'
 import { withPatternFill } from './pattern'
-import type { NoteSelection } from './selection'
-import { selectAt, selectionAfterEdit } from './selection'
+import type { HandChoice, NoteSelection } from './selection'
+import { selectAt, selectionAfterEdit, withHand } from './selection'
 import type { BeatView, GridPoint, RowView } from './speller'
 import {
   beatViews,
@@ -109,6 +109,14 @@ export type EditCommand =
   | { type: 'selectNote'; at: GridPoint | null }
   /** Removes the selected note, its hold with it; with nothing selected, does nothing. */
   | { type: 'deleteNote' }
+  /** Sets the selected snare note's hand: Auto (the computed sticking) or R or L (`withHand`). */
+  | { type: 'setHand'; hand: HandChoice }
+  /**
+   * Makes the selected note's hold `by` grid positions longer or shorter, within its bar: never
+   * shorter than its own position, never past the bar's end. Refused, leaving all as it was, with
+   * nothing selected.
+   */
+  | { type: 'changeHold'; by: number }
   /**
    * A click on a beat's grid position in a row (from 0, on the beat's grid): turns a hit there on
    * or off, and moves the cursor to that beat and row without advancing.
@@ -275,12 +283,96 @@ export function applyEdit(state: EditorState, command: EditCommand): EditorState
     }
     case 'deleteNote':
       return state.noteSelection ? applyEdit(state, { ...state.noteSelection, type: 'toggleGridPosition' }) : state
+    case 'changeHold': {
+      const hold = holdOf(state)
+      if (!hold || !state.noteSelection) return state
+      const length = Math.min(Math.max(1, hold.length + command.by), hold.reach)
+      if (length === hold.length) return state
+      const end = hold.positions[hold.index + length] ?? hold.barEnd
+      return applyEdit(state, { type: 'setHold', from: state.noteSelection, to: { row: state.noteSelection.row, bar: state.noteSelection.bar, ...end } })
+    }
   }
   const next = command.type === 'selectBars' ? selectBars(state, command.step) : record(state, command)
   const exercise = withLoopRangeInBars(next.exercise)
   const edited = exercise === next.exercise ? next : { ...next, exercise }
   const noteSelection = selectionAfterEdit(state.exercise, edited.exercise, state.noteSelection)
   return noteSelection === edited.noteSelection ? edited : { ...edited, noteSelection }
+}
+
+/** What the note inspector shows of the selected note. */
+export interface SelectedNoteInfo {
+  /** "Snare · bar 2, beat 2 &": the row, the bar, the beat and the position's name. */
+  label: string
+  /** How long the note sounds in its bar, in ticks, and that said in note values ("1 eighth"). */
+  ticks: number
+  holdLabel: string
+  canShorten: boolean
+  canLengthen: boolean
+  /**
+   * A snare note's hand, as the sticking computes it and as an override sets it, both as shown
+   * under the Lead hand; null for a kick, or with sticking off.
+   */
+  hand: { computed: Hand; override: Hand | undefined } | null
+}
+
+/** The selected note, described for the note inspector; null with nothing selected. */
+export function selectedNoteInfo(state: EditorState): SelectedNoteInfo | null {
+  const selection = state.noteSelection
+  const hold = holdOf(state)
+  if (!selection || !hold) return null
+  const { compound } = meter(state.exercise.timeSignature)
+  const view = editorBeatViews(state)[selection.bar][selection.beat]
+  const names = compound ? ['', 'la', 'li'] : view.triplet ? ['', 'trip', 'let'] : ['', 'e', '&', 'a']
+  const place = names[selection.position] ? ` ${names[selection.position]}` : ''
+  const label = `${selection.row === 'snare' ? 'Snare' : 'Kick'} · bar ${selection.bar + 1}, beat ${selection.beat + 1}${place}`
+  const ticks = hold.ticks
+  const start = selection.beat * TICKS_PER_BEAT + slotTicks(view.triplet)[selection.position]
+  const note = sticking(state.exercise).find((n) => n.noteId === noteId(selection.row, selection.bar, start))
+  const hand = note?.row === 'snare' && note.computed ? { computed: note.computed, override: note.override } : null
+  return { label, ticks, holdLabel: holdLabel(ticks, compound), canShorten: hold.length > 1, canLengthen: hold.canLengthen, hand }
+}
+
+/** A note's length in ticks said as note values: in sixteenths and eighths, or in compound time eighths. */
+export function holdLabel(ticks: number, compound: boolean): string {
+  const named: Record<number, string> = compound
+    ? { 4: '1 eighth', 8: '2 eighths', 12: '1 beat' }
+    : { 3: '1 sixteenth', 4: '1 triplet', 6: '1 eighth', 8: '2 triplets', 9: 'dotted eighth', 12: '1 beat' }
+  if (named[ticks]) return named[ticks]
+  const beats = Number((ticks / TICKS_PER_BEAT).toFixed(2))
+  return `${beats} beat${beats === 1 ? '' : 's'}`
+}
+
+/**
+ * The selected note's row in its bar as a list of grid positions, where the note is in it
+ * (`index`), how many positions it sounds through there (`length`, from 1), how long that is in
+ * ticks, the point just past the bar's last position, and how many positions it could reach:
+ * up to the bar's end or the next hit, where a hold stops.
+ */
+function holdOf(state: EditorState) {
+  const selection = state.noteSelection
+  const beats = selection && editorBeatViews(state)[selection.bar]
+  if (!selection || !beats) return null
+  const positions = beats.flatMap((view, beat) => view[selection.row].positions.map((shown, position) => ({ beat, position, shown, triplet: view.triplet })))
+  const index = positions.findIndex((p) => p.beat === selection.beat && p.position === selection.position)
+  if (index < 0) return null
+  let length = 1
+  while (positions[index + length]?.shown === 'hold') length++
+  const tickAt = (i: number) => {
+    const p = positions[i]
+    return p ? p.beat * TICKS_PER_BEAT + slotTicks(p.triplet)[p.position] : beats.length * TICKS_PER_BEAT
+  }
+  const last = beats.length - 1
+  let reach = length
+  while (index + reach < positions.length && positions[index + reach].shown !== 'hit') reach++
+  return {
+    reach,
+    canLengthen: reach > length,
+    positions: positions.map(({ beat, position }) => ({ beat, position })),
+    index,
+    length,
+    ticks: tickAt(index + length) - tickAt(index),
+    barEnd: { beat: last, position: beats[last][selection.row].positions.length },
+  }
 }
 
 /** `pickNote`: adds a hit where the position is empty, then selects the note there. */
@@ -293,7 +385,7 @@ function pickNote(state: EditorState, { row, bar, beat, position }: GridPoint): 
 }
 
 /** The commands that go through the undo history. */
-type RecordedCommand = Exclude<EditCommand, { type: 'selectBars' | 'pickNote' | 'selectNote' | 'deleteNote' }>
+type RecordedCommand = Exclude<EditCommand, { type: 'selectBars' | 'pickNote' | 'selectNote' | 'deleteNote' | 'changeHold' }>
 
 /**
  * The beat strip's own edits, which look after the pending grid themselves. A tie over the barline
@@ -522,6 +614,11 @@ function edit(state: EditorState, command: Exclude<RecordedCommand, { type: 'und
       const bars = kicksInGaps(state.exercise.bars, targets.flatMap((bar) => beatsOf(state, bar)), tripletGrid(state))
       return bars === state.exercise.bars ? moved : withBars(moved, bars)
     }
+    case 'setHand': {
+      if (!state.noteSelection) return state
+      const exercise = withHand(state.exercise, state.noteSelection, command.hand)
+      return exercise === state.exercise ? state : withBars(state, exercise.bars)
+    }
     case 'flipOverride': {
       const target = overrideTarget(state, command.note)
       // Hidden sticking keeps its overrides as they are, and a kick's K has none.
@@ -652,6 +749,59 @@ const beatsOf = (state: EditorState, bar: number) =>
   Array.from({ length: beatsIn(state) }, (_, beat) => beatIndex(bar, beat, beatsIn(state)))
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
+
+/** The keys that toggle a mark on the selected note. */
+export const NOTE_MARK_KEYS: Readonly<Record<string, Mark>> = { a: 'accent', g: 'ghost', f: 'flam', d: 'drag', o: 'double', z: 'buzz' }
+
+/**
+ * The command a plain key gives with a note selected, or null to leave the key to the editor's
+ * own: A, G, F, D, O and Z toggle a mark (a snare note's only), H cycles the hand (Auto, then the
+ * other hand, then back), Delete and Backspace remove the note, ← and → select the struck note
+ * before or after it, and ↑ and ↓ the one in the other row at the same place.
+ */
+export function noteKeyCommand(press: KeyPress, state: EditorState): EditCommand | null {
+  const selection = state.noteSelection
+  if (!selection || press.ctrlKey || press.shiftKey) return null
+  const key = press.key.length === 1 ? press.key.toLowerCase() : press.key
+  const mark = NOTE_MARK_KEYS[key]
+  if (mark) return selection.row === 'snare' ? { type: 'toggleMark', mark, ...selection } : null
+  if (key === 'h') {
+    const hand = selectedNoteInfo(state)?.hand
+    if (!hand) return null
+    return { type: 'setHand', hand: hand.override ? 'auto' : hand.computed === 'R' ? 'L' : 'R' }
+  }
+  if (key === 'Delete' || key === 'Backspace') return { type: 'deleteNote' }
+  if (key === 'ArrowLeft' || key === 'ArrowRight') {
+    const notes = struckNotes(state)
+    const here = notes.findIndex((note) => note.row === selection.row && note.bar === selection.bar && note.tick === tickOf(state, selection))
+    const next = notes[here + (key === 'ArrowLeft' ? -1 : 1)]
+    return { type: 'selectNote', at: next ? { row: next.row, bar: next.bar, beat: next.beat, position: next.position } : selection }
+  }
+  if (key === 'ArrowUp' || key === 'ArrowDown') {
+    const row: Row = key === 'ArrowUp' ? 'snare' : 'kick'
+    const tick = tickOf(state, selection)
+    const note = struckNotes(state).find((n) => n.row === row && n.bar === selection.bar && n.tick === tick)
+    return { type: 'selectNote', at: note ? { row, bar: note.bar, beat: note.beat, position: note.position } : selection }
+  }
+  return null
+}
+
+/** Every struck note of the exercise, in time order, a snare note before a kick at the same place. */
+function struckNotes(state: EditorState) {
+  return editorBeatViews(state).flatMap((beats, bar) =>
+    beats.flatMap((view, beat) =>
+      slotTicks(view.triplet).flatMap((offset, position) =>
+        ROWS.flatMap((row) => (view[row].positions[position] === 'hit' ? [{ row, bar, beat, position, tick: beat * TICKS_PER_BEAT + offset }] : [])),
+      ),
+    ),
+  )
+}
+
+/** Where a grid point falls in its bar, in ticks. */
+function tickOf(state: EditorState, point: GridPoint): number {
+  const view = editorBeatViews(state)[point.bar][point.beat]
+  return point.beat * TICKS_PER_BEAT + slotTicks(view.triplet)[point.position]
+}
 
 const PLAIN_KEYS: Record<string, EditCommand> = {
   ArrowLeft: { type: 'move', by: 'beat', step: -1 },

@@ -178,6 +178,8 @@ const EXAMPLE_ACCEPTS: Record<EditCommand['type'], boolean> = {
   selectNote: true,
   pickNote: false,
   deleteNote: false,
+  setHand: false,
+  changeHold: false,
   copyBars: true,
   toggleGridPosition: false,
   toggleMark: false,

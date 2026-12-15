@@ -1,4 +1,4 @@
-// The cheat sheet's list of keys. Keep it in step with the core's key map (`commandForKey`).
+// The cheat sheet's list of keys. Keep it in step with the core's key maps (`commandForKey`, `noteKeyCommand`).
 
 export interface KeyHelpGroup {
   title: string
@@ -19,8 +19,19 @@ export const KEY_HELP: KeyHelpGroup[] = [
   {
     title: 'Edit',
     keys: [
-      ['Backspace', 'rest, then step back'],
-      ['Delete', 'rest in place'],
+      ['Backspace', 'rest, then step back (with no note selected)'],
+      ['Delete', 'rest in place (with no note selected)'],
+    ],
+  },
+  {
+    title: 'Selected note',
+    keys: [
+      ['A  G', 'accent / ghost'],
+      ['F  D', 'flam / drag'],
+      ['O  Z', 'double / buzz'],
+      ['H', 'hand: Auto, the other hand, Auto'],
+      ['Delete  Backspace', 'remove the note'],
+      ['← →  ↑ ↓', 'the note before / after, the other row'],
     ],
   },
   {

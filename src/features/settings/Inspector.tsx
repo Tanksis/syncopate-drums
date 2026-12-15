@@ -3,6 +3,7 @@ import { useAppStore } from '@/app/store'
 import { BpmStep } from '@/features/playback/BpmStep'
 import { ClickToggle, CountInToggle } from '@/features/playback/TransportControls'
 import { LoopChip } from '@/features/playback/LoopChip'
+import { NoteInspector } from '@/features/editor/NoteInspector'
 import { Button } from '@/components/Button'
 import { ChevronIcon, MinusIcon, PlusIcon } from '@/components/icons'
 import { Segmented } from '@/components/Segmented'
@@ -40,18 +41,29 @@ export function practiceInspectorRows(rudiment: boolean): Record<SectionName, Ro
  * A row's value opens its control in place.
  */
 export function Inspector() {
-  const collapsed = useAppStore((s) => s.device.inspectorCollapsedSections)
+  const stored = useAppStore((s) => s.device.inspectorCollapsedSections)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   const rudiment = useAppStore((s) => isRudiment(s.editor.exercise.id))
+  const editing = useAppStore((s) => s.editing)
+  // While editing, the practice sections fold under the note and the bar; one opened then stays
+  // open until editing ends, and the folds kept for practising are left as they were.
+  const [openedWhileEditing, setOpenedWhileEditing] = useState<readonly SectionName[]>([])
+  if (!editing && openedWhileEditing.length > 0) setOpenedWhileEditing([])
   const rows = practiceInspectorRows(rudiment)
+  const collapsed = (section: SectionName) => (editing ? !openedWhileEditing.includes(section) : stored.includes(section))
   const toggleSection = (section: SectionName) => {
-    const next = collapsed.includes(section) ? collapsed.filter((item) => item !== section) : [...collapsed, section]
+    if (editing) {
+      setOpenedWhileEditing((opened) => (opened.includes(section) ? opened.filter((item) => item !== section) : [...opened, section]))
+      return
+    }
+    const next = stored.includes(section) ? stored.filter((item) => item !== section) : [...stored, section]
     setDeviceSettings({ inspectorCollapsedSections: next })
   }
   return (
     <div className="flex flex-col gap-1">
+      {editing && <NoteInspector />}
       {SECTIONS.map((section) => (
-        <InspectorSection key={section} name={section} collapsed={collapsed.includes(section)} onToggle={() => toggleSection(section)}>
+        <InspectorSection key={section} name={section} collapsed={collapsed(section)} onToggle={() => toggleSection(section)}>
           {rows[section].map((row) => (
             <InspectorRow key={row} name={row} />
           ))}

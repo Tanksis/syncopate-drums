@@ -230,8 +230,12 @@ function Cell({
       data-position
       data-row={row}
       tabIndex={-1}
-      // Keep focus off the cell, so the editor's keys keep working.
-      onMouseDown={keepFocus}
+      // Keep focus off the cell, and take it from any control that had it (the pattern box, Fill
+      // bar), so the editor's keys and the selected note's go to the editor.
+      onMouseDown={(e) => {
+        keepFocus(e)
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+      }}
       {...pointer}
       onContextMenu={(e) => e.preventDefault()}
       className={`group/cell relative flex min-w-0 flex-1 cursor-pointer touch-none items-center justify-center rounded border bg-bg select-none hover:border-accent ${

@@ -101,7 +101,7 @@ export function Segmented<T extends string | number | boolean>({
               e.stopPropagation()
               if (!on) onChange(option.value)
             }}
-            className={`cursor-pointer whitespace-nowrap disabled:cursor-default ${small ? 'rounded-[1px] px-1' : `rounded-xs py-px ${fill ? 'flex-auto px-0.5' : 'px-2'}`} ${
+            className={`cursor-pointer whitespace-nowrap disabled:cursor-default ${small ? `rounded-[1px] px-1 ${fill ? 'flex-auto' : ''}` : `rounded-xs py-px ${fill ? 'flex-auto px-0.5' : 'px-2'}`} ${
               on ? 'bg-select font-semibold text-ink' : 'text-mute enabled:hover:bg-hover enabled:hover:text-ink'
             }`}
           >
