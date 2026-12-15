@@ -8,10 +8,10 @@ import { playhead } from '@/features/playback/engine'
  * The beat the drummer is hearing while the exercise plays, read on each animation frame; undefined
  * when stopped, or when the beat count is switched off (`on`), when it doesn't read at all.
  */
-export function useBeatCount(on: boolean): CountedBeat | undefined {
+export function useBeatCount(on: boolean) {
   const playing = useAppStore((s) => s.playing)
   const { beats } = meter(useAppStore((s) => s.editor.exercise.timeSignature))
-  const [now, setNow] = useState<CountedBeat>()
+  const [now, setNow] = useState<CountedBeat & { bar: number }>()
   useEffect(() => {
     if (!playing || !on) {
       setNow(undefined)
@@ -23,7 +23,7 @@ export function useBeatCount(on: boolean): CountedBeat | undefined {
         const count = beatCountAt(head.position, beats)
         // The same beat keeps the same object, so React skips the render while the beat is unchanged.
         setNow((old) =>
-          old?.countIn === count.countIn && old.beat === count.beat && old.beats === count.beats ? old : count,
+          old?.bar === head.position.bar && old.beat === count.beat && old.beats === count.beats ? old : { ...count, bar: head.position.bar },
         )
       }
       frame = requestAnimationFrame(step)

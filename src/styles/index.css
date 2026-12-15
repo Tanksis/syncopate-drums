@@ -165,6 +165,10 @@
   --shadow-popover: 0 10px 24px -6px color-mix(in srgb, var(--shade) 28%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--shade) 16%, transparent);
 }
 
+@keyframes stand-flash {
+  to { opacity: 0; }
+}
+
 @layer base {
   html,
   body,

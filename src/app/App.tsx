@@ -19,6 +19,7 @@ import { ScreenTabs } from '@/features/metronome/ScreenTabs'
 import { ExampleLinks, FirstRunSheet, useFirstRun } from '@/features/library/FirstRun'
 import { BarRuler } from '@/features/notation/BarRuler'
 import { NotationView } from '@/features/notation/NotationView'
+import { StandView } from '@/features/notation/StandView'
 import { PlayButton } from '@/features/playback/PlayButton'
 import { PracticeTransport, TransportBar } from '@/features/playback/TransportBar'
 import { PhoneEditingHeader, PhonePracticeHeader } from '@/app/PhoneHeader'
@@ -31,7 +32,7 @@ import { PhoneSettings } from '@/features/settings/SettingsSidebar'
 import { AppearanceButton, SoundButton } from '@/features/settings/SettingsPopovers'
 import { SettingsSidebar } from '@/app/SettingsSidebar'
 import { useAppStore } from '@/app/store'
-import { useNarrowWindow, usePhoneOrientation, usePhoneWindow, useSettingsDrawerWindow } from '@/app/useMediaQuery'
+import { type PhoneOrientation, useNarrowWindow, usePhoneOrientation, usePhoneWindow, useSettingsDrawerWindow } from '@/app/useMediaQuery'
 import type { SidebarId, SidebarPlace, WorkstationLayout } from '@/app/workstation'
 import { workstationLayout } from '@/app/workstation'
 import { NameInput } from '@/components/NameInput'
@@ -148,6 +149,17 @@ function Wordmark() {
   )
 }
 
+type PhoneProps = { sidebars: Record<SidebarId, SidebarControl>; onHelp: () => void }
+
+/** A landscape performance takes the screen. Keep an editor preview or an open drawer in place. */
+function PhoneLayout(props: PhoneProps) {
+  const orientation = usePhoneOrientation()
+  const playingPractice = useAppStore((s) => s.playing && s.device.screen === 'practice' && !s.browsing && !s.editing)
+  const { library, settings } = props.sidebars
+  if (playingPractice && orientation === 'landscape' && library.state !== 'overlay' && settings.state !== 'overlay') return <StandView />
+  return <PhoneDesk {...props} orientation={orientation} />
+}
+
 /**
  * The phone layout (ADR 0020): the screen chosen, and the tab bar at the foot, Practice, Library,
  * Rudiments and the Metronome; Help is at the foot of the exercises, and `onHelp` opens it. Practice
@@ -165,12 +177,11 @@ function Wordmark() {
  * and the transport bar is drawn slimmer. Turning the phone keeps the screen, the open sheet and the
  * cursor bar, since it is this same layout either way.
  */
-function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, SidebarControl>; onHelp: () => void }) {
+function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation: PhoneOrientation }) {
   const { library, settings } = sidebars
   const builtIn = useAppStore((s) => isBuiltIn(s.editor.exercise.id))
   const copyToLibrary = useAppStore((s) => s.duplicateOpenExercise)
   const onMetronome = useAppStore((s) => s.device.screen === 'metronome')
-  const orientation = usePhoneOrientation()
   const landscape = orientation === 'landscape'
   const editing = useAppStore((s) => s.editing)
   const setEditing = useAppStore((s) => s.setEditing)

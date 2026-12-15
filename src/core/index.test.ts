@@ -141,6 +141,12 @@ describe('stored device settings', () => {
     expect(deviceSettingsFrom({ beatCount: 1 }).beatCount).toBe(true)
   })
 
+  it('flash on beat one in Stand view by default and remember a valid opt-out', () => {
+    expect(deviceSettingsFrom(undefined).standFlash).toBe(true)
+    expect(deviceSettingsFrom({ standFlash: false }).standFlash).toBe(false)
+    expect(deviceSettingsFrom({ standFlash: 'false' }).standFlash).toBe(true)
+  })
+
   it('drop any stored yes-or-no setting that is not a boolean', () => {
     expect(deviceSettingsFrom({ countIn: 0, clickMuted: 'true' })).toEqual(DEFAULT_DEVICE_SETTINGS)
   })

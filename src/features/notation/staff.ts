@@ -23,6 +23,7 @@ import {
   playedAsWritten,
   playheadX,
   staffParts,
+  standFit,
   sticking,
   swingOn,
 } from '@/core'
@@ -406,6 +407,8 @@ export interface NotationArea {
   height: number
   /** A short exercise grows, onto more lines if need be, to fill the area (see `notationFit`). */
   grow?: boolean
+  /** On a phone stand, bar indexes from left to right across a single line. */
+  standPage?: (number | null)[]
 }
 
 /**
@@ -448,10 +451,12 @@ export function drawExercise(
   const barNumberLine = spaceAbove - SPACE_ABOVE_STAVE
   const height = (spaceAbove + Math.max(...versions.map((v) => v.handRow)) + 1) * STAVE_LINE_GAP
   const minBarWidth = Math.max(...versions.map((v) => minBarWidthFor(v.parts)))
-  const { scale, barsPerLine, barWidth } = notationFit({ bars: bars.length, ...area, lineHeight: height, minBarWidth })
-  const lines = Math.ceil(bars.length / barsPerLine)
+  const { standPage } = area
+  const fit = standPage ? standFit : notationFit
+  const { scale, barsPerLine, barWidth } = fit({ bars: bars.length, ...area, lineHeight: height, minBarWidth })
+  const lines = standPage ? 1 : Math.ceil(bars.length / barsPerLine)
   /** The slot a line is drawn in from the top, or -1 if it isn't on the page. */
-  const slotOf = (line: number) => (page ? page.indexOf(line) : line)
+  const slotOf = (line: number) => standPage ? 0 : page ? page.indexOf(line) : line
 
   const renderer = new Renderer(el as HTMLDivElement, Renderer.Backends.SVG)
   renderer.resize(area.width, Math.ceil(((page ? page.length : lines) * height + STAVE_TOP) * scale))
@@ -482,14 +487,15 @@ export function drawExercise(
   const barBoxes: BarBox[] = []
 
   bars.forEach((_, b) => {
+    // Keep the original line breaks for ties, even when the next bar appears to the left.
     const line = Math.floor(b / barsPerLine)
     const slot = slotOf(line)
-    if (slot < 0) {
+    const column = standPage ? standPage.indexOf(b) : b % barsPerLine
+    if (slot < 0 || column < 0) {
       // Off the page: nothing ties across it.
       lastOf.clear()
       return
     }
-    const column = b % barsPerLine
     const x = MARGIN + (column === 0 ? 0 : CLEF_WIDTH + column * barWidth)
     const w = barWidth + (column === 0 ? CLEF_WIDTH : 0)
     const y = STAVE_TOP + slot * height
@@ -514,7 +520,7 @@ export function drawExercise(
       ctx.restore()
     }
     stave.setContext(ctx).draw()
-    drawBarNumber(stave, b, exercise.practice.loopRange, barNumberLine, colour.loopInk, font, scale)
+    drawBarNumber(stave, b, exercise.practice.loopRange, barNumberLine, colour.loopInk, font, scale, !!standPage)
 
     const drawings = drawnLimbs
       .filter((limb) => parts[b][limb].length)
@@ -529,7 +535,8 @@ export function drawExercise(
     drawParts(stave, drawings, barMeter, Math.max(30, x + w - stave.getNoteStartX() - 18))
 
     const top = stave.getYForLine(-PLAYHEAD_OVERHANG)
-    const bottom = stave.getYForLine(4 + PLAYHEAD_OVERHANG)
+    // Leave daylight above the enlarged R/L letters on a phone stand.
+    const bottom = stave.getYForLine(standPage && handRow === HAND_ROW_HANDS ? 5 : 4 + PLAYHEAD_OVERHANG)
     if (shows === 'written') {
       const anchors = writtenAnchors(drawings, { tick: barTicks(barMeter.beats), x: x + w })
       barAnchors.set(b, { anchors, top, bottom })
@@ -573,7 +580,7 @@ export function drawExercise(
     lineCount: lines,
     linesFitting: (room: number) => Math.max(1, Math.floor((room / scale - STAVE_TOP) / height)),
     line,
-    lineIndex: (bar: number) => Math.floor(bar / barsPerLine),
+    lineIndex: (bar: number) => standPage ? 0 : Math.floor(bar / barsPerLine),
     barBox: (bar: number) => barBoxes[bar],
     playheadMark,
   }
@@ -599,7 +606,7 @@ function tie(from: TieEnd, to: TieEnd): StaveTie[] {
  * in bold, in the loop colour. Its clickable box is centred on it and at least `BAR_NUMBER_HIT_MIN`
  * page px each way at the drawing's `scale`; it is invisible, so the notation looks the same.
  */
-function drawBarNumber(stave: Stave, bar: number, loopRange: LoopRange | null, line: number, loopInk: string, font: string, scale: number) {
+function drawBarNumber(stave: Stave, bar: number, loopRange: LoopRange | null, line: number, loopInk: string, font: string, scale: number, inset: boolean) {
   const ctx = stave.checkContext()
   const looped = inLoopRange(loopRange, bar)
   const group: SVGGElement = ctx.openGroup('bar-number')
@@ -614,7 +621,8 @@ function drawBarNumber(stave: Stave, bar: number, loopRange: LoopRange | null, l
   const text = String(bar + 1)
   const width = ctx.measureText(text).width
   const height = Number.parseFloat(String(stave.fontInfo.size))
-  const x = stave.getX() - width / 2
+  // On a half-turn the bar to the left is drawn later. Keep its loop band clear of this number.
+  const x = stave.getX() + (inset ? 2 : -width / 2)
   const y = stave.getYForTopText(line) + 3
   ctx.fillText(text, x, y)
   const least = BAR_NUMBER_HIT_MIN / scale

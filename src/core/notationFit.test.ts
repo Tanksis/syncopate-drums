@@ -1,9 +1,31 @@
 import { describe, expect, it } from 'vitest'
 import type { Bar, PatternId } from './index'
-import { NOTATION_LAYOUT, minBarWidthFor, notationFit, restBar, setBeat, staffParts, toggleMark } from './index'
+import { NOTATION_LAYOUT, minBarWidthFor, notationFit, standFit, restBar, setBeat, staffParts, toggleMark } from './index'
 
 /** One line of staff at scale 1, about what the renderer draws with both parts. */
 const LINE = 150
+
+describe('standFit', () => {
+  it.each([[844, 390], [740, 360]])('fills one line at %i × %i without shrinking a short last page', (width, height) => {
+    const room = { width, height: height - 60, lineHeight: LINE, minBarWidth: 190 }
+    for (const bars of [1, 2, 5]) {
+      const { scale, barsPerLine, barWidth } = standFit({ ...room, bars })
+      expect(barsPerLine).toBe(Math.min(bars, 2))
+      expect((2 * NOTATION_LAYOUT.margin + NOTATION_LAYOUT.clefWidth + barsPerLine * barWidth) * scale).toBeCloseTo(width)
+      expect((LINE + NOTATION_LAYOUT.staveTop) * scale).toBeLessThanOrEqual(room.height)
+      expect(scale).toBeGreaterThan(1.5)
+    }
+    expect(standFit({ ...room, bars: 5 })).toEqual(standFit({ ...room, bars: 2 }))
+  })
+
+  it('makes room for busy music without wrapping or dropping the second bar', () => {
+    const room = { bars: 8, width: 680, height: 270, lineHeight: LINE }
+    const busy = standFit({ ...room, minBarWidth: 400 })
+    expect(busy.barsPerLine).toBe(2)
+    expect(busy.barWidth).toBeGreaterThanOrEqual(320)
+    expect(busy.scale).toBeLessThan(standFit({ ...room, minBarWidth: 190 }).scale)
+  })
+})
 
 describe('notationFit', () => {
   it('draws a one-bar exercise in a wide, tall area at 1.6 times, and an eight-bar one at 1', () => {

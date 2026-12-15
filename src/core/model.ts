@@ -269,6 +269,8 @@ export interface DeviceSettings {
   fitNotation: boolean
   /** While an exercise plays, the notation card's corner counts the beats of the bar. */
   beatCount: boolean
+  /** Flash a band on the first beat of each bar in Stand view. */
+  standFlash: boolean
   /**
    * The version of the line the notation shows when the two differ: as played, or as written (ADR
    * 0016); or, on the desktop, as written with the limbs of the bar being played under it (a phone
@@ -341,6 +343,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   metronome: DEFAULT_METRONOME_SETTINGS,
   fitNotation: true,
   beatCount: true,
+  standFlash: true,
   notationShows: 'played',
 }
 
