@@ -20,6 +20,8 @@ export function useModalDialog(onCancel: () => void): {
   return {
     ref,
     onCancel: (e) => {
+      // React also bubbles cancel to the sheet underneath a nested Help dialog.
+      e.stopPropagation()
       e.preventDefault()
       onCancel()
     },

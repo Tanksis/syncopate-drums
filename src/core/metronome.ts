@@ -163,7 +163,13 @@ export function clicksFromSubdivision(id: string): ClickPattern | undefined {
   return { clicks, clickLevels }
 }
 
+/** Each part of a Gap cycle lasts between one and sixteen bars. */
+export const MAX_GAP_BARS = 16
+
 export interface MetronomeSettings {
+  gap: boolean
+  barsOn: number
+  barsOff: number
   /** MIN_METRONOME_BPM–MAX_BPM, counting the time signature's note value. */
   bpm: number
   /** The top number of the time signature, 1–MAX_BEATS. */
@@ -188,6 +194,9 @@ function freshLevels(beats: number): BeatLevel[] {
 }
 
 export const DEFAULT_METRONOME_SETTINGS: MetronomeSettings = {
+  gap: false,
+  barsOn: 1,
+  barsOff: 1,
   bpm: 92,
   beats: 4,
   noteValue: 4,
@@ -213,6 +222,8 @@ export function metronomeSettingsFrom(stored: unknown): MetronomeSettings {
   const number = (value: unknown) => (typeof value === 'number' && !Number.isNaN(value) ? value : undefined)
   const oneOf = <T>(value: unknown, options: readonly T[], fallback: T) => (options.includes(value as T) ? (value as T) : fallback)
   const volume = (value: unknown, fallback: number) => Math.min(MAX_VOLUME, Math.max(0, number(value) ?? fallback))
+  const bars = (value: unknown, fallback: number) =>
+    typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= MAX_GAP_BARS ? value : fallback
   const storedBeats = number(s.beats)
   const beats = storedBeats !== undefined && Number.isInteger(storedBeats) && storedBeats >= 1 && storedBeats <= MAX_BEATS ? storedBeats : defaults.beats
   const storedLevels: unknown = s.levels
@@ -220,6 +231,9 @@ export function metronomeSettingsFrom(stored: unknown): MetronomeSettings {
     ? Array.from({ length: beats }, (_, beat): BeatLevel => oneOf(storedLevels[beat], BEAT_LEVELS, 'soft'))
     : freshLevels(beats)
   return {
+    gap: typeof s.gap === 'boolean' ? s.gap : defaults.gap,
+    barsOn: bars(s.barsOn, defaults.barsOn),
+    barsOff: bars(s.barsOff, defaults.barsOff),
     bpm: clampMetronomeBpm(number(s.bpm) ?? defaults.bpm),
     beats,
     noteValue: oneOf(s.noteValue, NOTE_VALUES, defaults.noteValue),
@@ -253,6 +267,32 @@ export function withTimeSignature(settings: MetronomeSettings, beats: number, no
   return { ...settings, beats, noteValue, levels: freshLevels(beats) }
 }
 
+/** The Gap cycle in force when a bar was scheduled. Only carried by a running metronome. */
+export interface GapCycle {
+  firstBar: number
+  barsOn: number
+  barsOff: number
+  beats: number
+  noteValue: NoteValue
+}
+
+/** Apply the latest request at the first unscheduled downbeat. Keep a cycle across other edits. */
+function gapAtDownbeat(settings: MetronomeSettings, bar: number, cycle?: GapCycle): GapCycle | undefined {
+  if (!settings.gap) return undefined
+  const { barsOn, barsOff, beats, noteValue } = settings
+  if (cycle && cycle.barsOn === barsOn && cycle.barsOff === barsOff && cycle.beats === beats && cycle.noteValue === noteValue) return cycle
+  return { firstBar: bar, barsOn, barsOff, beats, noteValue }
+}
+
+/** The phase and one-based bar heard at a scheduled position, independent of subsequent edits. */
+export function gapPhase({ bar, gap }: PlayPosition) {
+  if (!gap) return undefined
+  const offset = (bar - gap.firstBar) % (gap.barsOn + gap.barsOff)
+  return offset < gap.barsOn
+    ? { silent: false, bar: offset + 1, total: gap.barsOn }
+    : { silent: true, bar: offset - gap.barsOn + 1, total: gap.barsOff }
+}
+
 /**
  * Every click from `from` up to `window` seconds later, looping bar after bar forever. A position's
  * tick counts TICKS_PER_BEAT to a beat, whatever the note value: a beat lasts 60 / BPM seconds, so
@@ -263,22 +303,31 @@ export function metronomeSchedule(settings: MetronomeSettings, from: PlayPositio
   // Time is counted in whole ticks from the start position, so no rounding error builds up.
   const secondsAfter = (ticks: number) => (ticks * 60) / (settings.bpm * TICKS_PER_BEAT)
   let position: PlayPosition = from === 'start' ? { bar: 0, tick: 0 } : from
+  let cycle = position.gap
   if (position.tick >= ticksPerBar) position = { bar: position.bar + 1, tick: 0 }
   // The clicks after the beat, by their tick within it: an Off one is still scheduled, silent.
   const between = new Map(clickTicks(settings.clicks).slice(1).map((tick, i) => [tick, settings.clickLevels[i] ?? 'soft']))
   let elapsed = 0
+  let silent = gapPhase(position)?.silent
   const events: ScheduledEvent[] = []
   for (let time = 0; time < window; time = secondsAfter(++elapsed)) {
+    if (position.tick === 0) {
+      cycle = gapAtDownbeat(settings, position.bar, cycle)
+      position = { bar: position.bar, tick: 0 }
+      if (cycle) position.gap = cycle
+      silent = gapPhase(position)?.silent
+    }
     const beatTick = position.tick % TICKS_PER_BEAT
     if (beatTick === 0) {
-      const level = settings.levels[position.tick / TICKS_PER_BEAT] ?? 'normal'
+      const level = silent ? 'off' : settings.levels[position.tick / TICKS_PER_BEAT] ?? 'normal'
       events.push({ time, kind: 'click', instrument: 'click', accent: level === 'accent', level, position })
     } else if (between.has(beatTick)) {
       // A Soft click is the old subdivision click; Normal and Off play as a beat block's.
-      const level = between.get(beatTick)!
+      const level = silent ? 'off' : between.get(beatTick)!
       events.push({ time, kind: 'click', instrument: 'click', accent: false, level: level === 'soft' ? 'subdivision' : level, position })
     }
     position = position.tick + 1 < ticksPerBar ? { bar: position.bar, tick: position.tick + 1 } : { bar: position.bar + 1, tick: 0 }
+    if (cycle) position.gap = cycle
   }
   return { events, next: position, nextTime: secondsAfter(elapsed) }
 }

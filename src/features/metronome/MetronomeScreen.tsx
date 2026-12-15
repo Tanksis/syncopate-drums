@@ -11,26 +11,24 @@ import { DIAL_SIZE, Dial } from './Dial'
 import { RhythmSheet } from './RhythmSheet'
 import { SoundSheet } from './SoundSheet'
 import { MiniClicks } from './Clicks'
+import { GapButton } from './Trainer'
 import { Flash } from './BeatVisuals'
 import { useMetronomeBeat } from './useMetronomeBeat'
 
 /** The − and + beside Play. */
 const stepClass = 'size-13 short:size-11 rounded-md border-edge bg-card text-2xl/none active:border-accent active:text-accent'
 
-/** Tap tempo and Sound: round, finger-sized buttons. */
-const pillClass = 'px-5.5!'
-
 /**
  * The phone's Metronome screen (ADR 0020), three things on it: the beat blocks with the bounce at
- * the top; the tempo wheel in the middle, − and + beside it; Play in thumb reach, with Tap beside
+ * the top; the tempo wheel in the middle, − and + beside it; Play in thumb reach, with Tap and Gap beside
  * it. Between the blocks and the wheel, three round buttons open sheets: Meter (the time
  * signature), Clicks (the clicks per beat, shown as a tiny line and dots) and More (sound, volume,
- * visual). It fits the screen without scrolling: the wheel takes the room the rest leaves, and on a
+ * visual and trainer). It fits the screen without scrolling: the wheel takes the room the rest leaves, and on a
  * short screen the rest is drawn smaller. Turned sideways (`landscape`), the wheel is on the left,
  * as tall as the screen allows, and the rest is stacked beside it.
  */
 export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) {
-  const beat = useMetronomeBeat()
+  const { beat, phase } = useMetronomeBeat()
   const tap = useTapTempo()
   const [soundOpen, setSoundOpen] = useState(false)
   const [rhythmOpen, setRhythmOpen] = useState(false)
@@ -48,11 +46,12 @@ export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) 
     </div>
   )
   const play = (
-    <div className={`flex items-center justify-center gap-4 ${landscape ? '' : 'px-4 pb-5 short:pb-3'}`}>
-      <TapTempo tap={tap} className={pillClass}>
+    <div className={`flex items-center justify-center ${landscape ? 'gap-1.5 min-[760px]:gap-3' : 'gap-3 pb-5 short:pb-3'}`}>
+      <TapTempo tap={tap} className={landscape ? 'w-14 min-[760px]:w-22' : 'w-22'}>
         Tap
       </TapTempo>
       <PlayButton />
+      <GapButton phase={phase} />
     </div>
   )
   const sheets = (
@@ -63,13 +62,13 @@ export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) 
   )
   if (landscape)
     return (
-      <main aria-label="Metronome" className="relative flex min-h-0 flex-1 items-center gap-6 overflow-auto bg-bg pr-[max(1.5rem,env(safe-area-inset-right))] pl-6">
+      <main aria-label="Metronome" className="relative flex min-h-0 flex-1 items-center gap-2 overflow-auto bg-bg pr-[max(0.5rem,env(safe-area-inset-right))] pl-2 min-[760px]:gap-6 min-[760px]:pl-6">
         <Flash />
-        <FitDial beat={beat} className="h-full w-[42%] max-w-80 shrink-0" />
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5 py-2">
+        <FitDial beat={beat} className="h-full w-[42%] min-w-0 max-w-80" />
+        <div className="flex min-w-80 flex-1 flex-col gap-2.5 py-2 [@media(max-height:335px)]:gap-1 [@media(max-height:335px)]:py-1">
           {blocks}
           {buttons}
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex items-center justify-center gap-1.5 min-[760px]:gap-3">
             <BpmStep step={-1} tempo="metronome" className={stepClass}>
               <span aria-hidden>−</span>
             </BpmStep>

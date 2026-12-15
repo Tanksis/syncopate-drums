@@ -3,7 +3,7 @@
 // the position it is given, at the BPM it is given, so a tempo change only affects what comes next.
 
 import type { DeviceSettings, Exercise, Grace, LoopRange, Note, PracticeSettings, Row } from './model'
-import type { BeatLevel } from './metronome'
+import type { BeatLevel, GapCycle } from './metronome'
 import { MIN_SWING, ROWS, TICKS_PER_BEAT, barTicks, itemTicks, loopBars, meter, noteId } from './model'
 import { grooveHitsByTick } from './groove'
 import { placeItems } from './speller'
@@ -17,6 +17,8 @@ export interface PlayPosition {
    * play. Left out in the call, and whenever Call and response is off.
    */
   response?: true
+  /** Metronome only. The cycle from the last scheduled downbeat, including across lookahead windows. */
+  gap?: GapCycle
 }
 
 export type Instrument =
