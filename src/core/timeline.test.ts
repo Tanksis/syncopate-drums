@@ -87,6 +87,14 @@ describe('trimming the timeline', () => {
     ])
   })
 
+  it('keeps the beat heard once a click or hit after it has sounded, so the progress through it goes on', () => {
+    const metronome = { ...DEFAULT_METRONOME_SETTINGS, bpm: 60, clicks: 2 as const, clickLevels: ['soft' as const] }
+    const clicks = recordEvents([], metronomeSchedule(metronome, 'start', 3).events, 0)
+    const trimmed = trimTimeline(clicks, 1.6)
+    expect(beatProgressAt(trimmed, 1.75, 1)).toEqual({ from: { bar: 0, tick: 12 }, progress: 0.75 })
+    expect(trimmed[0].time).toBe(1)
+  })
+
   it('keeps everything before the first event sounds', () => {
     expect(trimTimeline(timeline, -1)).toEqual(timeline)
   })
