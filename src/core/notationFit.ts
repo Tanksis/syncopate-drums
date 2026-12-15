@@ -80,6 +80,27 @@ export function minBarWidthFor(parts: readonly StaffBar[]): number {
 }
 
 /**
+ * Stand view always fills one line. Size it for the whole exercise so the playing bar stays
+ * put through turns, even when the other slot is empty or the next bar is busier.
+ */
+export function standFit({ bars, width, height, lineHeight, minBarWidth }: {
+  bars: number
+  width: number
+  height: number
+  lineHeight: number
+  minBarWidth: number
+}) {
+  const barsPerLine = bars === 1 ? 1 : 2
+  const { margin, clefWidth, staveTop } = NOTATION_LAYOUT
+  const scale = Math.min(
+    height / (lineHeight + staveTop),
+    width / (2 * margin + clefWidth + barsPerLine * minBarWidth * SCALE_UP_SQUEEZE),
+    MAX_GROWN_NOTATION_SCALE,
+  )
+  return { scale, barsPerLine, barWidth: availableAt(width, scale) / barsPerLine }
+}
+
+/**
  * The scale (0.8 to 1.6, in steps of 0.05) and bars a line to draw an exercise of `bars` bars at,
  * in an area `width` by `height`, given one line's height at scale 1 and the narrowest a bar may be
  * (`minBarWidth`, 190 unless the music is busy). The largest scale that needs no more lines than

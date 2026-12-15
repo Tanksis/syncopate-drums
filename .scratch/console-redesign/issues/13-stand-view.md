@@ -10,9 +10,9 @@
 
 **Blocked by:** 12
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `standPages` in the core, tested
-- [ ] Stand view at 844 × 390 and 740 × 360
-- [ ] `standFlash` device setting
-- [ ] CONTEXT.md: **Stand view**
+- [x] `standPages` in the core, tested
+- [x] Stand view at 844 × 390 and 740 × 360
+- [x] `standFlash` device setting
+- [x] CONTEXT.md: **Stand view**

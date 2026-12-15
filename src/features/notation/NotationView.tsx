@@ -28,7 +28,13 @@ const LIMBS = { value: 'limbs', label: 'Limbs', title: 'The line as written, and
  * When the exercise isn't played as written, a Written | Played switch sits at the top left, in the
  * same padding, and switching moves nothing: each line is laid out for both versions (ADR 0016).
  */
-export function NotationView({ corner, coveredBottom, grow = false }: { corner?: ReactNode; coveredBottom?: string; grow?: boolean }) {
+export function NotationView({ corner, coveredBottom, grow = false, standPage }: {
+  corner?: ReactNode
+  coveredBottom?: string
+  grow?: boolean
+  /** Landscape phone playback supplies bar slots and owns the beat display and controls. */
+  standPage?: (number | null)[]
+}) {
   const exercise = useAppStore((s) => s.editor.exercise)
   const cursor = useAppStore((s) => s.editor.cursor)
   const dispatch = useAppStore((s) => s.dispatch)
@@ -39,7 +45,7 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
   const theme = useResolvedTheme()
   const phone = usePhoneWindow()
   const beatCountOn = useAppStore((s) => s.device.beatCount)
-  const beatCount = useBeatCount(beatCountOn)
+  const beatCount = useBeatCount(beatCountOn && !standPage)
   const notationShows = useAppStore((s) => s.device.notationShows)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   const asWritten = playedAsWritten(exercise.practice, exercise.timeSignature)
@@ -103,14 +109,14 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
   }, [])
 
   useLayoutEffect(() => {
-    if (!fontsReady || area.width === 0) return
+    if (!fontsReady || area.width === 0 || (standPage && area.height <= 0)) return
     // While playing, the cursor isn't drawn, so only the playhead line marks the music, and the view
     // follows the playback rather than the cursor.
     const drawing = (drawingRef.current = drawExercise(
       staffRef.current!,
       exercise,
       playing ? null : cursor,
-      { ...area, grow },
+      { ...area, grow, standPage },
       shows,
       paged ? page : undefined,
     ))
@@ -118,7 +124,7 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
     if (paged) scrollerRef.current!.scrollTop = 0
     // Keep the cursor's line in view as typing runs past the bottom.
     if (!playing) scrollLineIntoView(scrollerRef.current!, staffRef.current!, drawing.line(cursor.bar), coverRef.current?.offsetHeight)
-  }, [exercise, cursor, area, grow, fontsReady, fontsLoaded, playing, theme, shows, paged, page])
+  }, [exercise, cursor, area, grow, fontsReady, fontsLoaded, playing, theme, shows, paged, page, standPage])
 
   useEffect(() => {
     if (!playing) return setPage(null)
@@ -131,20 +137,21 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
       <section
         ref={scrollerRef}
         aria-label="Notation view"
-        className={`relative min-h-0 flex-1 overflow-auto bg-paper pr-4 pb-2.5 ${phone ? 'pt-10' : 'pt-14'} ${corner ? 'pl-14' : 'pl-4'} ${grow ? 'flex flex-col' : ''}`}
+        className={standPage ? 'flex min-h-0 flex-1 flex-col overflow-hidden bg-paper' : `relative min-h-0 flex-1 overflow-auto bg-paper pr-4 pb-2.5 ${phone ? 'pt-10' : 'pt-14'} ${corner ? 'pl-14' : 'pl-4'} ${grow ? 'flex flex-col' : ''}`}
         // The Limbs panel covers the foot of the view: page turns leave it clear.
         data-covered={limbs ? limbsHeight : undefined}
       >
         {/* Grown, the staff is centred in what height is left; a staff taller than the view starts at its top. */}
         {/* A page starts at the top, where the whole exercise it's part of started. */}
-        <div className={`relative ${grow && !paged ? 'my-auto' : ''}`}>
+        <div className={`relative ${standPage || (grow && !paged) ? 'my-auto' : ''}`}>
           {/* Room to scroll the last line up clear of the Limbs panel, taking no room in the layout, so nothing moves. */}
           {limbs && <div aria-hidden className="pointer-events-none absolute top-full left-0 w-px" style={{ height: limbsHeight + 10 }} />}
           <div
             ref={staffRef}
             // Shift+click on a bar number would otherwise select text.
-            className="select-none"
+            className={standPage ? 'pointer-events-none select-none' : 'select-none'}
             onClick={(e) => {
+              if (standPage) return
               // A click on a bar number loops that bar (Shift extends the loop), on a hand flips its
               // sticking (while editing, so practising never changes the exercise), and on a note
               // moves the cursor to its beat.
@@ -166,7 +173,7 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
           <LimbsPanel />
         </div>
       )}
-      {(!asWritten || !phone) && (
+      {!standPage && (!asWritten || !phone) && (
         <Segmented
           label="Show the line"
           options={showsOptions}

@@ -157,6 +157,7 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
           <>
             <ModeChoice stacked />
             <BeatCountSwitch large />
+            <StandFlashSwitch />
           </>
         )}
       </div>
@@ -639,6 +640,17 @@ function BeatCountSwitch({ large = false }: { large?: boolean }) {
     <div className="flex items-center justify-between gap-2" title="While an exercise plays, count the beats in the notation's corner">
       <span className={large ? 'font-semibold' : 'text-mute'}>Beat count</span>
       <Switch label="Beat count" labelHidden checked={beatCount} onChange={(on) => setDeviceSettings({ beatCount: on })} />
+    </div>
+  )
+}
+
+function StandFlashSwitch() {
+  const flash = useAppStore((s) => s.device.standFlash)
+  const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <span className="font-semibold">Flash on beat 1 in Stand view</span>
+      <Switch label="Flash on beat 1 in Stand view" labelHidden checked={flash} onChange={(standFlash) => setDeviceSettings({ standFlash })} />
     </div>
   )
 }

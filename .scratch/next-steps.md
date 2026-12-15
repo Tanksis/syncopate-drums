@@ -28,7 +28,7 @@ Where things stood after the redesign sessions of 11–12 December. Work from th
 
 ## 3. Build Console
 
-- [ ] Start with 01 (Console tokens, one look) and 07 (note selection in the core); neither is blocked, so they can run side by side. The rest follow the `Blocked by` lines, ending with 13 (stand view) and 14 (the metronome).
+- [x] Build all 17 Console tickets, finishing with 13 (Stand view).
 - [ ] Test on a real iPhone: stand view in landscape, the metronome, audio with the silent switch on.
 
 ## 4. Quick win from the travel notes

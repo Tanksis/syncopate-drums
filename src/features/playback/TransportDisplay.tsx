@@ -13,7 +13,7 @@ const STOPPED = '– . – . –'
  * paused playback resumes; TEMPO the BPM; METER the time signature, or LOOP the bars while a loop
  * range is set. Tabular figures in fixed widths, so nothing shifts as they change.
  */
-export function TransportDisplay() {
+export function TransportDisplay({ compact = false }: { compact?: boolean }) {
   const bpm = useAppStore((s) => s.editor.exercise.practice.bpm)
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const loopRange = useAppStore((s) => s.editor.exercise.practice.loopRange)
@@ -23,15 +23,15 @@ export function TransportDisplay() {
     <div
       role="group"
       aria-label="Transport"
-      className="flex h-11 shrink-0 items-center gap-5 rounded-md border border-line bg-display px-4 font-mono tabular-nums"
+      className={`flex h-11 shrink-0 items-center rounded-md border border-line bg-display font-mono tabular-nums ${compact ? 'gap-3 px-2.5' : 'gap-5 px-4'}`}
     >
-      <Figure label="Position" className="w-24">
+      <Figure label="Position" className={compact ? 'w-[7.5rem] max-[680px]:w-24' : 'w-24'}>
         <Position />
       </Figure>
       <Figure label="Tempo" className="w-16">
         {bpm.toFixed(2)}
       </Figure>
-      {loop ? (
+      {compact ? null : loop ? (
         <Figure label="Loop" className="w-16">
           {loop.first === loop.last ? `${loop.first + 1}` : `${loop.first + 1}–${loop.last + 1}`}
         </Figure>

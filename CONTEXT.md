@@ -95,6 +95,9 @@ _Avoid_: Voice, lane, track
 The standard drum-staff rendering of an exercise and its groove layer, with sticking below; what the user reads from while practicing.
 _Avoid_: Score, sheet
 
+**Stand view**:
+Turn a phone sideways while playing on Practice to read two large bars at a time. As bar 2 starts, bar 3 takes bar 1’s place so the bar being played stays put. One or two bars fill the width without turning. The header shows position, tempo, exercise name, bar numbers and four beat squares. Stop is the only control. A band flashes on beat 1 by default, with a switch in Appearance. Stopping or turning the phone upright returns to the usual Practice layout. Turning it upright keeps playback going.
+
 **Editing**:
 The temporary app mode entered with Edit and left with Done editing or Esc. The app opens ready to practise, with the Browser, desk and Inspector visible and no bar editor. On desktop the editor appears below the notation and uses the remaining height; on a phone it opens as a sheet. The notation stays in place. Hands on the staff are swapped only while editing. Practising on the desktop, an exercise too long for the sheet turns half a page at a time while it plays, like a music stand: when one half of the page starts playing, the other half takes the lines after it, so the line being read never moves. Built-in exercises remain read-only and offer Copy to Library to make an editable exercise.
 _Avoid_: Practice view, focus mode, full screen, stage mode
