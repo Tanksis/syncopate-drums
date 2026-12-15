@@ -2,7 +2,6 @@ import { useId, useRef, useState, type ReactNode } from 'react'
 import { useAppStore } from '@/app/store'
 import { BpmStep } from '@/features/playback/BpmStep'
 import { ClickToggle, CountInToggle } from '@/features/playback/TransportControls'
-import { LoopChip } from '@/features/playback/LoopChip'
 import { NoteInspector } from '@/features/editor/NoteInspector'
 import { Button } from '@/components/Button'
 import { ChevronIcon, MinusIcon, PlusIcon } from '@/components/icons'
@@ -127,10 +126,24 @@ function InspectorRow({ name }: { name: RowName }) {
     case 'Count-in':
       return <SettingRow name={name} value={countIn ? 'On' : 'Off'} control={<CountInToggle />} />
     case 'Loop':
-      return <SettingRow name={name} value={loopLabel(practice.loopRange, exercise.bars.length)} control={<LoopChip />} />
+      return <SettingRow name={name} value={loopLabel(practice.loopRange, exercise.bars.length)} control={<LoopControl />} />
     case 'Click':
       return <SettingRow name={name} value={clickMuted ? 'Off' : 'On'} control={<ClickToggle />} />
   }
+}
+
+/** The loop is set on the bar ruler; here it can only go back to all bars. */
+function LoopControl() {
+  const looping = useAppStore((s) => s.editor.exercise.practice.loopRange !== null)
+  const loopAll = useAppStore((s) => s.loopAll)
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="m-0 text-xs text-mute">Drag across the bar ruler over the sheet to loop bars, or click one bar. A double-click there loops all bars.</p>
+      <Button size="sm" disabled={!looping} onClick={loopAll}>
+        All bars
+      </Button>
+    </div>
+  )
 }
 
 /** The label an option table gives a value. */

@@ -43,7 +43,11 @@ A single hit at a rhythmic position within a bar. A tied continuation is not a s
 _Avoid_: Hit, stroke, event
 
 **Loop range**:
-The span of bars within an exercise that repeats during practice; the whole exercise by default.
+The span of bars within an exercise that repeats during practice; the whole exercise by default. Set on the **Bar ruler**.
+
+**Bar ruler**:
+The thin strip between the exercise's name and the sheet, a cell per bar with its number. The loop range is a slate brace over its bars on a pale band: dragging across the ruler sets it, a click on one bar loops that bar, a double-click loops all bars again. While editing, the bar being edited is braced in the selection blue and a click on a bar edits it; while playing, the bar being heard has its number lit. With more bars than fit, it scrolls sideways.
+_Avoid_: Timeline, overview
 
 **Practice settings**:
 How an exercise is practiced rather than what it contains: BPM, loop range, pattern, bass drum, hi-hat foot and swing amount. Remembered per exercise.
