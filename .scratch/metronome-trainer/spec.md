@@ -61,7 +61,7 @@ Apply trainer changes at the first downbeat the engine has yet to schedule. The 
 | Disable Ramp | Hold the current tempo until Stop. Leave the saved start untouched. |
 | Set tempo manually | Use the displayed tempo as the starting point for a nudge or drag. A committed tempo change becomes the saved BPM and switches Ramp off. Keep Gap in phase. |
 
-Manual tempo changes retain the existing response at the next unscheduled tick. This covers the wheel, steppers, keyboard and Tap once it has enough taps. A single tap or an unchanged value does nothing to Ramp. Manual changes take precedence over a pending automatic increase.
+Manual tempo changes retain the existing response at the next unscheduled tick. This covers the wheel, steppers, keyboard and Tap once it has enough taps. A single tap or an unchanged value does nothing to Ramp. While stopped, a tempo change only sets where the next run starts and leaves Ramp on. Manual changes take precedence over a pending automatic increase.
 
 ## Worked timing check
 

@@ -4,9 +4,9 @@ import { useModalDialog } from './useModalDialog'
 
 /**
  * A phone sheet over the lower part of the screen, with its title and Done, which closes it; so do
- * Escape and a tap above it. It is modal: the screen under it waits until it closes.
+ * Escape and a tap above it. With scrollBody, Done stays in reach while a long list scrolls.
  */
-export function Sheet({ title, onDone, children }: { title: string; onDone: () => void; children: ReactNode }) {
+export function Sheet({ title, onDone, scrollBody = false, children }: { title: string; onDone: () => void; scrollBody?: boolean; children: ReactNode }) {
   const modal = useModalDialog(onDone)
   return (
     <dialog
@@ -14,12 +14,12 @@ export function Sheet({ title, onDone, children }: { title: string; onDone: () =
       aria-label={title}
       className="mx-0 mt-auto mb-0 w-full max-w-full rounded-t-2xl border-0 border-t border-line bg-panel p-0 text-ink shadow-popover backdrop:bg-shade/30"
     >
-      <div className="flex flex-col gap-4 px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+      <div className={`flex flex-col gap-4 px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] ${scrollBody ? 'max-h-[calc(100dvh-2.5rem)]' : ''}`}>
         <div className="flex items-center justify-between gap-2">
           <h2 className="m-0 text-2xl font-semibold">{title}</h2>
           <DoneButton label={`Close ${title.toLowerCase()}`} onClick={onDone} />
         </div>
-        {children}
+        {scrollBody ? <div className="-mx-4 flex min-h-0 flex-col gap-4 overflow-y-auto px-4 py-1">{children}</div> : children}
       </div>
     </dialog>
   )

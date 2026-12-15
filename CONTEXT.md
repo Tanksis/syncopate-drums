@@ -205,6 +205,9 @@ The screen that plays a click on its own, with its own BPM, time signature, clic
 **Gap**:
 On the Metronome, a repeating cycle of bars with the click (**Bars on**) and bars with every click silent (**Bars off**). It starts off, with one bar each way. Both lengths are 1 to 16 bars, saved on this device in More. Play starts with the click. Changing the cycle or meter starts it again on the next available downbeat. The beat blocks and selected visual keep time during silence. Practice has its own click.
 
+**Ramp**:
+On the Metronome, increase the tempo by **Add** (1 to 20 BPM) after **Every** interval (1 to 16 bars) and hold at **Target** (20 to 300 BPM). Ramp starts off. The defaults in More are 5 BPM every 4 bars up to 120 BPM. With **Gap**, silent bars count but an increase due in silence waits until the click returns. The next interval starts there. Lowering Target never slows a run. Turning Ramp off holds the current tempo until Stop, which restores the saved start. Changing tempo by hand during a run turns Ramp off and saves the new start. While stopped, it only sets the start.
+
 **Metronome visual**:
 What shows the beat besides the lit block: **Bounce** (the default), a dot that arcs from block to block and lands on each exactly on its beat, timed from the audio clock; **Ring**, the tempo wheel's dot for the beat lit; **Flash**, a band across the top on beat 1 or on every beat; or Off. A moving marker with a clear landing drives timing nearly as well as sound, where flashes do poorly (Iversen et al. 2015; Hove et al. 2013).
 _Avoid_: Animation, light

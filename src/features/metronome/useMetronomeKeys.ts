@@ -1,8 +1,7 @@
 import { useEffect } from 'react'
-import { useAppStore } from '@/app/store'
 import { usesSpace } from '@/components/focus'
 import type { KeyHelpGroup } from '@/features/editor/keyHelp'
-import { toggleMetronome } from '@/features/playback/transport'
+import { currentMetronomeBpm, setManualMetronomeBpm, toggleMetronome } from '@/features/playback/transport'
 
 /** The keys below, for the Help page. Keep it in step with `useMetronomeKeys`. */
 export const METRONOME_KEY_HELP: KeyHelpGroup = {
@@ -53,9 +52,8 @@ export function useMetronomeKeys(tap: () => void) {
       const by = BPM_KEYS[e.key]
       if (by === undefined || (e.key.startsWith('Arrow') && (e.shiftKey || target?.closest(TAKES_ARROWS)))) return
       e.preventDefault()
-      const { device, setMetronome } = useAppStore.getState()
       // Held, it repeats and saves once let go, as a held − or + button does.
-      setMetronome({ bpm: device.metronome.bpm + by }, { dragging: e.repeat })
+      setManualMetronomeBpm(currentMetronomeBpm() + by, e.repeat)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
