@@ -14,7 +14,7 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `limbLanes`, tested (straight 8ths, triplet swing, a groove without hi-hat, ghost notes)
-- [ ] Limbs pill and lanes
+- [x] `limbLanes`, tested (straight 8ths, triplet swing, a groove without hi-hat, ghost notes)
+- [x] Limbs pill and lanes

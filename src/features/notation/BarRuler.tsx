@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { keepFocus } from '@/components/keepFocus'
 import { inLoopRange, loopBars } from '@/core'
-import { playhead } from '@/features/playback/engine'
+import { useHeardBar } from '@/features/playback/useHeardBar'
 
 /**
  * The bar ruler, between the exercise's name and the sheet (ADR 0020): a cell per bar with its
@@ -102,24 +102,4 @@ export function BarRuler() {
       })}
     </div>
   )
-}
-
-/** The bar being heard while the exercise plays, read from the playhead each frame; null otherwise. */
-function useHeardBar(): number | null {
-  const playing = useAppStore((s) => s.playing)
-  const [bar, setBar] = useState<number | null>(null)
-  useEffect(() => {
-    if (!playing) {
-      setBar(null)
-      return
-    }
-    let frame = requestAnimationFrame(function step() {
-      const head = playhead()
-      // The count-in, before bar 1, lights none.
-      setBar(head && head.position.bar >= 0 ? head.position.bar : null)
-      frame = requestAnimationFrame(step)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [playing])
-  return bar
 }

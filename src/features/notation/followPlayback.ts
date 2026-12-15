@@ -86,10 +86,10 @@ export function followPlayback(
   }
 }
 
-/** The notation area's height inside its padding. */
+/** The notation area's height inside its padding, less what covers its foot (the Limbs panel, `data-covered`). */
 function roomFor(scroller: HTMLElement): number {
   const style = getComputedStyle(scroller)
-  return scroller.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+  return scroller.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - Number(scroller.dataset.covered ?? 0)
 }
 
 /** Scrolls the notation view just enough to show the whole of a line, above `covered` px at its foot. */

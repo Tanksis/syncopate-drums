@@ -6,14 +6,14 @@ import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Segmented } from '@/components/Segmented'
 import { playedAsWritten } from '@/core'
 import { BeatCount, useBeatCount } from './BeatCount'
+import { LimbsPanel } from './LimbsPanel'
 import { followPlayback, scrollLineIntoView } from './followPlayback'
 import type { Drawing, NotationArea } from './staff'
 import { drawExercise, notationFontsReady } from './staff'
 
-const SHOWS_OPTIONS = [
-  { value: 'written', label: 'Written', title: 'The line as written: straight, with no pattern or feet' },
-  { value: 'played', label: 'Played', title: 'The line as played' },
-] as const
+const WRITTEN = { value: 'written', label: 'Written', title: 'The line as written: straight, with no pattern or feet' } as const
+const PLAYED = { value: 'played', label: 'Played', title: 'The line as played' } as const
+const LIMBS = { value: 'limbs', label: 'Limbs', title: 'The line as written, and under it what each limb plays in the bar being played' } as const
 
 /**
  * The notation, scrolling in its own area. Given `corner` (the desktop play button), that's pinned
@@ -43,6 +43,22 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
   const notationShows = useAppStore((s) => s.device.notationShows)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   const asWritten = playedAsWritten(exercise.practice, exercise.timeSignature)
+  // The Limbs view is the desktop's: the line as written, the limbs under it. A phone shows it as played.
+  const limbs = !phone && notationShows === 'limbs'
+  const shows = limbs ? 'written' : notationShows === 'limbs' ? 'played' : notationShows
+  // Played as written, the switch offers the line and the Limbs view; otherwise all three (two on a phone).
+  const showsOptions = phone ? [WRITTEN, PLAYED] : asWritten ? [WRITTEN, LIMBS] : [WRITTEN, PLAYED, LIMBS]
+  const showsValue = phone ? shows : asWritten && !limbs ? 'written' : notationShows
+  // The Limbs panel's height: the room at the foot of the notation it covers.
+  const [limbsHeight, setLimbsHeight] = useState(0)
+  const limbsRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const panel = limbsRef.current
+    if (!limbs || !panel) return setLimbsHeight(0)
+    const observer = new ResizeObserver(() => setLimbsHeight(panel.offsetHeight))
+    observer.observe(panel)
+    return () => observer.disconnect()
+  }, [limbs])
   const scrollerRef = useRef<HTMLElement>(null)
   const staffRef = useRef<HTMLDivElement>(null)
   const coverRef = useRef<HTMLDivElement>(null)
@@ -95,14 +111,14 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
       exercise,
       playing ? null : cursor,
       { ...area, grow },
-      notationShows,
+      shows,
       paged ? page : undefined,
     ))
     // A page is drawn to fit the view, from its top.
     if (paged) scrollerRef.current!.scrollTop = 0
     // Keep the cursor's line in view as typing runs past the bottom.
     if (!playing) scrollLineIntoView(scrollerRef.current!, staffRef.current!, drawing.line(cursor.bar), coverRef.current?.offsetHeight)
-  }, [exercise, cursor, area, grow, fontsReady, fontsLoaded, playing, theme, notationShows, paged, page])
+  }, [exercise, cursor, area, grow, fontsReady, fontsLoaded, playing, theme, shows, paged, page])
 
   useEffect(() => {
     if (!playing) return setPage(null)
@@ -116,10 +132,14 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
         ref={scrollerRef}
         aria-label="Notation view"
         className={`relative min-h-0 flex-1 overflow-auto bg-paper pr-4 pb-2.5 ${phone ? 'pt-10' : 'pt-14'} ${corner ? 'pl-14' : 'pl-4'} ${grow ? 'flex flex-col' : ''}`}
+        // The Limbs panel covers the foot of the view: page turns leave it clear.
+        data-covered={limbs ? limbsHeight : undefined}
       >
         {/* Grown, the staff is centred in what height is left; a staff taller than the view starts at its top. */}
         {/* A page starts at the top, where the whole exercise it's part of started. */}
         <div className={`relative ${grow && !paged ? 'my-auto' : ''}`}>
+          {/* Room to scroll the last line up clear of the Limbs panel, taking no room in the layout, so nothing moves. */}
+          {limbs && <div aria-hidden className="pointer-events-none absolute top-full left-0 w-px" style={{ height: limbsHeight + 10 }} />}
           <div
             ref={staffRef}
             // Shift+click on a bar number would otherwise select text.
@@ -141,11 +161,16 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
       </section>
       {corner && <div className="absolute top-2.5 left-2.5 z-10">{corner}</div>}
       {beatCount && <BeatCount count={beatCount} small={phone} />}
-      {!asWritten && (
+      {limbs && (
+        <div ref={limbsRef} className="absolute inset-x-0 bottom-0 z-10">
+          <LimbsPanel />
+        </div>
+      )}
+      {(!asWritten || !phone) && (
         <Segmented
           label="Show the line"
-          options={SHOWS_OPTIONS}
-          value={notationShows}
+          options={showsOptions}
+          value={showsValue}
           onChange={(value) => setDeviceSettings({ notationShows: value })}
           small
           // Beside the play button, centred on it.
