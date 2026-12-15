@@ -22,13 +22,14 @@ const PLAYHEAD_WIDTH = 3
  * Given `onPage` (the desktop), the lines aren't scrolled: when the exercise doesn't fit, it's told
  * which line goes in each slot of the page (`standPages`), turned half a page at a time so the line
  * being read never moves, and `null` when everything fits. Otherwise (the phone) the playing line is
- * scrolled into view.
+ * scrolled into view, above what covers the view's foot (`covered`, in px).
  */
 export function followPlayback(
   scroller: HTMLElement,
   staff: HTMLElement,
   drawing: () => Drawing | undefined,
   onPage?: (page: (number | null)[] | null) => void,
+  covered: () => number | undefined = () => 0,
 ) {
   const marker = document.createElementNS(SVG_NS, 'line')
   marker.classList.add('stroke-play', 'pointer-events-none')
@@ -72,7 +73,7 @@ export function followPlayback(
         shownPage = key
       } else {
         const line = current.line(bar)
-        if (shown?.drawing !== current || shown.top !== line.top) scrollLineIntoView(scroller, staff, line)
+        if (shown?.drawing !== current || shown.top !== line.top) scrollLineIntoView(scroller, staff, line, covered())
         shown = { drawing: current, top: line.top }
       }
     }
