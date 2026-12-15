@@ -21,10 +21,12 @@ Why: the 12 pictures were a list to learn, and two pairs sounded the same (eight
 
 **Blocked by:** 02
 
-**Status:** in-progress (core and the clicks controls in #PR; the page layout, wheel and bounce next)
+**Status:** done
 
 - [x] `clicks`, `clickLevels`, the migration and `clickPatternName`, tested (every old id, every 4-click pattern, Off clicks scheduled silent)
-- [ ] Desktop page and phone screen as on the canvas; the Rhythm sheet's picture grid and `SubdivisionPicture` removed; the dial kept only as the Ring visual
-- [ ] The bounce, timed from the audio clock like the playhead, and the Visual setting (`visual: 'bounce' | 'ring' | 'flash' | 'off'`)
-- [ ] Keys and the mouse wheel over the tempo, as on the dial now
+- [x] Desktop page and phone screen as on the canvas; the Rhythm sheet's picture grid and `SubdivisionPicture` removed; the dial kept only as the Ring visual
+- [x] The bounce, timed from the audio clock like the playhead, and the Visual setting (`visual: 'bounce' | 'ring' | 'flash' | 'off'`)
+- [x] Keys and the mouse wheel over the tempo, as on the dial now
 - [x] CONTEXT.md: **Subdivision** reworded as clicks per beat
+
+Shipped in two parts: the core and the clicks controls (#198), then the layout, the bounce and the Visual setting. The Gap toggle beside Play waits for the trainer's own spec, as the ticket says.

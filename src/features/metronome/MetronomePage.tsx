@@ -2,56 +2,60 @@ import { useAppStore } from '@/app/store'
 import { BpmStep } from '@/features/playback/BpmStep'
 import { BeatBlocks, blockColumns } from './BeatBlocks'
 import { Dial } from './Dial'
-import { PlayButton, TapTempo, useTapTempo } from './MetronomeScreen'
+import { Flash } from './BeatVisuals'
+import { PlayButton, RoundButtons, TapTempo, useTapTempo } from './MetronomeScreen'
 import { ClicksPerBeatEditor } from './Clicks'
 import { TimeSignature } from './RhythmSheet'
+import { VisualChoice } from './VisualChoice'
 import { useMetronomeKeys } from './useMetronomeKeys'
 import { useMetronomeBeat } from './useMetronomeBeat'
 
-/** The − and + beside the dial. */
+/** The − and + beside the wheel. */
 const stepClass = 'size-12 rounded-md border-edge bg-card text-2xl/none text-ink hover:border-accent hover:text-accent active:border-accent active:text-accent'
 
 /** The widest a beat block is drawn, in px, with the gap after it. */
 const BLOCK_PITCH = 128
 
 /**
- * The desktop's Metronome page, between the sidebars in place of the notation and editor: the beat
- * blocks over the dial, with − + and Tap tempo and Play beside it, each with its key. The settings
- * sidebar holds its time signature and clicks per beat (`MetronomeRhythm`), and the header's speaker its
- * sound and volume (`MetronomeSoundSettings`). Space, − + and the arrows, and T work from anywhere
- * on it, and the wheel over the dial changes the BPM.
+ * The desktop's Metronome page (ADR 0020): the phone's screen, larger, so a drummer who knows one
+ * knows the other. The beat blocks with the bounce; Meter, Clicks and More, which open the panel
+ * on the right (`onPanel`, the settings sidebar, holding the time signature, the clicks per beat
+ * and the visual; the header's speaker holds the sound and volume); the tempo wheel with − and +
+ * beside it; Tap and Play; and a line of keys. Space, − + and the arrows, and T work from anywhere
+ * on it, and the mouse wheel over the wheel changes the BPM.
  */
-export function MetronomePage() {
+export function MetronomePage({ onPanel }: { onPanel: () => void }) {
   const beat = useMetronomeBeat()
   const tap = useTapTempo()
   useMetronomeKeys(tap)
   const beats = useAppStore((s) => s.device.metronome.levels.length)
   return (
-    <main aria-label="Metronome" className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center-safe gap-8.5 overflow-auto bg-bg p-6">
+    <main aria-label="Metronome" className="relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center-safe gap-6 overflow-auto bg-bg p-6">
+      <Flash />
       <div className="w-full" style={{ maxWidth: blockColumns(beats) * BLOCK_PITCH - 8 }}>
         <BeatBlocks beat={beat} large />
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-x-16 gap-y-6">
+      <RoundButtons large onRhythm={onPanel} onMore={onPanel} />
+      <div className="flex items-center gap-6">
+        <BpmStep step={-1} tempo="metronome" className={stepClass}>
+          <span aria-hidden>−</span>
+        </BpmStep>
         <Dial beat={beat} hint="Drag the ring or scroll" />
-        <div className="flex flex-col items-center gap-3.5">
-          <div className="flex items-center gap-4.5">
-            <BpmStep step={-1} tempo="metronome" className={stepClass}>
-              <span aria-hidden>−</span>
-            </BpmStep>
-            <Key>− / + keys</Key>
-            <BpmStep step={1} tempo="metronome" className={stepClass}>
-              <span aria-hidden>+</span>
-            </BpmStep>
-          </div>
-          <div className="flex items-center gap-4">
-            <TapTempo tap={tap} className="px-5!">
-              Tap <span className="font-normal text-mute">(T)</span>
-            </TapTempo>
-            <PlayButton className="size-16" />
-            <Key>Space</Key>
-          </div>
-        </div>
+        <BpmStep step={1} tempo="metronome" className={stepClass}>
+          <span aria-hidden>+</span>
+        </BpmStep>
       </div>
+      <div className="flex items-center gap-4">
+        <TapTempo tap={tap} className="px-5!">
+          Tap
+        </TapTempo>
+        <PlayButton className="size-16" />
+      </div>
+      <p className="m-0 flex gap-5 text-[13px] text-mute">
+        <Key keys="Space">play or stop</Key>
+        <Key keys="↑ ↓  − +">tempo</Key>
+        <Key keys="T">tap</Key>
+      </p>
     </main>
   )
 }
@@ -62,11 +66,16 @@ export function MetronomeRhythm() {
     <>
       <TimeSignature compact />
       <ClicksPerBeatEditor compact />
+      <VisualChoice compact />
     </>
   )
 }
 
-/** The key that does what the control beside it does. */
-function Key({ children }: { children: string }) {
-  return <span className="text-[13px] whitespace-nowrap text-mute">{children}</span>
+/** A key, and what it does. */
+function Key({ keys, children }: { keys: string; children: string }) {
+  return (
+    <span className="whitespace-nowrap">
+      <kbd className="font-mono text-ink">{keys}</kbd> {children}
+    </span>
+  )
 }

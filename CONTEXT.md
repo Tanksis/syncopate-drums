@@ -185,7 +185,11 @@ What the app shows: **Practice** (the exercise, its notation and editor) or **Me
 _Avoid_: Mode (that is light or dark)
 
 **Metronome**:
-The screen that plays a click on its own, with its own BPM, time signature, clicks per beat, beat levels and sound, remembered on the device. Not part of any exercise.
+The screen that plays a click on its own, with its own BPM, time signature, clicks per beat, beat levels, sound and visual, remembered on the device. Not part of any exercise. One layout on the desktop and the phone: the beat blocks with the bounce over them; Meter, Clicks and More (a sheet on the phone, the panel on the right on the desktop); the tempo wheel, − and + beside it; Tap and Play.
+
+**Metronome visual**:
+What shows the beat besides the lit block: **Bounce** (the default), a dot that arcs from block to block and lands on each exactly on its beat, timed from the audio clock; **Ring**, the tempo wheel's dot for the beat lit; **Flash**, a band across the top on beat 1 or on every beat; or Off. A moving marker with a clear landing drives timing nearly as well as sound, where flashes do poorly (Iversen et al. 2015; Hove et al. 2013).
+_Avoid_: Animation, light
 
 **Time signature**:
 An exercise's beats per bar, written at the start of its staff: 4/4, 3/4, 2/4, 6/8 or 12/8, and 4/4 for a new exercise. It is part of the exercise, not a practice setting: changing it cuts each bar to its first beats or pads it with rest beats, and can be undone. The metronome has its own, any of 1–16 over 2, 4, 8 or 16, its BPM counting that note value.

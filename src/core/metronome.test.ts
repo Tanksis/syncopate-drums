@@ -298,6 +298,8 @@ describe('stored device settings', () => {
       clicks: 3,
       clickLevels: ['off', 'normal'],
       sound: 'woodBlock',
+      visual: 'flash',
+      flashOn: 'everyBeat',
       volume: 0.8,
     }
     expect(deviceSettingsFrom({ metronome }).metronome).toEqual(metronome)
@@ -310,6 +312,12 @@ describe('stored device settings', () => {
   it('fall back to the default sound or clicks for ones the app does not have', () => {
     expect(deviceSettingsFrom({ metronome: { sound: 'gong', subdivision: 'quintuplet' } }).metronome).toMatchObject({ sound: 'beep', clicks: 1, clickLevels: [] })
     expect(deviceSettingsFrom({ metronome: { clicks: 5 } }).metronome).toMatchObject({ clicks: 1, clickLevels: [] })
+  })
+
+  it('show the beat with the bounce unless another visual is kept', () => {
+    expect(DEFAULT_METRONOME_SETTINGS).toMatchObject({ visual: 'bounce', flashOn: 'beatOne' })
+    expect(deviceSettingsFrom({ metronome: { visual: 'ring' } }).metronome.visual).toBe('ring')
+    expect(deviceSettingsFrom({ metronome: { visual: 'strobe', flashOn: 'often' } }).metronome).toMatchObject({ visual: 'bounce', flashOn: 'beatOne' })
   })
 
   it('pad or cut the stored click levels to the clicks', () => {

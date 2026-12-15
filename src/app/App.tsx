@@ -104,7 +104,7 @@ export function App() {
         )}
 
         {onMetronome ? (
-          <MetronomePage />
+          <MetronomePage onPanel={sidebars.settings.onOpen} />
         ) : (
           <main className="flex min-h-0 min-w-0 flex-col">
             {/* The exercise's bar: its name. */}

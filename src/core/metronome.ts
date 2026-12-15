@@ -29,6 +29,20 @@ export type MetronomeSound = 'beep' | 'woodBlock'
 
 export const METRONOME_SOUNDS: readonly MetronomeSound[] = ['beep', 'woodBlock']
 
+/**
+ * What shows the beat besides the lit block: a dot bouncing from block to block, landing on each
+ * on its beat (the default: a moving marker with a clear landing drives timing nearly as well as
+ * sound, where flashes do poorly); the dial's ring, its beat's dot lit; a flash; or nothing.
+ */
+export type MetronomeVisual = 'bounce' | 'ring' | 'flash' | 'off'
+
+export const METRONOME_VISUALS: readonly MetronomeVisual[] = ['bounce', 'ring', 'flash', 'off']
+
+/** Which beats the Flash visual flashes on. */
+export type FlashOn = 'beatOne' | 'everyBeat'
+
+export const FLASH_ON: readonly FlashOn[] = ['beatOne', 'everyBeat']
+
 /** How many clicks a beat has: the beat itself and the clicks evenly between. 6 divides TICKS_PER_BEAT; 5 doesn't. */
 export type ClicksPerBeat = 1 | 2 | 3 | 4 | 6
 
@@ -162,6 +176,8 @@ export interface MetronomeSettings {
   /** How each click after the beat plays: one per click after the first. */
   clickLevels: ClickLevel[]
   sound: MetronomeSound
+  visual: MetronomeVisual
+  flashOn: FlashOn
   /** Every click's volume, beats and the clicks between alike, from 0 (silent) to MAX_VOLUME; 1 is its usual level. */
   volume: number
 }
@@ -179,6 +195,8 @@ export const DEFAULT_METRONOME_SETTINGS: MetronomeSettings = {
   clicks: 1,
   clickLevels: [],
   sound: 'beep',
+  visual: 'bounce',
+  flashOn: 'beatOne',
   volume: 1,
 }
 
@@ -208,6 +226,8 @@ export function metronomeSettingsFrom(stored: unknown): MetronomeSettings {
     levels,
     ...clicksFrom(s),
     sound: oneOf(s.sound, METRONOME_SOUNDS, defaults.sound),
+    visual: oneOf(s.visual, METRONOME_VISUALS, defaults.visual),
+    flashOn: oneOf(s.flashOn, FLASH_ON, defaults.flashOn),
     volume: volume(s.volume ?? s.beatVolume, defaults.volume),
   }
 }

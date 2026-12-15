@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Exercise, PatternId, ScheduledEvent, TimelineEntry } from './index'
-import { DEFAULT_DEVICE_SETTINGS, beatCountAt, newExercise, playheadAt, positionLabel, recordEvents, resumePosition, schedule, trimTimeline } from './index'
+import { DEFAULT_DEVICE_SETTINGS, DEFAULT_METRONOME_SETTINGS, beatCountAt, beatProgressAt, metronomeSchedule, newExercise, playheadAt, positionLabel, recordEvents, resumePosition, schedule, trimTimeline } from './index'
 
 /** Count-in beat 4 at 0, then bar 1: a note with the click at 1, a click at 1.5, a note at 1.75. */
 const timeline: TimelineEntry[] = [
@@ -158,5 +158,26 @@ describe('resuming after a pause', () => {
 
   it('leaves it to the engine once everything scheduled has been heard', () => {
     expect(resumePosition(timeline, 2)).toBeUndefined()
+  })
+})
+
+describe('beatProgressAt', () => {
+  // Eighths at 120 BPM in 4/4: a beat every 0.5 s and an & between, scheduled from time 10.
+  const metronome = { ...DEFAULT_METRONOME_SETTINGS, bpm: 120, clicks: 2 as const, clickLevels: ['soft' as const] }
+  const timeline = recordEvents([], metronomeSchedule(metronome, 'start', 2.2).events, 10)
+
+  it('is the share of the beat since the beat heard, the & between ignored', () => {
+    expect(beatProgressAt(timeline, 10.25, 0.5)).toEqual({ from: { bar: 0, tick: 0 }, progress: 0.5 })
+    expect(beatProgressAt(timeline, 10.6, 0.5)?.from).toEqual({ bar: 0, tick: 12 })
+    expect(beatProgressAt(timeline, 10.6, 0.5)?.progress).toBeCloseTo(0.2)
+  })
+
+  it('needs no next beat scheduled, and stops at the beat’s end', () => {
+    expect(beatProgressAt(timeline, 11.75, 0.5)).toEqual({ from: { bar: 0, tick: 36 }, progress: 0.5 })
+    expect(beatProgressAt(timeline, 30, 0.5)?.progress).toBe(1)
+  })
+
+  it('is undefined before the first beat', () => {
+    expect(beatProgressAt(timeline, 9.9, 0.5)).toBeUndefined()
   })
 })

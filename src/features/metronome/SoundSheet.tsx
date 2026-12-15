@@ -5,6 +5,7 @@ import type { MetronomeSound } from '@/core'
 import { METRONOME_SOUNDS } from '@/core'
 import { previewMetronomeSound } from '@/features/playback/engine'
 import { MetronomeVolume } from './MetronomeVolume'
+import { VisualChoice } from './VisualChoice'
 
 /** Each sound's name. */
 const SOUND_NAMES: Record<MetronomeSound, string> = {
@@ -22,11 +23,11 @@ export function pickSound(sound: MetronomeSound): void {
   previewMetronomeSound(useAppStore.getState().device.metronome).catch((error: unknown) => console.error(error))
 }
 
-/** The phone's Sound sheet: the click's sound, heard at once when picked, and the volume. */
+/** The phone's More sheet: the click's sound, heard at once when picked, the volume, and the visual. */
 export function SoundSheet({ onDone }: { onDone: () => void }) {
   const sound = useAppStore((s) => s.device.metronome.sound)
   return (
-    <Sheet title="Sound" onDone={onDone}>
+    <Sheet title="More" onDone={onDone}>
       <div className="flex flex-col gap-2">
         <span className="font-semibold">Click</span>
         <Segmented
@@ -38,6 +39,7 @@ export function SoundSheet({ onDone }: { onDone: () => void }) {
         />
       </div>
       <MetronomeVolume />
+      <VisualChoice />
     </Sheet>
   )
 }
