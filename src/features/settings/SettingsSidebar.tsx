@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactNode } from 'react'
 import { useId, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
+import { GuideButton } from '@/features/help/HelpPage'
 import { Button } from '@/components/Button'
 import { Segmented, type SegmentedOption } from '@/components/Segmented'
 import { Menu } from '@/components/Menu'
@@ -128,9 +129,12 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pb-3.5">
         <PhoneTempo />
         {/* Under the tempo where there isn't room beside it. */}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-start gap-x-2">
           <CountInToggle />
-          <CallAndResponseToggle />
+          <div className="flex flex-col items-center">
+            <CallAndResponseToggle />
+            <GuideButton topic="callAndResponse" />
+          </div>
         </div>
       </div>
       <PhoneTabs id={id} tab={tab} onChange={setTab} />
