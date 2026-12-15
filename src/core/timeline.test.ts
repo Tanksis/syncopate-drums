@@ -92,15 +92,30 @@ describe('trimming the timeline', () => {
   })
 })
 
-describe('the position shown in the header', () => {
-  it('counts the beats of the count-in', () => {
-    expect(positionLabel({ bar: -1, tick: 0 })).toBe('count-in · 1')
-    expect(positionLabel({ bar: -1, tick: 47 })).toBe('count-in · 4')
+describe('the position shown in the transport display', () => {
+  const simple = { beats: 4, compound: false }
+  it('shows bar . beat . sixteenth in 4/4, counting from 1', () => {
+    expect(positionLabel({ bar: 0, tick: 0 }, simple)).toBe('1 . 1 . 1')
+    expect(positionLabel({ bar: 6, tick: 30 }, simple)).toBe('7 . 3 . 3')
+    expect(positionLabel({ bar: 1, tick: 47 }, simple)).toBe('2 . 4 . 4')
   })
 
-  it('shows bar · beat, counting from 1', () => {
-    expect(positionLabel({ bar: 0, tick: 0 })).toBe('1 · 1')
-    expect(positionLabel({ bar: 6, tick: 30 })).toBe('7 · 3')
+  it('shows the same in 3/4, and a triplet note under the sixteenth it falls in', () => {
+    const threeFour = { beats: 3, compound: false }
+    expect(positionLabel({ bar: 2, tick: 33 }, threeFour)).toBe('3 . 3 . 4')
+    expect(positionLabel({ bar: 0, tick: 4 }, threeFour)).toBe('1 . 1 . 2')
+  })
+
+  it('counts eighths, three to a beat, in 6/8', () => {
+    const sixEight = { beats: 2, compound: true }
+    expect(positionLabel({ bar: 0, tick: 0 }, sixEight)).toBe('1 . 1 . 1')
+    expect(positionLabel({ bar: 0, tick: 8 }, sixEight)).toBe('1 . 1 . 3')
+    expect(positionLabel({ bar: 3, tick: 16 }, sixEight)).toBe('4 . 2 . 2')
+  })
+
+  it('shows the count-in as bar 0', () => {
+    expect(positionLabel({ bar: -1, tick: 0 }, simple)).toBe('0 . 1 . 1')
+    expect(positionLabel({ bar: -1, tick: 36 }, simple)).toBe('0 . 4 . 1')
   })
 })
 

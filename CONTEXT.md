@@ -58,8 +58,12 @@ A tempo an exercise was played cleanly at, and the day: logged with "Played it c
 How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open, which collection the **Browser** shows (Library, Rudiments or Examples), which folders are collapsed and which rudiment families open, which **Inspector** sections are folded, which screen is showing, and the metronome's settings. Kept per device and never exported. Editing is temporary app state, not a device setting.
 
 **Mix**:
-How loud each playback layer (click, exercise, groove) plays on this device, and which are muted, set in the Mix panel the desktop header's speaker opens on the Practice screen (on the Metronome screen the same speaker opens the metronome's sound and volume; on a phone, the settings' Mix tab). A muted layer plays nothing, so the drummer can practise against any combination; a muted click still plays the count-in. The click's mute is also in the Practice screen's transport.
+How loud each playback layer (click, exercise, groove) plays on this device, and which are muted, set on the desktop in the header's **Mix row** on the Practice screen: a toggle per layer (Click, Line, Groove) showing its volume or Off, clicked to mute and dragged sideways for the volume. Under 1200 px wide the row folds into the header speaker's panel; on the Metronome screen the speaker opens the metronome's sound and volume; on a phone, the settings' Mix tab. A muted layer plays nothing, so the drummer can practise against any combination; a muted click still plays the count-in. The click's mute is also in the Practice screen's transport.
 _Avoid_: Volume (for the section)
+
+**Transport display**:
+The recessed panel in the desktop header, beside Play, of figures in the mono face: POSITION (bar . beat . sixteenth, or eighth in compound time; the count-in is bar 0), TEMPO, and METER, or LOOP while a loop range is set.
+_Avoid_: Counter, LCD
 
 **Mode**:
 Whether the app draws light or dark: Auto (follows the device), Light or Dark, chosen in Appearance; Dark is the default. The app has one look, Console, in both (ADR 0020); there is no choice of themes or looks any more. In code it is the `theme` device setting.

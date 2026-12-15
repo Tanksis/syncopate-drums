@@ -3,10 +3,10 @@ import { keepFocus } from '@/components/keepFocus'
 import { togglePlayback } from './transport'
 
 /**
- * The desktop play/stop button: round, 44 px, pinned at the top left of the notation area by bar 1,
- * in the room the notation's padding keeps for it. It plays from the count-in, as Ctrl+Space does.
+ * The header's play/stop button, beside the transport display: the one control in the selection
+ * blue, so the strongest on the screen. It plays from the count-in, as Ctrl+Space does.
  */
-export function StaffPlayButton() {
+export function PlayButton() {
   const playing = useAppStore((s) => s.playing)
   return (
     <button
@@ -16,7 +16,7 @@ export function StaffPlayButton() {
       // Keep focus off the button, so Space pauses rather than clicking it.
       onMouseDown={keepFocus}
       onClick={togglePlayback}
-      className="flex size-11 cursor-pointer items-center justify-center rounded-lg border border-play-button-edge bg-play-button text-base/none text-on-play-button hover:opacity-90"
+      className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md border border-play-button-edge bg-play-button text-base/none text-on-play-button hover:opacity-90"
     >
       <span aria-hidden>{playing ? '■' : '▶'}</span>
     </button>
