@@ -70,7 +70,7 @@ export function App() {
   return (
     <div className="flex h-dvh flex-col">
       {/* One header on both screens: the name and the switch first, so they never move when the screen does. On
-          Practice, Play, the transport display and the Mix row follow, and Edit sits at the right. */}
+          Practice, Play, the transport display and the Mix row follow. */}
       <header className={`${headerClass} flex`}>
         <Wordmark />
         <ScreenTabs place="header" />
@@ -87,7 +87,6 @@ export function App() {
           <div className={onMetronome ? 'contents' : 'contents min-[1200px]:hidden'}>
             <SoundButton />
           </div>
-          {!onMetronome && <EditModeButton />}
           <Button size="md" icon aria-label="Help" title="Help and about" onClick={() => setHelpOpen(true)}>
             <HelpIcon />
           </Button>
@@ -405,7 +404,10 @@ function useWorkstationLayout(): WorkstationLayout {
   return workstationLayout(screen, { narrow, settingsDrawer }, { fitNotation })
 }
 
-/** Edit is a transient mode; built-ins offer their copy action in the same place. */
+/** Edit in the accent, so it's found at a glance. */
+const EDIT_CLASS = 'border-accent! bg-card! text-accent! hover:bg-select! hover:text-ink!'
+
+/** Edit, at the right end of the row under the sheet, over where the editor opens; built-ins offer their copy action in the same place. */
 function EditModeButton() {
   const editing = useAppStore((s) => s.editing)
   const setEditing = useAppStore((s) => s.setEditing)
@@ -413,7 +415,8 @@ function EditModeButton() {
   const copyToLibrary = useAppStore((s) => s.duplicateOpenExercise)
   if (builtIn)
     return (
-      <Button size="md" title="Copy this built-in exercise to your Library to edit it" onClick={copyToLibrary}>
+      <Button size="md" title="Copy this built-in exercise to your Library to edit it" onClick={copyToLibrary} className={EDIT_CLASS}>
+        <PencilIcon />
         <span className="hidden min-[1400px]:inline">Copy to Library to edit</span>
         <span className="min-[1400px]:hidden">Copy to edit</span>
       </Button>
@@ -421,12 +424,12 @@ function EditModeButton() {
   return (
     <Button
       size="md"
-      variant={editing ? 'primary' : 'secondary'}
       aria-pressed={editing}
       title={editing ? 'Done editing' : 'Edit this exercise'}
       onClick={() => setEditing(!editing)}
-      className={editing ? 'border-accent! bg-accent! text-on-accent! hover:opacity-90' : ''}
+      className={editing ? 'border-accent! bg-accent! text-on-accent! hover:opacity-90' : EDIT_CLASS}
     >
+      {!editing && <PencilIcon />}
       {editing ? 'Done editing' : 'Edit'}
     </Button>
   )
@@ -483,14 +486,21 @@ function useSidebars(layout: WorkstationLayout): Record<SidebarId, SidebarContro
 
 /** Under the sheet: the tempo presets and the clean runs, or on a first visit the examples to hear first, in the same height. */
 function UnderSheet() {
-  if (useFirstRun()) return <ExampleLinks className="h-8 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" />
+  const firstRun = useFirstRun()
   return (
-    <div className="flex h-8 min-w-0 shrink-0 items-center gap-3">
-      <TempoPresetRow />
-      <span aria-hidden className="h-5 w-px shrink-0 bg-line" />
-      <div className="min-w-0 flex-1">
-        <CleanRunsStrip />
-      </div>
+    <div className="@container flex h-8 min-w-0 shrink-0 items-center gap-3">
+      {firstRun ? (
+        <ExampleLinks className="h-8 min-w-0 flex-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" />
+      ) : (
+        <>
+          <TempoPresetRow />
+          <span aria-hidden className="h-5 w-px shrink-0 bg-line" />
+          <div className="min-w-0 flex-1">
+            <CleanRunsStrip />
+          </div>
+        </>
+      )}
+      <EditModeButton />
     </div>
   )
 }

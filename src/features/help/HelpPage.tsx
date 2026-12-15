@@ -23,12 +23,12 @@ const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   },
   {
     title: 'Enter the hits',
-    desktop: 'Press Edit in the header, then click the squares in the bar editor under the notation: the top row is the snare, the bottom row the kick. A click adds a hit; clicking a hit selects it, and Delete removes it. Drag a note along to change how long it’s written. Type a sticking such as RLRK and press Fill bar to write the whole bar. Done editing closes it.',
-    phone: 'Press Edit and tap the squares: the top row is the snare, the bottom row the kick. Done closes the editor.',
+    desktop: 'Press Edit under the notation, then click the squares in the bar editor under the notation: the top row is the snare, the bottom row the kick. A click adds a hit, inside a held note too. Clicking a hit selects it, so you can change it in the settings on the right; clicking it again, or Delete, removes it. Drag a note along to change how long it’s written. Type a sticking such as RLRK and press Fill bar to write the whole bar. Done editing closes it.',
+    phone: 'Press Edit and tap the squares: the top row is the snare, the bottom row the kick. Held upright, tap a hit to change it and tap it again to remove it. Done closes the editor.',
   },
   {
     title: 'Press play',
-    desktop: 'Press ▶ in the header, or Ctrl+Space, and play along. The panel beside it shows where you are, the tempo and the meter (or the loop). Mix turns the click, your line and the groove on and off; drag one sideways to set its volume. Space pauses and resumes. The app opens ready to practise; press Edit in the header when you want to change your exercise.',
+    desktop: 'Press ▶ in the header, or Ctrl+Space, and play along. The panel beside it shows where you are, the tempo and the meter (or the loop). Mix turns the click, your line and the groove on and off; drag one sideways to set its volume. Space pauses and resumes. The app opens ready to practise; press Edit under the notation when you want to change your exercise.',
     phone: 'Press ▶ in the bar at the foot of the screen, and play along.',
   },
   {

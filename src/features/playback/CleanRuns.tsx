@@ -22,7 +22,8 @@ const trophyClass = (logged: boolean) => (logged ? 'text-accent' : '')
 /**
  * The clean runs under the sheet (ADR 0020): a chip per run, "64 · 5 Dec", oldest first, the best
  * in the selection blue, each with a menu to remove it, then "Played it clean at 72", logging one
- * at the tempo now. It scrolls sideways when the runs don't fit, keeping the latest in view.
+ * at the tempo now. It scrolls sideways when the runs don't fit, keeping the latest in view. In a
+ * narrow row (its container, the row under the sheet) the words are cut short, to leave room for Edit.
  */
 export function CleanRunsStrip() {
   const runs = useOpenCleanRuns()
@@ -36,7 +37,7 @@ export function CleanRunsStrip() {
     <div className="flex h-8 shrink-0 items-center gap-2">
       <span className="flex shrink-0 items-center gap-1 text-xs text-mute [&>svg]:size-3.5">
         <TrophyIcon />
-        Clean runs
+        <span className="hidden @min-[45rem]:inline">Clean runs</span>
       </span>
       <ul
         aria-label="Clean runs, oldest first"
@@ -62,7 +63,8 @@ export function CleanRunsStrip() {
         ))}
       </ul>
       <Button size="sm" onClick={logCleanRun} title="Log a clean run at the tempo now" className="shrink-0 gap-1.5">
-        Played it clean at {bpm}
+        <span className="hidden @min-[45rem]:inline">Played it clean at {bpm}</span>
+        <span className="@min-[45rem]:hidden">Clean at {bpm}</span>
       </Button>
     </div>
   )

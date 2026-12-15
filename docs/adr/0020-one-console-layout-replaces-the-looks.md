@@ -18,13 +18,15 @@ So Console is the app's one look. Warm and Studio are removed, and with them the
 
 ### Practice first, editing as a mode
 
-The app opens ready to play: the notation, the transport and the practice settings, with the grid editor hidden. **Edit** enters editing, where the grid editor and the note inspector appear; **Done editing** leaves it. This replaces the desktop's practice view toggle and the collapsible editor (both are what the layout is now when not editing).
+The app opens ready to play: the notation, the transport and the practice settings, with the grid editor hidden. **Edit** enters editing, where the grid editor and the note inspector appear; **Done editing** leaves it. On the desktop the button is in the row under the sheet (moved from the header on 2026-12-15, where it was hard to find). This replaces the desktop's practice view toggle and the collapsible editor (both are what the layout is now when not editing).
 
 ### Notes are edited by selection, not with a tool palette
 
 ADR 0017 chose a tool palette for note marks: hold a tool (Hit, Accent, Flam …), then tap grid positions. It is a mode, and on the phone modes are easy to lose track of.
 
 In Console, a click on an empty grid position adds a hit, and a click on a hit **selects** it. The selected note's details are set in the **inspector** (a sheet on the phone): its hand (Auto, R or L, which is the sticking override), its dynamic (Normal, Accent, Ghost), its grace (None, Flam, Drag), its roll (None, Double, Buzz) and its hold. Dragging still sets a hold. Delete removes the selected note, its hold with it (the user, 2026-12-14). With a note selected, keys set its marks (A accent, G ghost, F flam, D drag, O double, Z buzz, H hand; L already loops bars), so marks can be entered from the keyboard too, which ADR 0017 left for later.
+
+Changed on 2026-12-15 (the user): a click on the hit already selected removes it, and a click on a position a note is held through adds a hit there, shortening the hold, where it used to select the held note. A new note is held to the end of its beat, so the rest of that beat couldn't be clicked in without shortening it first.
 
 The marks themselves (ADR 0017's model, scheduling and notation) don't change. Only the way they are entered does. This supersedes ADR 0017's choice of entry.
 

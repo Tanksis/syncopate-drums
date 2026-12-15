@@ -23,9 +23,9 @@ const countLabels = (beat: number, triplet: boolean, compound: boolean) =>
  * The bar editor, under the sheet while editing (ADR 0020): the cursor's bar, as a label column
  * (Snare, Kick, Hands) and a column per beat. A beat shows its number and its grid as a small
  * menu, the snare row's positions, the position names (1 e & a), the kick row's, and the hands
- * printed under the hits. Clicking an empty position adds a hit and selects it; clicking a hit (or
- * a position a note is held through) selects that note, ringed in the selection blue; dragging a
- * note right sets its hold. Over it, a toolbar with the bar's sticking pattern box, Fill bar, and
+ * printed under the hits. Clicking an empty position, or one a note is held through, adds a hit and
+ * selects it; clicking a hit selects it, ringed in the selection blue, and clicking the ringed hit
+ * removes it; dragging a note right sets its hold. Over it, a toolbar with the bar's sticking pattern box, Fill bar, and
  * Kicks in the gaps.
  */
 export function BarEditor() {
@@ -195,7 +195,7 @@ function BarToolbar({ bar, compound }: { bar: number; compound: boolean }) {
 }
 
 /**
- * One grid position: the hit's disc in its stroke's colour, a ghost hit on hover when empty, the
+ * One grid position: the hit's disc in its stroke's colour, a ghost hit on hover where none is struck, the
  * hold bar where the note sounds on, a › grip where its hold can be dragged on, the marks in small
  * print, and a ring in the selection blue when its note is selected.
  */
@@ -246,9 +246,9 @@ function Cell({
       {sounding && holdsOn && <span className={`${holdLine} left-1/2 -right-[3px]`} />}
       {position === 'hit' ? (
         <span className={`relative size-4 rounded-full ${stroke}`} />
-      ) : position === 'empty' ? (
+      ) : (
         <span className={`relative size-4 rounded-full ${stroke} opacity-0 group-hover/cell:opacity-25`} />
-      ) : null}
+      )}
       {sounding && !holdsOn && (
         <span aria-hidden className="pointer-events-none absolute right-0.5 text-sm/none font-bold text-mute group-hover/cell:text-accent">
           ›

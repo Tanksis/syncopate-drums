@@ -37,7 +37,7 @@ function SelectedNote() {
     return (
       <section aria-label="Selected note" className="px-1 py-2">
         <h2 className="m-0 text-[13px] font-semibold text-ink">Note</h2>
-        <p className="m-0 mt-1 text-sm text-mute">Click a hit to select it.</p>
+        <p className="m-0 mt-1 text-sm text-mute">Click a hit to select it. Click it again to remove it.</p>
       </section>
     )
   }
