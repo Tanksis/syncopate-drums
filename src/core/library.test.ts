@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import type { CardFilters } from './library'
+import { filterCards } from './library'
+import type { TimeSignature } from './model'
 import {
   applyEdit,
   copyExample,
@@ -174,5 +177,29 @@ describe('the library list order during a session', () => {
     expect(withNew.map((e) => e.id)).toEqual(['new-2', 'new-1', 'syncopation-p38', 'triplets', 'paradiddles'])
     const reopenedFirst = updatedInPlace(withNew, { id: 'new-1', lastOpened: 5000 })
     expect(reopenedFirst.map((e) => e.id)).toEqual(['new-2', 'new-1', 'syncopation-p38', 'triplets', 'paradiddles'])
+  })
+})
+
+describe('the phone library’s filters', () => {
+  const card = (name: string, folderId: string | null, timeSignature: TimeSignature, lastOpened: number) => ({ name, folderId, timeSignature, lastOpened })
+  const list = [card('Stick Control 1', 'sc', '4/4', 1), card('Waltz', null, '3/4', 3), card('Stick Control 2', 'sc', '4/4', 2), card('Shuffle', null, '12/8', 4)]
+  const all = { name: '', book: 'all', timeSignature: 'all' as const, recent: false }
+  const names = (filters: Partial<CardFilters>) => filterCards(list, { ...all, ...filters }).map((e) => e.name)
+
+  it('keep everything, in list order, by default', () => {
+    expect(names({})).toEqual(['Stick Control 1', 'Waltz', 'Stick Control 2', 'Shuffle'])
+  })
+
+  it('keep a book, or those in none', () => {
+    expect(names({ book: 'sc' })).toEqual(['Stick Control 1', 'Stick Control 2'])
+    expect(names({ book: 'none' })).toEqual(['Waltz', 'Shuffle'])
+  })
+
+  it('keep a time signature, with the name filter too', () => {
+    expect(names({ timeSignature: '4/4', name: '2' })).toEqual(['Stick Control 2'])
+  })
+
+  it('put the most recently opened first', () => {
+    expect(names({ recent: true })).toEqual(['Shuffle', 'Waltz', 'Stick Control 2', 'Stick Control 1'])
   })
 })

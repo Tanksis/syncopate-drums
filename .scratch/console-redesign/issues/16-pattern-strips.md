@@ -14,8 +14,10 @@
 
 **Blocked by:** 03, 12
 
-**Status:** in-progress (the core and the desktop rows in #202; the phone cards and filters next)
+**Status:** done
 
 - [x] `patternStrip`, tested (holds, triplet beats, 6/8, more than four bars; there is no darbuka in the app, so no darbuka bar)
 - [x] Desktop browser rows
-- [ ] Phone library cards and filters
+- [x] Phone library cards and filters
+
+Shipped in two parts: the core and the desktop rows (#202), then the phone cards and filters. There is no darbuka in the app, so the Instrument filter and the darbuka colours wait until there is.
