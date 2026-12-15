@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Exercise, PatternId, ScheduledEvent, TimelineEntry } from './index'
+import type { KitExercise, PatternId, ScheduledEvent, TimelineEntry } from './index'
 import { DEFAULT_DEVICE_SETTINGS, DEFAULT_METRONOME_SETTINGS, beatCountAt, beatProgressAt, metronomeSchedule, newExercise, playheadAt, positionLabel, recordEvents, resumePosition, schedule, trimTimeline } from './index'
 
 /** Count-in beat 4 at 0, then bar 1: a note with the click at 1, a click at 1.5, a note at 1.75. */
@@ -12,13 +12,13 @@ const timeline: TimelineEntry[] = [
 ]
 
 /** A blank exercise (the line rests throughout) at 60 BPM, a beat a second, over a pattern. */
-const resting = (pattern: PatternId): Exercise => {
+const resting = (pattern: PatternId): KitExercise => {
   const ex = newExercise({ id: 'e1', now: 0 })
   return { ...ex, practice: { ...ex.practice, bpm: 60, swing: 0.5, pattern } }
 }
 
 /** What the engine records for the first `seconds` of playback from the count-in, starting at time 0. */
-const played = (ex: Exercise, seconds: number) =>
+const played = (ex: KitExercise, seconds: number) =>
   recordEvents([], schedule(ex, ex.practice, DEFAULT_DEVICE_SETTINGS, 'start', seconds).events, 0)
 
 describe('the playhead', () => {

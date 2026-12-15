@@ -65,7 +65,7 @@ export const MAX_SWING = 0.75
 export const TRIPLET_SWING = 2 / 3
 
 /** Bumped whenever the stored shape changes; storage and import migrate through it. */
-export const SCHEMA_VERSION = 12
+export const SCHEMA_VERSION = 13
 
 export type Hand = 'R' | 'L'
 
@@ -191,7 +191,8 @@ export function loopLabel(range: LoopRange | null, barCount: number): string {
   return bars[0].toUpperCase() + bars.slice(1)
 }
 
-export interface PracticeSettings {
+/** The practice settings every instrument has: the tempo and the loop. */
+export interface SharedPracticeSettings {
   bpm: number
   /**
    * The Normal tempo preset, when it isn't the tempo itself: set the first time the tempo moves
@@ -199,6 +200,10 @@ export interface PracticeSettings {
    */
   normalBpm?: number
   loopRange: LoopRange | null
+}
+
+/** A drum kit exercise's practice settings: the shared ones, the groove layer's and the swing. */
+export interface PracticeSettings extends SharedPracticeSettings {
   pattern: PatternId
   bassDrum: BassDrum
   hihatFoot: HihatFoot
@@ -206,22 +211,76 @@ export interface PracticeSettings {
   swing: number
 }
 
-export interface Exercise {
+/** What an exercise is played on, and so what its bars hold. (`Instrument` in `schedule.ts` is a sound.) */
+export type ExerciseInstrument = Exercise['instrument']
+
+/** What every exercise has, whatever it's played on: who it is, where it's filed and its history. */
+interface ExerciseBase {
   id: string
   name: string
   schemaVersion: number
-  bars: Bar[]
-  /** Every bar has its beats; changed through the editor, so it can be undone. */
-  timeSignature: TimeSignature
-  sticking: StickingMode
   leadHand: Hand
-  practice: PracticeSettings
   /** Epoch milliseconds. */
   lastOpened: number
   /** The Library folder it's filed in, or null for none. */
   folderId: string | null
   /** The tempos it was played cleanly at, in the order logged; absent before the first. */
   cleanRuns?: CleanRun[]
+}
+
+/** An exercise on the drum kit: its two rows (ADR 0005), its sticking and its groove. */
+export interface KitExercise extends ExerciseBase {
+  instrument: 'drum-kit'
+  bars: Bar[]
+  /** Every bar has its beats; changed through the editor, so it can be undone. */
+  timeSignature: TimeSignature
+  sticking: StickingMode
+  practice: PracticeSettings
+}
+
+/** A darbuka stroke by its printed letter: Dum in the centre, Tek and Ka on the rim. K is never a kick here. */
+export type DarbukaStroke = 'D' | 'T' | 'K'
+
+export const DARBUKA_STROKES: readonly DarbukaStroke[] = ['D', 'T', 'K']
+
+/** One struck note of a darbuka bar, in sixteenths. */
+export interface DarbukaAttack {
+  stroke: DarbukaStroke
+  /** Where in the bar it's struck, from 0. */
+  position: number
+  /** How long it's written to last: at least 1, up to the next attack or the barline at most. */
+  length: number
+}
+
+/** One darbuka bar: its attacks in the order they're played, none for a silent bar. The gaps are its rests. */
+export interface DarbukaBar {
+  attacks: DarbukaAttack[]
+}
+
+/** The time signatures a darbuka exercise can be in, the same for all its bars. */
+export type DarbukaTimeSignature = Extract<TimeSignature, '4/4' | '2/4'>
+
+export const DARBUKA_TIME_SIGNATURES: readonly DarbukaTimeSignature[] = ['4/4', '2/4']
+
+/** How many sixteenths a darbuka bar has: 16 in 4/4, 8 in 2/4. */
+export function darbukaBarLength(timeSignature: DarbukaTimeSignature): number {
+  return meter(timeSignature).beats * 4
+}
+
+/** An exercise on the darbuka: one line of strokes, always played as it's written. */
+export interface DarbukaExercise extends ExerciseBase {
+  instrument: 'darbuka'
+  bars: DarbukaBar[]
+  timeSignature: DarbukaTimeSignature
+  practice: SharedPracticeSettings
+}
+
+/** A stored exercise. Its instrument says which kind, so check that before reading its bars. */
+export type Exercise = KitExercise | DarbukaExercise
+
+/** Whether an exercise is the drum kit's, which is all the kit's editor, notation and player take. */
+export function isKitExercise(exercise: Exercise): exercise is KitExercise {
+  return exercise.instrument === 'drum-kit'
 }
 
 /** A Library folder: one level deep, holding exercises by their `folderId`. */
@@ -370,9 +429,10 @@ export function restBar(beats = 4): Bar {
   return { snare: restItems(beats), kick: restItems(beats) }
 }
 
-/** A new exercise always starts from the same fixed defaults, in the folder given (none by default). */
-export function newExercise({ id, now, folderId = null }: { id: string; now: number; folderId?: string | null }): Exercise {
+/** A new drum kit exercise always starts from the same fixed defaults, in the folder given (none by default). */
+export function newExercise({ id, now, folderId = null }: { id: string; now: number; folderId?: string | null }): KitExercise {
   return {
+    instrument: 'drum-kit',
     id,
     name: 'Untitled',
     schemaVersion: SCHEMA_VERSION,
@@ -386,8 +446,34 @@ export function newExercise({ id, now, folderId = null }: { id: string; now: num
   }
 }
 
+/** A new darbuka exercise: one silent bar in the time signature chosen, which its bars then keep. */
+export function newDarbukaExercise({
+  id,
+  now,
+  timeSignature,
+  folderId = null,
+}: {
+  id: string
+  now: number
+  timeSignature: DarbukaTimeSignature
+  folderId?: string | null
+}): DarbukaExercise {
+  return {
+    instrument: 'darbuka',
+    id,
+    name: 'Untitled',
+    schemaVersion: SCHEMA_VERSION,
+    bars: [{ attacks: [] }],
+    timeSignature,
+    leadHand: 'R',
+    practice: { bpm: 90, loopRange: null },
+    lastOpened: now,
+    folderId,
+  }
+}
+
 /** The exercise at a new tempo, kept inside the supported range. */
-export function withBpm(exercise: Exercise, bpm: number): Exercise {
+export function withBpm<E extends Exercise>(exercise: E, bpm: number): E {
   const { practice } = exercise
   if (clampBpm(bpm) === practice.bpm) return exercise
   // The tempo moving off Normal for the first time keeps Normal where it was.
@@ -396,7 +482,7 @@ export function withBpm(exercise: Exercise, bpm: number): Exercise {
 }
 
 /** The exercise with its Normal tempo preset set; a tempo at Normal moves with it, any other stays. */
-export function withNormalBpm(exercise: Exercise, normalBpm: number): Exercise {
+export function withNormalBpm<E extends Exercise>(exercise: E, normalBpm: number): E {
   const { practice } = exercise
   const normal = clampBpm(normalBpm)
   const atNormal = practice.bpm === (practice.normalBpm ?? practice.bpm)
@@ -416,7 +502,7 @@ export interface TempoPresets {
 export type TempoPreset = keyof TempoPresets
 
 /** An exercise's tempo presets, from its Normal tempo and its clean runs (a built-in's are kept apart, so they are passed in). */
-export function tempoPresets(practice: Pick<PracticeSettings, 'bpm' | 'normalBpm'>, cleanRuns: readonly { bpm: number }[]): TempoPresets {
+export function tempoPresets(practice: Pick<SharedPracticeSettings, 'bpm' | 'normalBpm'>, cleanRuns: readonly { bpm: number }[]): TempoPresets {
   const normal = practice.normalBpm ?? practice.bpm
   const best = cleanRuns.length ? Math.max(...cleanRuns.map((run) => run.bpm)) : undefined
   return { slow: clampBpm(normal * 0.8), normal, goal: clampBpm((best ?? normal) + 4) }
@@ -449,7 +535,7 @@ export function clampSwing(swing: number): number {
 }
 
 /** The exercise with a new swing amount, kept inside the supported range. */
-export function withSwing(exercise: Exercise, swing: number): Exercise {
+export function withSwing(exercise: KitExercise, swing: number): KitExercise {
   return { ...exercise, practice: { ...exercise.practice, swing: clampSwing(swing) } }
 }
 
@@ -477,19 +563,19 @@ export function swingLabel(swing: number, timeSignature: TimeSignature): string 
 }
 
 /** The exercise with a bass drum setting, as it was if it already has that one. */
-export function withBassDrum(exercise: Exercise, bassDrum: BassDrum): Exercise {
+export function withBassDrum(exercise: KitExercise, bassDrum: BassDrum): KitExercise {
   if (bassDrum === exercise.practice.bassDrum) return exercise
   return { ...exercise, practice: { ...exercise.practice, bassDrum } }
 }
 
 /** The exercise with a hi-hat foot setting, as it was if it already has that one. */
-export function withHihatFoot(exercise: Exercise, hihatFoot: HihatFoot): Exercise {
+export function withHihatFoot(exercise: KitExercise, hihatFoot: HihatFoot): KitExercise {
   if (hihatFoot === exercise.practice.hihatFoot) return exercise
   return { ...exercise, practice: { ...exercise.practice, hihatFoot } }
 }
 
 /** The exercise with a new loop range; `null` loops the whole exercise. */
-export function withLoopRange(exercise: Exercise, loopRange: LoopRange | null): Exercise {
+export function withLoopRange<E extends Exercise>(exercise: E, loopRange: LoopRange | null): E {
   if (loopRange === exercise.practice.loopRange) return exercise
   return { ...exercise, practice: { ...exercise.practice, loopRange } }
 }
@@ -498,7 +584,7 @@ export function withLoopRange(exercise: Exercise, loopRange: LoopRange | null): 
  * A click on a bar number loops just that bar. With `extend` (Shift+click) the range grows to take
  * the bar in, or loops just that bar when no range is set.
  */
-export function loopAt(exercise: Exercise, bar: number, { extend = false } = {}): Exercise {
+export function loopAt<E extends Exercise>(exercise: E, bar: number, { extend = false } = {}): E {
   const range = exercise.practice.loopRange
   if (!extend || !range) return withLoopRange(exercise, { first: bar, last: bar })
   return withLoopRange(exercise, { first: Math.min(range.first, bar), last: Math.max(range.last, bar) })
@@ -550,13 +636,13 @@ const sameOrNew = (range: LoopRange, first: number, last: number): LoopRange =>
   range.first === first && range.last === last ? range : { first, last }
 
 /** The exercise with its loop range kept inside its bars, as it was if it already is. */
-export function withLoopRangeInBars(exercise: Exercise): Exercise {
+export function withLoopRangeInBars<E extends Exercise>(exercise: E): E {
   const range = exercise.practice.loopRange
   if (!range || range.last < exercise.bars.length) return exercise
   return withLoopRange(exercise, loopBars(range, exercise.bars.length))
 }
 
 /** Whether any row of any bar has a note. */
-export function hasHits(exercise: Exercise): boolean {
+export function hasHits(exercise: KitExercise): boolean {
   return exercise.bars.some((bar) => ROWS.some((row) => bar[row].some((item) => item.kind === 'note')))
 }

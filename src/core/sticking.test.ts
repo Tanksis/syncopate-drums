@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { Exercise, Hand, Mark, StickingMode } from './index'
+import type { KitExercise, Hand, Mark, StickingMode } from './index'
 import { newExercise, setBeat, sticking, toggleMark, toggleTie } from './index'
 
 /** An exercise from beat figures, one string per beat: `['x.x.', 'xxx', '....', …]`. */
-const line = (beats: string[], options: { mode?: StickingMode; lead?: Hand } = {}): Exercise => {
+const line = (beats: string[], options: { mode?: StickingMode; lead?: Hand } = {}): KitExercise => {
   const ex = newExercise({ id: 'e1', now: 0 })
   let bars = ex.bars
   beats.forEach((hits, i) => {
@@ -15,13 +15,13 @@ const line = (beats: string[], options: { mode?: StickingMode; lead?: Hand } = {
 }
 
 /** The beat's first note tied to the previous beat's last note. */
-const tiedInto = (ex: Exercise, bar: number, beat: number): Exercise => ({
+const tiedInto = (ex: KitExercise, bar: number, beat: number): KitExercise => ({
   ...ex,
   bars: toggleTie(ex.bars, 'snare', bar, beat),
 })
 
 /** The shown hands in order, with `-` for a note that shows none. */
-const shown = (ex: Exercise) => sticking(ex).map((n) => n.shown ?? '-').join('')
+const shown = (ex: KitExercise) => sticking(ex).map((n) => n.shown ?? '-').join('')
 
 describe('natural sticking', () => {
   it('starts straight beats on the lead hand and runs back-to-back triplet beats on, across bar lines', () => {
@@ -66,7 +66,7 @@ describe('alternate sticking', () => {
 })
 
 /** The exercise with an override on the given item of bar 1. */
-const overridden = (ex: Exercise, item: number, hand: Hand): Exercise => {
+const overridden = (ex: KitExercise, item: number, hand: Hand): KitExercise => {
   const snare = ex.bars[0].snare.map((it, i) => (i === item && it.kind === 'note' ? { ...it, override: hand } : it))
   return { ...ex, bars: [{ ...ex.bars[0], snare }, ...ex.bars.slice(1)] }
 }
@@ -102,7 +102,7 @@ describe('overrides and hidden sticking', () => {
 
 describe('sticking and the kick row', () => {
   /** The exercise with the kick row's beats set, one string per beat of bar 1. */
-  const withKicks = (ex: Exercise, beats: string[]): Exercise => ({
+  const withKicks = (ex: KitExercise, beats: string[]): KitExercise => ({
     ...ex,
     bars: beats.reduce((bars, hits, beat) => setBeat(bars, 'kick', 0, beat, hits), ex.bars),
   })
@@ -146,8 +146,8 @@ describe('sticking over the whole exercise', () => {
 
 describe('grace hands', () => {
   /** Each struck note's hands, its grace hands small before it: `lR` for a flam. */
-  const hands = (ex: Exercise) => sticking(ex).map((n) => (n.graces ?? []).join('').toLowerCase() + (n.shown ?? '-')).join(' ')
-  const marked = (ex: Exercise, ...marks: [beat: number, position: number, mark: Mark][]): Exercise => ({
+  const hands = (ex: KitExercise) => sticking(ex).map((n) => (n.graces ?? []).join('').toLowerCase() + (n.shown ?? '-')).join(' ')
+  const marked = (ex: KitExercise, ...marks: [beat: number, position: number, mark: Mark][]): KitExercise => ({
     ...ex,
     bars: marks.reduce((bars, [beat, position, mark]) => toggleMark(bars, 'snare', 0, beat, position, mark), ex.bars),
   })

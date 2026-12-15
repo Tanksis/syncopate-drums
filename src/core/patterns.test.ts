@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Exercise, GrooveHit, PracticeSettings } from './index'
+import type { KitExercise, GrooveHit, PracticeSettings } from './index'
 import { grooveHitsByTick, meter, newExercise, patternHits, patternsFor, withPattern } from './index'
 
 const ticks = (hits: GrooveHit[], instrument: string) => hits.filter((h) => h.instrument === instrument).map((h) => h.tick)
@@ -100,7 +100,7 @@ describe('the feet', () => {
 })
 
 describe('picking a pattern', () => {
-  const exercise = (practice: Partial<PracticeSettings> = {}, timeSignature: Exercise['timeSignature'] = '4/4'): Exercise => {
+  const exercise = (practice: Partial<PracticeSettings> = {}, timeSignature: KitExercise['timeSignature'] = '4/4'): KitExercise => {
     const base = newExercise({ id: 'e', now: 0 })
     return { ...base, timeSignature, practice: { ...base.practice, ...practice } }
   }

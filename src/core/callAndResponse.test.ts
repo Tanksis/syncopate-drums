@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { DeviceSettings, Exercise, Mark, PlayPosition, ScheduledEvent, TimelineEntry, TimeSignature } from './index'
+import type { DeviceSettings, KitExercise, Mark, PlayPosition, ScheduledEvent, TimelineEntry, TimeSignature } from './index'
 import {
   DEFAULT_DEVICE_SETTINGS,
   applyEdit,
@@ -25,7 +25,7 @@ const off: DeviceSettings = { ...DEFAULT_DEVICE_SETTINGS, countIn: false }
 const on: DeviceSettings = { ...off, callAndResponse: true }
 
 /** A 4/4 exercise at 120 BPM (a bar is 2 s), straight, from a snare figure per beat, four to a bar. */
-const line = (...beats: string[]): Exercise => {
+const line = (...beats: string[]): KitExercise => {
   const ex = newExercise({ id: 'e1', now: 0 })
   let bars = Array.from({ length: Math.ceil(beats.length / 4) }, () => ex.bars[0])
   beats.forEach((hits, i) => (bars = setBeat(bars, 'snare', Math.floor(i / 4), i % 4, hits)))
@@ -35,9 +35,9 @@ const line = (...beats: string[]): Exercise => {
 /** Four bars, each with a note on beat 1 and one on beat 4. */
 const four = () => line(...Array.from({ length: 4 }, () => ['x...', '....', '....', 'x...']).flat())
 
-const looping = (ex: Exercise, first: number, last: number): Exercise => ({ ...ex, practice: { ...ex.practice, loopRange: { first, last } } })
+const looping = (ex: KitExercise, first: number, last: number): KitExercise => ({ ...ex, practice: { ...ex.practice, loopRange: { first, last } } })
 
-const run = (ex: Exercise, device: DeviceSettings, from: PlayPosition | 'start', window: number) => schedule(ex, ex.practice, device, from, window)
+const run = (ex: KitExercise, device: DeviceSettings, from: PlayPosition | 'start', window: number) => schedule(ex, ex.practice, device, from, window)
 
 /** What the drummer hears: a click that isn't heard and a layer at level 0 left out. */
 const heard = (events: ScheduledEvent[], device: DeviceSettings) =>

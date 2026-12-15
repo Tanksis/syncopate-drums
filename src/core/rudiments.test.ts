@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { EditCommand, Exercise } from './index'
+import type { EditCommand, KitExercise } from './index'
 import {
   ROWS,
   RUDIMENT_FAMILIES,
@@ -33,7 +33,7 @@ const ROLL_MARK = { double: '/', buzz: 'z' }
  * them: `>` when accented, `/` a double or `z` a buzz, then its grace hands in lower case (`lR` a
  * flam, `llR` a drag), as the PAS chart writes them.
  */
-function written(exercise: Exercise): string {
+function written(exercise: KitExercise): string {
   const marks = new Map<string, string>()
   for (const p of placeItems(exercise.bars, 'snare')) {
     if (p.item.kind !== 'note') continue
@@ -45,7 +45,7 @@ function written(exercise: Exercise): string {
 }
 
 /** How long each struck snare note sounds, in ticks, a tied note counted whole. */
-function struckTicks(exercise: Exercise): number[] {
+function struckTicks(exercise: KitExercise): number[] {
   const ticks: number[] = []
   for (const p of placeItems(exercise.bars, 'snare')) {
     if (p.item.kind !== 'note') continue

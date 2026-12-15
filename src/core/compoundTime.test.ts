@@ -6,6 +6,7 @@ import {
   applyEdit,
   compoundValue,
   editorBeatViews,
+  isKitExercise,
   patternsFor,
   hihatFootOptions,
   newEditorState,
@@ -140,7 +141,7 @@ describe('importing compound time', () => {
   it('keeps only the downbeat of a straight beat in a 6/8 bar', () => {
     const parsed = parseImport(file((e) => ({ ...e, bars: setBeat(e.bars, 'snare', 0, 0, 'xxxx') })))
     if (!parsed.ok) throw new Error(parsed.reason)
-    expect(struckAt(newEditorState(parsed.exercises[0]))).toEqual([0])
+    expect(struckAt(newEditorState(parsed.exercises.filter(isKitExercise)[0]))).toEqual([0])
   })
 
   it('turns off a pattern and a hi-hat foot that 6/8 has no place for', () => {

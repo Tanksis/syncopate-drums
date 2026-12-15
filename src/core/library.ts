@@ -1,7 +1,7 @@
 // Library rules: which exercise opens (at launch or after a delete), leftover examples, list order, filter, duplicate and discard.
 
-import type { Exercise, TimeSignature } from './model'
-import { newExercise } from './model'
+import type { Exercise, KitExercise, TimeSignature } from './model'
+import { isKitExercise, newDarbukaExercise, newExercise } from './model'
 import { builtInExercises, copyExample, exampleExercises, isBuiltIn } from './examples'
 
 /**
@@ -13,7 +13,7 @@ import { builtInExercises, copyExample, exampleExercises, isBuiltIn } from './ex
 export function exerciseToOpenAtLaunch<E extends Pick<Exercise, 'id' | 'lastOpened'>>(
   library: E[],
   lastOpenedId: string | null,
-): E | Exercise | null {
+): E | KitExercise | null {
   const builtIn = builtInExercises().find((e) => e.id === lastOpenedId)
   if (builtIn) return builtIn
   return lastOpenOrLatest(library, lastOpenedId)
@@ -41,29 +41,31 @@ export function exerciseToOpenAfterDelete<E extends Pick<Exercise, 'id' | 'lastO
   return lastOpenOrLatest(library.filter((e) => !deleted.has(e.id)), openId)
 }
 
-/** New's exercise: a new Untitled one in the open exercise's folder, so the drummer stays on the same page. */
-export function newExerciseBeside(open: Exercise, { id, now }: { id: string; now: number }): Exercise {
+/** New's exercise on the kit: a new Untitled one in the open exercise's folder, so the drummer stays on the same page. */
+export function newExerciseBeside(open: Exercise, { id, now }: { id: string; now: number }): KitExercise {
   return newExercise({ id, now, folderId: open.folderId })
 }
 
 /**
- * Whether an exercise is still exactly as New made it, in whichever folder: one bar of rests, the
- * default name and the default settings. Such an exercise is discarded when the drummer leaves it.
+ * Whether an exercise is still exactly as New made it, in whichever folder: one bar of rests (a
+ * darbuka's in either time signature), the default name and the default settings. Such an exercise is
+ * discarded when the drummer leaves it.
  */
 export function isUnchangedNew(exercise: Exercise): boolean {
-  return sameValue(exercise, newExercise({ id: exercise.id, now: exercise.lastOpened, folderId: exercise.folderId }))
+  const { id, lastOpened: now, folderId } = exercise
+  return sameValue(exercise, isKitExercise(exercise) ? newExercise({ id, now, folderId }) : newDarbukaExercise({ id, now, folderId, timeSignature: exercise.timeSignature }))
 }
 
 /**
  * The stored exercises that are still exactly an example as the first-run-examples build added it
  * to the library (same name, bars, sticking, lead hand and practice settings, under any id), in
  * list order. The built-in examples replace them, so launch deletes them; one the drummer changed
- * is theirs and stays (ADR 0008).
+ * is theirs and stays (ADR 0008). Those examples were all the kit's, so a darbuka exercise never is one.
  */
 export function leftoverExamples(stored: readonly Exercise[]): string[] {
-  const content = ({ name, bars, sticking, leadHand, practice }: Exercise) => ({ name, bars, sticking, leadHand, practice })
+  const content = ({ name, bars, sticking, leadHand, practice }: KitExercise) => ({ name, bars, sticking, leadHand, practice })
   const examples = exampleExercises().map(content)
-  return stored.filter((e) => examples.some((example) => sameValue(content(e), example))).map((e) => e.id)
+  return stored.filter((e) => isKitExercise(e) && examples.some((example) => sameValue(content(e), example))).map((e) => e.id)
 }
 
 /** Deep equality of plain data, whatever order its keys were written in. */
@@ -84,11 +86,12 @@ function sameValue(a: unknown, b: unknown): boolean {
  * original's folder. A built-in exercise's copy is Copy to Library's, an ordinary exercise without
  * the "Example: " prefix, in no folder.
  */
-export function duplicateExercise(exercise: Exercise, { id, now }: { id: string; now: number }): Exercise {
+export function duplicateExercise<E extends Exercise>(exercise: E, { id, now }: { id: string; now: number }): E {
   if (isBuiltIn(exercise.id)) return copyExample(exercise, { id, now, folderId: null })
   // A copy is practised afresh.
-  const { cleanRuns: _, ...content } = exercise
-  return { ...content, id, name: `${content.name} (copy)`, lastOpened: now }
+  const copy = { ...exercise, id, name: `${exercise.name} (copy)`, lastOpened: now }
+  delete copy.cleanRuns
+  return copy
 }
 
 /** The exercises whose name contains the filter text anywhere, ignoring case, in list order. */

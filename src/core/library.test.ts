@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CardFilters } from './library'
 import { filterCards } from './library'
-import type { TimeSignature } from './model'
+import type { DarbukaExercise, DarbukaTimeSignature, TimeSignature } from './model'
 import {
   applyEdit,
   copyExample,
@@ -11,13 +11,17 @@ import {
   exerciseToOpenAtLaunch,
   filterByName,
   launchListOrder,
+  leftoverExamples,
   addedOnTop,
   updatedInPlace,
   isUnchangedNew,
+  newDarbukaExercise,
   newEditorState,
   newExercise,
   newExerciseBeside,
   withBpm,
+  withLoopRange,
+  withNormalBpm,
 } from './index'
 
 const paradiddles = { id: 'paradiddles', lastOpened: 300 }
@@ -94,6 +98,35 @@ describe('an unchanged new exercise', () => {
   })
 })
 
+describe('an unchanged new darbuka exercise', () => {
+  const made = (timeSignature: DarbukaTimeSignature) => newDarbukaExercise({ id: 'new', now: 1000, timeSignature, folderId: 'f1' })
+
+  it.each(['4/4', '2/4'] as const)('is one silent bar of %s at 90 BPM with a right lead, whenever it was last opened', (timeSignature) => {
+    expect(made(timeSignature)).toMatchObject({ name: 'Untitled', instrument: 'darbuka', timeSignature, bars: [{ attacks: [] }], leadHand: 'R', practice: { bpm: 90, loopRange: null } })
+    expect(isUnchangedNew({ ...made(timeSignature), lastOpened: 5000 })).toBe(true)
+  })
+
+  it('stops being unchanged once a stroke, a bar, a name or a setting changes', () => {
+    const untitled = made('4/4')
+    expect(isUnchangedNew({ ...untitled, bars: [{ attacks: [{ stroke: 'D', position: 0, length: 1 }] }] })).toBe(false)
+    expect(isUnchangedNew({ ...untitled, bars: [{ attacks: [] }, { attacks: [] }] })).toBe(false)
+    expect(isUnchangedNew({ ...untitled, name: 'Maqsum' })).toBe(false)
+    expect(isUnchangedNew({ ...untitled, leadHand: 'L' })).toBe(false)
+    expect(isUnchangedNew(withBpm(untitled, 91))).toBe(false)
+    expect(isUnchangedNew(withNormalBpm(untitled, 100))).toBe(false)
+    expect(isUnchangedNew(withLoopRange(untitled, { first: 0, last: 0 }))).toBe(false)
+  })
+})
+
+describe('the leftover examples', () => {
+  it('are the kit exercises still just as an example was stored, never a darbuka one', () => {
+    const [example] = exampleExercises()
+    const leftover = { ...example, id: 'leftover', lastOpened: 5 }
+    const darbuka = { ...newDarbukaExercise({ id: 'darbuka', now: 5, timeSignature: '4/4' }), name: example.name }
+    expect(leftoverExamples([leftover, darbuka, { ...leftover, id: 'changed', name: 'Mine' }])).toEqual(['leftover'])
+  })
+})
+
 describe('a new exercise', () => {
   it('goes into the open exercise’s folder', () => {
     const open = { ...newExercise({ id: 'open', now: 1 }), name: 'p.38 #1', folderId: 'f1' }
@@ -134,6 +167,19 @@ describe('duplicating an exercise', () => {
   it('puts the copy in its original’s folder', () => {
     expect(duplicateExercise({ ...original, folderId: 'f1' }, { id: 'copy', now: 900 }).folderId).toBe('f1')
     expect(copy.folderId).toBeNull()
+  })
+
+  it('copies a darbuka exercise with its strokes and settings, its clean runs afresh', () => {
+    const maqsum: DarbukaExercise = {
+      ...newDarbukaExercise({ id: 'maqsum', now: 100, timeSignature: '2/4', folderId: 'f1' }),
+      name: 'Maqsum',
+      bars: [{ attacks: [{ stroke: 'K', position: 4, length: 2 }] }],
+      leadHand: 'L',
+      practice: { bpm: 72, normalBpm: 90, loopRange: { first: 0, last: 0 } },
+    }
+    const practised = { ...maqsum, cleanRuns: [{ bpm: 72, at: 50 }] }
+    expect(duplicateExercise(practised, { id: 'copy', now: 900 })).toEqual({ ...maqsum, id: 'copy', name: 'Maqsum (copy)', lastOpened: 900 })
+    expect(practised.cleanRuns).toHaveLength(1)
   })
 
   it('copies an example to the library, as Copy to Library does', () => {
@@ -197,6 +243,13 @@ describe('the phone library’s filters', () => {
 
   it('keep a time signature, with the name filter too', () => {
     expect(names({ timeSignature: '4/4', name: '2' })).toEqual(['Stick Control 2'])
+  })
+
+  it('keep both instruments’ exercises, whichever match', () => {
+    const maqsum = { ...newDarbukaExercise({ id: 'm', now: 5, timeSignature: '4/4' }), name: 'Maqsum' }
+    const malfuf = { ...newDarbukaExercise({ id: 'n', now: 6, timeSignature: '2/4' }), name: 'Malfuf' }
+    const kit = { ...newExercise({ id: 'k', now: 7 }), name: 'Mambo' }
+    expect(filterCards([maqsum, malfuf, kit], { ...all, name: 'ma', timeSignature: '4/4', recent: true })).toEqual([kit, maqsum])
   })
 
   it('put the most recently opened first', () => {

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Menu } from '@/components/Menu'
 import { SelectButtonFace, selectButtonClass } from '@/components/SelectMenu'
-import type { CardFilters, CleanRun, Exercise, Folder, TimeSignature } from '@/core'
+import type { CardFilters, CleanRun, Folder, KitExercise, TimeSignature } from '@/core'
 import { TIME_SIGNATURES, bestCleanBpm, foldersByName } from '@/core'
 import { PatternStripView } from './PatternStripView'
 
@@ -34,7 +34,7 @@ export function ExerciseCard({
   selected = false,
   onToggleSelected,
 }: {
-  exercise: Exercise
+  exercise: KitExercise
   name?: string
   meta?: string
   runs: readonly CleanRun[] | undefined

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { DeviceSettings, Exercise, GrooveSettings, HihatFoot, PatternId, PlayPosition, ScheduledEvent } from './index'
+import type { DeviceSettings, KitExercise, GrooveSettings, HihatFoot, PatternId, PlayPosition, ScheduledEvent } from './index'
 import { DEFAULT_DEVICE_SETTINGS, newExercise, schedule, setBeat, setHold, toggleMark, toggleTie } from './index'
 
 const device: DeviceSettings = DEFAULT_DEVICE_SETTINGS
 
 /** A blank exercise, played straight unless a test swings it. */
-const blank = (bpm = 120): Exercise => {
+const blank = (bpm = 120): KitExercise => {
   const ex = newExercise({ id: 'e1', now: 0 })
   return { ...ex, practice: { ...ex.practice, bpm, swing: 0.5 } }
 }
@@ -36,7 +36,7 @@ describe('the count-in', () => {
 })
 
 /** An exercise from beat figures, one string per beat: `['x.x.', 'xxx', '....', …]`. */
-const line = (beats: string[], bpm = 120): Exercise => {
+const line = (beats: string[], bpm = 120): KitExercise => {
   const ex = blank(bpm)
   let bars = ex.bars
   beats.forEach((hits, i) => {
@@ -48,7 +48,7 @@ const line = (beats: string[], bpm = 120): Exercise => {
 }
 
 /** The exercise with kick-row figures, one string per beat of bar 1. */
-const withKicks = (ex: Exercise, beats: string[]): Exercise => ({
+const withKicks = (ex: KitExercise, beats: string[]): KitExercise => ({
   ...ex,
   bars: beats.reduce((bars, hits, beat) => setBeat(bars, 'kick', 0, beat, hits), ex.bars),
 })
@@ -146,7 +146,7 @@ describe('playing the exercise', () => {
 
   it("plays a ghosted double's both strokes at the ghost level, and a ghosted buzz as a soft buzz", () => {
     const ex = line(['x...', 'x...', '....', '....'])
-    const ghost = (bars: Exercise['bars'], beat: number) => toggleMark(bars, 'snare', 0, beat, 0, 'ghost')
+    const ghost = (bars: KitExercise['bars'], beat: number) => toggleMark(bars, 'snare', 0, beat, 0, 'ghost')
     const marked = { ...ex, bars: toggleMark(ghost(toggleMark(ghost(ex.bars, 0), 'snare', 0, 0, 0, 'double'), 1), 'snare', 0, 1, 0, 'buzz') }
     const { events } = schedule(marked, marked.practice, device, { bar: 0, tick: 0 }, 1)
     expect(show(events)).toEqual([
@@ -266,7 +266,7 @@ describe('ties', () => {
 describe('a loop range', () => {
   // Bars 1–4, each with a note on beat 1 and one on beat 4's last sixteenth.
   const four = () => line(Array.from({ length: 4 }, () => ['x...', '....', '....', '...x']).flat())
-  const looping = (ex: Exercise, first: number, last: number) => ({ ...ex.practice, loopRange: { first, last } })
+  const looping = (ex: KitExercise, first: number, last: number) => ({ ...ex.practice, loopRange: { first, last } })
   /** The bar each downbeat click falls in. */
   const downbeats = (events: ScheduledEvent[]) => events.filter((e) => e.kind === 'click' && e.accent).map((e) => e.position.bar)
 
@@ -312,7 +312,7 @@ describe('a loop range', () => {
 
 describe('swing', () => {
   /** Where each struck note lands, as a fraction of the beat it is in. */
-  const landings = (ex: Exercise) => {
+  const landings = (ex: KitExercise) => {
     const beat = 60 / ex.practice.bpm
     const { events } = schedule(ex, ex.practice, device, { bar: 0, tick: 0 }, 4 * beat)
     return events.filter((e) => e.kind === 'exercise').map((e) => +((e.time / beat) % 4).toFixed(3))
@@ -354,13 +354,13 @@ describe('swing', () => {
 
 describe('the groove layer', () => {
   /** A blank exercise at 60 BPM (a beat a second) with a groove layer, played straight unless swung. */
-  const grooved = (groove: Partial<GrooveSettings>, swing = 0.5): Exercise => {
+  const grooved = (groove: Partial<GrooveSettings>, swing = 0.5): KitExercise => {
     const ex = blank(60)
     return { ...ex, practice: { ...ex.practice, ...groove, swing } }
   }
   const jazz = { pattern: 'ride', hihatFoot: 'twoAndFour' } as const
   const jazzFeathered = { ...jazz, bassDrum: 'feathered' } as const
-  const grooveHits = (ex: Exercise, from: PlayPosition | 'start' = { bar: 0, tick: 0 }, window = 4) =>
+  const grooveHits = (ex: KitExercise, from: PlayPosition | 'start' = { bar: 0, tick: 0 }, window = 4) =>
     show(schedule(ex, ex.practice, device, from, window).events.filter((e) => e.kind === 'groove'))
 
   it('plays the jazz ride pattern with the hi-hat foot on 2 and 4', () => {
@@ -458,18 +458,18 @@ describe('holds', () => {
     const ex = line(['x.x.', 'x...', 'xxx', 'x..x'])
     const held = { ...ex, bars: setHold(setHold(ex.bars, { row: 'snare', bar: 0, beat: 0, position: 0 }, { row: 'snare', bar: 0, beat: 0, position: 1 }), { row: 'snare', bar: 0, beat: 1, position: 0 }, { row: 'snare', bar: 0, beat: 1, position: 1 }) }
     expect(held.bars).not.toEqual(ex.bars)
-    const play = (e: Exercise) => show(schedule(e, e.practice, device, { bar: 0, tick: 0 }, 2).events)
+    const play = (e: KitExercise) => show(schedule(e, e.practice, device, { bar: 0, tick: 0 }, 2).events)
     expect(play(held)).toEqual(play(ex))
   })
 })
 
 describe('the hi-hat foot setting', () => {
   /** A blank exercise at 60 BPM (a beat a second) with a hi-hat foot setting and a pattern. */
-  const footed = (hihatFoot: HihatFoot, pattern: PatternId = 'off'): Exercise => {
+  const footed = (hihatFoot: HihatFoot, pattern: PatternId = 'off'): KitExercise => {
     const ex = blank(60)
     return { ...ex, practice: { ...ex.practice, pattern, hihatFoot } }
   }
-  const pedalTimes = (ex: Exercise, window = 4) =>
+  const pedalTimes = (ex: KitExercise, window = 4) =>
     schedule(ex, ex.practice, device, { bar: 0, tick: 0 }, window)
       .events.filter((e) => e.instrument === 'hihatPedal')
       .map((e) => `${e.time.toFixed(3)} ${e.kind} ${e.velocity}`)

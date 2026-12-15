@@ -2,7 +2,7 @@
 // Musical position (bar, tick) is the source of truth. Each call converts ticks to seconds from
 // the position it is given, at the BPM it is given, so a tempo change only affects what comes next.
 
-import type { DeviceSettings, Exercise, Grace, LoopRange, Note, PracticeSettings, Row } from './model'
+import type { DeviceSettings, KitExercise, Grace, LoopRange, Note, PracticeSettings, Row } from './model'
 import type { BeatLevel, GapCycle, RampInterval } from './metronome'
 import { MIN_SWING, ROWS, TICKS_PER_BEAT, barTicks, itemTicks, loopBars, meter, noteId } from './model'
 import { grooveHitsByTick } from './groove'
@@ -86,7 +86,7 @@ export interface ScheduleResult {
  * clicks aren't heard (see `clickHeard`). A range jumped to from past its end starts with its call.
  */
 export function schedule(
-  exercise: Exercise,
+  exercise: KitExercise,
   practice: PracticeSettings,
   device: DeviceSettings,
   from: PlayPosition | 'start',
@@ -209,7 +209,7 @@ interface Strike {
 }
 
 /** Per bar, the notes a row strikes, by tick (tied continuations are held, not struck). */
-function struckNotes(exercise: Exercise, row: Row): Map<number, Strike>[] {
+function struckNotes(exercise: KitExercise, row: Row): Map<number, Strike>[] {
   const struck = exercise.bars.map(() => new Map<number, Strike>())
   let last: Strike | undefined
   for (const p of placeItems(exercise.bars, row)) {

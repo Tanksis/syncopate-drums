@@ -2,7 +2,7 @@
 // selects the note struck at or held through a grid position, the arrow keys move the selection
 // from note to note, and the selection follows its note through edits until the note goes.
 
-import type { Bar, Exercise, Hand, Mark, Row } from './model'
+import type { Bar, KitExercise, Hand, Mark, Row } from './model'
 import { TICKS_PER_BEAT, barBeats, barTicks, noteId } from './model'
 import type { BeatView, GridPoint } from './speller'
 import { beatViews, placeItems, slotTicks, toggleMark } from './speller'
@@ -34,7 +34,7 @@ interface Struck {
  * Positions are read on the grid the beat is written on. A beat on the editor's pending grid holds
  * nothing but a note on its downbeat, so it selects the same note on either grid.
  */
-export function selectAt(exercise: Exercise, point: GridPoint): NoteSelection | null {
+export function selectAt(exercise: KitExercise, point: GridPoint): NoteSelection | null {
   const { bars } = exercise
   const views = beatViews(bars)
   const state = views[point.bar]?.[point.beat]?.[point.row].positions[point.position]
@@ -53,7 +53,7 @@ export function selectAt(exercise: Exercise, point: GridPoint): NoteSelection | 
  * nearest note struck in that bar (the earlier of two as near); with none, the selection stays.
  * Where the selection doesn't move, the same selection is returned.
  */
-export function moveSelection(exercise: Exercise, selection: NoteSelection, direction: SelectionMove): NoteSelection {
+export function moveSelection(exercise: KitExercise, selection: NoteSelection, direction: SelectionMove): NoteSelection {
   const { bars } = exercise
   const views = beatViews(bars)
   const tick = tickOf(views, selection)
@@ -82,7 +82,7 @@ export function moveSelection(exercise: Exercise, selection: NoteSelection, dire
  * is no longer struck there: deleted, or cleared by a grid switch. An unmoved selection is returned
  * as it was.
  */
-export function selectionAfterEdit(before: Exercise, after: Exercise, selection: NoteSelection | null): NoteSelection | null {
+export function selectionAfterEdit(before: KitExercise, after: KitExercise, selection: NoteSelection | null): NoteSelection | null {
   if (!selection) return null
   const start = tickOf(beatViews(before.bars), selection)
   if (start === undefined || !isStruckAt(before.bars, selection.row, selection.bar, start)) return null
@@ -98,7 +98,7 @@ export function selectionAfterEdit(before: Exercise, after: Exercise, selection:
  * double and a buzz) replaces the other. Marks are for struck snare notes only, so on a kick, or a
  * selection that isn't a struck note, the same exercise is returned.
  */
-export function withMark(exercise: Exercise, selection: NoteSelection, mark: Mark): Exercise {
+export function withMark(exercise: KitExercise, selection: NoteSelection, mark: Mark): KitExercise {
   if (selection.row !== 'snare' || !struckSelection(exercise, selection)) return exercise
   const { row, bar, beat, position } = selection
   const bars = toggleMark(exercise.bars, row, bar, beat, position, mark)
@@ -115,7 +115,7 @@ export function withMark(exercise: Exercise, selection: NoteSelection, mark: Mar
  * so on a kick, a selection that isn't a struck note, or with sticking off, the same exercise is
  * returned, as it is when the note's hand is already that one.
  */
-export function withHand(exercise: Exercise, selection: NoteSelection, hand: HandChoice): Exercise {
+export function withHand(exercise: KitExercise, selection: NoteSelection, hand: HandChoice): KitExercise {
   const start = selection.row === 'snare' ? struckSelection(exercise, selection) : undefined
   if (start === undefined) return exercise
   const id = noteId('snare', selection.bar, start)
@@ -159,7 +159,7 @@ function isStruckAt(bars: readonly Bar[], row: Row, bar: number, start: number):
 }
 
 /** The start tick of the note struck at the selection, or undefined where none is. */
-function struckSelection(exercise: Exercise, selection: NoteSelection): number | undefined {
+function struckSelection(exercise: KitExercise, selection: NoteSelection): number | undefined {
   const start = tickOf(beatViews(exercise.bars), selection)
   return start !== undefined && isStruckAt(exercise.bars, selection.row, selection.bar, start) ? start : undefined
 }

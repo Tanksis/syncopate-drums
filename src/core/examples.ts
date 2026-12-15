@@ -2,13 +2,13 @@
 // a syncopation method book (never copied from one), each showing one part of the app.
 
 import type { EditCommand } from './editor'
-import type { Bar, Dynamic, Exercise, LibraryTab, PracticeSettings, Row, TimeSignature } from './model'
+import type { Bar, Dynamic, Exercise, KitExercise, LibraryTab, PracticeSettings, Row, TimeSignature } from './model'
 import { MIN_SWING, TRIPLET_SWING, meter, newExercise, restBar } from './model'
 import { isRudiment, rudimentExercises } from './rudiments'
 import { markStruckSnare, setBeat } from './speller'
 
 /** One example as written here; everything else is a new exercise's default, the lead hand R among it. */
-type Example = Pick<Exercise, 'id' | 'name' | 'sticking'> &
+type Example = Pick<KitExercise, 'id' | 'name' | 'sticking'> &
   Pick<PracticeSettings, 'bpm' | 'pattern' | 'swing'> &
   Partial<Pick<PracticeSettings, 'hihatFoot'>> & {
     /** 4/4 unless given. */
@@ -111,7 +111,7 @@ const EXAMPLES: readonly Example[] = [
 ]
 
 /** The example exercises, in order, under their fixed ids and never opened; every call gives an equal set. */
-export function exampleExercises(): Exercise[] {
+export function exampleExercises(): KitExercise[] {
   return EXAMPLES.map(({ id, name, bpm, pattern, hihatFoot = 'off', swing, sticking, timeSignature = '4/4', rows }) => {
     const base = newExercise({ id, now: 0 })
     return {
@@ -135,10 +135,10 @@ export function isExample(id: string): boolean {
  * prefix, with the example's notes, sticking and practice settings as they are now (a slowed tempo
  * carries over), in the folder given.
  */
-export function copyExample(
-  example: Exercise,
+export function copyExample<E extends Exercise>(
+  example: E,
   { id, now, folderId }: { id: string; now: number; folderId: string | null },
-): Exercise {
+): E {
   return { ...example, id, name: exampleTitle(example), lastOpened: now, folderId }
 }
 
@@ -154,7 +154,7 @@ export function isBuiltIn(id: string): boolean {
 }
 
 /** The built-in exercises: the examples, then the rudiments. */
-export function builtInExercises(): Exercise[] {
+export function builtInExercises(): KitExercise[] {
   return [...exampleExercises(), ...rudimentExercises()]
 }
 

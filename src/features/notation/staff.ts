@@ -8,7 +8,7 @@
 
 import type { RenderContext, StemmableNote } from 'vexflow/bravura'
 import { Articulation, Beam, Dot, Formatter, Fraction, GhostNote, GraceNote, GraceNoteGroup, Modifier, ModifierPosition, Parenthesis, Renderer, Stave, StaveNote, StaveTie, Stem, Tuplet, Voice } from 'vexflow/bravura'
-import type { Cursor, Drum, Duration, Exercise, Grace, Limb, LimbLanes, LoopRange, Meter, NotationShows, NoteSticking, PlayheadAnchor, PlayPosition, Roll, StaffBar, StaffEvent } from '@/core'
+import type { Cursor, Drum, Duration, Grace, KitExercise, Limb, LimbLanes, LoopRange, Meter, NotationShows, NoteSticking, PlayheadAnchor, PlayPosition, Roll, StaffBar, StaffEvent } from '@/core'
 import {
   GRACE_NOTES,
   NOTATION_LAYOUT,
@@ -448,7 +448,7 @@ export interface StaffLimbs {
  */
 export function drawExercise(
   el: HTMLElement,
-  exercise: Exercise,
+  exercise: KitExercise,
   cursor: Cursor | null,
   area: NotationArea,
   shows: NotationShows = 'played',

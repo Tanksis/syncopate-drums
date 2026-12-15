@@ -1,6 +1,6 @@
 // Sticking patterns: a fill typed as hands, kicks and rests (`RLRK`, `RL.L`), laid on a bar's grid.
 
-import type { Bar, Exercise, Hand, Row } from './model'
+import type { Bar, KitExercise, Hand, Row } from './model'
 import { ROWS, TICKS_PER_BEAT, itemTicks, meter, newExercise, restBar } from './model'
 import { setBeat, slotTicks, toggleHit, toggleTie } from './speller'
 import { mirrored, sticking } from './sticking'
@@ -36,12 +36,12 @@ export function parsePattern(text: string): { steps: PatternStep[] } | { error: 
  * start on, to carry the pattern on across barlines.
  */
 export function withPatternFill(
-  exercise: Exercise,
+  exercise: KitExercise,
   bar: number,
   pattern: readonly PatternStep[],
   grid: PatternGrid,
   from = 0,
-): { exercise: Exercise; next: number } {
+): { exercise: KitExercise; next: number } {
   const ticks = slotTicks(grid === 'triplets')
   const typed = new Map<number, Hand>()
   let step = from
@@ -89,11 +89,11 @@ export function exerciseFromPattern({
   pattern: string
   grid: PatternGrid
   bars: number
-}): Exercise {
+}): KitExercise {
   const parsed = parsePattern(pattern)
   if ('error' in parsed) throw new Error(parsed.error)
   const name = pattern.trim().replace(/\s+/g, ' ').toUpperCase()
-  let exercise: Exercise = {
+  let exercise: KitExercise = {
     ...newExercise({ id, now, folderId }),
     name,
     sticking: 'natural',

@@ -89,6 +89,9 @@ const steps: Record<number, (exercise: Stored) => Stored> = {
   // Version 11 had no ghost notes, so its notes have none as they are. The bump makes an older app
   // refuse an export with ghosts rather than read them as a dynamic it doesn't know (ADR 0017).
   11: (exercise) => ({ ...exercise, schemaVersion: 12 }),
+  // Version 12 was the drum kit's alone, so its exercises are the kit's and are otherwise as they
+  // are. The bump makes an older app refuse an export with darbuka exercises.
+  12: (exercise) => ({ ...exercise, instrument: 'drum-kit', schemaVersion: 13 }),
 }
 
 /** The stored exercise in the current shape; throws for one from a newer version of the app. */

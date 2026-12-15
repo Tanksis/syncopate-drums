@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { EditorState, Exercise, PatternGrid, PatternStep, Row } from './index'
+import type { EditorState, KitExercise, PatternGrid, PatternStep, Row } from './index'
 import { applyEdit, editorBeatViews, exerciseFromPattern, newEditorState, newExercise, parsePattern, restBar, setBeat, sticking, toggleTie } from './index'
 
 describe('parsing a sticking pattern', () => {
@@ -143,7 +143,7 @@ describe("a fill's sticking", () => {
 describe('a new exercise from a pattern', () => {
   const made = (pattern: string, grid: PatternGrid = 'sixteenths', bars = 4) =>
     exerciseFromPattern({ id: 'p1', now: 5, folderId: 'f1', pattern, grid, bars })
-  const barLine = (exercise: Exercise, bar: number) =>
+  const barLine = (exercise: KitExercise, bar: number) =>
     sticking(exercise)
       .filter((n) => n.bar === bar)
       .map((n) => n.shown ?? '-')

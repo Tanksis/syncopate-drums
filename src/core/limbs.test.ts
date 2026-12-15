@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { limbLanes, limbRows, limbStepTicks } from './limbs'
-import type { Exercise, PracticeSettings } from './model'
+import type { KitExercise, PracticeSettings } from './model'
 import { newExercise } from './model'
 import { applyEdit, newEditorState } from './editor'
 
 /** A one-bar 4/4 exercise with snare hits at the given grid positions of beat 1 (16ths), and these practice settings. */
-function exercise(practice: Partial<PracticeSettings>, hits: number[] = [], marks: { position: number; mark: 'ghost' | 'accent' }[] = []): Exercise {
+function exercise(practice: Partial<PracticeSettings>, hits: number[] = [], marks: { position: number; mark: 'ghost' | 'accent' }[] = []): KitExercise {
   let state = newEditorState(newExercise({ id: 'e1', now: 0 }))
   for (const position of hits) state = applyEdit(state, { type: 'toggleGridPosition', row: 'snare', bar: 0, beat: 0, position })
   for (const { position, mark } of marks) state = applyEdit(state, { type: 'toggleMark', row: 'snare', bar: 0, beat: 0, position, mark })

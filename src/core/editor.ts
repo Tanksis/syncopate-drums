@@ -3,7 +3,7 @@
 
 import { REST_FIGURE } from './figures'
 import { fittedPractice } from './groove'
-import type { Bar, Exercise, Hand, PatternId, HihatFoot, Item, LoopRange, Mark, Row, TimeSignature } from './model'
+import type { Bar, KitExercise, Hand, PatternId, HihatFoot, Item, LoopRange, Mark, Row, TimeSignature } from './model'
 import {
   ROWS,
   TICKS_PER_BEAT,
@@ -51,7 +51,7 @@ export interface BarSelection {
 }
 
 export interface EditorState {
-  exercise: Exercise
+  exercise: KitExercise
   cursor: Cursor
   selection: BarSelection | null
   /** Bars copied with Ctrl+C and the time signature they were in, kept for the session only. */
@@ -72,7 +72,7 @@ export interface EditorState {
 }
 
 /** The exercise settings that are edited like its notes: every change to them can be undone. */
-export type ExerciseSettings = Pick<Exercise, 'sticking' | 'leadHand'>
+export type ExerciseSettings = Pick<KitExercise, 'sticking' | 'leadHand'>
 
 const SETTING_KEYS: readonly (keyof ExerciseSettings)[] = ['sticking', 'leadHand']
 
@@ -211,7 +211,7 @@ export interface KeyPress {
   shiftKey: boolean
 }
 
-export function newEditorState(exercise: Exercise): EditorState {
+export function newEditorState(exercise: KitExercise): EditorState {
   return {
     exercise,
     cursor: { bar: 0, beat: 0, row: 'snare' },

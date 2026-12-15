@@ -2,7 +2,7 @@
 // change, unless it is built in (an example or a rudiment), which is never stored (ADR 0008, 0018).
 
 import { create } from 'zustand'
-import type { BassDrum, CleanRun, DeviceSettings, EditCommand, MetronomeSettings, EditorState, Exercise, Folder, HihatFoot, ImportChoice, PatternGrid, PatternId, PatternSuggestion, PlayPosition, PracticeSettings } from '@/core'
+import type { BassDrum, CleanRun, DeviceSettings, EditCommand, MetronomeSettings, EditorState, Exercise, Folder, HihatFoot, ImportChoice, KitExercise, PatternGrid, PatternId, PatternSuggestion, PlayPosition, PracticeSettings } from '@/core'
 import {
   DEFAULT_DEVICE_SETTINGS,
   addedOnTop,
@@ -17,6 +17,7 @@ import {
   exerciseToOpenAtLaunch,
   fileIntoFolders,
   isBuiltIn,
+  isKitExercise,
   isUnchangedNew,
   launchListOrder,
   leftoverExamples,
@@ -255,7 +256,7 @@ export const useAppStore = create<AppState>()((set, get) => {
    * Leaves the open exercise and opens another, now, remembering it as the last one open. `remaining`
    * is the library once the open exercise is gone, when it was deleted rather than left.
    */
-  function switchTo(next: Exercise, place: (library: Exercise[], next: Exercise) => Exercise[], remaining?: Exercise[]) {
+  function switchTo(next: KitExercise, place: (library: Exercise[], next: Exercise) => Exercise[], remaining?: Exercise[]) {
     const { editor, library, device } = get()
     const opened = { ...next, lastOpened: Date.now() }
     const deviceNow = { ...device, lastOpenedId: opened.id, libraryTab: tabListing(opened.id) }
@@ -286,7 +287,7 @@ export const useAppStore = create<AppState>()((set, get) => {
   }
 
   /** Opens a new exercise on top of the list. A collapsed folder it is filed in opens, so it shows there. */
-  function openNew(created: Exercise) {
+  function openNew(created: KitExercise) {
     if (created.folderId !== null) get().setFolderCollapsed(created.folderId, false)
     switchTo(created, addedOnTop)
     set({ browsing: false })
@@ -303,7 +304,7 @@ export const useAppStore = create<AppState>()((set, get) => {
   ): Promise<void> {
     const { editor } = get()
     const open = moved.find((e) => e.id === editor.exercise.id)
-    set({ ...changes, ...(open && { editor: { ...editor, exercise: open } }) })
+    set({ ...changes, ...(open && isKitExercise(open) && { editor: { ...editor, exercise: open } }) })
     dropPendingSave(moved.map((e) => e.id))
     // An unchanged new exercise isn't stored, and moving it doesn't change that.
     return storage?.exercises.putMany(moved.filter((e) => !isUnchangedNew(e))) ?? Promise.resolve()
@@ -413,7 +414,8 @@ export const useAppStore = create<AppState>()((set, get) => {
     },
     openExercise: (id) => {
       const target = [...get().library, ...builtInExercises()].find((e) => e.id === id)
-      if (target && id !== get().editor.exercise.id) switchTo(target, updatedInPlace)
+      // Practice and the editor are the kit's alone so far.
+      if (target && isKitExercise(target) && id !== get().editor.exercise.id) switchTo(target, updatedInPlace)
     },
     createExercise: () => openNew(newExerciseBeside(get().editor.exercise, { id: crypto.randomUUID(), now: Date.now() })),
     createFromPattern: ({ pattern, grid, bars }) => {
@@ -472,7 +474,7 @@ export const useAppStore = create<AppState>()((set, get) => {
       const openId = editor.exercise.id
       const remaining = remove(ids, library)
       if (!ids.includes(openId)) return set({ library: remaining })
-      const next = exerciseToOpenAfterDelete(library, openId, ids)
+      const next = exerciseToOpenAfterDelete(library.filter(isKitExercise), openId, ids)
       if (next) switchTo(next, updatedInPlace, remaining)
       else switchTo(untitledExercise(), addedOnTop, remaining)
     },
@@ -482,7 +484,7 @@ export const useAppStore = create<AppState>()((set, get) => {
       const planned = planImport(
         // A built-in exercise's id is the app's own; one in a file is never stored.
         incoming.filter((e) => !isBuiltIn(e.id)),
-        library.map((e) => e.id),
+        library,
         choice,
         { newId },
       )
@@ -502,7 +504,7 @@ export const useAppStore = create<AppState>()((set, get) => {
         library: [...added, ...library.map((e) => replaced.get(e.id) ?? e)],
         folders: [...folders, ...created],
         device,
-        ...(open && { editor: newEditorState(open), patternNote: null }),
+        ...(open && isKitExercise(open) && { editor: newEditorState(open), patternNote: null }),
       })
       return stored.length
     },
@@ -540,7 +542,7 @@ export async function launchApp() {
     const stored = listed.filter((e) => !leftovers.includes(e.id))
     // A deleted leftover that was open counts as nothing open, so its device starts as a fresh one.
     const lastOpenedId = device.lastOpenedId !== null && leftovers.includes(device.lastOpenedId) ? null : device.lastOpenedId
-    const found = exerciseToOpenAtLaunch(stored, lastOpenedId)
+    const found = exerciseToOpenAtLaunch(stored.filter(isKitExercise), lastOpenedId)
     const exercise = found ? { ...found, lastOpened: now } : untitledExercise()
     const builtIn = isBuiltIn(exercise.id)
     if (found && !builtIn) await opened.exercises.put(exercise)

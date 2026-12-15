@@ -40,8 +40,7 @@ export function ImportFile({
     if (!file) return
     const parsed = parseImport(await file.text())
     if (!parsed.ok) return setRefusal(parsed.reason)
-    const ids = useAppStore.getState().library.map((existing) => existing.id)
-    const conflictCount = importConflicts(parsed.exercises, ids)
+    const conflictCount = importConflicts(parsed.exercises, useAppStore.getState().library).total
     // With nothing in the library already, every choice imports the same.
     if (conflictCount === 0) finish(parsed, 'skip')
     else setConflicting({ ...parsed, conflictCount })

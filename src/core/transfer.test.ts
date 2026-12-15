@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Exercise, Folder, Item, Note } from './index'
-import { SCHEMA_VERSION, exportFile, exportFileName, importConflicts, newExercise, parseImport, planImport, restItems } from './index'
+import type { DarbukaExercise, Exercise, Folder, Item, KitExercise, Note, StoredExercise } from './index'
+import { SCHEMA_VERSION, exportFile, exportFileName, importConflicts, newDarbukaExercise, newExercise, parseImport, planImport, restItems } from './index'
 
 const note = (duration: Item['duration'], { tied = false } = {}): Note => ({
   kind: 'note',
@@ -12,7 +12,7 @@ const note = (duration: Item['duration'], { tied = false } = {}): Note => ({
 const rest: Item = { kind: 'rest', duration: 'quarter', dotted: false, triplet: false }
 
 /** Two bars with a tie across the bar line and a kick row, practised in a loop with a groove, the hi-hat foot and swing. */
-const paradiddles: Exercise = {
+const paradiddles: KitExercise = {
   ...newExercise({ id: 'paradiddles', now: 300 }),
   name: 'Paradiddles',
   bars: [
@@ -32,12 +32,12 @@ const paradiddles: Exercise = {
 /** Paradiddles as stored before version 4, which had no hi-hat foot setting, and as it reads back: with it off. */
 const { hihatFoot: _hihatFoot, ...practiceBefore4 } = paradiddles.practice
 const paradiddlesBefore4 = { ...paradiddles, practice: practiceBefore4 }
-const paradiddlesFootOff: Exercise = { ...paradiddles, practice: { ...paradiddles.practice, hihatFoot: 'off' } }
+const paradiddlesFootOff: KitExercise = { ...paradiddles, practice: { ...paradiddles.practice, hihatFoot: 'off' } }
 /**
  * Paradiddles footless as a file from before version 8 reads back: Lead hand L, so its override
  * is flipped to be stored as for a right lead and still shows an L (ADR 0018).
  */
-const paradiddlesBefore8: Exercise = {
+const paradiddlesBefore8: KitExercise = {
   ...paradiddlesFootOff,
   bars: paradiddles.bars.map((bar) => ({
     ...bar,
@@ -292,23 +292,24 @@ describe('parsing an import', () => {
 describe('planning an import', () => {
   const triplets = { ...newExercise({ id: 'triplets', now: 500 }), name: 'Triplets' }
   /** The library already holds older copies of paradiddles and syncopation, and a warm-up. */
-  const existingIds = ['paradiddles', 'syncopation-p38', 'warm-up']
+  const held = (id: string): StoredExercise => ({ id, instrument: 'drum-kit', schemaVersion: SCHEMA_VERSION })
+  const existing = ['paradiddles', 'syncopation-p38', 'warm-up'].map(held)
   const incoming = [paradiddles, syncopation, triplets]
   let made = 0
   const newId = () => `new-${++made}`
 
   it('counts the exercises already in the library, matched by id only', () => {
-    expect(importConflicts(incoming, existingIds)).toBe(2)
-    expect(importConflicts([{ ...paradiddles, id: 'other' }], existingIds)).toBe(0)
+    expect(importConflicts(incoming, existing)).toEqual({ total: 2, replaceable: 2 })
+    expect(importConflicts([{ ...paradiddles, id: 'other' }], existing)).toEqual({ total: 0, replaceable: 0 })
   })
 
   it('replaces the exercises already in the library with the imported ones', () => {
-    expect(planImport(incoming, existingIds, 'replace', { newId })).toEqual([paradiddles, syncopation, triplets])
+    expect(planImport(incoming, existing, 'replace', { newId })).toEqual([paradiddles, syncopation, triplets])
   })
 
   it('keeps both by giving the imported copies new ids and their own names', () => {
     made = 0
-    expect(planImport(incoming, existingIds, 'keepBoth', { newId })).toEqual([
+    expect(planImport(incoming, existing, 'keepBoth', { newId })).toEqual([
       { ...paradiddles, id: 'new-1', name: 'Paradiddles' },
       { ...syncopation, id: 'new-2', name: 'Syncopation p.38' },
       triplets,
@@ -316,12 +317,170 @@ describe('planning an import', () => {
   })
 
   it('skips the exercises already in the library and imports the rest', () => {
-    expect(planImport(incoming, existingIds, 'skip', { newId })).toEqual([triplets])
+    expect(planImport(incoming, existing, 'skip', { newId })).toEqual([triplets])
   })
 
   it('imports everything as it is when nothing conflicts, whatever the choice', () => {
     for (const choice of ['replace', 'keepBoth', 'skip'] as const) {
-      expect(planImport(incoming, ['warm-up'], choice, { newId })).toEqual(incoming)
+      expect(planImport(incoming, [held('warm-up')], choice, { newId })).toEqual(incoming)
+    }
+  })
+})
+
+/** Two bars of Maqsum played back from memory: the second silent, practised from the left with a held Ka. */
+const heldKa: DarbukaExercise = {
+  instrument: 'darbuka',
+  id: 'held-ka',
+  name: 'Maqsum with a Ka',
+  schemaVersion: SCHEMA_VERSION,
+  timeSignature: '4/4',
+  bars: [
+    {
+      attacks: [
+        { stroke: 'D', position: 0, length: 2 },
+        { stroke: 'T', position: 2, length: 2 },
+        { stroke: 'K', position: 4, length: 2 },
+        { stroke: 'T', position: 7, length: 1 },
+      ],
+    },
+    { attacks: [] },
+  ],
+  leadHand: 'L',
+  practice: { bpm: 72, normalBpm: 90, loopRange: { first: 0, last: 1 } },
+  lastOpened: 700,
+  folderId: page38.id,
+  cleanRuns: [{ bpm: 72, at: 600 }],
+}
+
+describe('a file with both instruments', () => {
+  it('brings back a darbuka and a kit exercise, and the folder they share, exactly', () => {
+    const file = exportFile([heldKa, filedSyncopation], [warmUps, page38])
+    expect(Object.keys(file).sort()).toEqual(['exercises', 'folders', 'format', 'version'])
+    expect(parseImport(asJson(file))).toEqual({ ok: true, folders: [page38], exercises: [heldKa, filedSyncopation] })
+  })
+
+  it('is refused by an app from before the darbuka, rather than read without it', () => {
+    expect(parseImport(asJson(exportFile([heldKa], [page38])), 12)).toEqual({ ok: false, reason: expect.stringMatching(/newer version/) })
+  })
+
+  it('reads a darbuka exercise in 2/4 whose strokes fill its bar to the barline', () => {
+    const full: DarbukaExercise = {
+      ...newDarbukaExercise({ id: 'full', now: 5, timeSignature: '2/4' }),
+      bars: [{ attacks: [{ stroke: 'D', position: 0, length: 7 }, { stroke: 'K', position: 7, length: 1 }] }],
+    }
+    expect(parseImport(asJson(exportFile([full], [])))).toEqual({ ok: true, folders: [], exercises: [full] })
+  })
+})
+
+describe('a damaged exercise in a file with both instruments', () => {
+  /** The reason a file is refused whole for its second exercise, its first being a good one. */
+  const reason = (exercise: object) => {
+    const result = parseImport(asJson({ format: 'drum-app-exercises', version: SCHEMA_VERSION, folders: [page38], exercises: [syncopation, exercise] }))
+    return result.ok ? 'imported' : result.reason
+  }
+  const bar = (...attacks: unknown[]) => ({ ...heldKa, bars: [{ attacks }], practice: { ...heldKa.practice, loopRange: null } })
+  const at = (position: unknown, length: unknown = 1, stroke: unknown = 'D') => ({ stroke, position, length })
+
+  it.each([
+    ['no instrument on a kit exercise', { ...paradiddles, instrument: undefined }, 'has no instrument'],
+    ['no instrument on a darbuka exercise', { ...heldKa, instrument: undefined }, 'has no instrument'],
+    ['an instrument the app does not know', { ...heldKa, instrument: 'cajon' }, 'has an unknown instrument'],
+    ['a kit exercise tagged as a darbuka one', { ...paradiddles, instrument: 'darbuka' }, 'is a darbuka exercise with drum kit settings'],
+    ['a darbuka exercise tagged as a kit one', { ...heldKa, instrument: 'drum-kit' }, "has a bar that isn't 4/4"],
+    ['a darbuka exercise with a sticking mode', { ...heldKa, sticking: 'off' }, 'is a darbuka exercise with drum kit settings'],
+    ['a darbuka exercise with a swing', { ...heldKa, practice: { ...heldKa.practice, swing: 0.5 } }, 'is a darbuka exercise with drum kit settings'],
+    ['a darbuka exercise with a pattern', { ...heldKa, practice: { ...heldKa.practice, pattern: 'off' } }, 'is a darbuka exercise with drum kit settings'],
+    ['a darbuka exercise with a bass drum', { ...heldKa, practice: { ...heldKa.practice, bassDrum: 'off' } }, 'is a darbuka exercise with drum kit settings'],
+    ['a darbuka exercise with a hi-hat foot', { ...heldKa, practice: { ...heldKa.practice, hihatFoot: 'off' } }, 'is a darbuka exercise with drum kit settings'],
+    ['a darbuka bar with a kick row', { ...heldKa, bars: [heldKa.bars[0], { attacks: [], kick: restItems() }] }, 'has a drum kit row in bar 2'],
+    ['a darbuka exercise without bars', { ...heldKa, bars: [] }, 'has no bars'],
+    ['a darbuka exercise in 3/4', { ...heldKa, timeSignature: '3/4' }, "has a time signature the darbuka doesn't offer"],
+    ['a darbuka exercise with no time signature', { ...heldKa, timeSignature: undefined }, "has a time signature the darbuka doesn't offer"],
+    ['a bar without its strokes', { ...heldKa, bars: [heldKa.bars[0], {}] }, 'has no list of strokes in bar 2'],
+    ['a fixture string for a bar', { ...heldKa, bars: ['D-T-..T-D-..T-..'] }, 'has no list of strokes in bar 1'],
+    ['an unknown stroke', bar(at(0), at(1, 1, 'S')), "has a stroke that isn't D, T or K in bar 1"],
+    ['a fractional position', bar(at(0.5)), 'has a stroke off the 16 sixteenths in bar 1'],
+    ['a position before the bar', bar(at(-1)), 'has a stroke off the 16 sixteenths in bar 1'],
+    ['a position past a 4/4 bar', bar(at(16)), 'has a stroke off the 16 sixteenths in bar 1'],
+    ['a position past a 2/4 bar', { ...bar(at(8)), timeSignature: '2/4' }, 'has a stroke off the 8 sixteenths in bar 1'],
+    ['a stroke with no length', bar({ stroke: 'D', position: 0 }), "has a stroke that doesn't last a whole number of sixteenths in bar 1"],
+    ['a zero-length hold', bar(at(0, 0)), "has a stroke that doesn't last a whole number of sixteenths in bar 1"],
+    ['a fractional hold', bar(at(0, 1.5)), "has a stroke that doesn't last a whole number of sixteenths in bar 1"],
+    ['a hold past a 4/4 barline', bar(at(14, 3)), 'has a stroke held past the barline in bar 1'],
+    ['a hold past a 2/4 barline', { ...bar(at(6, 3)), timeSignature: '2/4' }, 'has a stroke held past the barline in bar 1'],
+    ['a hold over the next stroke', bar(at(0, 3), at(2)), 'has strokes that overlap in bar 1'],
+    ['two strokes at one position', bar(at(4), at(4, 1, 'T')), 'has strokes that overlap in bar 1'],
+    ['strokes out of order', bar(at(4), at(0)), 'has strokes out of order in bar 1'],
+    ['a loop range past a darbuka exercise’s last bar', { ...heldKa, practice: { ...heldKa.practice, loopRange: { first: 0, last: 2 } } }, 'has a loop range outside its bars'],
+    ['a darbuka exercise without its loop range', { ...heldKa, practice: { bpm: 90 } }, 'has a loop range outside its bars'],
+    ['a darbuka BPM out of range', { ...heldKa, practice: { ...heldKa.practice, bpm: 900 } }, 'has a BPM out of range'],
+    ['a Normal tempo out of range', { ...heldKa, practice: { ...heldKa.practice, normalBpm: 0 } }, 'has a Normal tempo out of range'],
+    ['a darbuka exercise without practice settings', { ...heldKa, practice: undefined }, 'has no practice settings'],
+    ['an unknown lead hand', { ...heldKa, leadHand: 'both' }, 'has an unknown lead hand'],
+    ['a clean run without a time', { ...heldKa, cleanRuns: [{ bpm: 72 }] }, 'has a clean run without its BPM or time'],
+    ['the id of the kit exercise before it', { ...heldKa, id: syncopation.id }, 'has the same id as another'],
+  ])('refuses the whole file for %s, and says so', (_, exercise, problem) => {
+    expect(reason(exercise)).toContain('This file is damaged: exercise 2')
+    expect(reason(exercise)).toContain(problem)
+  })
+
+  it('refuses the whole file for a darbuka exercise from a newer version', () => {
+    expect(reason({ ...heldKa, schemaVersion: SCHEMA_VERSION + 1 })).toMatch(/newer version/)
+  })
+
+  it('takes the exercise these are damaged from', () => {
+    expect(reason(heldKa)).toBe('imported')
+    expect(reason(bar(at(0), at(1, 15)))).toBe('imported')
+    expect(reason(bar())).toBe('imported')
+  })
+})
+
+describe('planning an import over both instruments', () => {
+  const kit = { ...syncopation, id: 'kit' }
+  const darbuka = { ...heldKa, id: 'darbuka' }
+  const overOther = { ...heldKa, id: 'over-other', name: 'Over a kit exercise' }
+  const overNewer = { ...syncopation, id: 'over-newer', name: 'Over a newer one' }
+  const fresh = { ...heldKa, id: 'fresh' }
+  const incoming: Exercise[] = [kit, darbuka, overOther, overNewer, fresh]
+  /** Every stored row, the newer one the Library hides included. */
+  const stored: StoredExercise[] = [
+    { id: 'kit', instrument: 'drum-kit', schemaVersion: SCHEMA_VERSION },
+    { id: 'darbuka', instrument: 'darbuka', schemaVersion: SCHEMA_VERSION },
+    { id: 'over-other', instrument: 'drum-kit', schemaVersion: SCHEMA_VERSION },
+    { id: 'over-newer', instrument: 'drum-kit', schemaVersion: SCHEMA_VERSION + 1 },
+  ]
+  const plan = (choice: 'replace' | 'keepBoth' | 'skip', rows = stored) => {
+    let made = 0
+    return planImport(incoming, rows, choice, { newId: () => `new-${++made}` })
+  }
+
+  it('counts the conflicts, and those Replace can replace', () => {
+    expect(importConflicts(incoming, stored)).toEqual({ total: 4, replaceable: 2 })
+  })
+
+  it('counts none to replace when every conflict is with the other instrument or a newer version', () => {
+    expect(importConflicts([overOther, overNewer, fresh], stored)).toEqual({ total: 2, replaceable: 0 })
+  })
+
+  it('replaces the same instrument and keeps the rest as copies with Replace, never writing over them', () => {
+    expect(plan('replace')).toEqual([kit, darbuka, { ...overOther, id: 'new-1' }, { ...overNewer, id: 'new-2' }, fresh])
+  })
+
+  it('keeps every conflict as a copy with Keep both, and drops them with Skip', () => {
+    expect(plan('keepBoth').map((e) => e.id)).toEqual(['new-1', 'new-2', 'new-3', 'new-4', 'fresh'])
+    expect(plan('skip')).toEqual([fresh])
+  })
+
+  it('does not replace a newer exercise of an instrument this version does not know', () => {
+    const unknown = [{ id: 'kit', instrument: 'cajon', schemaVersion: SCHEMA_VERSION + 1 }]
+    expect(planImport([kit], unknown, 'replace', { newId: () => 'copy' })).toEqual([{ ...kit, id: 'copy' }])
+  })
+
+  it('does not replace an exercise the Library holds once a newer version of it is stored', () => {
+    const both = [{ id: 'kit', instrument: 'drum-kit', schemaVersion: SCHEMA_VERSION + 1 }, kit]
+    for (const rows of [both, [...both].reverse()]) {
+      expect(importConflicts([kit], rows)).toEqual({ total: 1, replaceable: 0 })
+      expect(planImport([kit], rows, 'replace', { newId: () => 'copy' })).toEqual([{ ...kit, id: 'copy' }])
     }
   })
 })

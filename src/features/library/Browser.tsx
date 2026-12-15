@@ -11,7 +11,7 @@ import { SidebarHeading } from '@/components/Sidebar'
 import { BestCleanBpm } from '@/features/playback/CleanRuns'
 import { keepFocus } from '@/components/keepFocus'
 import type { CardFilters, Exercise, Folder, LibraryTab } from '@/core'
-import { RUDIMENT_FAMILIES, exampleExercises, exampleTitle, foldersByName, filterCards, isBuiltIn, libraryView, rudimentExercises, rudimentList, tabListing } from '@/core'
+import { RUDIMENT_FAMILIES, exampleExercises, exampleTitle, foldersByName, filterCards, isBuiltIn, isKitExercise, libraryView, rudimentExercises, rudimentList, tabListing } from '@/core'
 import { downloadExport } from './download'
 import { exerciseCount } from './exerciseCount'
 import { ImportFile } from './ImportFile'
@@ -84,7 +84,9 @@ const dropTargetClass = (over: boolean) => `rounded-md ${over ? 'outline-2 -outl
  * Given `onHelp` (the phone's, which has no header button for it), Help at its foot opens the Help page.
  */
 export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse: () => void; fullScreen?: boolean; onHelp?: () => void }) {
-  const library = useAppStore((s) => s.library)
+  const stored = useAppStore((s) => s.library)
+  // Only the kit's are listed until there's an instrument switch; Export all still takes every one.
+  const library = stored.filter(isKitExercise)
   const openId = useAppStore((s) => s.editor.exercise.id)
   const tab = useAppStore((s) => s.device.libraryTab)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
@@ -401,7 +403,7 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
                     buttonClassName={toolClass(fullScreen)}
                     items={[
                       { label: 'Import…', onSelect: pick },
-                      { label: 'Export all', onSelect: () => downloadExport(library, folders) },
+                      { label: 'Export all', onSelect: () => downloadExport(stored, folders) },
                     ]}
                   />
                 </div>

@@ -6,8 +6,8 @@
 import type {
   BeatLevel,
   DeviceSettings,
-  Exercise,
   Instrument,
+  KitExercise,
   Layer,
   MetronomeSettings,
   MetronomeSound,
@@ -93,7 +93,7 @@ const SAMPLES: Record<Sound, { files: string[]; velocity: number; hold?: number;
  * playing: the open exercise with the device's mix, or the metronome with its own settings.
  */
 export type PlaybackSource =
-  | { kind: 'exercise'; exercise: Exercise; device: DeviceSettings }
+  | { kind: 'exercise'; exercise: KitExercise; device: DeviceSettings }
   | { kind: 'metronome'; metronome: MetronomeSettings }
 
 /** The metronome plays on the click layer alone, at its usual level: its own volumes set how loud. */

@@ -1,4 +1,4 @@
-import type { Exercise } from './model'
+import type { KitExercise } from './model'
 import { TICKS_PER_BEAT, barTicks } from './model'
 import { beatViews, slotTicks } from './speller'
 
@@ -29,7 +29,7 @@ export interface PatternStrip {
  * card draw from one source at their own sizes. A note tied in over a barline is the bar before's,
  * so the bar it's tied into shows no new mark for it.
  */
-export function patternStrip(exercise: Exercise, maxBars = 4): PatternStrip {
+export function patternStrip(exercise: KitExercise, maxBars = 4): PatternStrip {
   const views = beatViews(exercise.bars).slice(0, maxBars)
   const beats = views[0]?.length ?? 0
   const marks: StripMark[] = []

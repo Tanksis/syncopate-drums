@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Item, Note } from './index'
-import { EXPORT_FORMAT, SCHEMA_VERSION, migrateExercise, newExercise, parseImport, restItems, setBeat, sticking } from './index'
+import type { Item, KitExercise, Note } from './index'
+import { EXPORT_FORMAT, SCHEMA_VERSION, isKitExercise, migrateExercise, newDarbukaExercise, newExercise, parseImport, restItems, setBeat, sticking } from './index'
 
 const note = (duration: Item['duration'], extra: Partial<Note> = {}): Note => ({
   kind: 'note',
@@ -18,6 +18,13 @@ function v1(voice: 'snare' | 'bass', items: Item[][]) {
   return { ...current, schemaVersion: 1, voice, bars: items.map((i) => ({ items: i })) }
 }
 
+/** The migrated exercise as the kit's, which everything from before version 13 is. */
+function migrateKit(stored: object): KitExercise {
+  const exercise = migrateExercise(stored)
+  if (!isKitExercise(exercise)) throw new Error('Not a drum kit exercise')
+  return exercise
+}
+
 const line: Item[] = [note('quarter', { override: 'L' }), note('eighth'), note('eighth', { tiedToNext: true }), note('quarter')]
 
 describe('the migration chain', () => {
@@ -30,7 +37,7 @@ describe('the migration chain', () => {
   it('gives an exercise stored at version 3 the hi-hat foot off', () => {
     const { hihatFoot: _, ...practice } = newExercise({ id: 'e1', now: 5 }).practice
     const v3 = { ...newExercise({ id: 'e1', now: 5 }), schemaVersion: 3, practice }
-    expect(migrateExercise(v3).practice.hihatFoot).toBe('off')
+    expect(migrateKit(v3).practice.hihatFoot).toBe('off')
     expect(migrateExercise(v3).schemaVersion).toBe(SCHEMA_VERSION)
   })
 
@@ -72,7 +79,7 @@ describe('version 5 to 6: groove presets become patterns and feet', () => {
     return { ...newExercise({ id: 'e1', now: 5 }), schemaVersion: 5, practice: { ...practice, groove, hihatFoot } }
   }
   const feet = (stored: object) => {
-    const { pattern, bassDrum, hihatFoot } = migrateExercise(stored).practice
+    const { pattern, bassDrum, hihatFoot } = migrateKit(stored).practice
     return { pattern, bassDrum, hihatFoot }
   }
 
@@ -130,13 +137,13 @@ describe('version 7 to 8: overrides stored as for a right lead (ADR 0018)', () =
   const stored = (ex: Parameters<typeof sticking>[0]) => ex.bars[0].snare.flatMap((item) => (item.kind === 'note' ? [item.override ?? '-'] : [])).join('')
 
   it('flips each override of a Lead hand L exercise, so it shows the hands it did: L R L R with an L on the second', () => {
-    const migrated = migrateExercise(v7('L', 'L'))
+    const migrated = migrateKit(v7('L', 'L'))
     expect(stored(migrated)).toBe('-R--')
     expect(shown(migrated)).toBe('LLLR')
   })
 
   it('leaves a Lead hand R exercise as it was', () => {
-    const migrated = migrateExercise(v7('R', 'R'))
+    const migrated = migrateKit(v7('R', 'R'))
     expect(stored(migrated)).toBe('-R--')
     expect(shown(migrated)).toBe('RRRL')
   })
@@ -144,6 +151,67 @@ describe('version 7 to 8: overrides stored as for a right lead (ADR 0018)', () =
   it('migrates an imported version 7 file the same way', () => {
     const file = { format: EXPORT_FORMAT, version: 7, exercises: [v7('L', 'L')] }
     const result = parseImport(JSON.stringify(file))
-    expect(result.ok && result.exercises.map((ex) => [stored(ex), shown(ex)])).toEqual([['-R--', 'LLLR']])
+    expect(result.ok && result.exercises.filter(isKitExercise).map((ex) => [stored(ex), shown(ex)])).toEqual([['-R--', 'LLLR']])
+  })
+})
+
+describe('version 12 to 13: the instrument', () => {
+  /** An exercise as version 12 stored it, with every kind of mark, an override, swing, a groove, feet and clean runs. */
+  const v12 = {
+    id: 'v12',
+    name: 'Everything at once',
+    schemaVersion: 12,
+    bars: [
+      {
+        snare: [
+          note('quarter', { dynamic: 'accent', grace: 'flam', override: 'L' }),
+          note('eighth', { dynamic: 'ghost', roll: 'double' }),
+          note('eighth', { grace: 'drag', roll: 'buzz' }),
+          rest,
+          note('quarter', { tiedToNext: true }),
+        ],
+        kick: [note('quarter'), rest, rest, rest],
+      },
+      { snare: [note('quarter'), rest, rest, rest], kick: restItems() },
+    ],
+    timeSignature: '4/4',
+    sticking: 'natural',
+    leadHand: 'L',
+    practice: { bpm: 132, normalBpm: 120, loopRange: { first: 1, last: 1 }, pattern: 'ride', bassDrum: 'feathered', hihatFoot: 'twoAndFour', swing: 0.6 },
+    lastOpened: 900,
+    folderId: 'f1',
+    cleanRuns: [{ bpm: 120, at: 800 }],
+  }
+
+  it('makes an exercise the drum kit’s and changes nothing else', () => {
+    expect(migrateExercise(v12)).toEqual({ ...v12, instrument: 'drum-kit', schemaVersion: 13 })
+  })
+
+  it('does the same on import, its file being from before the instrument', () => {
+    const folders = [{ id: 'f1', name: 'Page 1' }]
+    const parsed = parseImport(JSON.stringify({ format: EXPORT_FORMAT, version: 12, folders, exercises: [v12] }))
+    expect(parsed).toEqual({ ok: true, folders, exercises: [{ ...v12, instrument: 'drum-kit', schemaVersion: 13 }] })
+  })
+
+  it('makes a bass-only exercise from version 1 the drum kit’s, its line in the kick row', () => {
+    const bass = { id: 'bass', name: 'Feet', voice: 'bass', bars: [{ items: [note('quarter'), rest, rest, rest] }], sticking: 'off', leadHand: 'R', practice: { bpm: 80, loopRange: null, groove: 'off', swing: 0.5 }, lastOpened: 5 }
+    const { voice: _, ...kept } = bass
+    const migrated = {
+      ...kept,
+      instrument: 'drum-kit',
+      schemaVersion: 13,
+      bars: [{ snare: restItems(), kick: [note('quarter'), rest, rest, rest] }],
+      timeSignature: '4/4',
+      practice: { bpm: 80, loopRange: null, pattern: 'off', bassDrum: 'off', hihatFoot: 'off', swing: 0.5 },
+      folderId: null,
+    }
+    expect(migrateExercise({ ...bass, schemaVersion: 1 })).toEqual(migrated)
+    const parsed = parseImport(JSON.stringify({ format: EXPORT_FORMAT, version: 1, exercises: [bass] }))
+    expect(parsed).toEqual({ ok: true, folders: [], exercises: [migrated] })
+  })
+
+  it('leaves a darbuka exercise as it is', () => {
+    const darbuka = newDarbukaExercise({ id: 'd1', now: 5, timeSignature: '2/4' })
+    expect(migrateExercise(darbuka)).toEqual(darbuka)
   })
 })
