@@ -10,10 +10,10 @@
 
 **Blocked by:** 04, 07
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Bar editor with add, select, hold
-- [ ] Toolbar with pattern fill and kicks in gaps
-- [ ] Play loops the edited bar
-- [ ] Tool palette and long press removed; ADR 0017 marked superseded in its entry
-- [ ] CONTEXT.md: **Tool palette** removed, **Grid editor** reworded as the bar editor
+- [x] Bar editor with add, select, hold
+- [x] Toolbar with pattern fill and kicks in gaps
+- [x] Play loops the edited bar
+- [x] Tool palette and long press removed; ADR 0017 marked superseded in its entry
+- [x] CONTEXT.md: **Tool palette** removed, **Grid editor** reworded as the bar editor

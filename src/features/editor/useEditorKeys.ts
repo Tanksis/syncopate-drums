@@ -34,6 +34,12 @@ export function useEditorKeys(onHelp: () => void) {
         if (!e.repeat) loopCursorBars()
         return
       }
+      // With a note selected, Delete and Backspace remove it.
+      if ((e.key === 'Delete' || e.key === 'Backspace') && !e.ctrlKey && useAppStore.getState().editor.noteSelection) {
+        e.preventDefault()
+        dispatch({ type: 'deleteNote' })
+        return
+      }
       const command = commandForKey(e)
       if (!command) return
       e.preventDefault()

@@ -51,8 +51,13 @@ export function BarActions({ large = false, dots }: { large?: boolean; dots?: Re
           { label: `Add a bar after ${cursorBar}`, onSelect: () => dispatch({ type: 'addBar' }) },
           { label: `Duplicate ${cursorBar}`, onSelect: () => dispatch({ type: 'duplicateBar' }) },
           { label: `Copy ${bars}`, onSelect: () => dispatch({ type: 'copyBars' }) },
-          { label: `Fill ${cursorBar} with pattern…`, onSelect: () => setFilling(bar) },
-          { label: `Kicks in the gaps: ${cursorBar}`, onSelect: () => dispatch({ type: 'kicksInGaps', bar }) },
+          // On the desktop the bar editor's toolbar fills the bar and puts kicks in its gaps.
+          ...(large
+            ? [
+                { label: `Fill ${cursorBar} with pattern…`, onSelect: () => setFilling(bar) },
+                { label: `Kicks in the gaps: ${cursorBar}`, onSelect: () => dispatch({ type: 'kicksInGaps', bar }) },
+              ]
+            : []),
           { label: 'Kicks in the gaps: every bar', onSelect: () => dispatch({ type: 'kicksInGaps', bar: 'all' }) },
           {
             label: `Paste over ${pasted}`,

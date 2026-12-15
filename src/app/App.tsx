@@ -393,7 +393,7 @@ function EditModeButton() {
       aria-pressed={editing}
       title={editing ? 'Done editing' : 'Edit this exercise'}
       onClick={() => setEditing(!editing)}
-      className={editing ? 'border-accent bg-accent text-on-accent' : ''}
+      className={editing ? 'border-accent! bg-accent! text-on-accent! hover:opacity-90' : ''}
     >
       {editing ? 'Done editing' : 'Edit'}
     </Button>

@@ -104,9 +104,13 @@ _Avoid_: Lower voice
 **Playhead**:
 The line across the staff during playback that marks the position of the latest hit, from any instrument.
 
-**Grid editor**:
-Where the user enters and edits an exercise one beat at a time, by turning grid positions on and off and dragging a note's hold; the notation view mirrors it. Entry is the grid only (ADR 0009). The app decides the spelling (notes, rests, dots, ties).
-_Avoid_: Sequencer, piano roll
+**Bar editor**:
+Where the user enters and edits an exercise, one bar at a time, under the sheet while editing: a column per beat with its grid, the snare and kick rows of grid positions, the position names and the hands under the hits, under a toolbar with the sticking pattern box, Fill bar and Kicks in the gaps. Clicking an empty position adds a hit and selects it; clicking a hit selects it (the **Selected note**); dragging a note right sets its hold. On a phone the bar shows as beat cards in the editor sheet, where a tap turns a hit on or off. The notation view mirrors it. Entry is the grid only (ADR 0009). The app decides the spelling (notes, rests, dots, ties).
+_Avoid_: Grid editor, beat strip, sequencer, piano roll
+
+**Selected note**:
+The struck note the bar editor rings in the selection blue, which the note inspector and the keys act on: Delete removes it. It follows its note through edits and clears when the note goes; it isn't saved.
+_Avoid_: Cursor (the beat the keys and pastes start from)
 
 **Beat figure**:
 One of the 22 one-beat rhythms the speller knows (e.g. two eighths, or a triplet with the middle note left out), defined only by where its hits fall on a sixteenth or triplet grid; each note holds until the next hit or the end of the beat. Internal to the app since ADR 0009: the drummer never picks one, but a beat whose hits match one is written with its default holds.
@@ -117,7 +121,7 @@ How long a note is written to last, in grid positions: by default until the next
 _Avoid_: Length, sustain
 
 **Note mark**:
-Something a struck snare note carries besides its rhythm, drawn on the staff and shown in small print on its grid position in the grid editor: a dynamic (an **Accent** or a **Ghost note**), a **Grace note** or a **Roll stroke** (ADR 0017). A tied continuation carries none, and neither does a kick.
+Something a struck snare note carries besides its rhythm, drawn on the staff and shown in small print on its grid position in the bar editor: a dynamic (an **Accent** or a **Ghost note**), a **Grace note** or a **Roll stroke** (ADR 0017). A tied continuation carries none, and neither does a kick.
 _Avoid_: Articulation, ornament
 
 **Accent**:
@@ -135,10 +139,6 @@ _Avoid_: Ornament, ruff
 **Roll stroke**:
 A note mark: a **Double** or a **Buzz**, each replacing the other, played by the note's own hand. A double is two strokes, the second halfway through the note's time (its tied continuations too), at the normal level (the ghost level on a ghost note); it's drawn as one thin slash across the stem. A buzz is one stroke from the snare's buzz strokes, drawn as a Z across the stem. Both sit on the stem between its top notehead and its beam or flag.
 _Avoid_: Tremolo
-
-**Tool palette**:
-The row of tools over the beat cards (at the top of the editor sheet on a phone): Hit, and a tool per note mark. One is held at a time, Hit at first. With Hit held the grid works as always; with a mark held, tapping a snare grid position toggles that mark on its note, adding the hit if the position is empty. Disabled on an example.
-_Avoid_: Toolbar, mode switch
 
 **Grid position**:
 One place a hit can fall within a beat: one of its four sixteenths, or one of its three triplet eighths when the beat is on the triplet grid. Each beat is on one grid or the other; only the downbeat is on both.

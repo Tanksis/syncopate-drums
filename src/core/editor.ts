@@ -18,6 +18,8 @@ import {
 } from './model'
 import type { PatternGrid, PatternStep } from './pattern'
 import { withPatternFill } from './pattern'
+import type { NoteSelection } from './selection'
+import { selectAt, selectionAfterEdit } from './selection'
 import type { BeatView, GridPoint, RowView } from './speller'
 import {
   beatViews,
@@ -61,6 +63,12 @@ export interface EditorState {
    * when a hit fixes its grid or its content changes by any other command.
    */
   pendingGrid: number[]
+  /**
+   * The selected note, which the bar editor rings and the note inspector and keys act on (ADR 0020),
+   * or null. Every edit carries it along with its note (`selectionAfterEdit`), and clears it when
+   * the note goes. Not saved, and not part of the undo history.
+   */
+  noteSelection: NoteSelection | null
 }
 
 /** The exercise settings that are edited like its notes: every change to them can be undone. */
@@ -91,6 +99,16 @@ interface History {
 const UNDO_LIMIT = 200
 
 export type EditCommand =
+  /**
+   * A click on a grid position in the bar editor: on an empty position adds a hit and selects it;
+   * on a hit, or a position a note is held through, selects that note. Moves the cursor to the beat
+   * and row either way.
+   */
+  | ({ type: 'pickNote' } & GridPoint)
+  /** Selects the note struck at or held through a grid position, or with null clears the selection. */
+  | { type: 'selectNote'; at: GridPoint | null }
+  /** Removes the selected note, its hold with it; with nothing selected, does nothing. */
+  | { type: 'deleteNote' }
   /**
    * A click on a beat's grid position in a row (from 0, on the beat's grid): turns a hit there on
    * or off, and moves the cursor to that beat and row without advancing.
@@ -193,6 +211,7 @@ export function newEditorState(exercise: Exercise): EditorState {
     clipboard: null,
     history: { undo: [], redo: [] },
     pendingGrid: [],
+    noteSelection: null,
   }
 }
 
@@ -247,13 +266,34 @@ export function editorBeatViews(state: EditorState): BeatView[][] {
  * range moves with its bars as bars are added and deleted, and is kept inside the bars left.
  */
 export function applyEdit(state: EditorState, command: EditCommand): EditorState {
+  switch (command.type) {
+    case 'pickNote':
+      return pickNote(state, command)
+    case 'selectNote': {
+      const noteSelection = command.at && selectAt(state.exercise, command.at)
+      return noteSelection === state.noteSelection ? state : { ...state, noteSelection }
+    }
+    case 'deleteNote':
+      return state.noteSelection ? applyEdit(state, { ...state.noteSelection, type: 'toggleGridPosition' }) : state
+  }
   const next = command.type === 'selectBars' ? selectBars(state, command.step) : record(state, command)
   const exercise = withLoopRangeInBars(next.exercise)
-  return exercise === next.exercise ? next : { ...next, exercise }
+  const edited = exercise === next.exercise ? next : { ...next, exercise }
+  const noteSelection = selectionAfterEdit(state.exercise, edited.exercise, state.noteSelection)
+  return noteSelection === edited.noteSelection ? edited : { ...edited, noteSelection }
+}
+
+/** `pickNote`: adds a hit where the position is empty, then selects the note there. */
+function pickNote(state: EditorState, { row, bar, beat, position }: GridPoint): EditorState {
+  const point = { row, bar, beat, position }
+  const shown = editorBeatViews(state)[bar]?.[beat]?.[row].positions[position]
+  if (shown === undefined) return state
+  const added = shown === 'empty' ? applyEdit(state, { type: 'toggleGridPosition', ...point }) : state
+  return { ...added, cursor: { bar, beat, row }, noteSelection: selectAt(added.exercise, point) }
 }
 
 /** The commands that go through the undo history. */
-type RecordedCommand = Exclude<EditCommand, { type: 'selectBars' }>
+type RecordedCommand = Exclude<EditCommand, { type: 'selectBars' | 'pickNote' | 'selectNote' | 'deleteNote' }>
 
 /**
  * The beat strip's own edits, which look after the pending grid themselves. A tie over the barline

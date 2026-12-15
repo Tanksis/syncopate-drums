@@ -57,14 +57,19 @@ export function toggleMetronome(): void {
   })
 }
 
-/** Plays the open exercise, stopping the metronome if it is playing. */
+/**
+ * Plays the open exercise, stopping the metronome if it is playing. While editing, it loops the bar
+ * being edited (the cursor's, read as it plays, so going to another bar loops that one).
+ */
 function play(from: PlayPosition | 'start'): void {
   const { setPlaying, setMetronomePlaying } = useAppStore.getState()
   setMetronomePlaying(false)
   setPlaying(true)
   startPlayback(() => {
-    const { editor, device } = useAppStore.getState()
-    return { kind: 'exercise', exercise: editor.exercise, device }
+    const { editor, device, editing } = useAppStore.getState()
+    const { exercise, cursor } = editor
+    const played = editing ? { ...exercise, practice: { ...exercise.practice, loopRange: { first: cursor.bar, last: cursor.bar } } } : exercise
+    return { kind: 'exercise', exercise: played, device }
   }, from).catch((error: unknown) => {
     console.error(error)
     setPlaying(false)

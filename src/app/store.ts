@@ -2,7 +2,7 @@
 // change, unless it is built in (an example or a rudiment), which is never stored (ADR 0008, 0018).
 
 import { create } from 'zustand'
-import type { BassDrum, CleanRun, DeviceSettings, EditCommand, Mark, MetronomeSettings, EditorState, Exercise, Folder, HihatFoot, ImportChoice, PatternGrid, PatternId, PatternSuggestion, PlayPosition, PracticeSettings } from '@/core'
+import type { BassDrum, CleanRun, DeviceSettings, EditCommand, MetronomeSettings, EditorState, Exercise, Folder, HihatFoot, ImportChoice, PatternGrid, PatternId, PatternSuggestion, PlayPosition, PracticeSettings } from '@/core'
 import {
   DEFAULT_DEVICE_SETTINGS,
   addedOnTop,
@@ -52,8 +52,6 @@ export interface PatternNote {
   before: Partial<Pick<PracticeSettings, PatternSuggestion>>
 }
 
-/** The tool palette's tools: Hit, which works the grid as it always has, or a mark to put on notes (ADR 0017). */
-export type Tool = 'hit' | Mark
 
 /** A paused playback: the exercise it was paused in and where it resumes. */
 export interface PausedAt {
@@ -80,9 +78,6 @@ interface AppState {
   paused: PausedAt | undefined
   /** How many edits an open built-in exercise has refused, so the read-only notice can flash at each. */
   refusedEdits: number
-  /** The tool held in the palette, for the session: Hit until another is picked. */
-  tool: Tool
-  setTool: (tool: Tool) => void
   dispatch: (command: EditCommand) => void
   /** `dragging` marks a slider drag: its many small changes are saved once they settle. */
   setBpm: (bpm: number, options?: { dragging?: boolean }) => void
@@ -315,8 +310,6 @@ export const useAppStore = create<AppState>()((set, get) => {
     metronomePlaying: false,
     paused: undefined,
     refusedEdits: 0,
-    tool: 'hit',
-    setTool: (tool) => set({ tool }),
     dispatch: (command) => {
       const { editor } = get()
       const { id } = editor.exercise
