@@ -34,7 +34,7 @@ export function useBeatCount(on: boolean) {
 }
 
 /**
- * The beat count in the notation card's top-right corner: the bar's beats, the current one enlarged
+ * The beat count in the notation card's top-right corner (`NotationView` places it): the bar's beats, the current one enlarged
  * (only lit, with reduced motion) and beat 1 in the accent colour, with **count-in** beside it during
  * the count-in. Smaller on a phone. Decoration only: the audio is what the drummer counts by.
  */
@@ -42,7 +42,7 @@ export function BeatCount({ count, small }: { count: CountedBeat; small: boolean
   return (
     <div
       aria-hidden
-      className={`pointer-events-none absolute z-10 flex items-baseline font-semibold tabular-nums ${small ? 'top-2 right-3 gap-2' : 'top-3 right-5 gap-3'}`}
+      className={`flex items-baseline font-semibold tabular-nums ${small ? 'gap-2' : 'gap-3'}`}
     >
       {count.countIn && <span className="mr-2 text-sm text-mute">count-in</span>}
       {Array.from({ length: count.beats }, (_, beat) => {

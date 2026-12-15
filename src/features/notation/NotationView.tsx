@@ -5,11 +5,13 @@ import { useResolvedTheme } from '@/app/theme'
 import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Segmented } from '@/components/Segmented'
 import { limbLanes, meter, playedAsWritten } from '@/core'
+import { useTurn } from '@/features/playback/useTurn'
 import { BeatCount, useBeatCount } from './BeatCount'
 import { LimbsReadout } from './LimbsReadout'
 import { followPlayback, scrollLineIntoView } from './followPlayback'
 import type { Drawing, NotationArea } from './staff'
 import { drawExercise, notationFontsReady } from './staff'
+import { TurnLabel } from './TurnLabel'
 
 const WRITTEN = { value: 'written', label: 'Written', title: 'The line as written: straight, with no pattern or feet' } as const
 const PLAYED = { value: 'played', label: 'Played', title: 'The line as played' } as const
@@ -23,8 +25,8 @@ const LIMBS = { value: 'limbs', label: 'Limbs', title: 'The line as written, and
  * sheet, and the cursor's line is kept above it; nothing is laid out again. Given `grow` (the
  * desktop, with Appearance's Notation on Fit), a short exercise grows to fill the view, and the staff
  * is centred in it top to bottom. While an exercise plays, the beat count shows in the top-right
- * corner. The top padding always holds room for it, even when stopped or switched off, so the
- * staff neither covers it nor moves (or is laid out again) when Play starts or the switch changes.
+ * corner, and with Call and response on, whose turn it is beside it. The top padding always holds room for them, even when stopped or switched off, so the
+ * staff neither covers them nor moves (or is laid out again) when Play starts or the switch changes.
  * When the exercise isn't played as written, a Written | Played switch sits at the top left, in the
  * same padding, and switching moves nothing: each line is laid out for both versions (ADR 0016).
  */
@@ -46,6 +48,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
   const phone = usePhoneWindow()
   const beatCountOn = useAppStore((s) => s.device.beatCount)
   const beatCount = useBeatCount(beatCountOn && !standPage)
+  const turn = useTurn()
   const notationShows = useAppStore((s) => s.device.notationShows)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   const asWritten = playedAsWritten(exercise.practice, exercise.timeSignature)
@@ -156,7 +159,12 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
         {coveredBottom && <div ref={coverRef} aria-hidden style={{ height: coveredBottom }} />}
       </section>
       {corner && <div className="absolute top-2.5 left-2.5 z-10">{corner}</div>}
-      {beatCount && <BeatCount count={beatCount} small={phone} />}
+      {!standPage && (
+        <div className={`pointer-events-none absolute z-10 flex items-center ${phone ? 'top-2 right-3 gap-4 max-[350px]:gap-2' : 'top-3 right-5 gap-6'}`}>
+          {turn && <TurnLabel turn={turn} className={phone ? 'h-8 px-2 text-xl/none max-[350px]:px-1.5 max-[350px]:text-base/none' : 'h-9 px-3 text-3xl/none'} />}
+          {beatCount && <BeatCount count={beatCount} small={phone} />}
+        </div>
+      )}
       {limbs && limbBars && <LimbsReadout bars={limbBars} compound={meter(exercise.timeSignature).compound} />}
       {!standPage && (!asWritten || !phone) && (
         <Segmented

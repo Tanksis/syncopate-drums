@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { useAppStore } from '@/app/store'
 import { BpmStep } from '@/features/playback/BpmStep'
-import { ClickToggle, CountInToggle } from '@/features/playback/TransportControls'
+import { CallAndResponseToggle, ClickToggle, CountInToggle } from '@/features/playback/TransportControls'
 import { NoteInspector } from '@/features/editor/NoteInspector'
 import { TempoPresetRows } from '@/features/playback/TempoPresets'
 import { Button } from '@/components/Button'
@@ -24,7 +24,7 @@ import {
 
 const SECTIONS = ['Time', 'Groove', 'Sticking', 'Playback', 'Tempo presets'] as const
 type SectionName = (typeof SECTIONS)[number]
-type RowName = 'Meter' | 'Swing' | 'Pattern' | 'Bass drum' | 'Hi-hat foot' | 'Mode' | 'Lead' | 'Tempo' | 'Count-in' | 'Loop' | 'Click'
+type RowName = 'Meter' | 'Swing' | 'Pattern' | 'Bass drum' | 'Hi-hat foot' | 'Mode' | 'Lead' | 'Tempo' | 'Count-in' | 'Loop' | 'Call and response' | 'Click'
 
 /** The rows each section shows for this exercise; a rudiment keeps its written pattern and sticking mode. */
 export function practiceInspectorRows(rudiment: boolean): Record<SectionName, RowName[]> {
@@ -32,7 +32,7 @@ export function practiceInspectorRows(rudiment: boolean): Record<SectionName, Ro
     Time: ['Meter', 'Swing'],
     Groove: [...(rudiment ? [] : ['Pattern' as const]), 'Bass drum', 'Hi-hat foot'],
     Sticking: [...(rudiment ? [] : ['Mode' as const]), 'Lead'],
-    Playback: ['Tempo', 'Count-in', 'Loop', 'Click'],
+    Playback: ['Tempo', 'Count-in', 'Loop', 'Call and response', 'Click'],
     // Its rows are the presets' own (`TempoPresetRows`).
     'Tempo presets': [],
   }
@@ -108,6 +108,7 @@ function InspectorSection({ name, collapsed, onToggle, children }: { name: Secti
 function InspectorRow({ name }: { name: RowName }) {
   const exercise = useAppStore((s) => s.editor.exercise)
   const countIn = useAppStore((s) => s.device.countIn)
+  const callAndResponse = useAppStore((s) => s.device.callAndResponse)
   const clickMuted = useAppStore((s) => s.device.clickMuted)
   const { practice, timeSignature } = exercise
   switch (name) {
@@ -131,6 +132,8 @@ function InspectorRow({ name }: { name: RowName }) {
       return <SettingRow name={name} value={countIn ? 'On' : 'Off'} control={<CountInToggle />} />
     case 'Loop':
       return <SettingRow name={name} value={loopLabel(practice.loopRange, exercise.bars.length)} control={<LoopControl />} />
+    case 'Call and response':
+      return <SettingRow name={name} value={callAndResponse ? 'On' : 'Off'} control={<CallAndResponseToggle />} />
     case 'Click':
       return <SettingRow name={name} value={clickMuted ? 'Off' : 'On'} control={<ClickToggle />} />
   }

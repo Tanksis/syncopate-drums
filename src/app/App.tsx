@@ -19,6 +19,7 @@ import { ScreenTabs } from '@/features/metronome/ScreenTabs'
 import { ExampleLinks, FirstRunSheet, useFirstRun } from '@/features/library/FirstRun'
 import { BarRuler } from '@/features/notation/BarRuler'
 import { NotationView } from '@/features/notation/NotationView'
+import { TurnAnnouncer } from '@/features/notation/TurnLabel'
 import { StandView } from '@/features/notation/StandView'
 import { PlayButton } from '@/features/playback/PlayButton'
 import { PracticeTransport, TransportBar } from '@/features/playback/TransportBar'
@@ -64,6 +65,7 @@ export function App() {
     return (
       <>
         <PhoneLayout sidebars={sidebars} onHelp={() => setHelpOpen(true)} />
+        <TurnAnnouncer />
         {help}
       </>
     )
@@ -94,6 +96,7 @@ export function App() {
           <SettingsToggle {...sidebars.settings} />
         </div>
       </header>
+      <TurnAnnouncer />
       {help}
 
       {/* The sidebars stay put under it on both screens; an overlay opens over this, below the header. */}

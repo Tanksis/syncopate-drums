@@ -40,7 +40,7 @@ export function BpmInput({ className }: { className: string }) {
   )
 }
 
-/** A neutral fill and solid border when on, and dashed in grey when off: the Click and Count-in toggles. */
+/** A neutral fill and solid border when on, and dashed in grey when off: the Click, Count-in and Call and response toggles. */
 const toggleOn = 'border-solid border-edge bg-select font-semibold text-ink'
 const toggleOff = 'border-dashed border-edge bg-card text-mute hover:text-ink'
 
@@ -74,6 +74,23 @@ export function CountInToggle() {
     >
       {countIn && <CheckIcon />}
       <span>Count-in</span>
+    </ToggleChip>
+  )
+}
+
+/** Whether each pass of the loop range is followed by the same bars in silence, for the drummer to play back; kept for this device. */
+export function CallAndResponseToggle() {
+  const on = useAppStore((s) => s.device.callAndResponse)
+  const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
+  return (
+    <ToggleChip
+      on={on}
+      label="Call and response"
+      title={on ? 'Play the bars without a silent turn after them' : 'After the bars play, leave as many silent for you to play them back'}
+      onToggle={() => setDeviceSettings({ callAndResponse: !on })}
+    >
+      {on && <CheckIcon />}
+      <span>Call and response</span>
     </ToggleChip>
   )
 }

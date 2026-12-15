@@ -15,7 +15,7 @@ import { keepFocus } from '@/components/keepFocus'
 import { MetronomeVolume } from '@/features/metronome/MetronomeVolume'
 import { SOUND_OPTIONS, pickSound } from '@/features/metronome/SoundSheet'
 import { BpmStep } from '@/features/playback/BpmStep'
-import { BpmInput, CountInToggle } from '@/features/playback/TransportControls'
+import { BpmInput, CallAndResponseToggle, CountInToggle } from '@/features/playback/TransportControls'
 import { fieldClass } from '@/components/ValueField'
 import type { BassDrum, ExerciseSettings, Hand, HihatFoot, Layer, PatternSuggestion, StickingMode, Theme, TimeSignature, VolumeSetting } from '@/core'
 import {
@@ -115,7 +115,7 @@ const PHONE_TABS = [
 type PhoneTab = (typeof PHONE_TABS)[number]['id']
 
 /**
- * The settings over the whole phone screen: Loop and Count-in pinned at the top, then a tab for each
+ * The settings over the whole phone screen: the tempo, Count-in and Call and response pinned at the top, then a tab for each
  * section, so one section shows at a time and nothing needs a long scroll. Done closes them.
  */
 export function PhoneSettings({ onDone }: { onDone: () => void }) {
@@ -125,9 +125,13 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
   return (
     <aside aria-label="Settings" className="flex w-full flex-col bg-panel">
       <FullScreenHeading name="Settings" onClose={onDone} className="px-4 pt-3.5 pb-2.5" />
-      <div className="flex items-center justify-between gap-3 px-4 pb-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 pb-3.5">
         <PhoneTempo />
-        <CountInToggle />
+        {/* Under the tempo where there isn't room beside it. */}
+        <div className="flex gap-2">
+          <CountInToggle />
+          <CallAndResponseToggle />
+        </div>
       </div>
       <PhoneTabs id={id} tab={tab} onChange={setTab} />
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`} className="flex min-h-0 flex-1 flex-col gap-5 overflow-auto px-4 py-5">

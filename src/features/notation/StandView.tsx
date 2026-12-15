@@ -3,14 +3,18 @@ import { useAppStore } from '@/app/store'
 import { loopBars, loopLabel, meter, standPages } from '@/core'
 import { TransportDisplay } from '@/features/playback/TransportDisplay'
 import { stopExercise } from '@/features/playback/transport'
+import { useTurn } from '@/features/playback/useTurn'
 import { useBeatCount } from './BeatCount'
 import { NotationView } from './NotationView'
+import { TurnLabel } from './TurnLabel'
 
 /** A phone on the music stand. Only the half just read turns, leaving the playing bar in place. */
 export function StandView() {
   const { name, bars, practice, timeSignature } = useAppStore((s) => s.editor.exercise)
   const flash = useAppStore((s) => s.device.standFlash)
   const count = useBeatCount(true)
+  const callAndResponse = useAppStore((s) => s.device.callAndResponse)
+  const turn = useTurn()
   const { beats } = meter(timeSignature)
   // During the count-in, show the page where playback will start. Short exercises never turn.
   const start = loopBars(practice.loopRange, bars.length).first
@@ -39,6 +43,8 @@ export function StandView() {
           <h1 className="m-0 truncate text-base font-semibold">{name}</h1>
           <div className="truncate text-sm text-mute tabular-nums">{count?.countIn && 'Count-in · '}{label}</div>
         </div>
+        {/* Its room is kept through the count-in, so the header doesn't shift. */}
+        {callAndResponse && <TurnLabel turn={turn} className="h-11 px-3 text-2xl/none max-[680px]:px-2 max-[680px]:text-xl/none" />}
         {/* The four slots stay put. Only beats in this meter are numbered and light up. */}
         <div aria-hidden className="flex shrink-0 gap-1.5">
           {[0, 1, 2, 3].map((beat) => (
