@@ -1,6 +1,6 @@
 # 02. Ramp timing and the heard tempo
 
-**Status:** ready-for-agent
+**Status:** done (PR #216, 2026-12-15)
 
 **Blocked by:** [01](01-gap.md)
 
