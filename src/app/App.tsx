@@ -18,11 +18,12 @@ import { MetronomePage } from '@/features/metronome/MetronomePage'
 import { MetronomeScreen } from '@/features/metronome/MetronomeScreen'
 import { ScreenTabs } from '@/features/metronome/ScreenTabs'
 import { NotationView } from '@/features/notation/NotationView'
-import { StaffPlayButton } from '@/features/playback/StaffPlayButton'
+import { PlayButton } from '@/features/playback/PlayButton'
 import { TransportBar } from '@/features/playback/TransportBar'
-import type { TransportRoom } from '@/features/playback/TransportControls'
-import { CleanRunsSheet } from '@/features/playback/CleanRuns'
-import { PlaybackChips, TransportControls } from '@/features/playback/TransportControls'
+import { CleanRunsPopover, CleanRunsSheet } from '@/features/playback/CleanRuns'
+import { HeaderMix } from '@/features/playback/HeaderMix'
+import { TransportDisplay } from '@/features/playback/TransportDisplay'
+import { usePlaybackKeys } from '@/features/playback/usePlaybackKeys'
 import { PhoneSettings } from '@/features/settings/SettingsSidebar'
 import { AppearanceButton, SoundButton } from '@/features/settings/SettingsPopovers'
 import { SettingsSidebar } from '@/app/SettingsSidebar'
@@ -44,7 +45,6 @@ export function App() {
   const layout = useWorkstationLayout()
   const sidebars = useSidebars(layout)
   const phone = usePhoneWindow()
-  const [barRef, room] = useExerciseBarRoom()
   const onMetronome = useAppStore((s) => s.device.screen === 'metronome')
   const editing = useAppStore((s) => s.editing)
   const setEditing = useAppStore((s) => s.setEditing)
@@ -52,6 +52,7 @@ export function App() {
     if (onMetronome) setEditing(false)
   }, [onMetronome, setEditing])
   useUndoKeys(!editing && !onMetronome)
+  usePlaybackKeys(!onMetronome)
   // The Help page, over the rest; app state, like the sheets, so no route.
   const [helpOpen, setHelpOpen] = useState(false)
   const help = helpOpen && <HelpPage onClose={() => setHelpOpen(false)} />
@@ -64,18 +65,28 @@ export function App() {
     )
   return (
     <div className="flex h-dvh flex-col">
-      {/* The same header on both screens, the switch in its middle, so nothing in it moves when the screen does. */}
-      <header className={`${headerClass} grid grid-cols-[1fr_auto_1fr]`}>
+      {/* One header on both screens: the name and the switch first, so they never move when the screen does. On
+          Practice, Play, the transport display and the Mix row follow, and Edit sits at the right. */}
+      <header className={`${headerClass} flex`}>
         <Wordmark />
         <ScreenTabs place="header" />
-        <div className="flex items-center justify-end gap-3">
+        {!onMetronome && (
+          <>
+            <PlayButton />
+            <TransportDisplay />
+          </>
+        )}
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
           <NotSaving />
+          {/* Under 1200 px the Mix row folds into the speaker's panel. */}
+          {!onMetronome && <HeaderMix className="hidden min-[1200px]:flex" />}
+          <div className={onMetronome ? 'contents' : 'contents min-[1200px]:hidden'}>
+            <SoundButton />
+          </div>
           {!onMetronome && <EditModeButton />}
-          {/* The same buttons on both screens, so none moves when the screen does; the speaker's panel follows the screen. */}
           <Button size="md" icon aria-label="Help" title="Help and about" onClick={() => setHelpOpen(true)}>
             <HelpIcon />
           </Button>
-          <SoundButton />
           <AppearanceButton />
           <SettingsToggle {...sidebars.settings} />
         </div>
@@ -94,22 +105,18 @@ export function App() {
           <MetronomePage />
         ) : (
           <main className="flex min-h-0 min-w-0 flex-col">
-            {/* The exercise's bar: its name, which takes the room the transport leaves and always shows about 12 letters;
-                where that leaves no room for the playback chips, they take a row under it, so the sidebar never changes. */}
-            <div ref={barRef} className="flex flex-col gap-2 border-b border-line px-4 py-2">
-              <div className="flex items-center gap-3">
-                <div className="flex min-w-[10ch] flex-1">
-                  <ExerciseName />
-                </div>
-                <TransportControls room={room} />
+            {/* The exercise's bar: its name, and its clean runs (the strip under the sheet comes with ticket 10). */}
+            <div className="flex items-center gap-3 border-b border-line px-4 py-2">
+              <div className="flex min-w-[10ch] flex-1">
+                <ExerciseName />
               </div>
-              {room === 'compact' && <PlaybackChips className="justify-end" />}
+              <CleanRunsPopover />
             </div>
             <ExampleNotice />
             {/* Practice keeps the sheet in place; editing adds the bar editor below it. */}
             <div className="flex min-h-0 flex-1 flex-col p-3">
               <div data-sheet className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-paper text-ink">
-                <NotationView corner={<StaffPlayButton />} grow={layout.growNotation} />
+                <NotationView grow={layout.growNotation} />
                 <WelcomeCard onBrowse={sidebarShower(sidebars.library)} />
               </div>
             </div>
@@ -335,36 +342,6 @@ function SettingsToggle({ state, onOpen, onCollapse }: SidebarControl) {
   )
 }
 
-/**
- * The exercise bar's widths, in px, below which its controls don't all fit while leaving the
- * exercise name its 10 letters or so, measured with the click off (in the widest of the fonts the app
- * had: 32 padding, 96 name, a 12 gap and 746 transport, which Geist's fit in): under `full` the Click and Count-in
- * chips and the loop chip move to a row under the bar's. The Practice view toggle is in the header,
- * so it takes none of this.
- */
-const EXERCISE_BAR_WIDTH = { full: 886 }
-
-/**
- * A ref for the exercise's bar over the notation, and how much of the transport fits in it. That
- * depends on the bar's own width, which the window and the open sidebars both take from. While the
- * Metronome shows there's no bar, and the room stays as it was.
- */
-function useExerciseBarRoom(): [(bar: HTMLElement | null) => void, TransportRoom] {
-  const [bar, setBar] = useState<HTMLElement | null>(null)
-  const [room, setRoom] = useState<TransportRoom>('compact')
-  useLayoutEffect(() => {
-    if (!bar) return
-    // Kept as the step, not the width, so a resize re-renders only when the step changes.
-    const observer = new ResizeObserver(() => {
-      const width = bar.getBoundingClientRect().width
-      setRoom(width >= EXERCISE_BAR_WIDTH.full ? 'full' : 'compact')
-    })
-    observer.observe(bar)
-    return () => observer.disconnect()
-  }, [bar])
-  return [setBar, room]
-}
-
 /** The warning shown when storage failed, so changes won't survive a reload. */
 function NotSaving({ className = '' }: { className?: string }) {
   const saving = useAppStore((s) => s.saving)
@@ -403,7 +380,12 @@ function EditModeButton() {
   const builtIn = useAppStore((s) => isBuiltIn(s.editor.exercise.id))
   const copyToLibrary = useAppStore((s) => s.duplicateOpenExercise)
   if (builtIn)
-    return <Button size="md" title="Copy this built-in exercise to edit it" onClick={copyToLibrary}>Copy to Library to edit</Button>
+    return (
+      <Button size="md" title="Copy this built-in exercise to your Library to edit it" onClick={copyToLibrary}>
+        <span className="hidden min-[1400px]:inline">Copy to Library to edit</span>
+        <span className="min-[1400px]:hidden">Copy to edit</span>
+      </Button>
+    )
   return (
     <Button
       size="md"

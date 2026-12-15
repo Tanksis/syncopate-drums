@@ -8,9 +8,9 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `positionLabel` in the core, tested in 4/4, 3/4 and 6/8
-- [ ] Header with the switch, Play, transport display and Mix row
-- [ ] The Mix panel removed; mutes and volumes unchanged in the store
-- [ ] Space still plays and stops; the keyboard help lists the header's controls
+- [x] `positionLabel` in the core, tested in 4/4, 3/4 and 6/8
+- [x] Header with the switch, Play, transport display and Mix row
+- [x] The Mix panel removed; mutes and volumes unchanged in the store
+- [x] Space still plays and stops; the keyboard help lists the header's controls

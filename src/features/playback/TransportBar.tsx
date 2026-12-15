@@ -5,7 +5,6 @@ import { fieldClass } from '@/components/ValueField'
 import { BpmStep } from './BpmStep'
 import { BpmInput, ClickTile } from './TransportControls'
 import { togglePause } from './transport'
-import { usePlaybackKeys } from './usePlaybackKeys'
 
 /** Play: a square button, big enough for a thumb, that a long press doesn't select or call out. */
 const roundButtonClass =
@@ -22,7 +21,6 @@ const stepClass = 'rounded-md border-edge bg-panel text-xl/none font-semibold ac
  * under it, and keeps it clear of a notch on the right and the home indicator below.
  */
 export function TransportBar({ onEdit, onCopy, slim = false }: { onEdit?: () => void; onCopy?: () => void; slim?: boolean }) {
-  usePlaybackKeys()
   const step = `${stepClass} ${slim ? 'size-9' : 'size-11'}`
   return (
     <div

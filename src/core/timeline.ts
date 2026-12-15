@@ -2,6 +2,7 @@
 // place the playhead on the hit the drummer is hearing and the header can show where playback is.
 
 import { TICKS_PER_BEAT } from './model'
+import type { Meter } from './model'
 import type { PlayPosition, ScheduledEvent } from './schedule'
 
 /** One scheduled event: when it sounds, where it is and whether it's a hit on the staff. */
@@ -64,10 +65,15 @@ export function resumePosition(timeline: readonly TimelineEntry[], time: number)
   return timeline[lastAt(timeline, time) + 1]?.position
 }
 
-/** The position as the header shows it: the count-in's beat, then bar · beat, counted from 1. */
-export function positionLabel({ bar, tick }: PlayPosition): string {
+/**
+ * The position as the transport display shows it: bar . beat . sixteenth, each counted from 1, or
+ * bar . beat . eighth in compound time, where a beat is three eighths. The count-in is bar 0.
+ */
+export function positionLabel({ bar, tick }: PlayPosition, { compound }: Meter): string {
   const beat = Math.floor(tick / TICKS_PER_BEAT) + 1
-  return `${bar < 0 ? 'count-in' : bar + 1} · ${beat}`
+  const within = tick % TICKS_PER_BEAT
+  const part = Math.floor(within / (TICKS_PER_BEAT / (compound ? 3 : 4))) + 1
+  return `${bar < 0 ? 0 : bar + 1} . ${beat} . ${part}`
 }
 
 /** The beat the beat count shows at a position: the beat (counted from 0) of a bar of `beats`, and whether it's the count-in. */
