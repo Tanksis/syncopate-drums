@@ -23,12 +23,12 @@ const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   },
   {
     title: 'Enter the hits',
-    desktop: 'Click the squares in the grid editor under the notation: the top row is the snare, the bottom row the kick. Drag a note along to change how long it’s written.',
+    desktop: 'Press Edit in the header, then click the squares in the bar editor under the notation: the top row is the snare, the bottom row the kick. Drag a note along to change how long it’s written. Done editing closes it.',
     phone: 'Press Edit and tap the squares: the top row is the snare, the bottom row the kick. Done closes the editor.',
   },
   {
     title: 'Press play',
-    desktop: 'Press ▶ on the notation, or Ctrl+Space, and play along. Space pauses and resumes. Press Practice view, or P, to fold the editor and sidebars away and read the notation larger.',
+    desktop: 'Press ▶ on the notation, or Ctrl+Space, and play along. Space pauses and resumes. The app opens ready to practise; press Edit in the header when you want to change your exercise.',
     phone: 'Press ▶ in the bar at the foot of the screen, and play along.',
   },
   {
@@ -53,7 +53,7 @@ const WORDS: [word: string, meaning: string][] = [
   ['Kick row', 'The notes played on the bass drum with the feet: the bottom row. Each beat is on sixteenths or triplets, for both rows.'],
   [
     'Sticking',
-    'The hand, R or L, under each snare note, and K under a kick no hand plays with. Natural ties each hand to a place in the beat, so the hands keep moving through rests; Alternate swaps hands on every note; Off shows none. Click a hand on the staff to swap it.',
+    'The hand, R or L, under each snare note, and K under a kick no hand plays with. Natural ties each hand to a place in the beat, so the hands keep moving through rests; Alternate swaps hands on every note; Off shows none. While editing, click a hand on the staff to swap it.',
   ],
   ['Groove', 'Drum-set parts played and written with the exercise: a pattern on the hands, such as the jazz ride, and the feet under it.'],
   ['Bass drum', 'Off, or feathered: played softly on every beat, with any pattern or none.'],
@@ -61,10 +61,7 @@ const WORDS: [word: string, meaning: string][] = [
   ['Swing', 'How long the first eighth of each beat is: Straight (50%), Triplet (66.7%), Dotted (75%), or a Custom amount between. It eases toward straight as the tempo rises, and written triplets never swing.'],
   ['Loop', 'The bars that repeat as you play, all of them unless you choose: press the Loop chip and choose a bar, or two to loop from one to the other. A click on a bar number over the staff loops that bar too; Shift+click extends.'],
   ['Count-in', 'One bar of click before the exercise starts, turned on and off with the Count-in chip.'],
-  [
-    'Practice view',
-    'On a laptop or desktop, the Practice screen set out for playing: the Practice view button in the header, or P, folds the editor to its bar tabs and the sidebars to their edges, and the notation grows into the room. Press it again, or the arrow at the end of the bar tabs, to bring them back. Play never changes the layout.',
-  ],
+  ['Editing', 'Edit opens the bar editor under the notation. Done editing or Esc closes it. Built-in examples and rudiments are read-only; Copy to Library makes an editable exercise.'],
 ]
 
 /**

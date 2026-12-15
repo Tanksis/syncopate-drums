@@ -34,6 +34,7 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
   const dispatch = useAppStore((s) => s.dispatch)
   const loopBar = useAppStore((s) => s.loopBar)
   const playing = useAppStore((s) => s.playing)
+  const editing = useAppStore((s) => s.editing)
   // The notation reads the tokens as it draws, so it redraws when the mode changes.
   const theme = useResolvedTheme()
   const phone = usePhoneWindow()
@@ -51,6 +52,12 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
   /** Counts the web fonts loaded, so the notation is measured again in the numbers font once it arrives. */
   const [fontsLoaded, setFontsLoaded] = useState(0)
   const drawingRef = useRef<Drawing>(undefined)
+  /**
+   * While the desktop plays an exercise that doesn't fit, the line in each slot of the page
+   * (`standPages`); otherwise null, and the whole exercise is drawn.
+   */
+  const [page, setPage] = useState<(number | null)[] | null>(null)
+  const paged = playing && page !== null
 
   useEffect(() => {
     let live = true
@@ -83,14 +90,24 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
     if (!fontsReady || area.width === 0) return
     // While playing, the cursor isn't drawn, so only the playhead line marks the music, and the view
     // follows the playback rather than the cursor.
-    const drawing = (drawingRef.current = drawExercise(staffRef.current!, exercise, playing ? null : cursor, { ...area, grow }, notationShows))
+    const drawing = (drawingRef.current = drawExercise(
+      staffRef.current!,
+      exercise,
+      playing ? null : cursor,
+      { ...area, grow },
+      notationShows,
+      paged ? page : undefined,
+    ))
+    // A page is drawn to fit the view, from its top.
+    if (paged) scrollerRef.current!.scrollTop = 0
     // Keep the cursor's line in view as typing runs past the bottom.
     if (!playing) scrollLineIntoView(scrollerRef.current!, staffRef.current!, drawing.line(cursor.bar), coverRef.current?.offsetHeight)
-  }, [exercise, cursor, area, grow, fontsReady, fontsLoaded, playing, theme, notationShows])
+  }, [exercise, cursor, area, grow, fontsReady, fontsLoaded, playing, theme, notationShows, paged, page])
 
   useEffect(() => {
-    if (playing) return followPlayback(scrollerRef.current!, staffRef.current!, () => drawingRef.current)
-  }, [playing])
+    if (!playing) return setPage(null)
+    return followPlayback(scrollerRef.current!, staffRef.current!, () => drawingRef.current, phone ? undefined : setPage)
+  }, [playing, phone])
 
   return (
     // The sheet: white in both modes, and everything on it drawn in the light colours.
@@ -101,18 +118,20 @@ export function NotationView({ corner, coveredBottom, grow = false }: { corner?:
         className={`relative min-h-0 flex-1 overflow-auto bg-paper pr-4 pb-2.5 ${phone ? 'pt-10' : 'pt-14'} ${corner ? 'pl-14' : 'pl-4'} ${grow ? 'flex flex-col' : ''}`}
       >
         {/* Grown, the staff is centred in what height is left; a staff taller than the view starts at its top. */}
-        <div className={`relative ${grow ? 'my-auto' : ''}`}>
+        {/* A page starts at the top, where the whole exercise it's part of started. */}
+        <div className={`relative ${grow && !paged ? 'my-auto' : ''}`}>
           <div
             ref={staffRef}
             // Shift+click on a bar number would otherwise select text.
             className="select-none"
             onClick={(e) => {
               // A click on a bar number loops that bar (Shift extends the loop), on a hand flips its
-              // sticking, and on a note moves the cursor to its beat.
+              // sticking (while editing, so practising never changes the exercise), and on a note
+              // moves the cursor to its beat.
               const barNumber = (e.target as Element).closest<SVGElement>('[data-loop-bar]')
               if (barNumber) return loopBar(Number(barNumber.dataset.loopBar), { extend: e.shiftKey })
               const handGroup = (e.target as Element).closest<SVGElement>('[data-note-id]')
-              if (handGroup) return dispatch({ type: 'flipOverride', note: { id: handGroup.dataset.noteId! } })
+              if (handGroup && editing) return dispatch({ type: 'flipOverride', note: { id: handGroup.dataset.noteId! } })
               const note = (e.target as Element).closest<SVGElement>('[data-bar]')
               if (note) dispatch({ type: 'moveTo', bar: Number(note.dataset.bar), beat: Number(note.dataset.beat) })
             }}

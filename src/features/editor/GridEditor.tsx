@@ -4,7 +4,6 @@ import type { PhoneOrientation } from '@/app/useMediaQuery'
 import { useCoarsePointer } from '@/app/useMediaQuery'
 import { Button } from '@/components/Button'
 import { DoneButton } from '@/components/DoneButton'
-import { ChevronIcon } from '@/components/icons'
 import { keepFocus } from '@/components/keepFocus'
 import { usePullDown } from '@/components/usePullDown'
 import { SLIDE_MS, slideTransition } from '@/components/useSlide'
@@ -18,16 +17,14 @@ import { ToolPalette } from './ToolPalette'
 import { useEditorKeys } from './useEditorKeys'
 
 /**
- * The grid editor: the bar tabs, undo, redo and the bar menu over the cursor bar's beat cards. Given
+ * The bar editor: the bar tabs, undo, redo and the bar menu over the cursor bar's beat cards. Given
  * `onDone`, it's the phone layout's sheet over the lower part of the screen, its transport and tab
  * bars too: a grab handle, the tool palette, the beat cards two to a row (on most phones they fit; else they scroll),
  * or all four in a row with the phone turned sideways (`orientation`), with a small ‹ and › either side, and a row at its foot, in the thumb's reach, of undo, redo, the
  * bar dots and +, the bin, the bar menu and Done. Going to another bar slides its cards in; the
  * Done, or a drag down on the handle or the cards, closes the sheet (`onDone`). It is drawn in place
  * while `open`, and below the screen, to slide in and out, while not. Otherwise it's docked under
- * the notation, and its chevron collapses it to its header row. It's `folded` to that row too while
- * the practice view is on, when the chevron is the one deliberate click that shows the editor again,
- * leaving the practice view; the keys and the notation still edit in place, moving nothing.
+ * the notation. It is absent while practising and appears below the notation while editing.
  */
 /**
  * How tall the phone's editor sheet is, from the bottom of the screen. Turned sideways the screen is
@@ -191,78 +188,37 @@ export function GridEditor({
   orientation = 'portrait',
   open = true,
   pull = 0,
-  folded = false,
 }: {
   onDone?: () => void
   orientation?: PhoneOrientation
   open?: boolean
   pull?: number
-  /** Docked, shown as its header row only: collapsed, or in the practice view. */
-  folded?: boolean
 }) {
-  const [collapsed, toggleCollapsed] = useEditorCollapsed(folded)
   const [helpOpen, setHelpOpen] = useState(false)
-  // A collapsed editor has no room for the cheat sheet, so ? leaves it be.
-  const helpHidden = collapsed && !onDone
-  const toggleHelp = useCallback(() => {
-    if (!helpHidden) setHelpOpen((open) => !open)
-  }, [helpHidden])
+  const toggleHelp = useCallback(() => setHelpOpen((open) => !open), [])
   useEditorKeys(toggleHelp)
   // A touch screen shows no keyboard hints.
   const touch = useCoarsePointer()
-  const practiceView = useAppStore((s) => s.device.practiceView)
-  const chevronLabel = practiceView ? 'Show the editor (leaves the practice view)' : collapsed ? 'Expand the editor' : 'Collapse the editor'
   if (onDone) return <EditorSheet orientation={orientation} open={open} pull={pull} onDone={onDone} />
   return (
     <section
       aria-label="Grid editor"
-      className={`flex flex-col gap-3 border-t border-line bg-panel px-4 py-2 ${collapsed ? 'shrink-0' : 'max-h-[52dvh] min-h-[30dvh] overflow-auto'}`}
+      className="flex max-h-[52dvh] min-h-[30dvh] flex-col gap-3 overflow-auto border-t border-line bg-panel px-4 py-2"
     >
       <div className="flex flex-wrap items-center gap-3">
         <BarTabs />
         <BarActions />
         <div className="ml-auto flex items-center gap-2">
-          {!touch && !collapsed && (
+          {!touch && (
             <Button aria-pressed={helpOpen} title="Keys (?)" onClick={toggleHelp} className="text-xs aria-pressed:bg-select aria-pressed:text-ink">
               ? keys
             </Button>
           )}
-          <Button
-            variant="ghost"
-            size="md"
-            icon
-            aria-label={chevronLabel}
-            title={chevronLabel}
-            aria-expanded={!collapsed}
-            onClick={toggleCollapsed}
-            // An open editor is the usual state, so the chevron stays quiet rather than looking pressed.
-            className="aria-expanded:not-hover:bg-transparent! aria-expanded:not-hover:text-mute!"
-          >
-            <span className={`flex transition-transform ${collapsed ? 'rotate-180' : ''}`}>
-              <ChevronIcon />
-            </span>
-          </Button>
         </div>
       </div>
-      {!collapsed && (
-        <>
-          {helpOpen && !touch && <CheatSheet onClose={toggleHelp} />}
-          <EditorHint tap={touch} />
-          <BeatStrip />
-        </>
-      )}
+      {helpOpen && !touch && <CheatSheet onClose={toggleHelp} />}
+      <EditorHint tap={touch} />
+      <BeatStrip />
     </section>
   )
-}
-
-/**
- * Whether the docked editor is `folded` to its header row, and its chevron's toggle: the collapsed
- * device setting's, or, in the practice view, leaving it with the editor open.
- */
-function useEditorCollapsed(folded: boolean): [boolean, () => void] {
-  const collapsed = useAppStore((s) => s.device.editorCollapsed)
-  const practiceView = useAppStore((s) => s.device.practiceView)
-  const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
-  const toggle = () => setDeviceSettings(practiceView ? { practiceView: false, editorCollapsed: false } : { editorCollapsed: !collapsed })
-  return [folded, toggle]
 }

@@ -3,6 +3,7 @@
 // Both are drawn over the staff, never laid out, so nothing moves when Play starts or stops.
 
 import { playhead } from '@/features/playback/engine'
+import { standPages } from '@/core'
 import type { Drawing, DrawnLine } from './staff'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -17,8 +18,18 @@ const PLAYHEAD_WIDTH = 3
  * Follows playback until the returned stop function is called: the playing bar is shaded in the
  * playhead's colour, behind the music, and the playhead line drawn over it. It reads the current
  * drawing on every frame, so a redraw while playing (an edit, a resize) is picked up at once.
+ *
+ * Given `onPage` (the desktop), the lines aren't scrolled: when the exercise doesn't fit, it's told
+ * which line goes in each slot of the page (`standPages`), turned half a page at a time so the line
+ * being read never moves, and `null` when everything fits. Otherwise (the phone) the playing line is
+ * scrolled into view.
  */
-export function followPlayback(scroller: HTMLElement, staff: HTMLElement, drawing: () => Drawing | undefined) {
+export function followPlayback(
+  scroller: HTMLElement,
+  staff: HTMLElement,
+  drawing: () => Drawing | undefined,
+  onPage?: (page: (number | null)[] | null) => void,
+) {
   const marker = document.createElementNS(SVG_NS, 'line')
   marker.classList.add('stroke-play', 'pointer-events-none')
   marker.setAttribute('stroke-width', String(PLAYHEAD_WIDTH))
@@ -26,6 +37,8 @@ export function followPlayback(scroller: HTMLElement, staff: HTMLElement, drawin
   const shade = document.createElementNS(SVG_NS, 'rect')
   shade.classList.add('fill-play/12', 'pointer-events-none')
   let shown: { drawing: Drawing; top: number } | undefined
+  /** The page last reported to `onPage`, joined. */
+  let shownPage: string | undefined
   let frame = requestAnimationFrame(step)
 
   function step() {
@@ -49,13 +62,19 @@ export function followPlayback(scroller: HTMLElement, staff: HTMLElement, drawin
       marker.setAttribute('y1', String(mark.top))
       marker.setAttribute('y2', String(mark.bottom))
     } else marker.remove()
-    // Scroll only when the playhead reaches a new line, or after a redraw (which can move the
-    // lines), so the drummer can still scroll by hand.
     const bar = head?.position.bar ?? -1
     if (current && bar >= 0) {
-      const line = current.line(bar)
-      if (shown?.drawing !== current || shown.top !== line.top) scrollLineIntoView(scroller, staff, line)
-      shown = { drawing: current, top: line.top }
+      if (onPage) {
+        const slots = current.linesFitting(roomFor(scroller))
+        const page = current.lineCount > slots ? standPages(current.lineCount, current.lineIndex(bar), slots) : null
+        const key = page ? page.join() : ''
+        if (key !== shownPage) onPage(page)
+        shownPage = key
+      } else {
+        const line = current.line(bar)
+        if (shown?.drawing !== current || shown.top !== line.top) scrollLineIntoView(scroller, staff, line)
+        shown = { drawing: current, top: line.top }
+      }
     }
     frame = requestAnimationFrame(step)
   }
@@ -65,6 +84,12 @@ export function followPlayback(scroller: HTMLElement, staff: HTMLElement, drawin
     marker.remove()
     shade.remove()
   }
+}
+
+/** The notation area's height inside its padding. */
+function roomFor(scroller: HTMLElement): number {
+  const style = getComputedStyle(scroller)
+  return scroller.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
 }
 
 /** Scrolls the notation view just enough to show the whole of a line, above `covered` px at its foot. */

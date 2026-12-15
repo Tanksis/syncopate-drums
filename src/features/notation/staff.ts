@@ -351,7 +351,12 @@ export interface BarBox {
  */
 export interface Drawing {
   svg: SVGSVGElement | null
+  /** The exercise's lines, drawn or not. */
+  lineCount: number
+  /** How many whole lines fit in `room` page pixels (at least one). */
+  linesFitting: (room: number) => number
   line: (bar: number) => DrawnLine
+  lineIndex: (bar: number) => number
   barBox: (bar: number) => BarBox | undefined
   playheadMark: (position: PlayPosition) => PlayheadMark | undefined
 }
@@ -410,6 +415,8 @@ export interface NotationArea {
  * chord carries `data-bar` and `data-beat`, the beat it sits in; each bar number
  * carries `data-loop-bar`, its bar. With no cursor, no beat or bar is highlighted. When the exercise
  * isn't played as written, `shows` picks the version drawn, and each line is laid out to fit either.
+ * Given `page` (see `standPages`), only those lines are drawn, each in its slot from the top, and a
+ * `null` slot is left empty; the lines keep the size and layout they have in the whole drawing.
  */
 export function drawExercise(
   el: HTMLElement,
@@ -417,6 +424,7 @@ export function drawExercise(
   cursor: Cursor | null,
   area: NotationArea,
   shows: NotationShows = 'played',
+  page?: (number | null)[],
 ): Drawing {
   el.replaceChildren()
   const { bars, practice } = exercise
@@ -442,9 +450,11 @@ export function drawExercise(
   const minBarWidth = Math.max(...versions.map((v) => minBarWidthFor(v.parts)))
   const { scale, barsPerLine, barWidth } = notationFit({ bars: bars.length, ...area, lineHeight: height, minBarWidth })
   const lines = Math.ceil(bars.length / barsPerLine)
+  /** The slot a line is drawn in from the top, or -1 if it isn't on the page. */
+  const slotOf = (line: number) => (page ? page.indexOf(line) : line)
 
   const renderer = new Renderer(el as HTMLDivElement, Renderer.Backends.SVG)
-  renderer.resize(area.width, Math.ceil((lines * height + STAVE_TOP) * scale))
+  renderer.resize(area.width, Math.ceil(((page ? page.length : lines) * height + STAVE_TOP) * scale))
   const ctx = renderer.getContext()
   ctx.scale(scale, scale)
   const token = tokenIn(el)
@@ -473,16 +483,22 @@ export function drawExercise(
 
   bars.forEach((_, b) => {
     const line = Math.floor(b / barsPerLine)
+    const slot = slotOf(line)
+    if (slot < 0) {
+      // Off the page: nothing ties across it.
+      lastOf.clear()
+      return
+    }
     const column = b % barsPerLine
     const x = MARGIN + (column === 0 ? 0 : CLEF_WIDTH + column * barWidth)
     const w = barWidth + (column === 0 ? CLEF_WIDTH : 0)
-    const y = STAVE_TOP + line * height
+    const y = STAVE_TOP + slot * height
 
     const stave = new Stave(x, y, w, { spaceAboveStaffLn: spaceAbove })
     if (column === 0) stave.addClef('percussion')
     if (b === 0) stave.addTimeSignature(exercise.timeSignature)
     const box = { x, y: stave.getYForLine(-1), width: w, height: stave.getYForLine(5) - stave.getYForLine(-1) }
-    barBoxes.push(box)
+    barBoxes[b] = box
     if (b === cursor?.bar) {
       ctx.save()
       ctx.setFillStyle(colour.currentBar)
@@ -543,7 +559,7 @@ export function drawExercise(
 
   // In the page's pixels, so scaled.
   const line = (bar: number) => {
-    const top = Math.floor(bar / barsPerLine) * height * scale
+    const top = Math.max(0, slotOf(Math.floor(bar / barsPerLine))) * height * scale
     return { top, bottom: top + (height + STAVE_TOP) * scale }
   }
   const playheadMark = ({ bar, tick }: PlayPosition) => {
@@ -552,7 +568,15 @@ export function drawExercise(
     if (mark || !written) return mark
     return { x: playheadX(written.anchors, tick), top: written.top, bottom: written.bottom }
   }
-  return { svg: el.querySelector('svg'), line, barBox: (bar: number) => barBoxes[bar], playheadMark }
+  return {
+    svg: el.querySelector('svg'),
+    lineCount: lines,
+    linesFitting: (room: number) => Math.max(1, Math.floor((room / scale - STAVE_TOP) / height)),
+    line,
+    lineIndex: (bar: number) => Math.floor(bar / barsPerLine),
+    barBox: (bar: number) => barBoxes[bar],
+    playheadMark,
+  }
 }
 
 /** A notehead a tie can run from or to: its note, its index in the chord, and its line of staves. */
