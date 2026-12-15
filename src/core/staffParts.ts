@@ -4,7 +4,7 @@
 // feet only ever play with the hands in a bar, or never do (a linear fill, ADR 0011): then the bar
 // is one voice and the feet hang on the hands' stems. Hits at the same tick share a stem.
 
-import type { Bar, BassDrum, Duration, Grace, HihatFoot, Item, Limb, PatternId, Roll, Row } from './model'
+import type { Bar, BassDrum, DarbukaStroke, Duration, Grace, HihatFoot, Item, Limb, PatternId, Roll, Row } from './model'
 import { ROWS, TICKS_PER_BEAT, barBeats, barTicks, itemTicks, noteId } from './model'
 import type { GrooveHit, GrooveNotation } from './groove'
 import { bassDrumHits, hihatFootHits, hitsByTick, patternHits } from './groove'
@@ -49,7 +49,8 @@ const ROW_NOTATION: Record<Row, GrooveNotation> = {
 
 /** One notehead of a chord. */
 export interface StaffNote {
-  drum: Drum
+  /** What's struck: a drum of the kit, or the darbuka, whose notes `darbukaParts` writes. */
+  drum: Drum | 'darbuka'
   /** Where VexFlow places it on the percussion staff, and its notehead. */
   key: string
   notehead: 'x' | 'normal'
@@ -63,6 +64,8 @@ export interface StaffNote {
   grace?: Grace
   /** A doubled or buzzed snare note, drawn with a slash or a Z across its stem; never set on a tied continuation. */
   roll?: Roll
+  /** The darbuka stroke, whose letter is printed under the note; never set on a tied continuation. */
+  stroke?: DarbukaStroke
   /** A tied continuation of this drum's note in the part's previous chord: drawn, not struck. */
   tied: boolean
 }

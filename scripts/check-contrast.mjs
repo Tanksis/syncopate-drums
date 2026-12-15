@@ -42,7 +42,7 @@ const CHROME_PAIRS = [
   ['selection', [...chrome, 'display', 'select', 'hover'], MARK, 'the selection ring, focus ring and playhead'],
   ['edge', chrome, MARK, 'a control’s border'],
   ['loop', [...chrome, 'loop-band'], MARK, 'the loop’s brace'],
-  ...['kick', 'snare', 'ride', 'hihat'].map((stroke) => [stroke, chrome, MARK, `the ${stroke} stroke`]),
+  ...['kick', 'snare', 'ride', 'hihat'].map((stroke) => [stroke, [...chrome, 'hover'], MARK, `the ${stroke} stroke`]),
 ]
 /** Text the dark chrome draws only where the light can't: the light selection blue and hihat don't reach 4.5:1 on the ground. */
 const DARK_ONLY = [
