@@ -6,6 +6,7 @@ import { Flash } from './BeatVisuals'
 import { PlayButton, RoundButtons, TapTempo, useTapTempo } from './MetronomeScreen'
 import { ClicksPerBeatEditor } from './Clicks'
 import { TimeSignature } from './RhythmSheet'
+import { GapButton, Trainer } from './Trainer'
 import { VisualChoice } from './VisualChoice'
 import { useMetronomeKeys } from './useMetronomeKeys'
 import { useMetronomeBeat } from './useMetronomeBeat'
@@ -21,11 +22,11 @@ const BLOCK_PITCH = 128
  * knows the other. The beat blocks with the bounce; Meter, Clicks and More, which open the panel
  * on the right (`onPanel`, the settings sidebar, holding the time signature, the clicks per beat
  * and the visual; the header's speaker holds the sound and volume); the tempo wheel with − and +
- * beside it; Tap and Play; and a line of keys. Space, − + and the arrows, and T work from anywhere
+ * beside it; Tap, Play and Gap; and a line of keys. Space, − + and the arrows, and T work from anywhere
  * on it, and the mouse wheel over the wheel changes the BPM.
  */
 export function MetronomePage({ onPanel }: { onPanel: () => void }) {
-  const beat = useMetronomeBeat()
+  const { beat, phase } = useMetronomeBeat()
   const tap = useTapTempo()
   useMetronomeKeys(tap)
   const beats = useAppStore((s) => s.device.metronome.levels.length)
@@ -46,10 +47,11 @@ export function MetronomePage({ onPanel }: { onPanel: () => void }) {
         </BpmStep>
       </div>
       <div className="flex items-center gap-4">
-        <TapTempo tap={tap} className="px-5!">
+        <TapTempo tap={tap} className="w-22">
           Tap
         </TapTempo>
         <PlayButton className="size-16" />
+        <GapButton phase={phase} />
       </div>
       <p className="m-0 flex gap-5 text-[13px] text-mute">
         <Key keys="Space">play or stop</Key>
@@ -67,6 +69,7 @@ export function MetronomeRhythm() {
       <TimeSignature compact />
       <ClicksPerBeatEditor compact />
       <VisualChoice compact />
+      <Trainer compact />
     </>
   )
 }

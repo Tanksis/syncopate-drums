@@ -200,7 +200,10 @@ The phone's foot: Practice, Library, Rudiments and the Metronome. Library and Ru
 _Avoid_: Bottom nav
 
 **Metronome**:
-The screen that plays a click on its own, with its own BPM, time signature, clicks per beat, beat levels, sound and visual, remembered on the device. Not part of any exercise. One layout on the desktop and the phone: the beat blocks with the bounce over them; Meter, Clicks and More (a sheet on the phone, the panel on the right on the desktop); the tempo wheel, − and + beside it; Tap and Play.
+The screen that plays a click on its own, with its own BPM, time signature, clicks per beat, beat levels, sound and visual, remembered on the device. Not part of any exercise. One layout on the desktop and the phone: the beat blocks with the bounce over them; Meter, Clicks and More (a sheet on the phone, the panel on the right on the desktop); the tempo wheel, − and + beside it; Tap, Play and Gap.
+
+**Gap**:
+On the Metronome, a repeating cycle of bars with the click (**Bars on**) and bars with every click silent (**Bars off**). It starts off, with one bar each way. Both lengths are 1 to 16 bars, saved on this device in More. Play starts with the click. Changing the cycle or meter starts it again on the next available downbeat. The beat blocks and selected visual keep time during silence. Practice has its own click.
 
 **Metronome visual**:
 What shows the beat besides the lit block: **Bounce** (the default), a dot that arcs from block to block and lands on each exactly on its beat, timed from the audio clock; **Ring**, the tempo wheel's dot for the beat lit; **Flash**, a band across the top on beat 1 or on every beat; or Off. A moving marker with a clear landing drives timing nearly as well as sound, where flashes do poorly (Iversen et al. 2015; Hove et al. 2013).

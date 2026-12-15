@@ -62,6 +62,7 @@ const WORDS: [word: string, meaning: string][] = [
   ['Swing', 'How long the first eighth of each beat is: Straight (50%), Triplet (66.7%), Dotted (75%), or a Custom amount between. It eases toward straight as the tempo rises, and written triplets never swing.'],
   ['Loop', 'The bars that repeat as you play, all of them unless you choose: drag across the bar ruler over the sheet, or click one bar on it; a double-click there loops all bars again. A click on a bar number over the staff loops that bar too; Shift+click extends. On a phone, press the Loop chip.'],
   ['Call and response', 'The app plays the looped bars, then stays silent for as many while you play them back. LISTEN means the app is playing. PLAY means you take your turn.'],
+  ['Gap', 'On the Metronome, alternate bars of click and silence to check your timing. Choose the lengths in More under Trainer.'],
   ['Count-in', 'One bar of click before the exercise starts, turned on and off with the Count-in chip.'],
   ['Editing', 'Edit opens the bar editor under the notation. Done editing or Esc closes it. Built-in examples and rudiments are read-only; Copy to Library makes an editable exercise.'],
 ]

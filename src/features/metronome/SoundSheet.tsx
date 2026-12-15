@@ -5,6 +5,7 @@ import type { MetronomeSound } from '@/core'
 import { METRONOME_SOUNDS } from '@/core'
 import { previewMetronomeSound } from '@/features/playback/engine'
 import { MetronomeVolume } from './MetronomeVolume'
+import { Trainer } from './Trainer'
 import { VisualChoice } from './VisualChoice'
 
 /** Each sound's name. */
@@ -40,6 +41,7 @@ export function SoundSheet({ onDone }: { onDone: () => void }) {
       </div>
       <MetronomeVolume />
       <VisualChoice />
+      <Trainer />
     </Sheet>
   )
 }
