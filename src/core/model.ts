@@ -252,6 +252,8 @@ export interface DeviceSettings {
   librarySidebarOpen: boolean
   /** The settings sidebar is open, not a rail, in a wide window. */
   settingsSidebarOpen: boolean
+  /** The Inspector sections folded on this device. */
+  inspectorCollapsedSections: string[]
   /** Light or dark, or `auto` to follow the device's own setting: the mode. Dark is the default (ADR 0020). */
   theme: Theme
   /** The screen showing, reopened at launch: Practice or the Metronome (ADR 0014). */
@@ -326,6 +328,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   openRudimentFamilies: [],
   librarySidebarOpen: true,
   settingsSidebarOpen: true,
+  inspectorCollapsedSections: [],
   theme: 'dark',
   screen: 'practice',
   metronome: DEFAULT_METRONOME_SETTINGS,
@@ -414,6 +417,15 @@ export type SwingPreset = (typeof SWING_PRESETS)[number]
 /** The preset a swing amount is (to within a millionth, so a stored 2/3 is still Triplet), or undefined for a custom amount. */
 export function swingPreset(swing: number): SwingPreset | undefined {
   return SWING_PRESETS.find((preset) => Math.abs(preset.swing - swing) < 1e-6)
+}
+
+/**
+ * The swing as a setting reads: its preset's name, or a custom amount to a tenth of a percent (as
+ * it's typed). Compound time swings nothing (ADR 0015), so there it reads Off whatever is stored.
+ */
+export function swingLabel(swing: number, timeSignature: TimeSignature): string {
+  if (meter(timeSignature).compound) return 'Off'
+  return swingPreset(swing)?.name ?? `${Number((swing * 100).toFixed(1))}%`
 }
 
 /** The exercise with a bass drum setting, as it was if it already has that one. */

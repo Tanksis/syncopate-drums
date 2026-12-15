@@ -11,8 +11,10 @@ Clicking a value opens its control in place (a segmented control or a menu), and
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] Inspector with the four sections; every practice setting reachable
-- [ ] Folded sections remembered
-- [ ] CONTEXT.md: **Inspector**
+- [x] Inspector with the four sections; every practice setting reachable
+- [x] Folded sections remembered
+- [x] CONTEXT.md: **Inspector**
+
+Implementation note: the existing device settings model stores the folded section names. The Pattern notice/Undo, rudiment hiding, reset-overrides action, and Loop picker are preserved. Ticket 01's Console tokens are not on this `main` yet; the Inspector uses the current shared tokens and does not change the app shell in `App.tsx`.

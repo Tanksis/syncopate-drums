@@ -231,7 +231,7 @@ function Labelled({
  * The exercise's time signature, as chips. A change cuts or pads every bar to the new one's beats,
  * as an undoable edit, so it goes through the editor like the sticking settings.
  */
-function TimeSignatureChoice({ large = false }: { large?: boolean }) {
+export function TimeSignatureChoice({ large = false }: { large?: boolean }) {
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const dispatch = useAppStore((s) => s.dispatch)
   return (
@@ -278,7 +278,7 @@ function Stacked({ label, large, title, children }: { label: string; large: bool
  * that fit the time signature, grouped by style, each with a line saying what it plays and a strip
  * of dots, one per eighth. The quiet note under it says what the pick also changed.
  */
-function PatternPicker({ large = false }: { large?: boolean }) {
+export function PatternPicker({ large = false }: { large?: boolean }) {
   const current = useAppStore((s) => s.editor.exercise.practice.pattern)
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const setPattern = useAppStore((s) => s.setPattern)
@@ -374,7 +374,7 @@ function FeetHeading() {
   )
 }
 
-const BASS_DRUM_OPTIONS: SegmentedOption<BassDrum>[] = [
+export const BASS_DRUM_OPTIONS: SegmentedOption<BassDrum>[] = [
   { value: 'off', label: 'Off' },
   { value: 'feathered', label: 'Feathered', title: 'Softly on every beat' },
 ]
@@ -390,7 +390,7 @@ function BassDrumChoice({ large = false }: { large?: boolean }) {
   )
 }
 
-const HIHAT_FOOT_OPTIONS: Record<HihatFoot, { label: string; title: string }> = {
+export const HIHAT_FOOT_OPTIONS: Record<HihatFoot, { label: string; title: string }> = {
   off: { label: 'Off', title: 'No hi-hat foot' },
   one: { label: '1', title: 'On beat 1' },
   quarters: { label: 'Beats', title: 'On every beat' },
@@ -399,7 +399,7 @@ const HIHAT_FOOT_OPTIONS: Record<HihatFoot, { label: string; title: string }> = 
 }
 
 /** The hi-hat foot played in every bar, with any pattern or none, offering only what fits the meter (ADR 0010). */
-function HihatFootChoice({ large = false }: { large?: boolean }) {
+export function HihatFootChoice({ large = false }: { large?: boolean }) {
   const hihatFoot = useAppStore((s) => s.editor.exercise.practice.hihatFoot)
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const setHihatFoot = useAppStore((s) => s.setHihatFoot)
@@ -446,7 +446,7 @@ const swingFromPercent = (percent: number) =>
  * under them. An amount that isn't a preset reads as Custom, and Custom stays open on this exercise
  * once picked, even when the slider lands on a preset. `large`, on a phone, the name is bold.
  */
-function Swing({ large = false }: { large?: boolean }) {
+export function Swing({ large = false }: { large?: boolean }) {
   const swing = useAppStore((s) => s.editor.exercise.practice.swing)
   const exerciseId = useAppStore((s) => s.editor.exercise.id)
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
@@ -628,7 +628,7 @@ const NOTATION_SIZES: SegmentedOption<boolean>[] = [
 ]
 
 /** Clears every sticking override in one undoable step; shown only when there are some. */
-function ResetOverrides() {
+export function ResetOverrides() {
   const count = useAppStore((s) => overrideCount(s.editor.exercise))
   const dispatch = useAppStore((s) => s.dispatch)
   if (count === 0) return null
@@ -642,13 +642,13 @@ function ResetOverrides() {
 /** The sticking modes by name, in order; the stored values stay lowercase. */
 const STICKING_MODE_LABELS: Record<StickingMode, string> = { natural: 'Natural', alternate: 'Alternate', off: 'Off' }
 
-const STICKING_MODES: SegmentedOption<StickingMode>[] = Object.entries(STICKING_MODE_LABELS).map(([value, label]) => ({
+export const STICKING_MODES: SegmentedOption<StickingMode>[] = Object.entries(STICKING_MODE_LABELS).map(([value, label]) => ({
   value: value as StickingMode,
   label,
 }))
 
 /** The lead hands, named by their letters as on the staff. */
-const LEAD_HANDS: SegmentedOption<Hand>[] = [
+export const LEAD_HANDS: SegmentedOption<Hand>[] = [
   { value: 'R', label: 'R' },
   { value: 'L', label: 'L' },
 ]
@@ -657,7 +657,7 @@ const LEAD_HANDS: SegmentedOption<Hand>[] = [
  * A row of buttons choosing one value of an exercise setting; each change is an undoable edit.
  * `stacked`, the name sits over full-width buttons; `large`, on a phone, the name is bold.
  */
-function Choice<K extends keyof ExerciseSettings>({
+export function Choice<K extends keyof ExerciseSettings>({
   label,
   setting,
   options,
