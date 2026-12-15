@@ -1,9 +1,9 @@
 // Starting, pausing and stopping playback: the engine plays the exercise or the metronome, one at a
 // time, and the store records which is playing and where a pause resumes.
 
-import type { PlayPosition } from '@/core'
+import { clampMetronomeBpm, type PlayPosition } from '@/core'
 import { useAppStore } from '@/app/store'
-import { audioInterrupted, pausePlayback, startPlayback, stopPlayback } from './engine'
+import { audioInterrupted, cancelRamp, heardRampBpm, pausePlayback, startPlayback, stopPlayback } from './engine'
 
 /** Plays from the count-in, or stops if already playing. Call it from a click or key press. */
 export function togglePlayback(): void {
@@ -39,6 +39,19 @@ export function stopExercise(): void {
   if (!playing) return
   stopPlayback()
   setPlaying(false)
+}
+
+/** The tempo to nudge or drag from, including the hold after Ramp is turned off. */
+export function currentMetronomeBpm(): number {
+  return heardRampBpm() ?? useAppStore.getState().device.metronome.bpm
+}
+
+/** Commit a manual change for this device and take over at the next unscheduled tick. */
+export function setManualMetronomeBpm(value: number, dragging = false): void {
+  const bpm = clampMetronomeBpm(value)
+  if (bpm === currentMetronomeBpm()) return
+  cancelRamp(bpm)
+  useAppStore.getState().setMetronome({ bpm, ramp: false }, { dragging })
 }
 
 /** Plays the metronome from its first beat, stopping an exercise that is playing, or stops it if already playing. */

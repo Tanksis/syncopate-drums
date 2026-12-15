@@ -56,6 +56,20 @@ export function playheadAt(timeline: readonly TimelineEntry[], time: number): Pl
   return hit < 0 ? { position } : { hit: timeline[hit].position, position }
 }
 
+/** A manual takeover at an unscheduled tick, which may fall between clicks. */
+export interface TempoChange {
+  time: number
+  tick: number
+  bpm: number
+}
+
+/** The heard interval drives the dial until the drummer takes over by hand. */
+export function heardRampBpmAt(timeline: readonly TimelineEntry[], time: number, changes: readonly TempoChange[]): number | undefined {
+  const entry = timeline[lastAt(timeline, time)]
+  if (!entry || entry.time < (changes.at(-1)?.time ?? 0)) return undefined
+  return entry.position.ramp?.bpm
+}
+
 /**
  * How far through its beat the timeline is at `time`, for a marker that moves from beat to beat:
  * the latest beat heard (a position on a beat, its tick a multiple of TICKS_PER_BEAT) and the
@@ -66,11 +80,21 @@ export function beatProgressAt(
   timeline: readonly TimelineEntry[],
   time: number,
   secondsPerBeat: number,
+  changes: readonly TempoChange[] = [],
 ): { from: PlayPosition; progress: number } | undefined {
   const last = lastBeat(timeline, lastAt(timeline, time))
   if (last < 0) return undefined
   const from = timeline[last]
-  return { from: from.position, progress: Math.min(1, Math.max(0, (time - from.time) / secondsPerBeat)) }
+  // The schedule may already be in a faster interval than the beat reaching the speakers.
+  if (from.position.ramp) secondsPerBeat = 60 / from.position.ramp.bpm
+  let progress = (time - from.time) / secondsPerBeat
+  // A manual edit finishes this beat at a new speed, from the tick where it took over.
+  for (const change of changes) {
+    if (change.time >= from.time && change.time <= time) {
+      progress = (change.tick % TICKS_PER_BEAT) / TICKS_PER_BEAT + (time - change.time) * change.bpm / 60
+    }
+  }
+  return { from: from.position, progress: Math.min(1, Math.max(0, progress)) }
 }
 
 /**

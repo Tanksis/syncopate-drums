@@ -16,9 +16,11 @@ import type {
   ScheduleResult,
   ScheduledEvent,
   TimelineEntry,
+  TempoChange,
 } from '@/core'
 import {
   clickHeard,
+  heardRampBpmAt,
   layerLevels,
   metronomeClickGain,
   metronomeSchedule,
@@ -114,6 +116,8 @@ let read: (() => PlaybackSource) | undefined
 const sources = new Set<AudioScheduledSourceNode>()
 /** Every event scheduled and not yet long past, on the audio clock, for the playhead. */
 let timeline: TimelineEntry[] = []
+/** Only needed until the first full beat after a manual Ramp takeover is heard. */
+let tempoChanges: TempoChange[] = []
 /** The file each sound last played, so the next stroke can move on from it. */
 const lastFile = new Map<Sound, number>()
 /** The gain each layer was last set to. */
@@ -143,6 +147,7 @@ export function stopPlayback(): void {
   worker?.postMessage('stop')
   cursor = undefined
   timeline = []
+  tempoChanges = []
   for (const source of sources) {
     source.onended = null
     source.stop()
@@ -183,13 +188,29 @@ export function playhead(): Playhead | undefined {
   return playheadAt(timeline, heardTime(audio.ctx))
 }
 
+/** Follow the heard tempo through a Ramp or hold. A manual change takes over immediately. */
+export function heardRampBpm(): number | undefined {
+  if (!audio || !cursor) return undefined
+  return heardRampBpmAt(timeline, heardTime(audio.ctx), tempoChanges)
+}
+
+/** A manual edit can pick the saved start itself. Drop the running interval even in that case. */
+export function cancelRamp(bpm: number): void {
+  if (!cursor || cursor.position === 'start') return
+  if (!cursor.position.ramp && !timeline.some((entry) => entry.position.ramp)) return
+  if (tempoChanges.at(-1)?.time === cursor.time) tempoChanges.pop()
+  tempoChanges.push({ time: cursor.time, tick: cursor.position.tick, bpm })
+  cursor.position = { ...cursor.position }
+  delete cursor.position.ramp
+}
+
 /**
  * How far through the beat heard the metronome is, timed from the audio clock like the playhead:
  * the beat heard and the share of it since, a beat lasting 60 / BPM. Undefined when stopped.
  */
 export function beatProgress(bpm: number): ReturnType<typeof beatProgressAt> {
   if (!audio || !cursor) return undefined
-  return beatProgressAt(timeline, heardTime(audio.ctx), 60 / bpm)
+  return beatProgressAt(timeline, heardTime(audio.ctx), 60 / bpm, tempoChanges)
 }
 
 /** The audio-clock time of the sound reaching the speakers now. */
@@ -300,6 +321,7 @@ function tick(): void {
   const horizon = now + LOOKAHEAD
   const result = scheduleSource(source, cursor.position, horizon - cursor.time)
   timeline = trimTimeline(timeline, heardTime(audio.ctx))
+  if (tempoChanges.length && timeline.length) tempoChanges = tempoChanges.filter((change) => change.time > timeline[0].time)
   for (const event of result.events) play(audio, cursor.time + event.time, event, source)
   timeline = recordEvents(timeline, result.events, cursor.time)
   cursor = { position: result.next, time: cursor.time + result.nextTime }
