@@ -16,8 +16,9 @@ export function Mark({ className = '' }: { className?: string }) {
 /** The app's name, with the mark for its "!", sized by the text around it. Read out once, as "Syncopate!". */
 export function Wordmark() {
   return (
-    <h1 aria-label="Syncopate!" className="m-0 shrink-0 text-base font-bold tracking-[-0.035em] whitespace-nowrap">
-      <span>Syncopate</span>
+    <h1 className="m-0 w-[5.375em] shrink-0 text-base font-bold tracking-[-0.035em] whitespace-nowrap">
+      <span className="sr-only">Syncopate!</span>
+      <span aria-hidden>Syncopate</span>
       <Mark className="ml-[0.05em] inline-block h-[0.78em] w-auto align-[-0.06em]" />
     </h1>
   )
