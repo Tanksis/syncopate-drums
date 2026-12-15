@@ -1,5 +1,5 @@
-import type { KeyboardEvent, ReactNode } from 'react'
-import { useId, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useId, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
 import { Segmented, type SegmentedOption } from '@/components/Segmented'
@@ -10,6 +10,7 @@ import { Switch } from '@/components/Switch'
 import { FullScreenHeading } from '@/components/Sidebar'
 import { Slider } from '@/components/Slider'
 import { CloseIcon, SpeakerIcon, SpeakerMutedIcon } from '@/components/icons'
+import { TabStrip } from '@/components/TabStrip'
 import { ValueField } from '@/components/ValueField'
 import { keepFocus } from '@/components/keepFocus'
 import { MetronomeVolume } from '@/features/metronome/MetronomeVolume'
@@ -133,7 +134,7 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
           <CallAndResponseToggle />
         </div>
       </div>
-      <PhoneTabs id={id} tab={tab} onChange={setTab} />
+      <TabStrip id={id} label="Settings sections" tabs={PHONE_TABS} tab={tab} onChange={setTab} className="mx-4" />
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`} className="flex min-h-0 flex-1 flex-col gap-5 overflow-auto px-4 py-5">
         {tab === 'groove' && (
           <>
@@ -185,41 +186,6 @@ function PhoneTempo() {
       <BpmStep step={1} className={step}>
         <span aria-hidden>+</span>
       </BpmStep>
-    </div>
-  )
-}
-
-/** The phone settings' section tabs; the arrow keys, Home and End move between them, as in any tab list. */
-function PhoneTabs({ id, tab, onChange }: { id: string; tab: PhoneTab; onChange: (tab: PhoneTab) => void }) {
-  const list = useRef<HTMLDivElement>(null)
-  const onKeyDown = (e: KeyboardEvent) => {
-    const i = PHONE_TABS.findIndex((t) => t.id === tab)
-    const n = PHONE_TABS.length
-    const keys: Record<string, number> = { ArrowLeft: (i - 1 + n) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 }
-    const next = keys[e.key]
-    if (next === undefined) return
-    e.preventDefault()
-    onChange(PHONE_TABS[next].id)
-    list.current?.querySelectorAll<HTMLElement>('[role=tab]')[next]?.focus()
-  }
-  // Each tab at least as wide as its name, so Appearance isn't cut on a narrow phone.
-  return (
-    <div ref={list} role="tablist" aria-label="Settings sections" onKeyDown={onKeyDown} className="mx-4 grid grid-cols-[repeat(4,minmax(max-content,1fr))] border-b border-line">
-      {PHONE_TABS.map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          role="tab"
-          id={`${id}-${t.id}`}
-          aria-selected={t.id === tab}
-          aria-controls={`${id}-panel`}
-          tabIndex={t.id === tab ? 0 : -1}
-          onClick={() => onChange(t.id)}
-          className="-mb-px h-11 cursor-pointer touch-manipulation border-0 border-b-3 border-solid border-transparent bg-transparent font-semibold text-mute aria-selected:border-ink aria-selected:text-ink"
-        >
-          {t.name}
-        </button>
-      ))}
     </div>
   )
 }

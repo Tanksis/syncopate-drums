@@ -1,16 +1,18 @@
 import type { ReactNode } from 'react'
+import { useId, useState } from 'react'
 import { APP_BUILD, feedbackUrl } from '@/app/feedback'
 import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Button } from '@/components/Button'
 import { headingFace } from '@/components/PanelHeading'
 import { FullScreenHeading } from '@/components/Sidebar'
+import { TabStrip } from '@/components/TabStrip'
 import { useModalDialog } from '@/components/useModalDialog'
 import { CloseIcon } from '@/components/icons'
 import type { KeyHelpGroup } from '@/features/editor/keyHelp'
 import { KEY_HELP } from '@/features/editor/keyHelp'
 import { KeyGroups } from '@/features/editor/CheatSheet'
 import { METRONOME_KEY_HELP } from '@/features/metronome/useMetronomeKeys'
-import { GUIDE } from './guide'
+import { GUIDE, GUIDE_SCREENS } from './guide'
 
 /** Every key, the editor's and the Metronome page's. */
 const KEYS: KeyHelpGroup[] = [...KEY_HELP, METRONOME_KEY_HELP]
@@ -68,14 +70,20 @@ const WORDS: [word: string, meaning: string][] = [
   ['Editing', 'Edit opens the bar editor under the notation. Done editing or Esc closes it. Built-in examples and rudiments are read-only; Copy to Library makes an editable exercise.'],
 ]
 
+const TABS = [
+  { id: 'overview', name: 'Overview' },
+  { id: 'guide', name: 'Guide' },
+] as const
+
 /**
- * Help and About: a quick start, a guide to the practice tools, the keys (not on a phone, which has none), the app's words, and
- * what the app is. A dialog-sized panel on the
+ * Help, in two tabs: the Overview of the app, and the Guide to its practice tools. A dialog-sized panel on the
  * desktop, which Escape, ✕ or a click outside closes; on a phone it fills the screen, closed by its Done.
  */
 export function HelpPage({ onClose }: { onClose: () => void }) {
   const phone = usePhoneWindow()
   const modal = useModalDialog(onClose)
+  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('overview')
+  const id = useId()
   return (
     <dialog
       {...modal}
@@ -90,80 +98,105 @@ export function HelpPage({ onClose }: { onClose: () => void }) {
         {phone ? (
           <FullScreenHeading name="Help" onClose={onClose} className="px-4 pt-3.5 pb-2.5" />
         ) : (
-          <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-3">
+          <div className="flex items-center justify-between gap-2 px-5 pt-3 pb-1">
             <h2 className="m-0 text-xl font-bold">Help</h2>
             <Button variant="ghost" icon aria-label="Close help" title="Close (Esc)" onClick={onClose}>
               <CloseIcon />
             </Button>
           </div>
         )}
-        <div className={`flex min-h-0 flex-1 flex-col gap-6 overflow-auto ${phone ? 'px-4 pt-2 pb-6' : 'px-5 py-4'}`}>
-          <Section title="Quick start">
-            <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
-              {QUICK_START.map((step, i) => (
-                <li key={step.title} className="flex gap-3">
-                  <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent/10 font-bold text-accent">
-                    {i + 1}
-                  </span>
-                  <p className={`m-0 ${PROSE}`}>
-                    <span className="font-semibold">{step.title}.</span> <span className="text-mute">{phone ? step.phone : step.desktop}</span>
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </Section>
-
-          <Section title="Guide">
-            {Object.entries(GUIDE).map(([id, item]) => (
-              <article key={id} className={`flex flex-col gap-2 ${PROSE}`}>
-                <h4 className="m-0 text-lg font-semibold">{item.title}</h4>
-                <p className="m-0">{item.what}</p>
-                <p className="m-0 text-mute">{item.why}</p>
-                <p className="m-0 text-mute"><strong className="font-semibold text-ink">How to use it. </strong>{item.how}</p>
-                <p className="m-0 text-mute"><strong className="font-semibold text-ink">Try it at the kit. </strong>{item.tryIt}</p>
-              </article>
-            ))}
-          </Section>
-
-          {!phone && (
-            <Section title="Keys">
-              <div className="text-xs">
-                <KeyGroups groups={KEYS} level={4} />
-              </div>
-            </Section>
-          )}
-
-          <Section title="Words">
-            <dl className="m-0 flex flex-col gap-2">
-              {WORDS.map(([word, meaning]) => (
-                <div key={word}>
-                  <dt className="font-semibold">{word}</dt>
-                  <dd className={`m-0 text-mute ${PROSE}`}>{meaning}</dd>
-                </div>
-              ))}
-            </dl>
-          </Section>
-
-          <Section title="About">
-            <p className={`m-0 ${PROSE}`}>Syncopate! is a drum practice tool: write rhythm exercises, see the sticking under them, add a groove, and play along with a click.</p>
-            <p className={`m-0 ${PROSE}`}>
-              Something wrong, or an idea?{' '}
-              <a
-                href={feedbackUrl(APP_BUILD)}
-                target="_blank"
-                rel="noopener"
-                className="rounded-sm font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
-              >
-                Send feedback
-              </a>
-              <span className="text-mute">: a short form, opened in a new tab with this version filled in.</span>
-            </p>
-            <p className="m-0 text-xs text-mute tabular-nums">Version {APP_BUILD}</p>
-          </Section>
+        <TabStrip id={id} label="Help sections" tabs={TABS} tab={tab} onChange={setTab} className={phone ? 'mx-4' : 'gap-6 px-5'} />
+        {/* Keyed by its tab, so each opens at its top. */}
+        <div
+          key={tab}
+          role="tabpanel"
+          id={`${id}-panel`}
+          aria-labelledby={`${id}-${tab}`}
+          tabIndex={0}
+          className={`flex min-h-0 flex-1 flex-col gap-6 overflow-auto -outline-offset-2 ${phone ? 'px-4 pt-4 pb-6' : 'px-5 py-4'}`}
+        >
+          {tab === 'guide' ? <Guide /> : <Overview phone={phone} />}
         </div>
       </div>
     </dialog>
   )
+}
+
+/** A quick start, the keys (not on a phone, which has none), the app's words, and what the app is. */
+function Overview({ phone }: { phone: boolean }) {
+  return (
+    <>
+      <Section title="Quick start">
+        <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
+          {QUICK_START.map((step, i) => (
+            <li key={step.title} className="flex gap-3">
+              <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent/10 font-bold text-accent">
+                {i + 1}
+              </span>
+              <p className={`m-0 ${PROSE}`}>
+                <span className="font-semibold">{step.title}.</span> <span className="text-mute">{phone ? step.phone : step.desktop}</span>
+              </p>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      {!phone && (
+        <Section title="Keys">
+          <div className="text-xs">
+            <KeyGroups groups={KEYS} level={4} />
+          </div>
+        </Section>
+      )}
+
+      <Section title="Words">
+        <dl className="m-0 flex flex-col gap-2">
+          {WORDS.map(([word, meaning]) => (
+            <div key={word}>
+              <dt className="font-semibold">{word}</dt>
+              <dd className={`m-0 text-mute ${PROSE}`}>{meaning}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section title="About">
+        <p className={`m-0 ${PROSE}`}>Syncopate! is a drum practice tool: write rhythm exercises, see the sticking under them, add a groove, and play along with a click.</p>
+        <p className={`m-0 ${PROSE}`}>
+          Something wrong, or an idea?{' '}
+          <a
+            href={feedbackUrl(APP_BUILD)}
+            target="_blank"
+            rel="noopener"
+            className="rounded-sm font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+          >
+            Send feedback
+          </a>
+          <span className="text-mute">: a short form, opened in a new tab with this version filled in.</span>
+        </p>
+        <p className="m-0 text-xs text-mute tabular-nums">Version {APP_BUILD}</p>
+      </Section>
+    </>
+  )
+}
+
+/** What each practice tool is for, how to use it and an exercise to try, under the screen it's on. */
+function Guide() {
+  return GUIDE_SCREENS.map((screen) => (
+    <Section key={screen} title={screen}>
+      {Object.values(GUIDE)
+        .filter((item) => item.screen === screen)
+        .map((item) => (
+          <article key={item.title} className={`flex flex-col gap-2 not-first-of-type:mt-3 ${PROSE}`}>
+            <h4 className="m-0 text-lg font-semibold">{item.title}</h4>
+            <p className="m-0">{item.what}</p>
+            <p className="m-0 text-mute">{item.why}</p>
+            <p className="m-0 text-mute"><strong className="font-semibold text-ink">How to use it. </strong>{item.how}</p>
+            <p className="m-0 text-mute"><strong className="font-semibold text-ink">Try it at the kit. </strong>{item.tryIt}</p>
+          </article>
+        ))}
+    </Section>
+  ))
 }
 
 /** One part of the page, under a heading in the heading face. */
