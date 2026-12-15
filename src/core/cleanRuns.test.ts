@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bestCleanBpm, newestFirst, withCleanRun, withoutCleanRun } from './cleanRuns'
+import { bestCleanBpm, cleanRunDay, newestFirst, oldestFirst, withCleanRun, withoutCleanRun } from './cleanRuns'
 
 /** Epoch milliseconds at a local time on a day of October 2026. */
 const at = (day: number, hour = 12) => new Date(2026, 9, day, hour).getTime()
@@ -48,5 +48,21 @@ describe('clean runs', () => {
       { bpm: 120, at: at(28) },
     ]
     expect(newestFirst(runs).map((r) => r.bpm)).toEqual([120, 104, 96])
+  })
+})
+
+describe('the strip of clean runs', () => {
+  const at = (y: number, m: number, d: number, h = 12) => new Date(y, m, d, h).getTime()
+
+  it('lists the runs oldest first', () => {
+    const runs = [{ bpm: 72, at: at(2026, 11, 14) }, { bpm: 64, at: at(2026, 11, 5) }]
+    expect(oldestFirst(runs).map((run) => run.bpm)).toEqual([64, 72])
+  })
+
+  it('says a day as today, as a date, or with its year in another year', () => {
+    const now = at(2026, 11, 14, 18)
+    expect(cleanRunDay(at(2026, 11, 14, 8), now)).toBe('today')
+    expect(cleanRunDay(at(2026, 11, 5), now)).toBe('5 Dec')
+    expect(cleanRunDay(at(2025, 0, 30), now)).toBe('30 Jan 2025')
   })
 })
