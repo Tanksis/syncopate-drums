@@ -31,3 +31,18 @@ export function bestCleanBpm(runs: readonly CleanRun[] | undefined): number | un
 export function newestFirst(runs: readonly CleanRun[]): CleanRun[] {
   return [...runs].sort((a, b) => b.at - a.at)
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** The runs as the strip under the sheet shows them, the earliest first. */
+export function oldestFirst(runs: readonly CleanRun[]): CleanRun[] {
+  return [...runs].sort((a, b) => a.at - b.at)
+}
+
+/** A run's day on its chip: "today", "5 Dec", or "5 Dec 2025" in another year. */
+export function cleanRunDay(at: number, now: number): string {
+  if (sameDay(at, now)) return 'today'
+  const day = new Date(at)
+  const year = day.getFullYear() === new Date(now).getFullYear() ? '' : ` ${day.getFullYear()}`
+  return `${day.getDate()} ${MONTHS[day.getMonth()]}${year}`
+}

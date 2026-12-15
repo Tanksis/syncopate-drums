@@ -21,7 +21,7 @@ import { BarRuler } from '@/features/notation/BarRuler'
 import { NotationView } from '@/features/notation/NotationView'
 import { PlayButton } from '@/features/playback/PlayButton'
 import { TransportBar } from '@/features/playback/TransportBar'
-import { CleanRunsPopover, CleanRunsSheet } from '@/features/playback/CleanRuns'
+import { CleanRunsSheet, CleanRunsStrip } from '@/features/playback/CleanRuns'
 import { HeaderMix } from '@/features/playback/HeaderMix'
 import { TransportDisplay } from '@/features/playback/TransportDisplay'
 import { usePlaybackKeys } from '@/features/playback/usePlaybackKeys'
@@ -106,12 +106,11 @@ export function App() {
           <MetronomePage />
         ) : (
           <main className="flex min-h-0 min-w-0 flex-col">
-            {/* The exercise's bar: its name, and its clean runs (the strip under the sheet comes with ticket 10). */}
-            <div className="flex items-center gap-3 border-b border-line px-4 py-2">
+            {/* The exercise's bar: its name. */}
+            <div className="flex h-12 items-center gap-3 border-b border-line px-4">
               <div className="flex min-w-[10ch] flex-1">
                 <ExerciseName />
               </div>
-              <CleanRunsPopover />
             </div>
             <ExampleNotice />
             {/* Practice keeps the sheet in place; editing adds the bar editor below it. */}
@@ -121,6 +120,7 @@ export function App() {
                 <NotationView grow={layout.growNotation} />
                 <WelcomeCard onBrowse={sidebarShower(sidebars.library)} />
               </div>
+              <CleanRunsStrip />
             </div>
             {editing && <GridEditor />}
           </main>

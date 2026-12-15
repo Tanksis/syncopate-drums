@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Strip with log and remove
-- [ ] Built-in exercises' runs too (ADR 0019)
+- [x] Strip with log and remove
+- [x] Built-in exercises' runs too (ADR 0019)

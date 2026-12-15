@@ -33,7 +33,7 @@ const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   },
   {
     title: 'Loop a hard bar',
-    desktop: 'Press the Loop chip over the notation and choose the bar, or press L with the cursor on it (L again loops all bars). Raise the BPM as it comes clean, and log it under Clean.',
+    desktop: 'Click the bar on the bar ruler over the sheet, or drag across several (a double-click loops all bars again). Raise the BPM as it comes clean, and log it with Played it clean under the sheet.',
     phone: 'Open the settings (the sliders), press the Loop chip and choose the bar. Raise the BPM as it comes clean, and log it under the trophy.',
   },
 ]
