@@ -1,5 +1,4 @@
 import type { PointerEvent } from 'react'
-import { useEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import type { PhoneOrientation } from '@/app/useMediaQuery'
 import { keepFocus } from '@/components/keepFocus'
@@ -8,55 +7,9 @@ import type { MenuItem } from '@/components/Menu'
 import { Menu } from '@/components/Menu'
 import { Segmented } from '@/components/Segmented'
 import { TrashIcon } from '@/components/icons'
-import type { BeatView, EditCommand, EditorState, GridPoint, Hand, Mark, PositionState, Row, RowView } from '@/core'
-import { ROWS, applyEdit, canTieOverBarline, editorBeatViews, inLoopRange, isBuiltIn, marksAt, meter, sticking, stickingNoteAt } from '@/core'
-import { MARK_GLYPH, ToolPalette } from './ToolPalette'
-
-/** A press on a grid position, and (once it moves to another position) the hold end it drags to. */
-interface Press {
-  pointerId: number
-  from: GridPoint
-  /** Pressed on a hit or hold bar, so the press can drag that note's hold. */
-  onNote: boolean
-  /** The pointer has left the pressed position, so the release is not a click. */
-  moved: boolean
-  to: GridPoint | null
-  /** Where the pointer went down, to tell a still long-press from the start of a drag. */
-  down: { x: number; y: number }
-  /** The struck snare note a long-press here would flip, or null where it would do nothing. */
-  flipNoteId: string | null
-  /** The long-press took: the note's sticking is flipped, and the release does nothing more. */
-  flipped: boolean
-}
-
-/** How long a still press on a hit lasts before it flips the note's sticking. */
-const LONG_PRESS_MS = 500
-/** How far the pointer may wander, in pixels, and still be a long-press. */
-const LONG_PRESS_SLOP = 8
-/** How long the flipped hand shows on its cell. */
-const FLASH_MS = 700
-
-/**
- * The grid position of a row under the pointer, anywhere in the strip: in the beat card nearest the
- * pointer (so a drag follows the strip onto later beats), kept to that card's first and last
- * position in the row.
- */
-function pointUnder(strip: Element, row: Row, clientX: number, clientY: number): GridPoint | null {
-  let nearest: { box: HTMLElement; distance: number } | null = null
-  for (const box of strip.querySelectorAll<HTMLElement>('[data-beat-box]')) {
-    const r = box.getBoundingClientRect()
-    const distance = Math.hypot(Math.max(r.left - clientX, 0, clientX - r.right), Math.max(r.top - clientY, 0, clientY - r.bottom))
-    if (!nearest || distance < nearest.distance) nearest = { box, distance }
-  }
-  if (!nearest) return null
-  const positions = [...nearest.box.querySelectorAll(`[data-position][data-row="${row}"]`)]
-  const i = positions.findIndex((position) => clientX < position.getBoundingClientRect().right)
-  const { bar, beat } = nearest.box.dataset
-  return { row, bar: Number(bar), beat: Number(beat), position: i === -1 ? positions.length - 1 : i }
-}
-
-const samePoint = (a: GridPoint | null, b: GridPoint | null) =>
-  a?.row === b?.row && a?.bar === b?.bar && a?.beat === b?.beat && a?.position === b?.position
+import type { BeatView, EditCommand, EditorState, Mark, PositionState, Row, RowView } from '@/core'
+import { ROWS, canTieOverBarline, editorBeatViews, inLoopRange, isBuiltIn, marksAt, meter } from '@/core'
+import { MARK_GLYPH, useGridPress } from './useGridPress'
 
 /** How each row is named and coloured: the kick row in its own colour, apart from the snare row's ink. */
 const ROW_LOOK: Record<Row, { name: string; disc: string; hold: string }> = {
@@ -69,22 +22,16 @@ const countLabels = (beat: number, triplet: boolean, compound: boolean) =>
   compound ? [`${beat + 1}`, 'la', 'li'] : triplet ? [`${beat + 1}`, 'trip', 'let'] : [`${beat + 1}`, 'e', '&', 'a']
 
 /**
- * The bars and beats of the exercise, the main editor. It shows one bar at a time, the cursor's
- * (the bar tabs go to another), so it stays the same height however long the exercise is: a header
- * with the bar's number and delete button and the tool palette, over its beats, each a card. A card shows the snare
- * row's grid positions as big cells (a hit, a hold bar for a note still sounding, or a ghost hit on
- * hover), their count labels, and the kick row's cells under them, as the staff writes hands over
- * feet. Clicking a cell turns a hit on or off in its row; pressing on a note and dragging sets
- * where its hold ends, on into later beats of the bar in the same row, shown live and written on
- * release. Holding still on a snare hit for half a second flips its sticking instead, flashing the
- * new hand on the cell. With a mark held in the tool palette, clicking a snare cell toggles that mark
- * on its note (adding the hit if empty), and a marked cell shows its marks in small print. Clicking elsewhere on a card moves the cursor to it. A card's 16ths | trip switch puts
- * it on the sixteenth or the triplet grid, and its ⋯ menu (not on a built-in exercise) switches the grid,
- * rests the beat, or ties a bar's first beat over the barline. The cursor's card is outlined with a
- * mark beside its row, and the bar selection and a set loop range are shaded. `phone` gives the
- * cells room for a finger and leaves the bar's number and delete button to the sheet's bar row, and the palette to the sheet's top; held
- * upright (`portrait`), the cards sit two to a row, and turned sideways all four in one. `bar` draws another bar than the
- * cursor's, for the phone's slide from one bar to the next.
+ * The phone's bar of beat cards (the desktop has the bar editor): one bar at a time, the cursor's,
+ * so it stays the same height however long the exercise is. A card shows the snare row's grid
+ * positions as big cells (a hit, a hold bar for a note still sounding, or a ghost hit on hover),
+ * their count labels, and the kick row's cells under them. Tapping a cell turns a hit on or off;
+ * pressing on a note and dragging sets where its hold ends, on into later beats of the bar. A marked
+ * cell shows its marks in small print. Tapping elsewhere on a card moves the cursor to it. A card's
+ * 16ths | trip switch puts it on the sixteenth or the triplet grid, and its ⋯ menu (not on a
+ * built-in exercise) switches the grid, rests the beat, or ties a bar's first beat over the
+ * barline. Held upright (`portrait`), the cards sit two to a row, and turned sideways all four in
+ * one. `bar` draws another bar than the cursor's, for the slide from one bar to the next.
  */
 export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: number }) {
   const editor = useAppStore((s) => s.editor)
@@ -92,97 +39,10 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
   const { loopRange } = editor.exercise.practice
   const dispatch = useAppStore((s) => s.dispatch)
   const builtIn = useAppStore((s) => isBuiltIn(s.editor.exercise.id))
-  const tool = useAppStore((s) => s.tool)
   const { compound } = meter(editor.exercise.timeSignature)
-  const [press, setPress] = useState<Press | null>(null)
-  // The press as the handlers last left it, which the next event sees even before it has rendered.
-  const pressRef = useRef<Press | null>(null)
-  const track = (next: Press | null) => {
-    pressRef.current = next
-    setPress(next)
-  }
-  // A pending long-press, and the note whose flipped hand is flashing on its cell.
-  const longPressTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const [flash, setFlash] = useState<{ point: GridPoint; noteId: string } | null>(null)
-  const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(
-    () => () => {
-      clearTimeout(longPressTimer.current)
-      clearTimeout(flashTimer.current)
-    },
-    [],
-  )
-  const flashed = flash && sticking(editor.exercise).find((n) => n.noteId === flash.noteId)
-  const flashedHand = flashed?.row === 'snare' ? flashed.shown : null
-  // While dragging, the strip shows the hold as the editor would write it on release.
-  const shown = press?.to ? applyEdit(editor, { type: 'setHold', from: press.from, to: press.to }) : editor
+  const { shown, handlers } = useGridPress(editor, (point) => dispatch({ type: 'toggleGridPosition', ...point }))
   const views = editorBeatViews(shown)
 
-  const startPress = (e: PointerEvent<HTMLElement>, from: GridPoint, position: PositionState) => {
-    if (e.button !== 0) return
-    e.currentTarget.setPointerCapture(e.pointerId)
-    const flipNoteId = builtIn ? null : stickingNoteAt(editor, from)
-    track({
-      pointerId: e.pointerId,
-      from,
-      onNote: position !== 'empty',
-      moved: false,
-      to: null,
-      down: { x: e.clientX, y: e.clientY },
-      flipNoteId,
-      flipped: false,
-    })
-    clearTimeout(longPressTimer.current)
-    if (flipNoteId) longPressTimer.current = setTimeout(() => longPress(e.pointerId), LONG_PRESS_MS)
-  }
-  const cancelPress = () => {
-    clearTimeout(longPressTimer.current)
-    track(null)
-  }
-  /** The press has stayed still on its hit long enough: flip the note's sticking, and flash its new hand. */
-  const longPress = (pointerId: number) => {
-    const press = pressRef.current
-    if (!press?.flipNoteId || press.pointerId !== pointerId) return
-    track({ ...press, flipped: true })
-    dispatch({ type: 'flipOverride', note: { id: press.flipNoteId } })
-    setFlash({ point: press.from, noteId: press.flipNoteId })
-    clearTimeout(flashTimer.current)
-    flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS)
-  }
-  /** The press followed to the pointer: the hold runs through the position under it, in this beat or a later one. */
-  const follow = (e: PointerEvent<HTMLElement>, press: Press): Press => {
-    const strip = e.currentTarget.closest('[data-beat-strip]')
-    const under = strip && pointUnder(strip, press.from.row, e.clientX, e.clientY)
-    if (!under) return press
-    const moved = press.moved || !samePoint(under, press.from)
-    const to = press.onNote && moved ? { ...under, position: under.position + 1 } : null
-    return moved !== press.moved || !samePoint(to, press.to) ? { ...press, moved, to } : press
-  }
-  const movePress = (e: PointerEvent<HTMLElement>) => {
-    const press = pressRef.current
-    if (!press || e.pointerId !== press.pointerId || press.flipped) return
-    if (press.flipNoteId) {
-      // Jitter while waiting for a long-press, even over the cell's edge, is still holding still.
-      if (Math.hypot(e.clientX - press.down.x, e.clientY - press.down.y) <= LONG_PRESS_SLOP) return
-      // Wandering off ends the wait; the press goes on as a click or a drag.
-      clearTimeout(longPressTimer.current)
-      return track(follow(e, { ...press, flipNoteId: null }))
-    }
-    const next = follow(e, press)
-    if (next !== press) track(next)
-  }
-  const endPress = (e: PointerEvent<HTMLElement>) => {
-    const press = pressRef.current
-    if (!press || e.pointerId !== press.pointerId) return
-    cancelPress()
-    if (press.flipped) return
-    // The release's own position counts too, unless it is still within a long-press's slop: a click.
-    const last = press.flipNoteId ? press : follow(e, press)
-    // A mark held in the palette goes on the snare note tapped; the kick row has no marks, so a tap there is a hit's.
-    if (!last.moved && tool !== 'hit' && last.from.row === 'snare') dispatch({ type: 'toggleMark', mark: tool, ...last.from })
-    else if (!last.moved) dispatch({ type: 'toggleGridPosition', ...last.from })
-    else if (last.to) dispatch({ type: 'setHold', from: last.from, to: last.to })
-  }
   /** The beat after this one, if any, to run a hold bar on into it. */
   const nextBeat = (b: number, beat: number): BeatView | undefined =>
     beat < views[b].length - 1 ? views[b][beat + 1] : views[b + 1]?.[0]
@@ -212,12 +72,8 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
             holdsOn={i < view.positions.length - 1 ? view.positions[i + 1] === 'hold' : tiedOn}
             first={i === 0}
             last={i === view.positions.length - 1}
-            onPointerDown={(e) => startPress(e, { row, bar: b, beat, position: i }, position)}
-            onPointerMove={movePress}
-            onPointerUp={endPress}
-            onPointerCancel={cancelPress}
+            {...handlers({ row, bar: b, beat, position: i }, position)}
             tall={phone !== undefined}
-            flashedHand={flash && samePoint(flash.point, { row, bar: b, beat, position: i }) ? flashedHand : null}
             marks={marksAt(shown, { row, bar: b, beat, position: i })}
           />
         ))}
@@ -230,7 +86,7 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
   const selected = selection !== null && b >= selection.first && b <= selection.last
   const looped = inLoopRange(loopRange, b)
   return (
-    <div aria-label="Beat strip" data-beat-strip className="flex flex-col gap-2">
+    <div aria-label="Beat strip" data-grid className="flex flex-col gap-2">
       <div
         aria-label={`Bar ${b + 1}`}
         aria-selected={selected || undefined}
@@ -262,7 +118,6 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
             )}
           </div>
         )}
-        {!phone && <ToolPalette />}
         <div className={`grid gap-2 ${phone === 'portrait' ? 'grid-cols-2' : 'grid-cols-4'}`}>
           {beats.map((view, beat) => {
             const current = cursor.bar === b && cursor.beat === beat
@@ -384,7 +239,6 @@ function Cell({
   first,
   last,
   tall,
-  flashedHand,
   marks,
   ...pointer
 }: {
@@ -399,8 +253,6 @@ function Cell({
   last: boolean
   /** At least 44 px tall, for a finger on a phone. */
   tall: boolean
-  /** The hand a long-press here just flipped the note to, shown for a moment. */
-  flashedHand: Hand | null
   /** The marks on the note struck here, shown in small print. */
   marks: Mark[]
   /** A press here is a click on release, or a drag of the note's hold once it moves. */
@@ -425,7 +277,7 @@ function Cell({
       {...pointer}
       // The press handles the click; the card's own click (moving the cursor) must not follow.
       onClick={(e) => e.stopPropagation()}
-      // A long-press is the strip's own: no context menu, callout or text selection on top of it.
+      // A press is the strip's own: no context menu, callout or text selection on top of it.
       onContextMenu={(e) => e.preventDefault()}
       className={`group/cell relative flex min-w-0 flex-1 cursor-pointer touch-none items-center justify-center rounded border border-edge bg-card select-none [-webkit-touch-callout:none] hover:border-accent ${tall ? 'h-11' : 'h-10'}`}
     >
@@ -444,15 +296,6 @@ function Cell({
       {marks.length > 0 && (
         <span aria-hidden data-marks className="pointer-events-none absolute top-0 left-1 font-mono text-[11px]/none font-bold text-accent">
           {marks.map((mark) => MARK_GLYPH[mark]).join('')}
-        </span>
-      )}
-      {flashedHand && (
-        <span
-          aria-hidden
-          data-flashed-hand
-          className="pointer-events-none absolute inset-0 flex animate-pulse items-center justify-center rounded bg-accent text-sm font-bold text-on-accent"
-        >
-          {flashedHand}
         </span>
       )}
     </button>

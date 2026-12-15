@@ -1253,3 +1253,51 @@ describe('ghost notes', () => {
     expect(dynamics(keys(ghosted, ctrl('c'), ctrl('Enter'), ctrl('v')))).toBe('o-o-')
   })
 })
+
+describe('the selected note', () => {
+  const start = () => newEditorState(newExercise({ id: 'e1', now: 0 }))
+  const at = (bar: number, beat: number, position: number, row: Row = 'snare') => ({ row, bar, beat, position })
+
+  it('starts with nothing selected', () => {
+    expect(start().noteSelection).toBeNull()
+  })
+
+  it('adds a hit on an empty position and selects it, moving the cursor there', () => {
+    const picked = applyEdit(start(), { type: 'pickNote', ...at(0, 2, 1) })
+    expect(picked.noteSelection).toEqual(at(0, 2, 1))
+    expect(picked.cursor).toEqual({ bar: 0, beat: 2, row: 'snare' })
+    expect(editorBeatViews(picked)[0][2].snare.positions[1]).toBe('hit')
+    expect(picked.history.undo).toHaveLength(1)
+  })
+
+  it('selects a hit without changing it, and a held position selects the note held there', () => {
+    const struck = applyEdit(start(), { type: 'pickNote', ...at(0, 0, 0) })
+    const held = applyEdit(struck, { type: 'setHold', from: at(0, 0, 0), to: at(0, 0, 3) })
+    const again = applyEdit({ ...held, noteSelection: null }, { type: 'pickNote', ...at(0, 0, 2) })
+    expect(again.exercise).toBe(held.exercise)
+    expect(again.noteSelection).toEqual(at(0, 0, 0))
+  })
+
+  it('follows its note through other edits, and clears when the note goes', () => {
+    const picked = applyEdit(start(), { type: 'pickNote', ...at(0, 1, 2) })
+    const other = applyEdit(picked, { type: 'toggleGridPosition', ...at(0, 0, 0) })
+    expect(other.noteSelection).toEqual(at(0, 1, 2))
+    expect(applyEdit(picked, { type: 'undo' }).noteSelection).toBeNull()
+  })
+
+  it('removes the selected note with deleteNote, and does nothing with none selected', () => {
+    const picked = applyEdit(start(), { type: 'pickNote', ...at(0, 3, 0, 'kick') })
+    const deleted = applyEdit(picked, { type: 'deleteNote' })
+    expect(editorBeatViews(deleted)[0][3].kick.positions[0]).toBe('empty')
+    expect(deleted.noteSelection).toBeNull()
+    expect(applyEdit(deleted, { type: 'deleteNote' })).toBe(deleted)
+  })
+
+  it('selects and clears without an edit', () => {
+    const picked = applyEdit(start(), { type: 'pickNote', ...at(0, 0, 0) })
+    const cleared = applyEdit(picked, { type: 'selectNote', at: null })
+    expect(cleared.noteSelection).toBeNull()
+    expect(cleared.exercise).toBe(picked.exercise)
+    expect(applyEdit(cleared, { type: 'selectNote', at: at(0, 0, 0) }).noteSelection).toEqual(at(0, 0, 0))
+  })
+})

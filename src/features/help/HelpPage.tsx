@@ -23,7 +23,7 @@ const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   },
   {
     title: 'Enter the hits',
-    desktop: 'Press Edit in the header, then click the squares in the bar editor under the notation: the top row is the snare, the bottom row the kick. Drag a note along to change how long it’s written. Done editing closes it.',
+    desktop: 'Press Edit in the header, then click the squares in the bar editor under the notation: the top row is the snare, the bottom row the kick. A click adds a hit; clicking a hit selects it, and Delete removes it. Drag a note along to change how long it’s written. Type a sticking such as RLRK and press Fill bar to write the whole bar. Done editing closes it.',
     phone: 'Press Edit and tap the squares: the top row is the snare, the bottom row the kick. Done closes the editor.',
   },
   {
@@ -49,7 +49,7 @@ const PROSE = 'max-w-[32em] text-pretty'
 const WORDS: [word: string, meaning: string][] = [
   ['Exercise', 'A run of bars practised as one unit, such as one numbered line from a method book.'],
   ['Bar', 'One measure of an exercise. Exercises are in 4/4.'],
-  ['Snare row', 'The notes played on the snare with the hands: the grid editor’s top row.'],
+  ['Snare row', 'The notes played on the snare with the hands: the bar editor’s top row.'],
   ['Kick row', 'The notes played on the bass drum with the feet: the bottom row. Each beat is on sixteenths or triplets, for both rows.'],
   [
     'Sticking',
