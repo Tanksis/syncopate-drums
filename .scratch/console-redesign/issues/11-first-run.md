@@ -9,8 +9,8 @@
 
 **Blocked by:** 03, 04, 08
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] First-run state and Write bar 1
-- [ ] Example links
-- [ ] WelcomeCard removed; the launch rule's tests updated
+- [x] First-run state and Write bar 1
+- [x] Example links
+- [x] WelcomeCard removed; the launch rule's tests updated

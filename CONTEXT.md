@@ -26,6 +26,10 @@ _Avoid_: Demo, template, preset
 One of the 40 PAS rudiments, built into the app and listed by PAS number in the **Browser**'s Rudiments collection, in the folding families Rolls, Diddles, Flams and Drags. Read-only like an **Example**, written as the fewest bars that bring it back to its starting hand, with every hand stored as a **Sticking override** and always printed. Its **Lead hand** can be changed to practise it from the left; its sticking mode and pattern can't (ADR 0018). Copy to Library makes an ordinary exercise from it.
 _Avoid_: Sticking pattern, lick
 
+**First run**:
+A first visit, with an empty library: the app opens an empty Untitled exercise, and its sheet teaches instead of showing an example. Four empty bars, faded, under "Write a line from your book", a line of help and Write bar 1, which starts editing on bar 1; under the sheet, the examples to hear first. Writing a note, or opening anything, ends it.
+_Avoid_: Onboarding, welcome, tutorial
+
 **Built-in exercise**:
 An **Example** or a **Rudiment**: an exercise that comes with the app, read-only and never stored, with Copy to Library to make one's own.
 _Avoid_: Preset, template

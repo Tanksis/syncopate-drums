@@ -125,13 +125,8 @@ describe('stored device settings', () => {
     expect(deviceSettingsFrom({ clickMuted: true, grooveMuted: true })).toMatchObject({ clickMuted: true, grooveMuted: true })
   })
 
-  it('show the welcome until it is dismissed', () => {
-    expect(deviceSettingsFrom(undefined).welcomeDismissed).toBe(false)
-    expect(deviceSettingsFrom({ welcomeDismissed: true }).welcomeDismissed).toBe(true)
-  })
-
-  it('drop a stored welcome setting that is not a yes or no', () => {
-    expect(deviceSettingsFrom({ welcomeDismissed: 'yes', countIn: false })).toEqual({ ...DEFAULT_DEVICE_SETTINGS, countIn: false })
+  it('drop a stored setting that is no longer kept, such as the old welcome card’s', () => {
+    expect(deviceSettingsFrom({ welcomeDismissed: true, countIn: false })).toEqual({ ...DEFAULT_DEVICE_SETTINGS, countIn: false })
   })
 
   it('fit the notation to the card unless that is switched off, and drop a stored fit that is not a yes or no', () => {
