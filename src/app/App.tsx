@@ -21,7 +21,7 @@ import { BarRuler } from '@/features/notation/BarRuler'
 import { NotationView } from '@/features/notation/NotationView'
 import { PlayButton } from '@/features/playback/PlayButton'
 import { PracticeTransport, TransportBar } from '@/features/playback/TransportBar'
-import { PhonePracticeHeader } from '@/app/PhoneHeader'
+import { PhoneEditingHeader, PhonePracticeHeader } from '@/app/PhoneHeader'
 import { CleanRunsSheet, CleanRunsStrip } from '@/features/playback/CleanRuns'
 import { HeaderMix } from '@/features/playback/HeaderMix'
 import { TempoPresetPills, TempoPresetRow } from '@/features/playback/TempoPresets'
@@ -216,7 +216,8 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
         </nav>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        {!landscape && practising && (
+        {!landscape && practising && editing && <PhoneEditingHeader name={<ExerciseName plain className="w-full text-center" />} onDone={closeEditor} />}
+        {!landscape && practising && !editing && (
           <PhonePracticeHeader
             name={<ExerciseName plain className="w-full text-center" />}
             onBack={() => setBrowsing(true)}
@@ -256,6 +257,13 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
             <MetronomeScreen landscape={landscape} />
           ) : (
             <>
+              {/* While editing, the ruler picks the bar the sheet edits. It lies over the top of the
+                  notation, where the Written | Played pills sit, so the staff doesn't move. */}
+              {editing && !landscape && (
+                <div className="absolute inset-x-0 top-0 z-10 border-b border-line bg-card px-2 py-1.5">
+                  <BarRuler />
+                </div>
+              )}
               <NotationView coveredBottom={editing ? underSheet : undefined} />
               <FirstRunSheet examples />
             </>

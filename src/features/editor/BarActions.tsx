@@ -13,8 +13,9 @@ import { barRange, isBuiltIn } from '@/core'
  * can't be changed, has none of them. `large` buttons, quiet ones without a border, are big enough
  * for a finger: the phone's row at the foot of the editor sheet, where `dots` (the bar dots) sit
  * between redo and a bin that deletes the bars, as the menu's last item does. A built-in exercise keeps only `dots`.
+ * `noUndo` when Undo is elsewhere: the phone's header holds it while the phone is held upright.
  */
-export function BarActions({ large = false, dots }: { large?: boolean; dots?: ReactNode }) {
+export function BarActions({ large = false, noUndo = false, dots }: { large?: boolean; noUndo?: boolean; dots?: ReactNode }) {
   const editor = useAppStore((s) => s.editor)
   const dispatch = useAppStore((s) => s.dispatch)
   // The bar "Fill with pattern…" fills, kept from when the dialog opened; null while it's closed.
@@ -29,9 +30,11 @@ export function BarActions({ large = false, dots }: { large?: boolean; dots?: Re
   const deleteBars = { label: `Delete ${bars}`, disabled: editor.exercise.bars.length === 1, onSelect: () => dispatch({ type: 'deleteBar' }) }
   return (
     <div className={`flex items-center ${large ? 'min-w-0 flex-1' : 'gap-1'}`}>
-      <HistoryButton large={large} label="Undo (Ctrl+Z)" disabled={editor.history.undo.length === 0} onClick={() => dispatch({ type: 'undo' })}>
-        <UndoIcon />
-      </HistoryButton>
+      {!noUndo && (
+        <HistoryButton large={large} label="Undo (Ctrl+Z)" disabled={editor.history.undo.length === 0} onClick={() => dispatch({ type: 'undo' })}>
+          <UndoIcon />
+        </HistoryButton>
+      )}
       <HistoryButton large={large} label="Redo (Ctrl+Shift+Z)" disabled={editor.history.redo.length === 0} onClick={() => dispatch({ type: 'redo' })}>
         <RedoIcon />
       </HistoryButton>
