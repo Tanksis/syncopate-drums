@@ -26,7 +26,7 @@ const BLOCK_PITCH = 128
  * on it, and the mouse wheel over the wheel changes the BPM.
  */
 export function MetronomePage({ onPanel }: { onPanel: () => void }) {
-  const { beat, phase } = useMetronomeBeat()
+  const { beat, phase, bpm } = useMetronomeBeat()
   const tap = useTapTempo()
   useMetronomeKeys(tap)
   const beats = useAppStore((s) => s.device.metronome.levels.length)
@@ -46,7 +46,7 @@ export function MetronomePage({ onPanel }: { onPanel: () => void }) {
         <BpmStep step={-1} tempo="metronome" className={stepClass}>
           <span aria-hidden>−</span>
         </BpmStep>
-        <Dial beat={beat} hint="Drag the ring or scroll" />
+        <Dial beat={beat} bpm={bpm} hint="Drag the ring or scroll" />
         <BpmStep step={1} tempo="metronome" className={stepClass}>
           <span aria-hidden>+</span>
         </BpmStep>

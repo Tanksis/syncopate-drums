@@ -28,7 +28,7 @@ export function pickSound(sound: MetronomeSound): void {
 export function SoundSheet({ onDone }: { onDone: () => void }) {
   const sound = useAppStore((s) => s.device.metronome.sound)
   return (
-    <Sheet title="More" onDone={onDone}>
+    <Sheet title="More" onDone={onDone} scrollBody>
       <div className="flex flex-col gap-2">
         <span className="font-semibold">Click</span>
         <Segmented

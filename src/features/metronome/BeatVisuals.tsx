@@ -20,6 +20,7 @@ export function Bounce({ blocks }: { blocks: RefObject<HTMLElement | null> }) {
   useEffect(() => {
     const marker = dot.current
     if (!marker || !playing || !on) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = requestAnimationFrame(function step() {
       const at = beatProgress(useAppStore.getState().device.metronome.bpm)
       const row = blocks.current
@@ -36,7 +37,8 @@ export function Bounce({ blocks }: { blocks: RefObject<HTMLElement | null> }) {
         const beat = Math.floor(at.from.tick / TICKS_PER_BEAT)
         const from = centre(beat)
         const to = centre((beat + 1) % cells.length)
-        const t = at.progress
+        // With reduced motion, mark the beat without travelling between blocks.
+        const t = reducedMotion.matches ? 0 : at.progress
         const x = from.x + (to.x - from.x) * t
         // A parabola from landing to landing: highest halfway, touching down on each beat.
         const y = from.y + (to.y - from.y) * t - 4 * BOUNCE_HEIGHT * t * (1 - t)

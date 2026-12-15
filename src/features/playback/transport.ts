@@ -46,12 +46,16 @@ export function currentMetronomeBpm(): number {
   return heardRampBpm() ?? useAppStore.getState().device.metronome.bpm
 }
 
-/** Commit a manual change for this device and take over at the next unscheduled tick. */
+/**
+ * Commit a manual change for this device and take over at the next unscheduled tick. During a run it
+ * switches Ramp off; while stopped it only sets where the next run starts.
+ */
 export function setManualMetronomeBpm(value: number, dragging = false): void {
   const bpm = clampMetronomeBpm(value)
   if (bpm === currentMetronomeBpm()) return
   cancelRamp(bpm)
-  useAppStore.getState().setMetronome({ bpm, ramp: false }, { dragging })
+  const { metronomePlaying, setMetronome } = useAppStore.getState()
+  setMetronome(metronomePlaying ? { bpm, ramp: false } : { bpm }, { dragging })
 }
 
 /** Plays the metronome from its first beat, stopping an exercise that is playing, or stops it if already playing. */

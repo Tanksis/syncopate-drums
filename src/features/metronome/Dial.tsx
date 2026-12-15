@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { useAppStore } from '@/app/store'
 import type { DialPoint } from '@/core'
 import { MAX_BPM, MIN_METRONOME_BPM, dialBpm, dialTurn, tempoName, wheelSteps } from '@/core'
+import { currentMetronomeBpm, setManualMetronomeBpm } from '@/features/playback/transport'
 import { LEVEL_COLOUR } from './BeatBlocks'
 
 /** The dial's size and the radius its beat dots sit on, in px, at full size. */
@@ -19,6 +20,14 @@ const DEAD_CENTRE = 12
 /** How many px a line of a wheel scrolled in lines counts as. */
 const WHEEL_LINE_PX = 40
 
+/** The current run may hold above a lowered target. The trainer never slows the player down. */
+function rampLabel(bpm: number, target: number, add: number, every: number) {
+  if (bpm === MAX_BPM) return 'At maximum'
+  if (bpm === target) return 'At target'
+  if (bpm > target) return 'Above target'
+  return `+${add} every ${every} ${every === 1 ? 'bar' : 'bars'}`
+}
+
 /**
  * The metronome's tempo on a ring with a dot per beat: the BPM in the middle, with its tempo name
  * and any `hint`. Dragging around the ring changes the BPM (clockwise faster), saved once the drag
@@ -27,8 +36,9 @@ const WHEEL_LINE_PX = 40
  * darker spot for a beat that sounds, a gap for one that's off. With the Ring visual, while playing,
  * the beat's dot grows out of the ring and takes its level's colour.
  */
-export function Dial({ beat, size = SIZE, hint }: { beat: number | undefined; size?: number; hint?: string }) {
-  const { bpm, levels } = useAppStore((s) => s.device.metronome)
+export function Dial({ beat, bpm, size = SIZE, hint }: { beat: number | undefined; bpm: number; size?: number; hint?: string }) {
+  const { levels, ramp, rampAdd, rampEvery, rampTarget } = useAppStore((s) => s.device.metronome)
+  const label = ramp ? rampLabel(bpm, rampTarget, rampAdd, rampEvery) : tempoName(bpm)
   const ring = useAppStore((s) => s.device.metronome.visual === 'ring')
   const setMetronome = useAppStore((s) => s.setMetronome)
   // `last` is unset until the drag reaches a point outside the dead centre; `moved` once it changed the BPM.
@@ -41,7 +51,7 @@ export function Dial({ beat, size = SIZE, hint }: { beat: number | undefined; si
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
     if (e.button !== 0) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = { startBpm: bpm, turned: 0, moved: false }
+    drag.current = { startBpm: currentMetronomeBpm(), turned: 0, moved: false }
     // The press is where the turn is measured from.
     onPointerMove(e)
   }
@@ -52,15 +62,17 @@ export function Dial({ beat, size = SIZE, hint }: { beat: number | undefined; si
     if (Math.hypot(point.x, point.y) < DEAD_CENTRE) return
     if (current.last) current.turned += dialTurn(current.last, point)
     current.last = point
+    // Until the first whole step, a stationary finger leaves any automatic increases alone.
+    if (!current.moved) current.startBpm = currentMetronomeBpm()
     const next = dialBpm(current.startBpm, current.turned)
     // Past the slowest or fastest the drag starts again from there, so turning back moves at once.
     if (next === MIN_METRONOME_BPM || next === MAX_BPM) {
       current.startBpm = next
       current.turned = 0
     }
-    if (next === useAppStore.getState().device.metronome.bpm) return
+    if (next === currentMetronomeBpm()) return
     current.moved = true
-    setMetronome({ bpm: next }, { dragging: true })
+    setManualMetronomeBpm(next, true)
   }
   const onPointerEnd = () => {
     const moved = drag.current?.moved
@@ -80,9 +92,8 @@ export function Dial({ beat, size = SIZE, hint }: { beat: number | undefined; si
       const step = wheelSteps(pending, e.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? e.deltaY : e.deltaY * WHEEL_LINE_PX)
       pending = step.pending
       if (step.steps === 0) return
-      const { device, setMetronome } = useAppStore.getState()
       // Saved once the wheel stops, as a drag is.
-      setMetronome({ bpm: device.metronome.bpm + step.steps }, { dragging: true })
+      setManualMetronomeBpm(currentMetronomeBpm() + step.steps, true)
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
@@ -93,7 +104,7 @@ export function Dial({ beat, size = SIZE, hint }: { beat: number | undefined; si
     if (by === undefined) return
     e.preventDefault()
     e.stopPropagation()
-    setMetronome({ bpm: bpm + by })
+    setManualMetronomeBpm(currentMetronomeBpm() + by)
   }
 
   // Drawn at full size and scaled to fit, so the dots, ring and BPM keep their proportions.
@@ -108,7 +119,7 @@ export function Dial({ beat, size = SIZE, hint }: { beat: number | undefined; si
           aria-valuemin={MIN_METRONOME_BPM}
           aria-valuemax={MAX_BPM}
           aria-valuenow={bpm}
-          aria-valuetext={`${bpm} BPM, ${tempoName(bpm)}`}
+          aria-valuetext={`${bpm} BPM, ${label}`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerEnd}
@@ -126,7 +137,7 @@ export function Dial({ beat, size = SIZE, hint }: { beat: number | undefined; si
               <span
                 key={i}
                 aria-hidden
-                className={`absolute rounded-full transition-all duration-75 ${
+                className={`absolute rounded-full transition-all duration-75 motion-reduce:transition-none ${
                   on ? `border-2 border-card ${LEVEL_COLOUR[level]}` : level === 'off' ? 'bg-card' : 'bg-mute/70'
                 }`}
                 style={{
@@ -142,7 +153,7 @@ export function Dial({ beat, size = SIZE, hint }: { beat: number | undefined; si
             <span className="font-sans text-[76px]/none font-bold tracking-[-2px] tabular-nums">{bpm}</span>
             {/* Kept readable however small the dial is drawn. */}
             <span className="text-mute" style={{ fontSize: Math.max(13, MIN_LABEL_PX / (size / SIZE)) }}>
-              BPM · {tempoName(bpm)}
+              {(!ramp || size >= 200) && 'BPM · '}{label}
             </span>
             {hint && <span className="mt-1.5 text-xs text-mute">{hint}</span>}
           </div>

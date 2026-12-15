@@ -5,7 +5,7 @@ import { Button } from '@/components/Button'
 import { keepFocus } from '@/components/keepFocus'
 import { tapTempo } from '@/core'
 import { BpmStep } from '@/features/playback/BpmStep'
-import { toggleMetronome } from '@/features/playback/transport'
+import { setManualMetronomeBpm, toggleMetronome } from '@/features/playback/transport'
 import { BeatBlocks } from './BeatBlocks'
 import { DIAL_SIZE, Dial } from './Dial'
 import { RhythmSheet } from './RhythmSheet'
@@ -28,7 +28,7 @@ const stepClass = 'size-13 short:size-11 rounded-md border-edge bg-card text-2xl
  * as tall as the screen allows, and the rest is stacked beside it.
  */
 export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) {
-  const { beat, phase } = useMetronomeBeat()
+  const { beat, phase, bpm } = useMetronomeBeat()
   const tap = useTapTempo()
   const [soundOpen, setSoundOpen] = useState(false)
   const [rhythmOpen, setRhythmOpen] = useState(false)
@@ -64,7 +64,7 @@ export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) 
     return (
       <main aria-label="Metronome" className="relative flex min-h-0 flex-1 items-center gap-2 overflow-auto bg-bg pr-[max(0.5rem,env(safe-area-inset-right))] pl-2 min-[760px]:gap-6 min-[760px]:pl-6">
         <Flash />
-        <FitDial beat={beat} className="h-full w-[42%] min-w-0 max-w-80" />
+        <FitDial beat={beat} bpm={bpm} className="h-full w-[42%] min-w-0 max-w-80" />
         <div className="flex min-w-80 flex-1 flex-col gap-2.5 py-2 [@media(max-height:335px)]:gap-1 [@media(max-height:335px)]:py-1">
           {blocks}
           {buttons}
@@ -86,7 +86,7 @@ export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) 
       <Flash />
       <div className="px-4 pt-1">{blocks}</div>
       <div className="px-4 pt-3 short:pt-2">{buttons}</div>
-      <div className="flex min-h-0 flex-[1_1_0] items-center justify-center px-2">{steps(<FitDial beat={beat} className="h-full min-w-0 flex-1 py-3 short:py-2" />)}</div>
+      <div className="flex min-h-0 flex-[1_1_0] items-center justify-center px-2">{steps(<FitDial beat={beat} bpm={bpm} className="h-full min-w-0 flex-1 py-3 short:py-2" />)}</div>
       {play}
       {sheets}
     </main>
@@ -103,12 +103,12 @@ export function RoundButtons({ onRhythm, onMore, large = false }: { onRhythm: ()
   return (
     <div className={`flex justify-center ${large ? 'gap-10' : 'gap-6'}`}>
       <RoundButton label="Meter" large={large} onClick={onRhythm}>
-        <b className="font-sans text-base tabular-nums">
+        <b className="font-sans text-base tabular-nums short:text-sm">
           {beats}/{noteValue}
         </b>
       </RoundButton>
       <RoundButton label="Clicks" large={large} onClick={onRhythm}>
-        <MiniClicks clicks={clicks} clickLevels={clickLevels} />
+        <span className="short:scale-75"><MiniClicks clicks={clicks} clickLevels={clickLevels} /></span>
       </RoundButton>
       <RoundButton label="More" large={large} onClick={onMore}>
         <span aria-hidden className="text-lg/none font-bold">
@@ -142,7 +142,7 @@ function RoundButton({ label, large, onClick, children }: { label: string; large
 const MIN_DIAL = 140
 
 /** The dial, as large as the room its box (`className`) leaves allows, up to its full size. */
-function FitDial({ beat, className }: { beat: number | undefined; className: string }) {
+function FitDial({ beat, bpm, className }: { beat: number | undefined; bpm: number; className: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState(DIAL_SIZE)
   useLayoutEffect(() => {
@@ -158,7 +158,7 @@ function FitDial({ beat, className }: { beat: number | undefined; className: str
   return (
     // Its height is the room left, not the dial's, so the dial never pushes the rest down.
     <div ref={ref} className={`flex items-center justify-center ${className}`}>
-      <Dial beat={beat} size={size} />
+      <Dial beat={beat} bpm={bpm} size={size} />
     </div>
   )
 }
@@ -188,7 +188,7 @@ export function useTapTempo(): () => void {
   return useCallback(() => {
     taps.current = [...taps.current, performance.now()].slice(-TAPS_KEPT)
     const bpm = tapTempo(taps.current)
-    if (bpm !== undefined) useAppStore.getState().setMetronome({ bpm })
+    if (bpm !== undefined) setManualMetronomeBpm(bpm)
   }, [])
 }
 
