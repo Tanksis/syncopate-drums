@@ -107,6 +107,8 @@ interface AppState {
   setMetronome: (settings: Partial<MetronomeSettings>, options?: { dragging?: boolean }) => void
   /** Loops just that bar, or with `extend` grows the loop range to take it in. */
   loopBar: (bar: number, options?: { extend?: boolean }) => void
+  /** Loops the bars from `first` to `last`: a drag across the bar ruler, or a click on one bar. */
+  setLoop: (first: number, last: number) => void
   /** Loops the whole exercise again. */
   loopAll: () => void
   /** The L key: loops the bar selection, or else the cursor bar; the whole exercise again if just those bars loop. */
@@ -372,6 +374,13 @@ export const useAppStore = create<AppState>()((set, get) => {
     loopBar: (bar, options) => {
       const { editor } = get()
       const exercise = loopAt(editor.exercise, bar, options)
+      change(exercise, { ...editor, exercise })
+    },
+    setLoop: (first, last) => {
+      const { editor } = get()
+      const current = editor.exercise.practice.loopRange
+      if (current?.first === first && current.last === last) return
+      const exercise = withLoopRange(editor.exercise, { first, last })
       change(exercise, { ...editor, exercise })
     },
     loopAll: () => {

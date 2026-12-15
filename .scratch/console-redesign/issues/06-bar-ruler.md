@@ -9,9 +9,9 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Ruler with loop brace, drag, click and double-click
-- [ ] Edited-bar brace and click-to-edit (with ticket 08)
-- [ ] The loop chip removed from wherever it was
-- [ ] CONTEXT.md: **Bar ruler**
+- [x] Ruler with loop brace, drag, click and double-click
+- [x] Edited-bar brace and click-to-edit (with ticket 08)
+- [x] The loop chip removed from wherever it was (the desktop inspector's Loop row now only returns to all bars; the phone keeps the chip until ticket 12 brings the ruler there)
+- [x] CONTEXT.md: **Bar ruler**

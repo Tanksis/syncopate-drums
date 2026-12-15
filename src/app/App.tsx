@@ -17,6 +17,7 @@ import { WelcomeCard } from '@/features/library/WelcomeCard'
 import { MetronomePage } from '@/features/metronome/MetronomePage'
 import { MetronomeScreen } from '@/features/metronome/MetronomeScreen'
 import { ScreenTabs } from '@/features/metronome/ScreenTabs'
+import { BarRuler } from '@/features/notation/BarRuler'
 import { NotationView } from '@/features/notation/NotationView'
 import { PlayButton } from '@/features/playback/PlayButton'
 import { TransportBar } from '@/features/playback/TransportBar'
@@ -114,7 +115,8 @@ export function App() {
             </div>
             <ExampleNotice />
             {/* Practice keeps the sheet in place; editing adds the bar editor below it. */}
-            <div className="flex min-h-0 flex-1 flex-col p-3">
+            <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
+              <BarRuler />
               <div data-sheet className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-paper text-ink">
                 <NotationView grow={layout.growNotation} />
                 <WelcomeCard onBrowse={sidebarShower(sidebars.library)} />
