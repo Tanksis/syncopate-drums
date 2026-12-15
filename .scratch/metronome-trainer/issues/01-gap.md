@@ -1,6 +1,6 @@
 # 01. Gap on the Metronome
 
-**Status:** ready-for-agent
+**Status:** done (PR #215, 2026-12-15)
 
 **Blocked by:** none
 
