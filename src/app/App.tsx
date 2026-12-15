@@ -27,7 +27,6 @@ import { PhoneEditingHeader, PhonePracticeHeader } from '@/app/PhoneHeader'
 import { CleanRunsSheet, CleanRunsStrip } from '@/features/playback/CleanRuns'
 import { HeaderMix } from '@/features/playback/HeaderMix'
 import { TempoPresetPills, TempoPresetRow } from '@/features/playback/TempoPresets'
-import { CallAndResponseToggle } from '@/features/playback/TransportControls'
 import { TransportDisplay } from '@/features/playback/TransportDisplay'
 import { usePlaybackKeys } from '@/features/playback/usePlaybackKeys'
 import { PhoneSettings } from '@/features/settings/SettingsSidebar'
@@ -81,16 +80,13 @@ export function App() {
           <>
             <PlayButton />
             <TransportDisplay />
-            <div className="hidden text-sm font-medium min-[1060px]:flex">
-              <CallAndResponseToggle header />
-            </div>
           </>
         )}
         <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
           <NotSaving />
-          {/* Under 1250 px the Mix row folds into the speaker's panel. */}
-          {!onMetronome && <HeaderMix className="hidden min-[1250px]:flex" />}
-          <div className={onMetronome ? 'contents' : 'contents min-[1250px]:hidden'}>
+          {/* Under 1200 px the Mix row folds into the speaker's panel. */}
+          {!onMetronome && <HeaderMix className="hidden min-[1200px]:flex" />}
+          <div className={onMetronome ? 'contents' : 'contents min-[1200px]:hidden'}>
             <SoundButton />
           </div>
           <Button size="md" icon aria-label="Help" title="Help and about" onClick={() => setHelpOpen(true)}>

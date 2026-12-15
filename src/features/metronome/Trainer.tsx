@@ -4,7 +4,6 @@ import { Button } from '@/components/Button'
 import { SettingGroup } from '@/components/SettingGroup'
 import { Switch } from '@/components/Switch'
 import { fieldClass } from '@/components/ValueField'
-import { GuideButton } from '@/features/help/HelpPage'
 import { MAX_BPM, MAX_GAP_BARS, MAX_RAMP_ADD, MAX_RAMP_EVERY, MIN_METRONOME_BPM, type gapPhase } from '@/core'
 
 /** The pressed state reflects the request immediately. The second line follows the audio clock. */
@@ -38,15 +37,13 @@ export function Trainer({ compact = false }: { compact?: boolean }) {
   const hint = bpm === MAX_BPM ? 'At maximum' : rampTarget < bpm ? `Raise target above ${bpm} BPM` : 'Rises to the target, then holds'
   const body = (
     <div id="metronome-trainer" className="flex scroll-mb-3 flex-col gap-2">
-      <div className="flex items-center justify-between gap-2 [&>button[role=switch]]:min-h-11">
+      <div className="flex [&>button]:min-h-11">
         <Switch label="Gap" checked={gap} onChange={(gap) => setMetronome({ gap })} />
-        <GuideButton topic="gap" />
       </div>
       <TrainerField compact={compact} label="Bars on" value={barsOn} min={1} max={MAX_GAP_BARS} onChange={(barsOn) => setMetronome({ barsOn })} />
       <TrainerField compact={compact} label="Bars off" value={barsOff} min={1} max={MAX_GAP_BARS} onChange={(barsOff) => setMetronome({ barsOff })} />
-      <div className="mt-1 flex items-center justify-between gap-2 border-t border-line pt-2 [&>button[role=switch]]:min-h-11">
+      <div className="mt-1 flex border-t border-line pt-2 [&>button]:min-h-11">
         <Switch label="Ramp" checked={ramp} onChange={(ramp) => setMetronome({ ramp })} />
-        <GuideButton topic="ramp" />
       </div>
       {/* Always one line, so a target that's too low never moves the fields or hides below them. */}
       <p className="m-0 text-xs text-mute" id={targetHint} role="status">{hint}</p>
