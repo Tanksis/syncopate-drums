@@ -37,13 +37,16 @@ Where things stood after the redesign sessions of 11–12 December. Work from th
 
 ## 5. Write the follow-up specs
 
-- [ ] **Metronome trainer**: Gap (play some bars, then silence; this is also the call-and-response idea) and Ramp (raise the tempo every few bars). Already drawn in the More sheet on the canvas.
+- [x] Draft the [Metronome trainer spec](metronome-trainer/spec.md) and [three tickets](metronome-trainer/spec.md#build-order) for Gap and Ramp.
+- [x] Confirm that the video uses a played exercise as the call. Draft [Call and response on Practice](call-and-response/spec.md).
+- [x] Settle [longer exercises](call-and-response/spec.md#longer-exercises) (the response is as long as the loop) and [Gap and Ramp together](metronome-trainer/spec.md#gap-and-ramp-together) (an increase waits for the click to return). Both features have tickets ready to build.
 - [ ] **Darbuka mode**: instrument switch that follows the open exercise, one-line staff, D/T/K strokes, a Rhythms collection (maqsum, saidi, baladi, malfuf). Needs CC0 darbuka samples (find or record). Drawn on the canvas. Use the stroke colours in the console-redesign spec, and the step grid on the canvas (16ths, two rows of two beats, a dash where a stroke rings on). The animated hands wait for your own drawings; the canvas has a stand-in.
 - [ ] Optional: **video overlay view** (`?overlay`): only the notation, white ink, transparent background, Written / Played from the URL, so an OBS Browser Source can show the live app over camera footage. Not needed for the video.
 
 ## 6. Build the follow-ups
 
-- [ ] Metronome trainer.
+- [ ] Build [Call and response on Practice](call-and-response/spec.md#build-order) for the video.
+- [ ] Build the [Metronome trainer](metronome-trainer/spec.md#build-order).
 - [ ] Darbuka mode.
 
 ## 7. Last: the LinkedIn video
@@ -51,7 +54,7 @@ Where things stood after the redesign sessions of 11–12 December. Work from th
 Record once everything above has shipped, so the app on screen is the finished one.
 
 - Script, recording checklist and post text: [Syncopate! LinkedIn video script](https://claude.ai/artifact/AXuJh5SWmZmfemyzpvkZga). Seven scenes, about 56 seconds: why I built it, one bar played then written, the app flipping between them, a quick look at the rudiments, metronome and clean runs, call and response at 120 BPM, and a plain sign-off.
-- [ ] Prepare the two exercises: one bar of "jazz comping" at 120 BPM, and the call-and-response version. If the trainer has shipped, use Gap (1 bar on, 1 off) instead of the two-bar workaround in the script.
+- [ ] Prepare one bar of jazz comping at 120 BPM. Record it on Practice, then enable [Call and response](call-and-response/spec.md#try-it-at-the-kit) on the same exercise. Play the answer during the silent bar.
 - [ ] Make the Played and Written overlays: screenshot at 200% zoom, invert to white on black, Image source with Blending Mode Screen over a 45% black band in OBS.
 - [ ] Record the feature clips for scene 5 and the app clip for scene 4.
 - [ ] Set up the seven OBS scenes with hotkeys; check audio sync with a snare-on-the-click test.
