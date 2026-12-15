@@ -8,7 +8,7 @@ import {
   clickHeard,
   commandForKey,
   duplicateExercise,
-  exerciseToOpenAtLaunch,
+  exerciseToOpenOn,
   exportFile,
   isBuiltIn,
   isRhythm,
@@ -316,9 +316,8 @@ describe('a rhythm as a built-in exercise', () => {
     expect('cleanRuns' in copy).toBe(false)
   })
 
-  it("doesn't open at launch yet: the kit's most recent exercise does", () => {
-    const kit = newExercise({ id: 'kit', now: 1 })
-    expect(exerciseToOpenAtLaunch([kit], 'rhythm:maqsum')).toBe(kit)
-    expect(exerciseToOpenAtLaunch([], 'rhythm:maqsum')).toBeNull()
+  it('opens again as it was written when it was the one last open on the darbuka', () => {
+    expect(exerciseToOpenOn('darbuka', [], 'rhythm:malfuf')).toEqual(malfuf)
+    expect(exerciseToOpenOn('drum-kit', [newExercise({ id: 'kit', now: 1 })], 'rhythm:malfuf')).toMatchObject({ id: 'kit' })
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Bar, Cursor, EditorState, ExerciseSettings, KeyPress, Mark, Row } from './index'
+import type { Bar, Cursor, KitEditorState, ExerciseSettings, KeyPress, Mark, Row } from './index'
 import {
   FIGURES,
   REST_FIGURE,
@@ -52,7 +52,7 @@ const shift = (key: string) => press(key, { shiftKey: true })
 const cursorAt = (bar: number, beat: number, row: Row = 'snare'): Cursor => ({ bar, beat, row })
 
 /** Applies each key press in turn through the key map. */
-const keys = (state: EditorState, ...presses: KeyPress[]) =>
+const keys = (state: KitEditorState, ...presses: KeyPress[]) =>
   presses.reduce((s, p) => applyEdit(s, commandForKey(p)!), state)
 
 const fresh = () => newEditorState(newExercise({ id: 'e1', now: 0 }))
@@ -63,7 +63,7 @@ const fresh = () => newEditorState(newExercise({ id: 'e1', now: 0 }))
  * by a bar of rests past the last beat; `t` ties the cursor beat into the one before it and `.`
  * cuts it short, without moving. Notes are now entered on the grid only, so this is a fixture.
  */
-function type(typed: string[], state = fresh()): EditorState {
+function type(typed: string[], state = fresh()): KitEditorState {
   return typed.reduce((s, key) => {
     const { bar, beat, row } = s.cursor
     const withBars = (bars: Bar[]) => ({ ...s, exercise: { ...s.exercise, bars } })
@@ -81,7 +81,7 @@ function type(typed: string[], state = fresh()): EditorState {
 }
 
 /** A click on a grid position in the snare row, unless given another. */
-const click = (state: EditorState, bar: number, beat: number, position: number, row: Row = 'snare') =>
+const click = (state: KitEditorState, bar: number, beat: number, position: number, row: Row = 'snare') =>
   applyEdit(state, { type: 'toggleGridPosition', row, bar, beat, position })
 
 /** The snare row's beats as the editor shows them, each with the beat's shared grid. */
@@ -89,11 +89,11 @@ const snareViews = (bars: Bar[], tripletBeats?: number[]) =>
   beatViews(bars, tripletBeats).map((beats) => beats.map((v) => ({ ...v.snare, triplet: v.triplet })))
 
 /** As `snareViews`, with the editor's pending grid. */
-const editorSnareViews = (state: EditorState) =>
+const editorSnareViews = (state: KitEditorState) =>
   editorBeatViews(state).map((beats) => beats.map((v) => ({ ...v.snare, triplet: v.triplet })))
 
 /** Each bar's beats as their figure keys, a rest beat as a space so the bar's shape shows. */
-const figureKeys = (state: EditorState) =>
+const figureKeys = (state: KitEditorState) =>
   snareViews(state.exercise.bars).map((bar) => bar.map((v) => (v.figure === REST_FIGURE ? ' ' : v.figure?.key)).join(''))
 
 describe('a new exercise', () => {
@@ -312,7 +312,7 @@ describe('the loop range', () => {
 })
 
 describe('beats tied or cut short before ADR 0009', () => {
-  const views = (state: EditorState) => snareViews(state.exercise.bars)[0]
+  const views = (state: KitEditorState) => snareViews(state.exercise.bars)[0]
   // Quarters, with beat 2 tied into and beat 3 cut short to an eighth.
   const stored = () => ({ ...type(['1', '1', '1', '1']), cursor: cursorAt(0, 1) })
   const old = () => type(['.'], { ...type(['t'], stored()), cursor: cursorAt(0, 2) })
@@ -394,7 +394,7 @@ describe('turning beats into rests', () => {
 describe("a beat card's menu", () => {
   /** Snare on beats 1–4 of bar 1 and kick on its beats 1 and 3, the cursor last in the kick row. */
   const groove = () => click(click(click(click(click(click(fresh(), 0, 0, 0), 0, 1, 0), 0, 2, 0), 0, 3, 0), 0, 0, 0, 'kick'), 0, 2, 0, 'kick')
-  const rowHits = (state: EditorState, row: Row) => editorBeatViews(state)[0].map((v) => v[row].hits).join(' ')
+  const rowHits = (state: KitEditorState, row: Row) => editorBeatViews(state)[0].map((v) => v[row].hits).join(' ')
 
   it('rests a given beat in both rows, as one undo step, and moves the cursor there', () => {
     const rested = applyEdit(groove(), { type: 'restBeat', bar: 0, beat: 2 })
@@ -410,7 +410,7 @@ describe("a beat card's menu", () => {
       const added = applyEdit(fresh(), { type: 'addBar' })
       return click(click(click(added, 0, 3, 0), 1, 0, 0), 1, 0, 0, 'kick')
     }
-    const tiedInto = (state: EditorState, row: Row) => editorBeatViews(state)[1][0][row].tiedInto
+    const tiedInto = (state: KitEditorState, row: Row) => editorBeatViews(state)[1][0][row].tiedInto
 
     it('ties a bar’s first beat into the last note of the bar before, and unties it again', () => {
       const tied = applyEdit(twoBars(), { type: 'tieOverBarline', bar: 1, row: 'snare' })
@@ -457,7 +457,7 @@ describe("a beat card's menu", () => {
 describe('reshaping bars', () => {
   // Bars 1111 | 2222 | 3333, cursor on bar 2.
   const three = () => ({ ...type('111122223333'.split('')), cursor: cursorAt(1, 2) })
-  const tiedInto = (state: EditorState) => snareViews(state.exercise.bars).map((bar) => bar.map((v) => (v.tiedInto ? '⌒' : '-')).join(''))
+  const tiedInto = (state: KitEditorState) => snareViews(state.exercise.bars).map((bar) => bar.map((v) => (v.tiedInto ? '⌒' : '-')).join(''))
 
   it('Ctrl+Enter adds a bar of rests after the current one and moves to it', () => {
     const state = keys(three(), ctrl('Enter'))
@@ -629,7 +629,7 @@ describe('undo and redo', () => {
 })
 
 describe('sticking settings', () => {
-  const set = (state: EditorState, settings: Partial<ExerciseSettings>) =>
+  const set = (state: KitEditorState, settings: Partial<ExerciseSettings>) =>
     applyEdit(state, { type: 'setExerciseSettings', settings })
 
   it('change the exercise, each as one undoable step', () => {
@@ -653,11 +653,11 @@ describe('sticking settings', () => {
 
 describe('sticking overrides', () => {
   /** Flips the note at that tick of bar 1, as a click on its hand does. */
-  const flip = (state: EditorState, ...ticks: number[]) =>
+  const flip = (state: KitEditorState, ...ticks: number[]) =>
     ticks.reduce((s, tick) => applyEdit(s, { type: 'flipOverride', note: { id: `0:${tick}` } }), state)
   /** The shown hands in order, with `-` for a note that shows none. */
-  const hands = (state: EditorState) => sticking(state.exercise).map((n) => n.shown ?? '-').join('')
-  const overrides = (state: EditorState) => sticking(state.exercise).map((n) => n.override ?? '-').join('')
+  const hands = (state: KitEditorState) => sticking(state.exercise).map((n) => n.shown ?? '-').join('')
+  const overrides = (state: KitEditorState) => sticking(state.exercise).map((n) => n.override ?? '-').join('')
   /** Types the keys into a new exercise under natural sticking. */
   const typeNatural = (keys: string[]) => type(keys, newEditorState({ ...newExercise({ id: 'e1', now: 0 }), sticking: 'natural' }))
   /** `x.x.` `xxxx`, cursor on the sixteenths, whose notes start at ticks 12, 15, 18 and 21. */
@@ -722,7 +722,7 @@ describe('sticking overrides', () => {
   })
 
   it('is kept across mode switches, and hidden but kept with sticking off', () => {
-    const set = (state: EditorState, settings: Partial<ExerciseSettings>) =>
+    const set = (state: KitEditorState, settings: Partial<ExerciseSettings>) =>
       applyEdit(state, { type: 'setExerciseSettings', settings })
     const flipped = flip(start(), 15)
     const alternate = set(flipped, { sticking: 'alternate' })
@@ -744,14 +744,14 @@ describe('sticking overrides', () => {
   })
 
   it('a struck snare hit names its note for a long-press to flip', () => {
-    const at = (state: EditorState, beat: number, position: number, row: Row = 'snare') =>
+    const at = (state: KitEditorState, beat: number, position: number, row: Row = 'snare') =>
       stickingNoteAt(state, { row, bar: 0, beat, position })
     expect(at(start(), 1, 1)).toBe('0:15')
     expect(at(start(), 0, 2)).toBe('0:6')
   })
 
   it('names no note on a rest, a hold, the kick row, or with sticking off', () => {
-    const at = (state: EditorState, beat: number, position: number, row: Row = 'snare') =>
+    const at = (state: KitEditorState, beat: number, position: number, row: Row = 'snare') =>
       stickingNoteAt(state, { row, bar: 0, beat, position })
     expect(at(start(), 0, 1)).toBeNull()
     expect(at(start(), 2, 0)).toBeNull()
@@ -806,9 +806,9 @@ describe('clicking grid positions', () => {
 })
 
 describe('dragging a hold', () => {
-  const drag = (state: EditorState, bar: number, beat: number, position: number, end: number) =>
+  const drag = (state: KitEditorState, bar: number, beat: number, position: number, end: number) =>
     applyEdit(state, { type: 'setHold', from: { row: 'snare', bar, beat, position }, to: { row: 'snare', bar, beat, position: end } })
-  const text = (state: EditorState) => snareViews(state.exercise.bars)[0].map((v) => v.positions.map((p) => p[0]).join(''))
+  const text = (state: KitEditorState) => snareViews(state.exercise.bars)[0].map((v) => v.positions.map((p) => p[0]).join(''))
 
   it('sets the hold, moving the cursor to the beat without advancing', () => {
     const state = drag(type(['2', '2']), 0, 0, 0, 1)
@@ -847,7 +847,7 @@ describe('dragging a hold', () => {
 
   it('drags into a later beat on its pending triplet grid, which it keeps', () => {
     const pending = applyEdit(type(['1']), { type: 'setBeatGrid', bar: 0, beat: 1, triplet: true })
-    const into = (state: EditorState, position: number) =>
+    const into = (state: KitEditorState, position: number) =>
       applyEdit(state, { type: 'setHold', from: { row: 'snare', bar: 0, beat: 0, position: 0 }, to: { row: 'snare', bar: 0, beat: 1, position } })
     const state = into(pending, 1)
     expect(snareViews(state.exercise.bars)[0][1]).toMatchObject({ triplet: true, tiedInto: true, positions: ['hold', 'empty', 'empty'] })
@@ -859,9 +859,9 @@ describe('dragging a hold', () => {
   })
 })
 describe('switching a beat between the sixteenth and triplet grid', () => {
-  const grid = (state: EditorState, bar: number, beat: number, triplet: boolean) =>
+  const grid = (state: KitEditorState, bar: number, beat: number, triplet: boolean) =>
     applyEdit(state, { type: 'setBeatGrid', bar, beat, triplet })
-  const view = (state: EditorState, bar: number, beat: number) => editorSnareViews(state)[bar][beat]
+  const view = (state: KitEditorState, bar: number, beat: number) => editorSnareViews(state)[bar][beat]
 
   it('puts an empty beat on the triplet grid, with three empty positions', () => {
     const state = grid(fresh(), 0, 1, true)
@@ -942,10 +942,10 @@ describe('switching a beat between the sixteenth and triplet grid', () => {
 })
 
 describe('the kick row (ADR 0005)', () => {
-  const kick = (state: EditorState, bar: number, beat: number, position: number) =>
+  const kick = (state: KitEditorState, bar: number, beat: number, position: number) =>
     applyEdit(state, { type: 'toggleGridPosition', row: 'kick', bar, beat, position })
   /** Each bar's kick row, as hits per beat. */
-  const kickHits = (state: EditorState) => editorBeatViews(state).map((bar) => bar.map((v) => v.kick.hits).join(' '))
+  const kickHits = (state: KitEditorState) => editorBeatViews(state).map((bar) => bar.map((v) => v.kick.hits).join(' '))
   /** Snare figures 1 2 3 4 in bar 1, and a kick on the & of beat 1. */
   const start = () => kick(type(['1', '2', '3', '4']), 0, 0, 2)
 
@@ -1008,7 +1008,7 @@ describe('the kick row (ADR 0005)', () => {
 
 describe("the cursor's row", () => {
   /** Each bar's kick row, as hits per beat. */
-  const kickHits = (state: EditorState) => editorBeatViews(state).map((bar) => bar.map((v) => v.kick.hits).join(' '))
+  const kickHits = (state: KitEditorState) => editorBeatViews(state).map((bar) => bar.map((v) => v.kick.hits).join(' '))
 
   it('starts in the snare row; Tab moves to the other row', () => {
     expect(fresh().cursor.row).toBe('snare')
@@ -1045,15 +1045,15 @@ describe("the cursor's row", () => {
 
 describe('accents', () => {
   /** Each struck snare note in order: `>` accented, `-` not. */
-  const accents = (state: EditorState) =>
+  const accents = (state: KitEditorState) =>
     placeItems(state.exercise.bars, 'snare')
       .filter((p) => p.item.kind === 'note' && !p.continuation)
       .map((p) => (p.item.kind === 'note' && p.item.dynamic === 'accent' ? '>' : '-'))
       .join('')
-  const snareHits = (state: EditorState) => editorBeatViews(state)[0].map((v) => v.snare.hits).join(' ')
-  const tap = (state: EditorState, beat: number, position: number, row: Row = 'snare') =>
+  const snareHits = (state: KitEditorState) => editorBeatViews(state)[0].map((v) => v.snare.hits).join(' ')
+  const tap = (state: KitEditorState, beat: number, position: number, row: Row = 'snare') =>
     applyEdit(state, { type: 'toggleGridPosition', row, bar: 0, beat, position })
-  const accent = (state: EditorState, beat: number, position: number, row: Row = 'snare', bar = 0) =>
+  const accent = (state: KitEditorState, beat: number, position: number, row: Row = 'snare', bar = 0) =>
     applyEdit(state, { type: 'toggleMark', mark: 'accent', row, bar, beat, position })
   /** x.x. on beat 1. */
   const twoHits = () => tap(tap(fresh(), 0, 0), 0, 2)
@@ -1101,7 +1101,7 @@ describe('accents', () => {
 
   it("is read at a grid position for the cell to show, on the grid the editor shows the beat on", () => {
     const accented = accent(twoHits(), 0, 2)
-    const at = (state: EditorState, beat: number, position: number, row: Row = 'snare') => marksAt(state, { row, bar: 0, beat, position })
+    const at = (state: KitEditorState, beat: number, position: number, row: Row = 'snare') => marksAt(state, { row, bar: 0, beat, position })
     expect([0, 1, 2, 3].map((p) => at(accented, 0, p))).toEqual([[], [], ['accent'], []])
     expect(at(accented, 0, 2, 'kick')).toEqual([])
     const triplets = accent(applyEdit(fresh(), { type: 'setBeatGrid', bar: 0, beat: 1, triplet: true }), 1, 2)
@@ -1117,14 +1117,14 @@ describe('accents', () => {
 
 describe('grace notes', () => {
   /** Each struck snare note in order: `f` a flam, `d` a drag, `>` an accent alone, `-` none. */
-  const graces = (state: EditorState) =>
+  const graces = (state: KitEditorState) =>
     placeItems(state.exercise.bars, 'snare')
       .filter((p) => p.item.kind === 'note' && !p.continuation)
       .map((p) => (p.item.kind !== 'note' ? '' : p.item.grace ? p.item.grace[0] : p.item.dynamic === 'accent' ? '>' : '-'))
       .join('')
-  const tap = (state: EditorState, beat: number, position: number) =>
+  const tap = (state: KitEditorState, beat: number, position: number) =>
     applyEdit(state, { type: 'toggleGridPosition', row: 'snare', bar: 0, beat, position })
-  const mark = (state: EditorState, mark: Mark, beat: number, position: number) =>
+  const mark = (state: KitEditorState, mark: Mark, beat: number, position: number) =>
     applyEdit(state, { type: 'toggleMark', mark, row: 'snare', bar: 0, beat, position })
   /** x.x. on beat 1. */
   const twoHits = () => tap(tap(fresh(), 0, 0), 0, 2)
@@ -1167,14 +1167,14 @@ describe('grace notes', () => {
 
 describe('roll strokes', () => {
   /** Each struck snare note in order: `d` a double, `z` a buzz, `-` none. */
-  const rolls = (state: EditorState) =>
+  const rolls = (state: KitEditorState) =>
     placeItems(state.exercise.bars, 'snare')
       .filter((p) => p.item.kind === 'note' && !p.continuation)
       .map((p) => (p.item.kind !== 'note' ? '' : p.item.roll === 'double' ? 'd' : p.item.roll === 'buzz' ? 'z' : '-'))
       .join('')
-  const tap = (state: EditorState, beat: number, position: number) =>
+  const tap = (state: KitEditorState, beat: number, position: number) =>
     applyEdit(state, { type: 'toggleGridPosition', row: 'snare', bar: 0, beat, position })
-  const mark = (state: EditorState, mark: Mark, beat: number, position: number) =>
+  const mark = (state: KitEditorState, mark: Mark, beat: number, position: number) =>
     applyEdit(state, { type: 'toggleMark', mark, row: 'snare', bar: 0, beat, position })
   /** x.x. on beat 1. */
   const twoHits = () => tap(tap(fresh(), 0, 0), 0, 2)
@@ -1194,7 +1194,7 @@ describe('roll strokes', () => {
 
   it('sits beside an accent and a grace on the same note, each toggled on its own', () => {
     const marked = mark(mark(mark(twoHits(), 'accent', 0, 2), 'flam', 0, 2), 'double', 0, 2)
-    const second = (state: EditorState) => placeItems(state.exercise.bars, 'snare').filter((p) => p.item.kind === 'note')[1].item
+    const second = (state: KitEditorState) => placeItems(state.exercise.bars, 'snare').filter((p) => p.item.kind === 'note')[1].item
     expect(second(marked)).toMatchObject({ dynamic: 'accent', grace: 'flam', roll: 'double' })
     expect(marksAt(marked, { row: 'snare', bar: 0, beat: 0, position: 2 })).toEqual(['accent', 'flam', 'double'])
     expect(second(mark(marked, 'buzz', 0, 2))).toMatchObject({ dynamic: 'accent', grace: 'flam', roll: 'buzz' })
@@ -1216,14 +1216,14 @@ describe('roll strokes', () => {
 
 describe('ghost notes', () => {
   /** Each struck snare note in order: `>` accented, `o` a ghost, `-` neither. */
-  const dynamics = (state: EditorState) =>
+  const dynamics = (state: KitEditorState) =>
     placeItems(state.exercise.bars, 'snare')
       .filter((p) => p.item.kind === 'note' && !p.continuation)
       .map((p) => (p.item.kind !== 'note' ? '' : p.item.dynamic === 'accent' ? '>' : p.item.dynamic === 'ghost' ? 'o' : '-'))
       .join('')
-  const tap = (state: EditorState, beat: number, position: number) =>
+  const tap = (state: KitEditorState, beat: number, position: number) =>
     applyEdit(state, { type: 'toggleGridPosition', row: 'snare', bar: 0, beat, position })
-  const mark = (state: EditorState, mark: Mark, beat: number, position: number) =>
+  const mark = (state: KitEditorState, mark: Mark, beat: number, position: number) =>
     applyEdit(state, { type: 'toggleMark', mark, row: 'snare', bar: 0, beat, position })
   /** x.x. on beat 1. */
   const twoHits = () => tap(tap(fresh(), 0, 0), 0, 2)

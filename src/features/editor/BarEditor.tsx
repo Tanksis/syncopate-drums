@@ -1,12 +1,12 @@
 import type { PointerEvent } from 'react'
 import { useState } from 'react'
-import { useAppStore } from '@/app/store'
+import { kitEditor, useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
 import { keepFocus } from '@/components/keepFocus'
 import type { MenuItem } from '@/components/Menu'
 import { Menu } from '@/components/Menu'
 import { Segmented } from '@/components/Segmented'
-import type { BeatView, EditCommand, EditorState, Mark, PatternGrid, PositionState, Row } from '@/core'
+import type { BeatView, EditCommand, KitEditorState, Mark, PatternGrid, PositionState, Row } from '@/core'
 import { countLabels, ROWS, TICKS_PER_BEAT, canTieOverBarline, editorBeatViews, marksAt, meter, noteId, parsePattern, slotTicks, sticking } from '@/core'
 import { MARK_GLYPH, samePoint, useGridPress } from './useGridPress'
 
@@ -25,7 +25,7 @@ const ROW_NAME: Record<Row, string> = { snare: 'Snare', kick: 'Kick' }
  * Kicks in the gaps.
  */
 export function BarEditor() {
-  const editor = useAppStore((s) => s.editor)
+  const editor = useAppStore(kitEditor)
   const dispatch = useAppStore((s) => s.dispatch)
   const { shown, handlers } = useGridPress(
     editor,
@@ -119,7 +119,7 @@ function holdsOn(beats: readonly BeatView[], beat: number, row: Row, i: number, 
 
 /** A beat's grid menu: the grids (none in compound time), a rest in both rows, and on a bar's first beat a tie over the barline. */
 function beatMenu(
-  editor: EditorState,
+  editor: KitEditorState,
   bar: number,
   beat: number,
   view: BeatView,

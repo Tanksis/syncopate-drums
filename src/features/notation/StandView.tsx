@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useAppStore } from '@/app/store'
-import { loopBars, loopLabel, meter, standPages } from '@/core'
+import { isKitExercise, loopBars, loopLabel, meter, standPages } from '@/core'
+import { DarbukaSoundsMessage } from '@/features/playback/DarbukaSoundsMessage'
 import { TransportDisplay } from '@/features/playback/TransportDisplay'
 import { stopExercise } from '@/features/playback/transport'
 import { useTurn } from '@/features/playback/useTurn'
@@ -11,6 +12,7 @@ import { TurnLabel } from './TurnLabel'
 /** A phone on the music stand. Only the half just read turns, leaving the playing bar in place. */
 export function StandView() {
   const { name, bars, practice, timeSignature } = useAppStore((s) => s.editor.exercise)
+  const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
   const flash = useAppStore((s) => s.device.standFlash)
   const count = useBeatCount(true)
   const callAndResponse = useAppStore((s) => s.device.callAndResponse)
@@ -59,8 +61,9 @@ export function StandView() {
           ))}
         </div>
       </header>
-      <div data-sheet className="flex min-h-0 flex-1 bg-paper pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
+      <div data-sheet className="relative flex min-h-0 flex-1 bg-paper pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
         <NotationView standPage={page} />
+        {!kit && <DarbukaSoundsMessage className="bottom-[calc(0.75rem+env(safe-area-inset-bottom))]" />}
       </div>
     </main>
   )

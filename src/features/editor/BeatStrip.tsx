@@ -1,5 +1,5 @@
 import type { PointerEvent } from 'react'
-import { useAppStore } from '@/app/store'
+import { kitEditor, useAppStore } from '@/app/store'
 import type { PhoneOrientation } from '@/app/useMediaQuery'
 import { keepFocus } from '@/components/keepFocus'
 import { Button } from '@/components/Button'
@@ -7,7 +7,7 @@ import type { MenuItem } from '@/components/Menu'
 import { Menu } from '@/components/Menu'
 import { Segmented } from '@/components/Segmented'
 import { TrashIcon } from '@/components/icons'
-import type { BeatView, EditCommand, EditorState, Mark, PositionState, Row, RowView } from '@/core'
+import type { BeatView, EditCommand, KitEditorState, Mark, PositionState, Row, RowView } from '@/core'
 import { countLabels, ROWS, canTieOverBarline, editorBeatViews, inLoopRange, isBuiltIn, marksAt, meter } from '@/core'
 import { MARK_GLYPH, useGridPress } from './useGridPress'
 
@@ -33,7 +33,7 @@ const ROW_LOOK: Record<Row, { name: string; disc: string; hold: string }> = {
  * selected note, which is ringed, removes it. `bar` draws another bar than the cursor's, for the slide from one bar to the next.
  */
 export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: number }) {
-  const editor = useAppStore((s) => s.editor)
+  const editor = useAppStore(kitEditor)
   const { cursor, selection } = editor
   const { loopRange } = editor.exercise.practice
   const dispatch = useAppStore((s) => s.dispatch)
@@ -192,7 +192,7 @@ function pairs(count: number, portrait: boolean): number[][] {
  * bar's first beat, a tie over the barline for each row the core offers one in, ticked when tied.
  */
 function beatMenu(
-  editor: EditorState,
+  editor: KitEditorState,
   bar: number,
   beat: number,
   view: BeatView,

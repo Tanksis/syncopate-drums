@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { EditorState, KitExercise, PatternGrid, PatternStep, Row } from './index'
+import type { KitEditorState, KitExercise, PatternGrid, PatternStep, Row } from './index'
 import { applyEdit, editorBeatViews, exerciseFromPattern, newEditorState, newExercise, parsePattern, restBar, setBeat, sticking, toggleTie } from './index'
 
 describe('parsing a sticking pattern', () => {
@@ -29,15 +29,15 @@ const steps = (text: string): PatternStep[] => {
   return parsed.steps
 }
 
-const fill = (state: EditorState, text: string, grid: PatternGrid = 'sixteenths', bar = 0) =>
+const fill = (state: KitEditorState, text: string, grid: PatternGrid = 'sixteenths', bar = 0) =>
   applyEdit(state, { type: 'fillPattern', bar, pattern: steps(text), grid })
 
 /** A row's hits in each beat of a bar, as the editor shows its grid. */
-const hits = (state: EditorState, row: Row, bar = 0) =>
+const hits = (state: KitEditorState, row: Row, bar = 0) =>
   editorBeatViews(state)[bar].map((v) => v[row].positions.map((p) => (p === 'hit' ? 'x' : '.')).join(''))
 
 /** The sticking line of a bar, with `-` for a note that shows none. */
-const line = (state: EditorState, bar = 0) =>
+const line = (state: KitEditorState, bar = 0) =>
   sticking(state.exercise)
     .filter((n) => n.bar === bar)
     .map((n) => n.shown ?? '-')
@@ -177,7 +177,7 @@ describe('a new exercise from a pattern', () => {
 })
 
 /** The sticking overrides on a bar's snare notes, in order. */
-const overrides = (state: EditorState, bar = 0) =>
+const overrides = (state: KitEditorState, bar = 0) =>
   state.exercise.bars[bar].snare.flatMap((item) => (item.kind === 'note' && item.override ? [item.override] : []))
 
 describe('kicks in the gaps', () => {

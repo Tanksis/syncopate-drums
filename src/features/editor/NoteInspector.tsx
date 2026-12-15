@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useAppStore } from '@/app/store'
+import { kitEditor, useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
 import { Segmented } from '@/components/Segmented'
 import { MinusIcon, PlusIcon } from '@/components/icons'
@@ -29,7 +29,7 @@ export function NoteInspector() {
 }
 
 function SelectedNote() {
-  const editor = useAppStore((s) => s.editor)
+  const editor = useAppStore(kitEditor)
   const dispatch = useAppStore((s) => s.dispatch)
   const info = selectedNoteInfo(editor)
   const selection = editor.noteSelection
@@ -101,7 +101,7 @@ function SelectedNote() {
 
 /** The bar being edited: each beat's grid, the ties over the barline into it, and its actions. */
 function BarSection() {
-  const editor = useAppStore((s) => s.editor)
+  const editor = useAppStore(kitEditor)
   const dispatch = useAppStore((s) => s.dispatch)
   const bar = editor.cursor.bar
   const beats = editorBeatViews(editor)[bar] ?? []

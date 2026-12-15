@@ -1,13 +1,16 @@
 import { useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
-import { exampleExercises, isUnchangedNew } from '@/core'
+import { exampleExercises, isKitExercise, isUnchangedNew } from '@/core'
 
 /**
- * Whether the drummer is on their first visit: the open exercise is the Untitled one launch made,
- * untouched, and the library holds nothing else. Writing a note, or opening anything, ends it.
+ * Whether the drummer is on their first visit to the kit: the open exercise is the Untitled one launch
+ * made, untouched, and the library holds nothing else for the kit. Writing a note, or opening anything, ends it.
  */
 export function useFirstRun(): boolean {
-  return useAppStore((s) => !s.editing && isUnchangedNew(s.editor.exercise) && s.library.every((e) => e.id === s.editor.exercise.id))
+  return useAppStore(
+    ({ editing, editor: { exercise }, library }) =>
+      !editing && isKitExercise(exercise) && isUnchangedNew(exercise) && library.every((e) => e.id === exercise.id || !isKitExercise(e)),
+  )
 }
 
 /**

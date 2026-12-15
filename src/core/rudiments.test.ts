@@ -8,7 +8,7 @@ import {
   barTicks,
   builtInAccepts,
   duplicateExercise,
-  exerciseToOpenAtLaunch,
+  exerciseToOpenOn,
   isBuiltIn,
   isExample,
   isRudiment,
@@ -261,6 +261,6 @@ describe('a rudiment open in the app', () => {
   })
 
   it('opens again at launch when it was the one last open', () => {
-    expect(exerciseToOpenAtLaunch([], paradiddle.id)).toEqual(paradiddle)
+    expect(exerciseToOpenOn('drum-kit', [], paradiddle.id)).toEqual(paradiddle)
   })
 })

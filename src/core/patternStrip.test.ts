@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { EditCommand, EditorState } from './editor'
+import type { EditCommand, KitEditorState } from './editor'
 import { applyEdit, newEditorState } from './editor'
 import { newDarbukaExercise, newExercise } from './model'
 import { patternStrip } from './patternStrip'
@@ -7,7 +7,7 @@ import { rhythmBar } from './rhythms'
 
 /** A new one-bar 4/4 exercise with these edits made. */
 function edited(...commands: EditCommand[]) {
-  let state: EditorState = newEditorState(newExercise({ id: 'e1', now: 0 }))
+  let state: KitEditorState = newEditorState(newExercise({ id: 'e1', now: 0 }))
   for (const command of commands) state = applyEdit(state, command)
   return state.exercise
 }

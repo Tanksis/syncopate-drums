@@ -214,6 +214,11 @@ export interface PracticeSettings extends SharedPracticeSettings {
 /** What an exercise is played on, and so what its bars hold. (`Instrument` in `schedule.ts` is a sound.) */
 export type ExerciseInstrument = Exercise['instrument']
 
+/** The instruments, in the order the Browser's switch offers them. */
+export const INSTRUMENTS: readonly ExerciseInstrument[] = ['drum-kit', 'darbuka']
+
+export const INSTRUMENT_NAME: Record<ExerciseInstrument, string> = { 'drum-kit': 'Drum kit', darbuka: 'Darbuka' }
+
 /** What every exercise has, whatever it's played on: who it is, where it's filed and its history. */
 interface ExerciseBase {
   id: string
@@ -314,6 +319,8 @@ export interface DeviceSettings {
   grooveMuted: boolean
   /** The exercise open when the app was last used, reopened at launch. */
   lastOpenedId: string | null
+  /** The exercise last open on each instrument, reopened when the drummer switches to it. */
+  lastOpenedIds: Record<ExerciseInstrument, string | null>
   /** The library sidebar's tab: the drummer's own exercises, the built-in examples, the rudiments or the darbuka rhythms. */
   libraryTab: LibraryTab
   /** The Library folders shown collapsed on this device. */
@@ -370,7 +377,8 @@ export function drawnMode(theme: Theme, systemDark: boolean): 'light' | 'dark' {
  * Device settings as stored, over the defaults for any added since. A stored setting the app no
  * longer has (such as `vimKeys`, ADR 0009, or `look`, ADR 0020), a theme, screen or notation version it doesn't
  * have, a yes-or-no setting that isn't a boolean, or a list that isn't an array, is dropped.
- * The metronome is filled in setting by setting (see `metronomeSettingsFrom`).
+ * The metronome is filled in setting by setting (see `metronomeSettingsFrom`), and the exercise last
+ * open on each instrument one by one.
  */
 export function deviceSettingsFrom(stored: Record<string, unknown> | undefined): DeviceSettings {
   const known = Object.entries(stored ?? {}).filter(
@@ -383,7 +391,22 @@ export function deviceSettingsFrom(stored: Record<string, unknown> | undefined):
       (key !== 'screen' || SCREENS.includes(value as Screen)) &&
       (key !== 'notationShows' || NOTATION_SHOWS.includes(value as NotationShows)),
   )
-  return { ...DEFAULT_DEVICE_SETTINGS, ...Object.fromEntries(known), metronome: metronomeSettingsFrom(stored?.metronome) }
+  return {
+    ...DEFAULT_DEVICE_SETTINGS,
+    ...Object.fromEntries(known),
+    lastOpenedIds: lastOpenedIdsFrom(stored),
+    metronome: metronomeSettingsFrom(stored?.metronome),
+  }
+}
+
+/** Settings from before the darbuka have only the one last open, which was the kit's. */
+function lastOpenedIdsFrom(stored: Record<string, unknown> | undefined): DeviceSettings['lastOpenedIds'] {
+  const ids = stored?.lastOpenedIds ?? { 'drum-kit': stored?.lastOpenedId }
+  const idOf = (instrument: ExerciseInstrument) => {
+    const id: unknown = Object(ids)[instrument]
+    return typeof id === 'string' ? id : null
+  }
+  return { 'drum-kit': idOf('drum-kit'), darbuka: idOf('darbuka') }
 }
 
 /** The Browser's collections, the darbuka's Rhythms among them, stored under the original libraryTab key. */
@@ -400,6 +423,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   clickMuted: false,
   grooveMuted: false,
   lastOpenedId: null,
+  lastOpenedIds: { 'drum-kit': null, darbuka: null },
   libraryTab: 'library',
   collapsedFolderIds: [],
   openRudimentFamilies: [],

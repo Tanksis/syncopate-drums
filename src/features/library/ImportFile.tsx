@@ -2,7 +2,7 @@ import type { ChangeEvent, ReactNode } from 'react'
 import { useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { Dialog, DialogButton } from '@/components/Dialog'
-import type { ImportChoice, ImportConflicts, ParsedImport } from '@/core'
+import type { ImportChoice, ImportConflicts, InstrumentCounts, ParsedImport } from '@/core'
 import { parseImport } from '@/core'
 import { exerciseCount } from './exerciseCount'
 import { importQuestion } from './importQuestion'
@@ -17,13 +17,13 @@ const UNREADABLE = "The exercises saved on this device couldn't be read, so noth
  * open one only from a user's gesture), and the picked JSON file's exercises go into the library.
  * When some are already there it asks once, with the count, whether to replace, keep both or skip
  * them, without Replace when it could replace none; a refused file says why, as does one that can't
- * be imported because storage can't be read. `onImported` hears how many exercises were taken.
+ * be imported because storage can't be read. `onImported` hears how many exercises were taken for each instrument.
  */
 export function ImportFile({
   onImported,
   children,
 }: {
-  onImported: (count: number) => void
+  onImported: (counts: InstrumentCounts) => void
   children: (pick: () => void) => ReactNode
 }) {
   const importExercises = useAppStore((s) => s.importExercises)

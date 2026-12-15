@@ -3,7 +3,7 @@ import { IDBFactory } from 'fake-indexeddb'
 import { openDB } from 'idb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DarbukaExercise, Exercise, Folder, ImportChoice } from '@/core'
-import { exportFile, newDarbukaExercise, parseImport } from '@/core'
+import { countByInstrument, exportFile, newDarbukaExercise, parseImport } from '@/core'
 import { kitExercise, newerRow, storedRow, storedRows, writeRows } from './testStorage'
 
 type Store = typeof import('./store')
@@ -27,11 +27,11 @@ const darbuka = (id: string): DarbukaExercise => ({
   cleanRuns: [{ bpm: 90, at: 5 }],
 })
 
-/** Imports, and waits for it to be stored. */
+/** Imports, waits for it to be stored, and counts what it took for both instruments. */
 async function importAll(app: App, incoming: Exercise[], choice: ImportChoice, folders: Folder[] = []) {
-  const count = await app.getState().importExercises(incoming, folders, choice)
+  const counts = await app.getState().importExercises(incoming, folders, choice)
   await app.getState().saveNow()
-  return count
+  return counts['drum-kit'] + counts.darbuka
 }
 
 const named = (app: App, name: string) => app.getState().library.filter((e) => e.name === name)
@@ -288,7 +288,10 @@ describe('an import, and what is stored', () => {
     const app = await reload()
     const file = [kitExercise('A'), darbuka('B')]
     const { importExercises } = app.getState()
-    expect(await Promise.all([importExercises(file, [], 'skip'), importExercises(file, [], 'skip')])).toEqual([2, 0])
+    expect(await Promise.all([importExercises(file, [], 'skip'), importExercises(file, [], 'skip')])).toEqual([
+      countByInstrument(file),
+      { 'drum-kit': 0, darbuka: 0 },
+    ])
     await app.getState().saveNow()
     expect(await storedRows()).toEqual(file)
   })

@@ -1,45 +1,41 @@
 // Library rules: which exercise opens (at launch or after a delete), leftover examples, list order, filter, duplicate and discard.
 
-import type { Exercise, KitExercise, TimeSignature } from './model'
+import type { DeviceSettings, Exercise, ExerciseInstrument, KitExercise, TimeSignature } from './model'
 import { isKitExercise, newDarbukaExercise, newExercise } from './model'
 import { builtInExercises, copyExample, exampleExercises, isBuiltIn } from './examples'
+import { rhythmExercises } from './rhythms'
 
 /**
- * The exercise to open at launch: the one last open if it still exists, a built-in one among them,
- * otherwise the most recently opened. Null for an empty library, a fresh device's included, where
- * a new Untitled exercise opens instead: a first visit starts on an empty sheet that teaches
- * (ADR 0020).
+ * The exercise to open on an instrument: at launch, on switching to it, and once the open one is
+ * deleted. It's the one last open on it (`lastOpenedId`) if it still exists, a built-in one among
+ * them, otherwise the most recently opened.
+ *
+ * With none of those, and the first time it's opened, the darbuka starts on Maqsum. The kit gives
+ * null, a fresh device's included, where a new Untitled exercise opens instead: a first visit starts
+ * on an empty sheet that teaches (ADR 0020).
  */
-export function exerciseToOpenAtLaunch<E extends Pick<Exercise, 'id' | 'lastOpened'>>(
-  library: E[],
-  lastOpenedId: string | null,
-): E | KitExercise | null {
-  // Practice is the kit's alone so far, so a darbuka rhythm counts as nothing last open.
-  const builtIn = builtInExercises().filter(isKitExercise).find((e) => e.id === lastOpenedId)
-  if (builtIn) return builtIn
-  return lastOpenOrLatest(library, lastOpenedId)
+export function exerciseToOpenOn(instrument: ExerciseInstrument, library: readonly Exercise[], lastOpenedId: string | null): Exercise | null {
+  const onInstrument = (e: Exercise) => e.instrument === instrument
+  const own = library.filter(onInstrument)
+  const last = [...builtInExercises().filter(onInstrument), ...own].find((e) => e.id === lastOpenedId)
+  if (last) return last
+  const latest = own.reduce<Exercise | null>((latest, e) => (latest === null || e.lastOpened > latest.lastOpened ? e : latest), null)
+  if (instrument === 'drum-kit') return latest
+  const [maqsum] = rhythmExercises()
+  return (lastOpenedId === null ? null : latest) ?? maqsum
 }
 
-/** The exercise with that id, otherwise the most recently opened one; null for an empty list. */
-function lastOpenOrLatest<E extends Pick<Exercise, 'id' | 'lastOpened'>>(library: E[], id: string | null): E | null {
-  return (
-    library.find((e) => e.id === id) ??
-    library.reduce<E | null>((latest, e) => (latest === null || e.lastOpened > latest.lastOpened ? e : latest), null)
-  )
+export type InstrumentCounts = Record<ExerciseInstrument, number>
+
+/** How many of these exercises are for each instrument. */
+export function countByInstrument(exercises: readonly Pick<Exercise, 'instrument'>[]): InstrumentCounts {
+  const on = (instrument: ExerciseInstrument) => exercises.filter((e) => e.instrument === instrument).length
+  return { 'drum-kit': on('drum-kit'), darbuka: on('darbuka') }
 }
 
-/**
- * The exercise to have open after deleting some: the open one if it is kept, otherwise the most
- * recently opened one left. Null when none are left, where a new Untitled exercise opens instead,
- * so the screen is never empty.
- */
-export function exerciseToOpenAfterDelete<E extends Pick<Exercise, 'id' | 'lastOpened'>>(
-  library: E[],
-  openId: string,
-  deletedIds: string[],
-): E | null {
-  const deleted = new Set(deletedIds)
-  return lastOpenOrLatest(library.filter((e) => !deleted.has(e.id)), openId)
+/** The instrument to launch on: the one the exercise last open of all was for, even if it's gone since. */
+export function instrumentAtLaunch({ lastOpenedId, lastOpenedIds }: Pick<DeviceSettings, 'lastOpenedId' | 'lastOpenedIds'>): ExerciseInstrument {
+  return lastOpenedId !== null && lastOpenedId === lastOpenedIds.darbuka ? 'darbuka' : 'drum-kit'
 }
 
 /** New's exercise on the kit: a new Untitled one in the open exercise's folder, so the drummer stays on the same page. */

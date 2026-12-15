@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { CleanRun, Exercise } from '@/core'
+import type { CleanRun, DeviceSettings, Exercise } from '@/core'
 import { DEFAULT_DEVICE_SETTINGS, newExercise, rhythmExercises } from '@/core'
 import type { AppStorage } from './repository'
 import { cleanRunsOf, launchApp, useAppStore } from './store'
@@ -7,7 +7,7 @@ import { cleanRunsOf, launchApp, useAppStore } from './store'
 /** What the device holds, in place of IndexedDB, which Node hasn't got. */
 const held = vi.hoisted(() => ({
   exercises: new Map<string, unknown>(),
-  lastOpenedId: null as string | null,
+  device: undefined as unknown,
   runs: {} as Record<string, { bpm: number; at: number }[]>,
 }))
 
@@ -23,8 +23,8 @@ vi.mock('./repository', () => ({
     },
     folders: { list: async () => [], put: async () => {}, delete: async () => {} },
     device: {
-      load: async () => ({ ...DEFAULT_DEVICE_SETTINGS, lastOpenedId: held.lastOpenedId }),
-      save: async (device) => void (held.lastOpenedId = device.lastOpenedId),
+      load: async () => held.device as DeviceSettings,
+      save: async (device) => void (held.device = device),
     },
     builtInCleanRuns: { all: async () => held.runs, put: async (id, runs) => void (held.runs[id] = runs) },
   }),
@@ -35,22 +35,27 @@ const maqsum = rhythmExercises()[0]
 
 beforeEach(async () => {
   held.exercises = new Map([[kit.id, kit]])
-  held.lastOpenedId = maqsum.id
+  const device: DeviceSettings = { ...DEFAULT_DEVICE_SETTINGS, lastOpenedId: maqsum.id, lastOpenedIds: { 'drum-kit': 'kit', darbuka: maqsum.id } }
+  held.device = device
   held.runs = {}
   await launchApp()
 })
 
-describe('the rhythms, before the darbuka has a screen', () => {
-  it('leave launch on the kit when one was the exercise last open', () => {
-    const { editor, saving } = useAppStore.getState()
+describe('the rhythms', () => {
+  it('open at launch when one was the exercise last open, on the tab that lists them', () => {
+    const { editor, saving, device } = useAppStore.getState()
     expect(saving).toBe(true)
-    expect(editor.exercise.id).toBe('kit')
-    expect(held.lastOpenedId).toBe('kit')
+    expect(editor.exercise).toMatchObject({ id: maqsum.id, instrument: 'darbuka' })
+    expect(device.libraryTab).toBe('rhythms')
   })
 
-  it("don't open on the kit's Practice", () => {
-    useAppStore.getState().openExercise(maqsum.id)
+  it('open over a kit exercise too, as the switch does', async () => {
+    const { openExercise, switchInstrument, saveNow } = useAppStore.getState()
+    await switchInstrument('drum-kit')
     expect(useAppStore.getState().editor.exercise.id).toBe('kit')
+    openExercise(rhythmExercises()[1].id)
+    await saveNow()
+    await vi.waitFor(() => expect(useAppStore.getState().editor.exercise.id).toBe(rhythmExercises()[1].id))
   })
 
   it('keep their names', () => {
@@ -61,8 +66,8 @@ describe('the rhythms, before the darbuka has a screen', () => {
 
   it('are never stored by an import, though the rest of its file is', async () => {
     const copy = { ...maqsum, id: 'copy' }
-    expect(await useAppStore.getState().importExercises([maqsum, copy], [], 'replace')).toBe(1)
-    expect(await useAppStore.getState().importExercises([maqsum], [], 'keepBoth')).toBe(0)
+    expect(await useAppStore.getState().importExercises([maqsum, copy], [], 'replace')).toEqual({ 'drum-kit': 0, darbuka: 1 })
+    expect(await useAppStore.getState().importExercises([maqsum], [], 'keepBoth')).toEqual({ 'drum-kit': 0, darbuka: 0 })
     expect([...held.exercises.keys()]).toEqual(['kit', 'copy'])
     expect(useAppStore.getState().library.map((e) => e.id)).toEqual(['copy', 'kit'])
   })

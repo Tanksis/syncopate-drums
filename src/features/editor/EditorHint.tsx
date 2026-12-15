@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAppStore } from '@/app/store'
+import { kitEditor, useAppStore } from '@/app/store'
 import { hasHits, isBuiltIn } from '@/core'
 
 /**
@@ -10,7 +10,7 @@ import { hasHits, isBuiltIn } from '@/core'
  */
 export function EditorHint({ tap = false }: { tap?: boolean }) {
   const id = useAppStore((s) => s.editor.exercise.id)
-  const shown = useAppStore((s) => !hasHits(s.editor.exercise) && !isBuiltIn(s.editor.exercise.id))
+  const shown = useAppStore((s) => !hasHits(kitEditor(s).exercise) && !isBuiltIn(s.editor.exercise.id))
   // The exercise the hint has been shown on, whose room it keeps.
   const [shownOn, setShownOn] = useState<string | null>(null)
   if (shown && shownOn !== id) setShownOn(id)

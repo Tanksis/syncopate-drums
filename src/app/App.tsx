@@ -26,6 +26,7 @@ import { PlayButton } from '@/features/playback/PlayButton'
 import { PracticeTransport, TransportBar } from '@/features/playback/TransportBar'
 import { PhoneEditingHeader, PhonePracticeHeader } from '@/app/PhoneHeader'
 import { CleanRunsSheet, CleanRunsStrip } from '@/features/playback/CleanRuns'
+import { DarbukaSoundsMessage } from '@/features/playback/DarbukaSoundsMessage'
 import { HeaderMix } from '@/features/playback/HeaderMix'
 import { TempoPresetPills, TempoPresetRow } from '@/features/playback/TempoPresets'
 import { TransportDisplay } from '@/features/playback/TransportDisplay'
@@ -46,13 +47,14 @@ import { keepFocus } from '@/components/keepFocus'
 import { useSlide } from '@/components/useSlide'
 import { useSwipe } from '@/components/useSwipe'
 import { HelpIcon, MenuIcon, PencilIcon, SettingsIcon } from '@/components/icons'
-import { isBuiltIn } from '@/core'
+import { isBuiltIn, isKitExercise } from '@/core'
 
 export function App() {
   const layout = useWorkstationLayout()
   const sidebars = useSidebars(layout)
   const phone = usePhoneWindow()
   const onMetronome = useAppStore((s) => s.device.screen === 'metronome')
+  const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
   const editing = useAppStore((s) => s.editing)
   const setEditing = useAppStore((s) => s.setEditing)
   useEffect(() => {
@@ -130,6 +132,7 @@ export function App() {
               <div data-sheet className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-paper text-ink">
                 <NotationView grow={layout.growNotation} />
                 <FirstRunSheet />
+                {!kit && <DarbukaSoundsMessage />}
               </div>
               <UnderSheet />
             </div>
@@ -182,6 +185,9 @@ function PhoneLayout(props: PhoneProps) {
 function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation: PhoneOrientation }) {
   const { library, settings } = sidebars
   const builtIn = useAppStore((s) => isBuiltIn(s.editor.exercise.id))
+  const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
+  // The darbuka has no editor yet (ticket 07).
+  const editable = kit && !builtIn
   const copyToLibrary = useAppStore((s) => s.duplicateOpenExercise)
   const onMetronome = useAppStore((s) => s.device.screen === 'metronome')
   const landscape = orientation === 'landscape'
@@ -192,12 +198,12 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
   const practising = !onMetronome && !browsing
   // Built-ins are read-only; changing screens also leaves the editing mode.
   useEffect(() => {
-    if (builtIn || !practising) setEditing(false)
-  }, [builtIn, practising, setEditing])
+    if (!editable || !practising) setEditing(false)
+  }, [editable, practising, setEditing])
   const openEditor = useCallback(() => setEditing(true), [setEditing])
   const closeEditor = useCallback(() => setEditing(false), [setEditing])
   // A swipe up on the transport or tab bar pulls the sheet up, as Edit opens it.
-  const footerSwipe = useSwipe({ up: builtIn || onMetronome ? undefined : openEditor })
+  const footerSwipe = useSwipe({ up: !editable || onMetronome ? undefined : openEditor })
   const pull = Math.min(0, footerSwipe.offset.y)
   const sheet = useSlide(editing, pull !== 0)
   const [footer, footerHeight] = useHeight()
@@ -293,13 +299,15 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
                 </div>
               )}
               <FirstRunSheet examples />
+              {/* Over the failed-save message, when that's there too. */}
+              {!kit && <DarbukaSoundsMessage className={saveFailed && !landscape ? 'bottom-15' : 'bottom-3'} />}
             </>
           )}
         </div>
         {/* Under the sheet while it is up, so out of reach. */}
         <div ref={footer} {...footerSwipe.props} inert={editing} className="flex shrink-0 touch-pan-x flex-col">
           {practising && landscape && (
-            <TransportBar slim onEdit={builtIn || editing ? undefined : openEditor} onCopy={builtIn ? copyToLibrary : undefined} />
+            <TransportBar slim onEdit={!editable || editing ? undefined : openEditor} onCopy={builtIn ? copyToLibrary : undefined} />
           )}
           {practising && !landscape && (
             <>
@@ -312,11 +320,18 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
           {!landscape && <ScreenTabs />}
         </div>
       </div>
-      {sheet.present && <GridEditor orientation={orientation} open={sheet.atOpen} pull={pull} onDone={closeEditor} />}
+      {/* It slides out after editing ends, but not over a darbuka exercise, which it can't show. */}
+      {kit && sheet.present && <GridEditor orientation={orientation} open={sheet.atOpen} pull={pull} onDone={closeEditor} />}
 
       {/* A swipe on the screen pulls in the exercises from the left, or the settings from the right. */}
       <SidebarFullScreen side="left" open={library.state === 'overlay'} pull={Math.max(0, screenSwipe.offset.x)} onClose={library.onCollapse}>
-        <Browser fullScreen onCollapse={library.onCollapse} onHelp={onHelp} />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="flex min-h-0 flex-1">
+            <Browser fullScreen onCollapse={library.onCollapse} onHelp={onHelp} />
+          </div>
+          {/* The screen's own is under this one, and a failed save is why a change of instrument stays where it is. */}
+          <SaveFailed className="shrink-0 border-t border-line bg-card px-3 py-1.5" />
+        </div>
       </SidebarFullScreen>
       <SidebarFullScreen side="right" open={settings.state === 'overlay'} pull={Math.min(0, screenSwipe.offset.x)} onClose={settings.onCollapse}>
         <PhoneSettings onDone={settings.onCollapse} />
@@ -424,11 +439,16 @@ function useWorkstationLayout(): WorkstationLayout {
 /** Edit in the accent, so it's found at a glance. */
 const EDIT_CLASS = 'border-accent! bg-card! text-accent! hover:bg-select! hover:text-ink!'
 
-/** Edit, at the right end of the row under the sheet, over where the editor opens; built-ins offer their copy action in the same place. */
+/**
+ * Edit, at the right end of the row under the sheet, over where the editor opens; built-ins offer
+ * their copy action in the same place. A darbuka copy has nothing to open yet (ticket 07), but its
+ * place is kept, so the row is the same on both instruments.
+ */
 function EditModeButton() {
   const editing = useAppStore((s) => s.editing)
   const setEditing = useAppStore((s) => s.setEditing)
   const builtIn = useAppStore((s) => isBuiltIn(s.editor.exercise.id))
+  const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
   const copyToLibrary = useAppStore((s) => s.duplicateOpenExercise)
   if (builtIn)
     return (
@@ -444,7 +464,7 @@ function EditModeButton() {
       aria-pressed={editing}
       title={editing ? 'Done editing' : 'Edit this exercise'}
       onClick={() => setEditing(!editing)}
-      className={editing ? 'border-accent! bg-accent! text-on-accent! hover:opacity-90' : EDIT_CLASS}
+      className={`${kit ? '' : 'invisible'} ${editing ? 'border-accent! bg-accent! text-on-accent! hover:opacity-90' : EDIT_CLASS}`}
     >
       {!editing && <PencilIcon />}
       {editing ? 'Done editing' : 'Edit'}
@@ -456,19 +476,25 @@ function EditModeButton() {
  * Each sidebar's state and its open and collapse actions, by its place in the `layout`. Docked,
  * whether it's open is the stored device setting. As a drawer it's a rail, and at most one drawer
  * shows as an overlay, which isn't stored, and which `Esc`, a click outside, opening an exercise or a
- * change of layout closes. On a phone both are drawers, opened over the whole screen.
+ * change of layout closes; a change of instrument leaves it open, to pick an exercise from. On a phone
+ * both are drawers, opened over the whole screen.
  */
 function useSidebars(layout: WorkstationLayout): Record<SidebarId, SidebarControl> {
   const device = useAppStore((s) => s.device)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   const openId = useAppStore((s) => s.editor.exercise.id)
+  const instrument = useAppStore((s) => s.editor.exercise.instrument)
   const [overlay, setOverlay] = useState<SidebarId | null>(null)
   const phone = usePhoneWindow()
   const place = (id: SidebarId): SidebarPlace => (phone ? 'drawer' : layout[id])
 
   // An overlay closes when its sidebar docks or goes, and when an exercise is opened from it.
   const places = `${place('library')} ${place('settings')}`
-  useEffect(() => setOverlay(null), [places, openId])
+  const lastInstrument = useRef(instrument)
+  useEffect(() => {
+    if (lastInstrument.current === instrument) setOverlay(null)
+    lastInstrument.current = instrument
+  }, [places, openId, instrument])
 
   useEffect(() => {
     if (!overlay) return

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
-import { useAppStore } from '@/app/store'
+import { kitEditor, useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
 import { Segmented, type SegmentedOption } from '@/components/Segmented'
 import { Menu } from '@/components/Menu'
@@ -18,7 +18,7 @@ import { SOUND_OPTIONS, pickSound } from '@/features/metronome/SoundSheet'
 import { BpmStep } from '@/features/playback/BpmStep'
 import { BpmInput, CallAndResponseToggle, CountInToggle } from '@/features/playback/TransportControls'
 import { fieldClass } from '@/components/ValueField'
-import type { BassDrum, ExerciseSettings, Hand, HihatFoot, Layer, PatternSuggestion, StickingMode, Theme, TimeSignature, VolumeSetting } from '@/core'
+import type { BassDrum, ExerciseInstrument, Hand, HihatFoot, Layer, PatternSuggestion, StickingMode, Theme, TimeSignature, VolumeSetting } from '@/core'
 import {
   DEFAULT_DEVICE_SETTINGS,
   MAX_SWING,
@@ -28,16 +28,22 @@ import {
   THEMES,
   TIME_SIGNATURES,
   hihatFootOptions,
+  isKitExercise,
   isRudiment,
   meter,
   overrideCount,
   patternById,
   patternsFor,
+  rhythmTip,
   swingPreset,
 } from '@/core'
+import { StrokeButtons } from './StrokeButtons'
 
 /** Whether a rudiment is open: its hands are the rudiment, so only the Lead hand changes them (ADR 0018). */
 const useRudimentOpen = () => useAppStore((s) => isRudiment(s.editor.exercise.id))
+
+/** Whether a kit exercise is open: the darbuka has no groove, so no Groove in the Mix. */
+const useKitOpen = () => useAppStore((s) => isKitExercise(s.editor.exercise))
 
 /**
  * The Practice screen's own settings, in the desktop's settings sidebar: the time (and swing), the
@@ -56,21 +62,22 @@ export function PracticeSettings() {
       </SettingGroup>
       <SettingGroup title="Sticking">
         {/* Stacked, as its three chips beside the name are wider than the sidebar. */}
-        {!rudiment && <Choice label="Mode" setting="sticking" options={STICKING_MODES} stacked />}
-        <Choice label="Lead hand" setting="leadHand" options={LEAD_HANDS} />
+        {!rudiment && <StickingModeChoice stacked />}
+        <LeadHandChoice />
         {!rudiment && <ResetOverrides />}
       </SettingGroup>
     </>
   )
 }
 
-/** The mix of the exercise's playback, on this device: a row for each layer, its volume and its mute. */
+/** The mix of the exercise's playback, on this device: a row for each layer its instrument has, its volume and its mute. */
 export function MixSettings() {
+  const kit = useKitOpen()
   return (
     <SettingGroup title="Mix">
       <MixRow layer="click" />
       <MixRow layer="exercise" />
-      <MixRow layer="groove" />
+      {kit && <MixRow layer="groove" />}
     </SettingGroup>
   )
 }
@@ -106,22 +113,32 @@ function MetronomeSound() {
   )
 }
 
-const PHONE_TABS = [
-  { id: 'groove', name: 'Groove' },
-  { id: 'sticking', name: 'Sticking' },
-  { id: 'mix', name: 'Mix' },
-  { id: 'appearance', name: 'Appearance' },
-] as const
+const PHONE_TABS = {
+  'drum-kit': [
+    { id: 'groove', name: 'Groove' },
+    { id: 'sticking', name: 'Sticking' },
+    { id: 'mix', name: 'Mix' },
+    { id: 'appearance', name: 'Appearance' },
+  ],
+  darbuka: [
+    { id: 'strokes', name: 'Strokes' },
+    { id: 'mix', name: 'Mix' },
+    { id: 'appearance', name: 'Appearance' },
+  ],
+} as const
 
-type PhoneTab = (typeof PHONE_TABS)[number]['id']
+type PhoneTab = (typeof PHONE_TABS)[ExerciseInstrument][number]['id']
 
 /**
  * The settings over the whole phone screen: the tempo, Count-in and Call and response pinned at the top, then a tab for each
  * section, so one section shows at a time and nothing needs a long scroll. Done closes them.
  */
 export function PhoneSettings({ onDone }: { onDone: () => void }) {
-  const [tab, setTab] = useState<PhoneTab>('groove')
+  const exercise = useAppStore((s) => s.editor.exercise)
+  const tabs: readonly { id: PhoneTab; name: string }[] = PHONE_TABS[exercise.instrument]
+  const [tab, setTab] = useState<PhoneTab>(tabs[0].id)
   const rudiment = useRudimentOpen()
+  const tip = rhythmTip(exercise.id)
   const id = useId()
   return (
     <aside aria-label="Settings" className="flex w-full flex-col bg-panel">
@@ -134,7 +151,7 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
           <CallAndResponseToggle />
         </div>
       </div>
-      <TabStrip id={id} label="Settings sections" tabs={PHONE_TABS} tab={tab} onChange={setTab} className="mx-4" />
+      <TabStrip id={id} label="Settings sections" tabs={tabs} tab={tab} onChange={setTab} className="mx-4" />
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`} className="flex min-h-0 flex-1 flex-col gap-5 overflow-auto px-4 py-5">
         {tab === 'groove' && (
           <>
@@ -146,16 +163,27 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
         )}
         {tab === 'sticking' && (
           <>
-            {!rudiment && <Choice label="Mode" setting="sticking" options={STICKING_MODES} stacked large />}
-            <Choice label="Lead hand" setting="leadHand" options={LEAD_HANDS} stacked large />
+            {!rudiment && <StickingModeChoice stacked large />}
+            <LeadHandChoice stacked large />
             {!rudiment && <ResetOverrides />}
+          </>
+        )}
+        {tab === 'strokes' && (
+          <>
+            <LeadHandChoice stacked large />
+            <StrokeButtons large />
+            {tip && (
+              <Stacked label="Practice tip" large>
+                <p className="m-0 text-mute">{tip}</p>
+              </Stacked>
+            )}
           </>
         )}
         {tab === 'mix' && (
           <>
             <MixRow layer="click" large />
             <MixRow layer="exercise" large />
-            <MixRow layer="groove" large />
+            {isKitExercise(exercise) && <MixRow layer="groove" large />}
           </>
         )}
         {tab === 'appearance' && (
@@ -271,7 +299,7 @@ function Stacked({ label, large, title, children }: { label: string; large: bool
  * of dots, one per eighth. The quiet note under it says what the pick also changed.
  */
 export function PatternPicker({ large = false }: { large?: boolean }) {
-  const current = useAppStore((s) => s.editor.exercise.practice.pattern)
+  const current = useAppStore((s) => kitEditor(s).exercise.practice.pattern)
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const setPattern = useAppStore((s) => s.setPattern)
   const picked = patternById(current)
@@ -329,7 +357,7 @@ const SUGGESTION_NAMES: Record<PatternSuggestion, (practice: { swing: number; hi
 /** What picking the pattern also changed, in a quiet line, with Undo (putting it back) and ✕. */
 function PatternNoteLine() {
   const note = useAppStore((s) => s.patternNote)
-  const practice = useAppStore((s) => s.editor.exercise.practice)
+  const practice = useAppStore((s) => kitEditor(s).exercise.practice)
   const exerciseId = useAppStore((s) => s.editor.exercise.id)
   const undo = useAppStore((s) => s.undoPatternNote)
   const dismiss = useAppStore((s) => s.dismissPatternNote)
@@ -373,7 +401,7 @@ export const BASS_DRUM_OPTIONS: SegmentedOption<BassDrum>[] = [
 
 /** The bass drum under every bar, with any pattern or none: off, or feathered, softly on every beat. */
 function BassDrumChoice({ large = false }: { large?: boolean }) {
-  const bassDrum = useAppStore((s) => s.editor.exercise.practice.bassDrum)
+  const bassDrum = useAppStore((s) => kitEditor(s).exercise.practice.bassDrum)
   const setBassDrum = useAppStore((s) => s.setBassDrum)
   return (
     <Stacked label="Bass drum" large={large}>
@@ -392,7 +420,7 @@ export const HIHAT_FOOT_OPTIONS: Record<HihatFoot, { label: string; title: strin
 
 /** The hi-hat foot played in every bar, with any pattern or none, offering only what fits the meter (ADR 0010). */
 export function HihatFootChoice({ large = false }: { large?: boolean }) {
-  const hihatFoot = useAppStore((s) => s.editor.exercise.practice.hihatFoot)
+  const hihatFoot = useAppStore((s) => kitEditor(s).exercise.practice.hihatFoot)
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const setHihatFoot = useAppStore((s) => s.setHihatFoot)
   return (
@@ -439,7 +467,7 @@ const swingFromPercent = (percent: number) =>
  * once picked, even when the slider lands on a preset. `large`, on a phone, the name is bold.
  */
 export function Swing({ large = false }: { large?: boolean }) {
-  const swing = useAppStore((s) => s.editor.exercise.practice.swing)
+  const swing = useAppStore((s) => kitEditor(s).exercise.practice.swing)
   const exerciseId = useAppStore((s) => s.editor.exercise.id)
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const setSwing = useAppStore((s) => s.setSwing)
@@ -632,7 +660,7 @@ const NOTATION_SIZES: SegmentedOption<boolean>[] = [
 
 /** Clears every sticking override in one undoable step; shown only when there are some. */
 export function ResetOverrides() {
-  const count = useAppStore((s) => overrideCount(s.editor.exercise))
+  const count = useAppStore((s) => overrideCount(kitEditor(s).exercise))
   const dispatch = useAppStore((s) => s.dispatch)
   if (count === 0) return null
   return (
@@ -656,34 +684,45 @@ export const LEAD_HANDS: SegmentedOption<Hand>[] = [
   { value: 'L', label: 'L' },
 ]
 
-/**
- * A row of buttons choosing one value of an exercise setting; each change is an undoable edit.
- * `stacked`, the name sits over full-width buttons; `large`, on a phone, the name is bold.
- */
-export function Choice<K extends keyof ExerciseSettings>({
-  label,
-  setting,
-  options,
-  stacked = false,
-  large = false,
-}: {
-  label: string
-  setting: K
-  options: SegmentedOption<ExerciseSettings[K]>[]
+interface ChoiceLook {
+  /** The name over full-width buttons. */
   stacked?: boolean
+  /** On a phone, where the name is bold. */
   large?: boolean
-}) {
-  const value = useAppStore((s) => s.editor.exercise[setting])
+}
+
+/** The sticking mode; a change is an undoable edit. */
+export function StickingModeChoice(look: ChoiceLook) {
+  const sticking = useAppStore((s) => kitEditor(s).exercise.sticking)
   const dispatch = useAppStore((s) => s.dispatch)
-  const buttons = (
-    <Segmented
-      label={label}
-      fill={stacked}
-      options={options}
-      value={value}
-      onChange={(option) => dispatch({ type: 'setExerciseSettings', settings: { [setting]: option } })}
+  return (
+    <Choice
+      label="Mode"
+      options={STICKING_MODES}
+      value={sticking}
+      onChange={(mode) => dispatch({ type: 'setExerciseSettings', settings: { sticking: mode } })}
+      {...look}
     />
   )
+}
+
+/** The hand an exercise leads with, on either instrument. On the darbuka it swaps the hands of every stroke. */
+export function LeadHandChoice(look: ChoiceLook) {
+  const leadHand = useAppStore((s) => s.editor.exercise.leadHand)
+  const setLeadHand = useAppStore((s) => s.setLeadHand)
+  return <Choice label="Lead hand" options={LEAD_HANDS} value={leadHand} onChange={setLeadHand} {...look} />
+}
+
+/** A row of buttons choosing one value of an exercise setting. */
+function Choice<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  stacked = false,
+  large = false,
+}: { label: string; options: SegmentedOption<T>[]; value: T; onChange: (value: T) => void } & ChoiceLook) {
+  const buttons = <Segmented label={label} fill={stacked} options={options} value={value} onChange={onChange} />
   if (stacked)
     return (
       <Stacked label={label} large={large}>

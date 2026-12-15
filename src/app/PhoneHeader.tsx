@@ -3,7 +3,7 @@ import { useAppStore } from '@/app/store'
 import { cleanRunsOf } from '@/app/store'
 import { Button } from '@/components/Button'
 import { ChevronIcon, PencilIcon, SettingsIcon, UndoIcon } from '@/components/icons'
-import { bestCleanBpm, isBuiltIn, rudimentList, tabListing } from '@/core'
+import { bestCleanBpm, isBuiltIn, isKitExercise, rudimentList, tabListing } from '@/core'
 import { CleanRunsSheet } from '@/features/playback/CleanRuns'
 
 const RUDIMENTS = rudimentList()
@@ -13,13 +13,14 @@ const headerClass = 'flex h-[calc(3.25rem+env(safe-area-inset-top))] shrink-0 it
 
 /**
  * Where the open exercise comes from, as its line under the name says it: the Library folder (the
- * book) it's filed in, the rudiment's PAS number, or Example.
+ * book) it's filed in, the rudiment's PAS number, Example, or Rhythm.
  */
 function useBook(): string {
   const { id, folderId } = useAppStore((s) => s.editor.exercise)
   const folder = useAppStore((s) => s.folders.find((f) => f.id === folderId))
   const listing = tabListing(id)
   if (listing === 'examples') return 'Example'
+  if (listing === 'rhythms') return 'Rhythm'
   if (listing === 'rudiments') {
     const rudiment = RUDIMENTS.find((r) => r.id === id)
     return rudiment ? `PAS ${rudiment.number}` : 'Rudiment'
@@ -30,7 +31,8 @@ function useBook(): string {
 /**
  * The phone's header on Practice: back to the exercises, the exercise's name (`name`, which renames
  * it) over a line with its book, time signature and best clean tempo (which opens the clean runs),
- * the Edit pencil (`onEdit`; Copy in its place on a built-in, `onCopy`), and settings.
+ * the Edit pencil (`onEdit`; Copy in its place on a built-in, `onCopy`), and settings. A darbuka copy
+ * has no pencil until it can be edited (ticket 07), but its place is kept.
  */
 export function PhonePracticeHeader({
   name,
@@ -48,6 +50,7 @@ export function PhonePracticeHeader({
   settingsOpen: boolean
 }) {
   const id = useAppStore((s) => s.editor.exercise.id)
+  const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const best = useAppStore((s) => bestCleanBpm(cleanRunsOf(s, s.editor.exercise)))
   const book = useBook()
@@ -86,7 +89,7 @@ export function PhonePracticeHeader({
           Copy
         </Button>
       ) : (
-        <HeaderButton label="Edit" onClick={onEdit}>
+        <HeaderButton label="Edit" onClick={onEdit} className={kit ? '' : 'invisible'}>
           <PencilIcon />
         </HeaderButton>
       )}
@@ -98,9 +101,21 @@ export function PhonePracticeHeader({
 }
 
 /** A header button, its icon drawn larger, big enough for a finger. */
-function HeaderButton({ label, expanded, onClick, children }: { label: string; expanded?: boolean; onClick: () => void; children: ReactNode }) {
+function HeaderButton({
+  label,
+  expanded,
+  onClick,
+  className = '',
+  children,
+}: {
+  label: string
+  expanded?: boolean
+  onClick: () => void
+  className?: string
+  children: ReactNode
+}) {
   return (
-    <Button variant="ghost" size="lg" icon aria-label={label} aria-expanded={expanded} onClick={onClick} className="shrink-0 active:bg-hover">
+    <Button variant="ghost" size="lg" icon aria-label={label} aria-expanded={expanded} onClick={onClick} className={`shrink-0 active:bg-hover ${className}`}>
       <span aria-hidden className="flex [&_svg]:size-5">
         {children}
       </span>

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Exercise, KitExercise } from '@/core'
+import type { Exercise } from '@/core'
 import { DEFAULT_DEVICE_SETTINGS, rudimentExercises } from '@/core'
 import type { FakeAudio } from './fakeAudio'
 import { DARBUKA_FILES, darbukaLine, fakeAudio, settled } from './fakeAudio'
@@ -25,9 +25,9 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-/** Opens an exercise as it is. The editor is typed for the kit's alone until the darbuka has its screens (ticket 06). */
+/** Opens an exercise as it is. */
 function open(exercise: Exercise) {
-  store.setState({ editor: { ...store.getState().editor, exercise: exercise as KitExercise } })
+  store.setState({ editor: { ...store.getState().editor, exercise } })
 }
 
 const playing = () => {
@@ -71,6 +71,23 @@ describe('a darbuka exercise', () => {
     audio.advance(0.5)
     expect(playing().playing).toBe(false)
     expect(audio.heard()).toEqual([])
+  })
+})
+
+describe('a change of instrument', () => {
+  it('stops the exercise as it is asked for, before the saves are done, and leaves the metronome playing', async () => {
+    transport.togglePlayback()
+    await settled()
+    const switched = store.getState().switchInstrument('drum-kit')
+    expect(store.getState().switching).toBe(true)
+    expect(playing().playing).toBe(false)
+    expect(await switched).toBe(true)
+
+    transport.toggleMetronome()
+    await settled()
+    await store.getState().switchInstrument('darbuka')
+    expect(playing()).toEqual({ playing: false, metronomePlaying: true })
+    transport.toggleMetronome()
   })
 })
 

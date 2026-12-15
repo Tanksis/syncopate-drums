@@ -8,11 +8,14 @@ export function NameInput({
   name,
   onDone,
   label = 'Exercise name',
+  describedBy,
   className = '',
 }: {
   name: string
   onDone: (name: string | null) => void
   label?: string
+  /** The id of a note on what the name changes. */
+  describedBy?: string
   className?: string
 }) {
   const done = useRef(false)
@@ -24,6 +27,7 @@ export function NameInput({
   return (
     <input
       aria-label={label}
+      aria-describedby={describedBy}
       defaultValue={name}
       autoFocus
       onFocus={(e) => e.currentTarget.select()}

@@ -10,12 +10,31 @@ import { SelectButtonFace, selectButtonClass } from '@/components/SelectMenu'
 import { SidebarHeading } from '@/components/Sidebar'
 import { BestCleanBpm } from '@/features/playback/CleanRuns'
 import { keepFocus } from '@/components/keepFocus'
-import type { CardFilters, Exercise, Folder, LibraryTab } from '@/core'
-import { RUDIMENT_FAMILIES, exampleExercises, exampleTitle, foldersByName, filterCards, isBuiltIn, isKitExercise, libraryView, rudimentExercises, rudimentList, tabListing } from '@/core'
+import type { CardFilters, Exercise, ExerciseInstrument, Folder, InstrumentCounts, LibraryTab, TimeSignature } from '@/core'
+import {
+  DARBUKA_TIME_SIGNATURES,
+  INSTRUMENT_NAME,
+  RUDIMENT_FAMILIES,
+  TIME_SIGNATURES,
+  countByInstrument,
+  exampleExercises,
+  exampleTitle,
+  foldersByName,
+  filterCards,
+  isBuiltIn,
+  libraryView,
+  rhythmExercises,
+  rudimentExercises,
+  rudimentList,
+  tabListing,
+} from '@/core'
 import { downloadExport } from './download'
 import { exerciseCount } from './exerciseCount'
 import { ImportFile } from './ImportFile'
+import { deleteFolderMessage, importedMessage } from './instrumentCounts'
+import { InstrumentSwitch } from './InstrumentSwitch'
 import { CardFilterRow, CardGrid, ExerciseCard } from './LibraryCards'
+import { PatternStripView } from './PatternStripView'
 import { useExerciseDrop } from './useExerciseDrop'
 
 /** The built-in examples, the same every time; never stored (ADR 0008). */
@@ -28,15 +47,32 @@ const RUDIMENT_EXERCISES = new Map(rudimentExercises().map((exercise) => [exerci
 const RUDIMENT_LIST = rudimentList()
 const RUDIMENTS_BY_FAMILY = RUDIMENT_FAMILIES.map((family) => ({ family, rudiments: RUDIMENT_LIST.filter((r) => r.family === family) }))
 
-/** The kit's collections; the darbuka's Rhythms isn't listed until there's an instrument switch. */
-type Collection = Exclude<LibraryTab, 'rhythms'>
+/** The darbuka's rhythms; never stored either. */
+const RHYTHMS = rhythmExercises()
 
-/** The collections, the drummer's own first and the examples last. */
-const COLLECTIONS: { id: Collection; label: string }[] = [
-  { id: 'library', label: 'Library' },
-  { id: 'rudiments', label: 'Rudiments' },
-  { id: 'examples', label: 'Examples' },
-]
+/** Each instrument's collections and how many each built-in one holds, the drummer's own first and the examples last. */
+const COLLECTIONS: Record<ExerciseInstrument, { id: LibraryTab; label: string; count?: number }[]> = {
+  'drum-kit': [
+    { id: 'library', label: 'Library' },
+    { id: 'rudiments', label: 'Rudiments', count: RUDIMENT_LIST.length },
+    { id: 'examples', label: 'Examples', count: EXAMPLES.length },
+  ],
+  darbuka: [
+    { id: 'library', label: 'Library' },
+    { id: 'rhythms', label: 'Rhythms', count: RHYTHMS.length },
+  ],
+}
+
+/** The time signatures each instrument's exercises can be in, for the phone's filter. */
+const INSTRUMENT_TIME_SIGNATURES: Record<ExerciseInstrument, readonly TimeSignature[]> = {
+  'drum-kit': TIME_SIGNATURES,
+  darbuka: DARBUKA_TIME_SIGNATURES,
+}
+
+/** A desktop row's pattern strip, in px. Only the darbuka's rows have one; the phone's cards have their own. */
+const RHYTHM_STRIP = { width: 64, height: 16 }
+/** In the Library it's narrower, to leave the drummer's own names more room. */
+const ROW_STRIP = { width: 44, height: 16 }
 
 /** A toolbar icon button or menu button; `large` is big enough for a finger. */
 const toolSize = (large: boolean) => (large ? 'lg' : 'md')
@@ -70,26 +106,85 @@ function FoldChevron({ open }: { open: boolean }) {
 const dropTargetClass = (over: boolean) => `rounded-md ${over ? 'outline-2 -outline-offset-2 outline-accent' : ''}`
 
 /**
- * The browser, the left sidebar (ADR 0020). At its top (once darbuka mode exists) the instrument
- * switch; then the collections, Library, Rudiments and Examples, each a row with its count, the
- * one showing in a lighter fill and the open exercise's marked with a dot while another shows; and
- * under them the showing collection's tree.
+ * The browser, the left sidebar (ADR 0020): the instrument switch, then the open instrument's
+ * collections. The import is out here, so switching or changing collection can't lose its question or
+ * its message. Given `onHelp` (the phone's, which has no header button for it), Help at its foot opens
+ * the Help page.
+ */
+export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse: () => void; fullScreen?: boolean; onHelp?: () => void }) {
+  const instrument = useAppStore((s) => s.editor.exercise.instrument)
+  /** How many exercises the last import stored for each instrument, shown until it's dismissed. */
+  const [imported, setImported] = useState<InstrumentCounts | null>(null)
+  return (
+    <aside
+      aria-label="Browser"
+      className={`flex min-h-0 flex-col gap-2 overflow-y-auto bg-panel px-2.5 py-3 ${fullScreen ? 'w-full' : 'w-[240px] border-r border-line'}`}
+    >
+      {!fullScreen && <InstrumentSwitch />}
+      <SidebarHeading name={fullScreen ? 'Exercises' : 'Collections'} sidebarName="Browser" side="left" fullScreen={fullScreen} onCollapse={onCollapse} />
+      {fullScreen && <InstrumentSwitch />}
+      <ImportFile onImported={setImported}>
+        {(pick) => (
+          // Each instrument's own, so what's ticked, filtered or being renamed is never left over from the other.
+          <Collections
+            key={instrument}
+            instrument={instrument}
+            fullScreen={fullScreen}
+            onCollapse={onCollapse}
+            onImport={pick}
+            imported={imported}
+            onDismissImported={() => setImported(null)}
+          />
+        )}
+      </ImportFile>
+      {onHelp && (
+        <Button variant="ghost" size={toolSize(fullScreen)} onClick={onHelp} className="mt-auto gap-2 self-start">
+          <HelpIcon />
+          Help
+        </Button>
+      )}
+    </aside>
+  )
+}
+
+/**
+ * An instrument's collections, each a row with its count, the one showing in a lighter fill and the
+ * open exercise's marked with a dot while another shows; and under them the showing collection's
+ * tree. The kit has Library, Rudiments and Examples, the darbuka Library and Rhythms. Only this
+ * instrument's exercises are listed, counted, filtered and ticked; the folders are shared.
  * Library: a toolbar (a + menu of New, New from pattern… and New folder; Duplicate and Delete; a ⋯
  * menu of Import… and Export all), the filter, and the tree: the folders (chevron to fold,
  * double-click to rename, × to delete), each with its exercises indented, then the exercises in no
  * folder (click to open, double-click to rename, tick to select, drag onto a folder or "No folder"
  * to move it there). The selection stays through filtering and can be exported, deleted or moved
- * to a folder together. An empty Library says so, with New exercise and Import a file.
+ * to a folder together. An empty Library says so, with New exercise and Import a file. The darbuka
+ * has no New or New from pattern until it can be edited (ticket 07).
  * Rudiments: the 40 PAS rudiments in their families, folders that fold (remembered on the device)
  * and count their rudiments; each opens, its name wrapping rather than cut short.
  * Examples: the built-in examples, to open. (The read-only notice over the notation has Copy to
  * Library for an open built-in.)
- * Given `onHelp` (the phone's, which has no header button for it), Help at its foot opens the Help page.
+ * Rhythms: the darbuka's, to open, each with its strip.
  */
-export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse: () => void; fullScreen?: boolean; onHelp?: () => void }) {
+function Collections({
+  instrument,
+  fullScreen,
+  onCollapse,
+  onImport,
+  imported,
+  onDismissImported,
+}: {
+  instrument: ExerciseInstrument
+  fullScreen: boolean
+  onCollapse: () => void
+  onImport: () => void
+  imported: InstrumentCounts | null
+  onDismissImported: () => void
+}) {
+  const kit = instrument === 'drum-kit'
+  const collections = COLLECTIONS[instrument]
+  // Every exercise, for Export all and what a folder holds. The rest is about this instrument's.
   const stored = useAppStore((s) => s.library)
-  // Only the kit's are listed until there's an instrument switch; Export all still takes every one.
-  const library = stored.filter(isKitExercise)
+  const library = stored.filter((e) => e.instrument === instrument)
   const openId = useAppStore((s) => s.editor.exercise.id)
   const tab = useAppStore((s) => s.device.libraryTab)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
@@ -103,6 +198,8 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
     openInStore(id)
     setDeviceSettings({ screen: 'practice' })
     useAppStore.getState().setBrowsing(false)
+    // The phone's closes on the exercise that's open already too, as a switch has just opened one.
+    if (fullScreen) onCollapse()
   }
   const createExercise = useAppStore((s) => s.createExercise)
   const createFromPattern = useAppStore((s) => s.createFromPattern)
@@ -125,9 +222,10 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
   /** Whether New from pattern's dialog is showing. */
   const [newFromPatternOpen, setNewFromPatternOpen] = useState(false)
   /** The folder waiting on the delete confirm, if it's showing. */
-  const [folderToDelete, setFolderToDelete] = useState<{ folder: Folder; count: number } | null>(null)
-  /** How many exercises the last import stored, shown until the next library action. */
-  const [imported, setImported] = useState<number | null>(null)
+  const [folderToDelete, setFolderToDelete] = useState<Folder | null>(null)
+  const inFolder = (folderId: string) => stored.filter((e) => e.folderId === folderId)
+  /** The other instrument, if the folder holds any of its exercises. */
+  const sharedWith = (folderId: string) => inFolder(folderId).find((e) => e.instrument !== instrument)?.instrument
   const view = libraryView({ library, folders, filter, collapsedIds })
   /** The phone's card filters besides the name (ticket 16), and the cards they leave. */
   const [chosenFilters, setCardFilters] = useState<Omit<CardFilters, 'name'>>({ book: 'all', timeSignature: 'all', recent: false })
@@ -150,7 +248,6 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
     if (focused instanceof HTMLElement && moveMenu.current?.contains(focused)) focused.blur()
   }
   const panelId = useId()
-  const counts: Record<Collection, number> = { library: library.length, rudiments: RUDIMENT_LIST.length, examples: EXAMPLES.length }
 
   const toggleSelected = (id: string) =>
     setSelectedIds((ids) => {
@@ -164,13 +261,13 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
     moveToFolder(selectedIds.has(id) ? selected.map((e) => e.id) : [id], folderId),
   )
 
-  const exerciseRow = (exercise: Exercise, inFolder: boolean) => (
+  const exerciseRow = (exercise: Exercise, indented: boolean) => (
     <li
       key={exercise.id}
       // Not while renaming, so the name's text can be selected with the mouse.
       draggable={renamingId !== exercise.id}
       {...dragProps(exercise.id)}
-      className={`group flex items-center gap-1 ${inFolder ? 'pl-6' : 'pl-1'}`}
+      className={`group flex items-center gap-1 ${indented ? 'pl-6' : 'pl-1'}`}
     >
       <input
         type="checkbox"
@@ -207,6 +304,7 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
             {exercise.name}
           </button>
           <BestCleanBpm runs={exercise.cleanRuns} />
+          {!kit && <PatternStripView exercise={exercise} {...ROW_STRIP} open={exercise.id === openId} />}
           <RenamePencil name={exercise.name} onClick={() => setRenamingId(exercise.id)} />
         </>
       )}
@@ -214,14 +312,9 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
   )
 
   return (
-    <aside
-      aria-label="Browser"
-      className={`flex min-h-0 flex-col gap-2 overflow-y-auto bg-panel px-2.5 py-3 ${fullScreen ? 'w-full' : 'w-[240px] border-r border-line'}`}
-    >
-      {/* The instrument switch (Drum kit | Darbuka) goes here, over the collections, once darbuka mode exists. */}
-      <SidebarHeading name={fullScreen ? 'Exercises' : 'Collections'} sidebarName="Browser" side="left" fullScreen={fullScreen} onCollapse={onCollapse} />
+    <>
       <div role="tablist" aria-label="Collections" aria-orientation="vertical" className={`flex flex-col ${fullScreen ? 'mt-1' : '-mt-1'}`}>
-        {COLLECTIONS.map(({ id, label }, index) => (
+        {collections.map(({ id, label, count = library.length }, index) => (
           <button
             key={id}
             type="button"
@@ -231,12 +324,12 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
             tabIndex={tab === id ? 0 : -1}
             onKeyDown={(e) => {
               if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
-              const n = COLLECTIONS.length
+              const n = collections.length
               const keys: Record<string, number> = { ArrowDown: (index + 1) % n, ArrowUp: (index + n - 1) % n, Home: 0, End: n - 1 }
               const next = keys[e.key]
               if (next === undefined) return
               e.preventDefault()
-              setDeviceSettings({ libraryTab: COLLECTIONS[next].id })
+              setDeviceSettings({ libraryTab: collections[next].id })
               e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role=tab]')[next]?.focus()
             }}
             aria-selected={tab === id}
@@ -252,7 +345,7 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
                 <span className="sr-only">(open exercise here)</span>
               </span>
             )}
-            <span className={`text-xs font-normal tabular-nums ${tab === id ? 'text-ink' : 'text-mute'}`}>{counts[id]}</span>
+            <span className={`text-xs font-normal tabular-nums ${tab === id ? 'text-ink' : 'text-mute'}`}>{count}</span>
           </button>
         ))}
       </div>
@@ -354,264 +447,286 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
             })}
           </div>
         )}
+        {tab === 'rhythms' && fullScreen && (
+          <CardGrid label="Rhythms">
+            {RHYTHMS.map((rhythm) => (
+              <ExerciseCard key={rhythm.id} exercise={rhythm} runs={builtInCleanRuns[rhythm.id]} open={rhythm.id === openId} onOpen={() => openExercise(rhythm.id)} />
+            ))}
+          </CardGrid>
+        )}
+        {tab === 'rhythms' && !fullScreen && (
+          <ul aria-label="Rhythms" className="m-0 flex list-none flex-col p-0">
+            {RHYTHMS.map((rhythm) => (
+              <li key={rhythm.id} className="flex items-center gap-1 pr-1">
+                <button
+                  type="button"
+                  title={`${rhythm.name}: click to open`}
+                  aria-current={rhythm.id === openId}
+                  onMouseDown={keepFocus}
+                  onClick={() => openExercise(rhythm.id)}
+                  className={listButtonClass(rhythm.id === openId, fullScreen)}
+                >
+                  {rhythm.name}
+                </button>
+                <BestCleanBpm runs={builtInCleanRuns[rhythm.id]} />
+                <PatternStripView exercise={rhythm} {...RHYTHM_STRIP} open={rhythm.id === openId} />
+              </li>
+            ))}
+          </ul>
+        )}
         {tab === 'library' && (
-          <ImportFile onImported={setImported}>
-            {(pick) => (
-              <>
-                <div role="group" aria-label="Library actions" className="flex gap-1.5">
+          <>
+            <div role="group" aria-label="Library actions" className="flex gap-1.5">
+              <Menu
+                label="New"
+                large={fullScreen}
+                icon={<PlusIcon />}
+                align="left"
+                buttonClassName={toolClass(fullScreen)}
+                items={[
+                  ...(kit
+                    ? [
+                        { label: 'New', onSelect: createExercise },
+                        { label: 'New from pattern…', onSelect: () => setNewFromPatternOpen(true) },
+                      ]
+                    : []),
+                  {
+                    label: 'New folder',
+                    onSelect: () => {
+                      // The filter would hide the new, empty folder.
+                      setFilter('')
+                      setRenamingId(createFolder())
+                    },
+                  },
+                ]}
+              />
+              <Button
+                size={toolSize(fullScreen)}
+                icon
+                aria-label="Duplicate"
+                title={builtInOpen ? 'Copy the open exercise to the Library' : 'Duplicate the open exercise'}
+                onClick={duplicateOpenExercise}
+              >
+                <DuplicateIcon />
+              </Button>
+              <Button
+                size={toolSize(fullScreen)}
+                icon
+                aria-label="Delete"
+                title={builtInOpen ? 'A built-in exercise can’t be deleted' : 'Delete the open exercise'}
+                disabled={builtInOpen}
+                onClick={() => setToDelete(library.filter((e) => e.id === openId))}
+              >
+                <TrashIcon />
+              </Button>
+              {/* Pushes ⋯ to the right edge. */}
+              <span className="flex-1" />
+              <Menu
+                label="More library actions"
+                large={fullScreen}
+                icon={<MoreIcon />}
+                buttonClassName={toolClass(fullScreen)}
+                items={[
+                  { label: 'Import…', onSelect: onImport },
+                  { label: 'Export all', onSelect: () => downloadExport(stored, folders) },
+                ]}
+              />
+            </div>
+            {imported !== null && (
+              <p role="status" className="m-0 flex items-center gap-1.5 text-xs text-mute">
+                <span className="flex-1">{importedMessage(imported, instrument)}</span>
+                <Button variant="ghost" icon aria-label="Dismiss" onClick={onDismissImported}>
+                  <CloseIcon />
+                </Button>
+              </p>
+            )}
+            <input
+              type="search"
+              aria-label="Filter exercises"
+              placeholder="Filter…"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              // 16 px on the phone, where iOS zooms into a smaller field it focuses.
+              className={`rounded-md border border-edge bg-card px-2 outline-none focus:border-accent ${fullScreen ? 'py-2 text-base' : 'py-1'}`}
+            />
+            {selected.length > 0 && (
+              <div className="flex flex-col gap-1.5 text-xs whitespace-nowrap">
+                <div className="flex items-center gap-1.5">
+                  <span className="flex-1 text-mute">{selected.length} selected</span>
+                  <Button onClick={() => setSelectedIds(new Set())}>Clear</Button>
+                </div>
+                <div ref={moveMenu} className="contents">
                   <Menu
-                    label="New"
+                    label="Move the selected exercises to a folder"
                     large={fullScreen}
-                    icon={<PlusIcon />}
                     align="left"
-                    buttonClassName={toolClass(fullScreen)}
+                    icon={<SelectButtonFace text="Move to…" />}
+                    buttonClassName={selectButtonClass()}
                     items={[
-                      { label: 'New', onSelect: createExercise },
-                      { label: 'New from pattern…', onSelect: () => setNewFromPatternOpen(true) },
-                      {
-                        label: 'New folder',
-                        onSelect: () => {
-                          // The filter would hide the new, empty folder.
-                          setFilter('')
-                          setRenamingId(createFolder())
-                        },
-                      },
-                    ]}
-                  />
-                  <Button
-                    size={toolSize(fullScreen)}
-                    icon
-                    aria-label="Duplicate"
-                    title={builtInOpen ? 'Copy the open exercise to the Library' : 'Duplicate the open exercise'}
-                    onClick={duplicateOpenExercise}
-                  >
-                    <DuplicateIcon />
-                  </Button>
-                  <Button
-                    size={toolSize(fullScreen)}
-                    icon
-                    aria-label="Delete"
-                    title={builtInOpen ? 'A built-in exercise can’t be deleted' : 'Delete the open exercise'}
-                    disabled={builtInOpen}
-                    onClick={() => setToDelete(library.filter((e) => e.id === openId))}
-                  >
-                    <TrashIcon />
-                  </Button>
-                  {/* Pushes ⋯ to the right edge. */}
-                  <span className="flex-1" />
-                  <Menu
-                    label="More library actions"
-                    large={fullScreen}
-                    icon={<MoreIcon />}
-                    buttonClassName={toolClass(fullScreen)}
-                    items={[
-                      { label: 'Import…', onSelect: pick },
-                      { label: 'Export all', onSelect: () => downloadExport(stored, folders) },
+                      { label: 'No folder', onSelect: () => moveSelected(null) },
+                      ...foldersByName(folders).map((folder) => ({ label: folder.name, onSelect: () => moveSelected(folder.id) })),
                     ]}
                   />
                 </div>
-                {imported !== null && (
-                  <p role="status" className="m-0 flex items-center gap-1.5 text-xs text-mute">
-                    <span className="flex-1">{imported === 0 ? 'Nothing new imported.' : `Imported ${exerciseCount(imported)}.`}</span>
-                    <Button variant="ghost" icon aria-label="Dismiss" onClick={() => setImported(null)}>
-                      <CloseIcon />
+                <div className="flex gap-1.5">
+                  <Button title="Download the selected exercises as one file" onClick={() => downloadExport(selected, folders)} className="flex-1">
+                    Export
+                  </Button>
+                  <Button onClick={() => setToDelete(selected)} className="flex-1 text-danger! enabled:hover:border-danger!">
+                    Delete
+                  </Button>
+                </div>
+              </div>
+            )}
+            {fullScreen && library.length > 0 && (
+              <CardFilterRow folders={folders} timeSignatures={INSTRUMENT_TIME_SIGNATURES[instrument]} filters={cardFilters} onChange={setCardFilters} />
+            )}
+            {fullScreen && bookShown && (
+              <div className="flex items-center gap-1 pl-1">
+                {renamingId === bookShown.id ? (
+                  <FolderNameInput
+                    name={bookShown.name}
+                    sharedWith={sharedWith(bookShown.id)}
+                    onDone={(name) => {
+                      if (name !== null) renameFolder(bookShown.id, name)
+                      setRenamingId(null)
+                    }}
+                  />
+                ) : (
+                  <>
+                    <span className="min-w-0 flex-1 truncate font-semibold">{bookShown.name}</span>
+                    <Button size="lg" onClick={() => setRenamingId(bookShown.id)}>
+                      Rename
                     </Button>
-                  </p>
+                  </>
                 )}
-                <input
-                  type="search"
-                  aria-label="Filter exercises"
-                  placeholder="Filter…"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                  // 16 px on the phone, where iOS zooms into a smaller field it focuses.
-                  className={`rounded-md border border-edge bg-card px-2 outline-none focus:border-accent ${fullScreen ? 'py-2 text-base' : 'py-1'}`}
-                />
-                {selected.length > 0 && (
-                  <div className="flex flex-col gap-1.5 text-xs whitespace-nowrap">
-                    <div className="flex items-center gap-1.5">
-                      <span className="flex-1 text-mute">{selected.length} selected</span>
-                      <Button onClick={() => setSelectedIds(new Set())}>Clear</Button>
-                    </div>
-                    <div ref={moveMenu} className="contents">
-                      <Menu
-                        label="Move the selected exercises to a folder"
-                        large={fullScreen}
-                        align="left"
-                        icon={<SelectButtonFace text="Move to…" />}
-                        buttonClassName={selectButtonClass()}
-                        items={[
-                          { label: 'No folder', onSelect: () => moveSelected(null) },
-                          ...foldersByName(folders).map((folder) => ({ label: folder.name, onSelect: () => moveSelected(folder.id) })),
-                        ]}
-                      />
-                    </div>
-                    <div className="flex gap-1.5">
-                      <Button title="Download the selected exercises as one file" onClick={() => downloadExport(selected, folders)} className="flex-1">
-                        Export
-                      </Button>
-                      <Button onClick={() => setToDelete(selected)} className="flex-1 text-danger! enabled:hover:border-danger!">
-                        Delete
-                      </Button>
-                    </div>
-                  </div>
-                )}
-                {fullScreen && library.length > 0 && <CardFilterRow folders={folders} filters={cardFilters} onChange={setCardFilters} />}
-                {fullScreen && bookShown && (
-                  <div className="flex items-center gap-1 pl-1">
-                    {renamingId === bookShown.id ? (
-                      <NameInput
-                        name={bookShown.name}
-                        label="Folder name"
+                <Button
+                  size="lg"
+                  onClick={() => setFolderToDelete(bookShown)}
+                  className="text-danger!"
+                >
+                  Delete
+                </Button>
+              </div>
+            )}
+            {fullScreen && library.length > 0 && (
+              <CardGrid label="Library">
+                {cards.map((exercise) => (
+                  <ExerciseCard
+                    key={exercise.id}
+                    exercise={exercise}
+                    runs={exercise.cleanRuns}
+                    open={exercise.id === openId}
+                    onOpen={() => openExercise(exercise.id)}
+                    selected={selectedIds.has(exercise.id)}
+                    onToggleSelected={() => toggleSelected(exercise.id)}
+                  />
+                ))}
+              </CardGrid>
+            )}
+            {fullScreen && library.length > 0 && cards.length === 0 && <p className="m-0 px-1 text-mute">No exercises match.</p>}
+            <ul aria-label="Library" hidden={fullScreen && library.length > 0} className="m-0 flex min-h-20 list-none flex-col overflow-y-auto p-0">
+              {view.folders.map(({ folder, count, expanded, exercises }) => (
+                <li key={folder.id} {...dropProps(folder.id)} className={`flex flex-col ${dropTargetClass(dropTarget === folder.id)}`}>
+                  <div className={`group flex items-center gap-0.5 rounded-md pl-1 hover:bg-hover ${rowHeight(fullScreen)}`}>
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-label={`${expanded ? 'Collapse' : 'Expand'} ${folder.name}`}
+                      // The filter keeps folders with a match open.
+                      disabled={filter !== ''}
+                      onMouseDown={keepFocus}
+                      onClick={() => setFolderCollapsed(folder.id, expanded)}
+                      className={`flex w-5 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 bg-transparent p-0 text-mute hover:text-ink disabled:cursor-default disabled:hover:text-mute ${
+                        fullScreen ? 'w-9' : ''
+                      }`}
+                    >
+                      <FoldChevron open={expanded} />
+                    </button>
+                    {renamingId === folder.id ? (
+                      <FolderNameInput
+                        name={folder.name}
+                        sharedWith={sharedWith(folder.id)}
                         onDone={(name) => {
-                          if (name !== null) renameFolder(bookShown.id, name)
+                          if (name !== null) renameFolder(folder.id, name)
                           setRenamingId(null)
                         }}
-                        className="w-full flex-1 py-1 font-semibold"
                       />
                     ) : (
                       <>
-                        <span className="min-w-0 flex-1 truncate font-semibold">{bookShown.name}</span>
-                        <Button size="lg" onClick={() => setRenamingId(bookShown.id)}>
-                          Rename
-                        </Button>
+                        <span
+                          title="Double-click to rename"
+                          onDoubleClick={() => setRenamingId(folder.id)}
+                          className="min-w-0 flex-1 cursor-default truncate py-1 font-semibold select-none"
+                        >
+                          {folder.name}
+                        </span>
+                        <RenamePencil name={folder.name} onClick={() => setRenamingId(folder.id)} />
                       </>
                     )}
-                    <Button
-                      size="lg"
-                      onClick={() => setFolderToDelete({ folder: bookShown, count: library.filter((e) => e.folderId === bookShown.id).length })}
-                      className="text-danger!"
+                    <span title={exerciseCount(count)} className="shrink-0 px-1 text-xs text-mute tabular-nums">
+                      {count}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Delete folder ${folder.name}`}
+                      title="Delete the folder; its exercises are kept"
+                      onMouseDown={keepFocus}
+                      onClick={() => setFolderToDelete(folder)}
+                      className="flex shrink-0 cursor-pointer border-0 bg-transparent px-1 text-mute opacity-0 group-hover:opacity-100 hover:text-danger focus:opacity-100"
                     >
-                      Delete
-                    </Button>
+                      <CloseIcon />
+                    </button>
                   </div>
-                )}
-                {fullScreen && library.length > 0 && (
-                  <CardGrid label="Library">
-                    {cards.map((exercise) => (
-                      <ExerciseCard
-                        key={exercise.id}
-                        exercise={exercise}
-                        runs={exercise.cleanRuns}
-                        open={exercise.id === openId}
-                        onOpen={() => openExercise(exercise.id)}
-                        selected={selectedIds.has(exercise.id)}
-                        onToggleSelected={() => toggleSelected(exercise.id)}
-                      />
-                    ))}
-                  </CardGrid>
-                )}
-                {fullScreen && library.length > 0 && cards.length === 0 && <p className="m-0 px-1 text-mute">No exercises match.</p>}
-                <ul aria-label="Library" hidden={fullScreen && library.length > 0} className="m-0 flex min-h-20 list-none flex-col overflow-y-auto p-0">
-                  {view.folders.map(({ folder, count, expanded, exercises }) => (
-                    <li key={folder.id} {...dropProps(folder.id)} className={`flex flex-col ${dropTargetClass(dropTarget === folder.id)}`}>
-                      <div className={`group flex items-center gap-0.5 rounded-md pl-1 hover:bg-hover ${rowHeight(fullScreen)}`}>
-                        <button
-                          type="button"
-                          aria-expanded={expanded}
-                          aria-label={`${expanded ? 'Collapse' : 'Expand'} ${folder.name}`}
-                          // The filter keeps folders with a match open.
-                          disabled={filter !== ''}
-                          onMouseDown={keepFocus}
-                          onClick={() => setFolderCollapsed(folder.id, expanded)}
-                          className={`flex w-5 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 bg-transparent p-0 text-mute hover:text-ink disabled:cursor-default disabled:hover:text-mute ${
-                            fullScreen ? 'w-9' : ''
-                          }`}
-                        >
-                          <FoldChevron open={expanded} />
-                        </button>
-                        {renamingId === folder.id ? (
-                          <NameInput
-                            name={folder.name}
-                            label="Folder name"
-                            onDone={(name) => {
-                              if (name !== null) renameFolder(folder.id, name)
-                              setRenamingId(null)
-                            }}
-                            className="w-full flex-1 py-1 font-semibold"
-                          />
-                        ) : (
-                          <>
-                            <span
-                              title="Double-click to rename"
-                              onDoubleClick={() => setRenamingId(folder.id)}
-                              className="min-w-0 flex-1 cursor-default truncate py-1 font-semibold select-none"
-                            >
-                              {folder.name}
-                            </span>
-                            <RenamePencil name={folder.name} onClick={() => setRenamingId(folder.id)} />
-                          </>
-                        )}
-                        <span title={exerciseCount(count)} className="shrink-0 px-1 text-xs text-mute tabular-nums">
-                          {count}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label={`Delete folder ${folder.name}`}
-                          title="Delete the folder; its exercises are kept"
-                          onMouseDown={keepFocus}
-                          onClick={() => setFolderToDelete({ folder, count })}
-                          className="flex shrink-0 cursor-pointer border-0 bg-transparent px-1 text-mute opacity-0 group-hover:opacity-100 hover:text-danger focus:opacity-100"
-                        >
-                          <CloseIcon />
-                        </button>
-                      </div>
-                      {exercises.length > 0 && <ul className="m-0 flex list-none flex-col p-0">{exercises.map((e) => exerciseRow(e, true))}</ul>}
-                    </li>
-                  ))}
-                  {folders.length > 0 && library.length > 0 ? (
-                    // Shown even with no exercise listed in it, to drag one out of its folder.
-                    <li {...dropProps(null)} className={`flex flex-col ${dropTargetClass(dropTarget === null)}`}>
-                      <span title="Drag an exercise here to take it out of its folder" className="py-1 pl-6 text-xs text-mute select-none">
-                        No folder
-                      </span>
-                      <ul className="m-0 flex list-none flex-col p-0">{view.loose.map((e) => exerciseRow(e, false))}</ul>
-                    </li>
-                  ) : (
-                    view.loose.map((e) => exerciseRow(e, false))
-                  )}
-                  {(library.length === 0 || (view.folders.length === 0 && view.loose.length === 0)) &&
-                    (library.length === 0 ? (
-                      // An empty Library says so, and offers the two ways to fill it.
-                      <li className="flex flex-col gap-2 px-2 py-1">
-                        <span className="text-mute">No exercises in your Library yet.</span>
-                        <div className="flex flex-col gap-1.5">
-                          <Button size={toolSize(fullScreen)} onClick={createExercise}>
-                            New exercise
-                          </Button>
-                          <Button size={toolSize(fullScreen)} onClick={pick}>
-                            Import a file
-                          </Button>
-                        </div>
-                      </li>
-                    ) : (
-                      <li className="px-2 py-1 text-mute">No exercises match.</li>
-                    ))}
-                </ul>
-              </>
-            )}
-          </ImportFile>
+                  {exercises.length > 0 && <ul className="m-0 flex list-none flex-col p-0">{exercises.map((e) => exerciseRow(e, true))}</ul>}
+                </li>
+              ))}
+              {folders.length > 0 && library.length > 0 ? (
+                // Shown even with no exercise listed in it, to drag one out of its folder.
+                <li {...dropProps(null)} className={`flex flex-col ${dropTargetClass(dropTarget === null)}`}>
+                  <span title="Drag an exercise here to take it out of its folder" className="py-1 pl-6 text-xs text-mute select-none">
+                    No folder
+                  </span>
+                  <ul className="m-0 flex list-none flex-col p-0">{view.loose.map((e) => exerciseRow(e, false))}</ul>
+                </li>
+              ) : (
+                view.loose.map((e) => exerciseRow(e, false))
+              )}
+              {(library.length === 0 || (view.folders.length === 0 && view.loose.length === 0)) &&
+                (library.length === 0 ? (
+                  // An empty Library says so, and offers the two ways to fill it.
+                  <li className="flex flex-col gap-2 px-2 py-1">
+                    <span className="text-mute">No exercises in your Library yet.</span>
+                    {!kit && <span className="text-mute">Copy a rhythm to make one of your own.</span>}
+                    <div className="flex flex-col gap-1.5">
+                      {kit && (
+                        <Button size={toolSize(fullScreen)} onClick={createExercise}>
+                          New exercise
+                        </Button>
+                      )}
+                      <Button size={toolSize(fullScreen)} onClick={onImport}>
+                        Import a file
+                      </Button>
+                    </div>
+                  </li>
+                ) : (
+                  <li className="px-2 py-1 text-mute">No exercises match.</li>
+                ))}
+            </ul>
+          </>
         )}
       </div>
-      {onHelp && (
-        <Button variant="ghost" size={toolSize(fullScreen)} onClick={onHelp} className="mt-auto gap-2 self-start">
-          <HelpIcon />
-          Help
-        </Button>
-      )}
       {folderToDelete && (
         <ConfirmDialog
-          title={`Delete the folder “${folderToDelete.folder.name}”?`}
+          title={`Delete the folder “${folderToDelete.name}”?`}
           confirmLabel="Delete folder"
           onConfirm={() => {
-            deleteFolder(folderToDelete.folder.id)
+            deleteFolder(folderToDelete.id)
             setFolderToDelete(null)
           }}
           onCancel={() => setFolderToDelete(null)}
         >
-          {folderToDelete.count === 0
-            ? 'It’s empty.'
-            : `Its ${exerciseCount(folderToDelete.count)} ${folderToDelete.count === 1 ? 'is' : 'are'} kept, moved out of the folder.`}
+          {deleteFolderMessage(countByInstrument(inFolder(folderToDelete.id)))}
         </ConfirmDialog>
       )}
       {newFromPatternOpen && (
@@ -641,7 +756,26 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
           This can't be undone.
         </ConfirmDialog>
       )}
-    </aside>
+    </>
+  )
+}
+
+/**
+ * A folder's name, being edited in place. When it also holds the other instrument's exercises
+ * (`sharedWith`), which aren't listed here, a note says it's renamed there too. The note floats under
+ * the box, so nothing moves.
+ */
+function FolderNameInput({ name, sharedWith, onDone }: { name: string; sharedWith: ExerciseInstrument | undefined; onDone: (name: string | null) => void }) {
+  const noteId = useId()
+  return (
+    <span className="relative flex min-w-0 flex-1">
+      <NameInput name={name} label="Folder name" describedBy={sharedWith && noteId} onDone={onDone} className="w-full flex-1 py-1 font-semibold" />
+      {sharedWith && (
+        <span id={noteId} className="absolute top-full left-0 z-10 mt-1 rounded-md border border-line bg-card px-2 py-1 text-xs whitespace-nowrap text-ink shadow-popover">
+          Renames it for {INSTRUMENT_NAME[sharedWith]} too
+        </span>
+      )}
+    </span>
   )
 }
 

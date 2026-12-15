@@ -35,6 +35,8 @@ const CHROME_PAIRS = [
   ['ink', [...chrome, 'display', 'hover', 'select', 'selection-tint', 'loop-band'], TEXT, 'text'],
   ['mute', [...chrome, 'display', 'hover', 'selection-tint'], TEXT, 'secondary text'],
   ['on-selection', ['selection', 'danger'], TEXT, 'text on Play and a danger button'],
+  ['paper', ['kick'], TEXT, 'the Dum’s letter on its button'],
+  ['on-selection', ['snare', 'hihat'], TEXT, 'the Tek’s and the Ka’s letters on their buttons'],
   ['danger', chrome, TEXT, 'danger text'],
   ['loop-ink', ['loop-band', ...chrome], TEXT, 'the loop’s bar numbers'],
   ['selection', ['card', 'panel'], TEXT, 'text in the selection blue'],

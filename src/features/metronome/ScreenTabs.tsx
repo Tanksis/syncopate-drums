@@ -1,9 +1,9 @@
 import type { KeyboardEvent, ReactNode } from 'react'
 import { useRef } from 'react'
 import { useAppStore } from '@/app/store'
-import { LibraryIcon, MetronomeIcon, PracticeIcon, SticksIcon } from '@/components/icons'
+import { DarbukaIcon, LibraryIcon, MetronomeIcon, PracticeIcon, SticksIcon } from '@/components/icons'
 import { keepFocus } from '@/components/keepFocus'
-import type { LibraryTab, Screen } from '@/core'
+import type { ExerciseInstrument, LibraryTab, Screen } from '@/core'
 import { SCREENS } from '@/core'
 import { stopExercise } from '@/features/playback/transport'
 
@@ -14,14 +14,27 @@ const SCREEN_TABS: Record<Screen, { name: string; icon: ReactNode }> = {
 }
 
 /** A tab in the phone's tab bar: a screen, or a collection of exercises shown in Practice's place. */
-type FootTab = Screen | Extract<LibraryTab, 'library' | 'rudiments'>
+type FootTab = Screen | Exclude<LibraryTab, 'examples'>
 
-const FOOT_TABS: readonly { id: FootTab; name: string; icon: ReactNode }[] = [
-  { id: 'practice', ...SCREEN_TABS.practice },
-  { id: 'library', name: 'Library', icon: <LibraryIcon /> },
-  { id: 'rudiments', name: 'Rudiments', icon: <SticksIcon /> },
-  { id: 'metronome', ...SCREEN_TABS.metronome },
-]
+interface FootTabLook {
+  id: FootTab
+  name: string
+  icon: ReactNode
+}
+
+/** The four tabs, the third the built-in collection to learn the open instrument from. */
+const footTabs = (builtIn: FootTabLook & { id: 'rudiments' | 'rhythms' }) =>
+  [
+    { id: 'practice', ...SCREEN_TABS.practice },
+    { id: 'library', name: 'Library', icon: <LibraryIcon /> },
+    builtIn,
+    { id: 'metronome', ...SCREEN_TABS.metronome },
+  ] satisfies FootTabLook[]
+
+const FOOT_TABS: Record<ExerciseInstrument, readonly FootTabLook[]> = {
+  'drum-kit': footTabs({ id: 'rudiments', name: 'Rudiments', icon: <SticksIcon /> }),
+  darbuka: footTabs({ id: 'rhythms', name: 'Rhythms', icon: <DarbukaIcon /> }),
+}
 
 /**
  * Where the tabs sit: the phone's tab bar at the foot of the screen, the rail down its side when
@@ -32,7 +45,7 @@ type ScreenTabsPlace = 'foot' | 'rail' | 'header'
 /**
  * The tabs switching between Practice and the Metronome, remembered on this device. Leaving
  * Practice stops the exercise. The arrow keys, Home and End move between them, as in any tab list.
- * At the phone's foot they're the tab bar (`FootTabs`), with Library and Rudiments too. On the `rail`, with the phone turned
+ * At the phone's foot they're the tab bar (`FootTabs`), with Library and Rudiments (or Rhythms) too. On the `rail`, with the phone turned
  * sideways, they're icons only, one over the other; the current one is in the ink on a neutral
  * square. In the desktop `header` they're a switch of two names, the current one filled.
  */
@@ -117,18 +130,21 @@ export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
 }
 
 /**
- * The phone's tab bar: Practice, Library, Rudiments and the Metronome, icons over names. Library
- * and Rudiments show the exercises in that collection where Practice was (Examples is under
- * Library); opening one goes back to Practice. Leaving Practice stops the exercise.
+ * The phone's tab bar: Practice, Library, Rudiments (Rhythms on the darbuka) and the Metronome, icons
+ * over names. Library and Rudiments show the exercises in that collection where Practice was (Examples
+ * is under Library); opening one goes back to Practice. Leaving Practice stops the exercise.
  */
 function FootTabs() {
   const screen = useAppStore((s) => s.device.screen)
   const browsing = useAppStore((s) => s.browsing)
+  const tabs = FOOT_TABS[useAppStore((s) => s.editor.exercise.instrument)]
   const libraryTab = useAppStore((s) => s.device.libraryTab)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   const setBrowsing = useAppStore((s) => s.setBrowsing)
   const list = useRef<HTMLDivElement>(null)
-  const current: FootTab = browsing ? (libraryTab === 'rudiments' ? 'rudiments' : 'library') : screen
+  // Library keeps Examples, if that's the collection showing; Rudiments or Rhythms is its own tab.
+  const collection = libraryTab === 'examples' ? 'library' : libraryTab
+  const current: FootTab = browsing ? collection : screen
   const choose = (next: FootTab) => {
     if (next === current) return
     if (current === 'practice') stopExercise()
@@ -137,18 +153,17 @@ function FootTabs() {
       setDeviceSettings({ screen: next })
       return
     }
-    // Library keeps Examples, if that's the collection showing; Rudiments is its own tab.
-    if (next === 'rudiments' || libraryTab === 'rudiments') setDeviceSettings({ libraryTab: next })
+    if (next !== collection) setDeviceSettings({ libraryTab: next })
     setBrowsing(true)
   }
   const onKeyDown = (e: KeyboardEvent) => {
-    const i = FOOT_TABS.findIndex((t) => t.id === current)
-    const n = FOOT_TABS.length
+    const i = tabs.findIndex((t) => t.id === current)
+    const n = tabs.length
     const keys: Record<string, number> = { ArrowLeft: (i - 1 + n) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 }
     const next = keys[e.key]
     if (next === undefined) return
     e.preventDefault()
-    choose(FOOT_TABS[next].id)
+    choose(tabs[next].id)
     list.current?.querySelectorAll<HTMLElement>('[role=tab]')[next]?.focus()
   }
   return (
@@ -159,7 +174,7 @@ function FootTabs() {
       onKeyDown={onKeyDown}
       className="grid shrink-0 grid-cols-4 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)]"
     >
-      {FOOT_TABS.map((t) => (
+      {tabs.map((t) => (
         <button
           key={t.id}
           type="button"

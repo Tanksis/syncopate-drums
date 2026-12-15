@@ -2,28 +2,31 @@
 // change, unless it is built in (an example or a rudiment), which is never stored (ADR 0008, 0018).
 
 import { create } from 'zustand'
-import type { BassDrum, CleanRun, DeviceSettings, EditCommand, MetronomeSettings, EditorState, Exercise, Folder, HihatFoot, ImportChoice, ImportConflicts, KitExercise, PatternGrid, PatternId, PatternSuggestion, PlayPosition, PracticeSettings, StoredExercise } from '@/core'
+import type { BassDrum, CleanRun, DeviceSettings, EditCommand, MetronomeSettings, EditorState, Exercise, ExerciseInstrument, Folder, Hand, HihatFoot, ImportChoice, ImportConflicts, InstrumentCounts, KitEditorState, KitExercise, PatternGrid, PatternId, PatternSuggestion, PlayPosition, PracticeSettings, StoredExercise } from '@/core'
 import {
   DEFAULT_DEVICE_SETTINGS,
   addedOnTop,
   clampMetronomeBpm,
   applyEdit,
+  countByInstrument,
   deleteFolder,
   duplicateExercise,
   builtInAccepts,
   builtInExercises,
   exerciseFromPattern,
-  exerciseToOpenAfterDelete,
-  exerciseToOpenAtLaunch,
+  exerciseToOpenOn,
   fileIntoFolders,
   importConflicts,
+  instrumentAtLaunch,
   isBuiltIn,
+  isKitEditor,
   isKitExercise,
   isUnchangedNew,
   launchListOrder,
   leftoverExamples,
   loopAt,
   loopRangeForKey,
+  moveTo,
   moveToFolder,
   newEditorState,
   newExercise,
@@ -43,6 +46,7 @@ import {
   withPattern,
   withSwing,
 } from '@/core'
+import { DARBUKA_ENABLED } from './darbuka'
 import type { AppStorage } from './repository'
 import { openStorage } from './repository'
 
@@ -87,6 +91,8 @@ interface AppState {
    * or more are in `failedSaves`. Never rejects.
    */
   saveNow: () => Promise<boolean>
+  /** Whether a change of instrument is waiting for every save. The transport stops the exercise as it starts. */
+  switching: boolean
   /** Transport: whether the exercise is playing (or starting). */
   playing: boolean
   /** Whether the metronome is playing (or starting). At most one of it and `playing` is true. */
@@ -97,7 +103,13 @@ interface AppState {
   darbukaSounds: 'ok' | 'failed' | 'retrying'
   /** How many edits an open built-in exercise has refused, so the read-only notice can flash at each. */
   refusedEdits: number
+  /**
+   * The kit's edit commands. On a darbuka exercise only a move of the cursor does anything. On a
+   * built-in one the rest are refused and counted in `refusedEdits`.
+   */
   dispatch: (command: EditCommand) => void
+  /** Sets the hand the exercise leads with, on either instrument. On the kit that's an edit, which can be undone. */
+  setLeadHand: (leadHand: Hand) => void
   /** `dragging` marks a slider drag: its many small changes are saved once they settle. */
   setBpm: (bpm: number, options?: { dragging?: boolean }) => void
   /** Sets the exercise's Normal tempo preset; a tempo at Normal moves with it. */
@@ -136,13 +148,23 @@ interface AppState {
   loopAll: () => void
   /** The L key: loops the bar selection, or else the cursor bar; the whole exercise again if just those bars loop. */
   loopCursorBars: () => void
-  /** Opens a stored exercise or a built-in one, switching the sidebar to the tab that lists it. */
+  /**
+   * Opens a stored exercise or a built-in one, switching the sidebar to the tab that lists it. One for
+   * the other instrument opens as `switchInstrument` does, once everything is saved.
+   */
   openExercise: (id: string) => void
-  /** Opens a new Untitled exercise, on top of the list, in the open exercise's folder. */
+  /**
+   * Switches to the instrument: stops the exercise, waits until every edit is saved, then opens the
+   * exercise last open on it (`exerciseToOpenOn`). Resolves to whether that instrument is now open.
+   * If a save fails nothing is left, and what failed is in `failedSaves`. Opening anything or
+   * switching again meanwhile takes its place, and this then resolves to false. Never rejects.
+   */
+  switchInstrument: (instrument: ExerciseInstrument) => Promise<boolean>
+  /** Opens a new Untitled exercise, on top of the list, in the open exercise's folder. The kit's only, so far. */
   createExercise: () => void
   /**
    * Opens a new exercise of `bars` bars filled with a typed pattern (see `exerciseFromPattern`), on
-   * top of the list, in the open exercise's folder.
+   * top of the list, in the open exercise's folder. Patterns are the kit's only.
    */
   createFromPattern: (choice: { pattern: string; grid: PatternGrid; bars: number }) => void
   /** Makes an empty folder called "New folder" and returns its id. */
@@ -163,8 +185,8 @@ interface AppState {
   /** Empty or blank names are ignored, as is a built-in exercise, whose name is fixed. */
   renameExercise: (id: string, name: string) => void
   /**
-   * Deletes exercises for good. If the open one goes, the most recently opened one left opens, or a
-   * new Untitled one when none are left.
+   * Deletes exercises for good. If the open one goes, the same instrument's most recently opened one
+   * left opens. When none are left, the kit opens a new Untitled one and the darbuka Maqsum.
    */
   deleteExercises: (ids: string[]) => void
   /**
@@ -174,14 +196,14 @@ interface AppState {
   importConflicts: (incoming: Exercise[]) => Promise<ImportConflicts>
   /**
    * Stores exercises read from an import file, with `choice` for those already stored, and resolves
-   * to how many it took. Storage is read again first, as it may have changed since the drummer was
-   * asked: if it can't be, this rejects and nothing is imported. Any that then can't be saved are in
+   * to how many it took for each instrument. Storage is read again first, as it may have changed since
+   * the drummer was asked: if it can't be, this rejects and nothing is imported. Any that then can't be saved are in
    * `failedSaves`. New ones go on top of the list; replaced ones stay in place,
    * and a replaced open exercise reopens as imported. Nothing is deleted. One in a folder of the
    * file (`fileFolders`) goes in the library's folder of that name, made if it's missing. The
-   * sidebar switches to the Library tab, to show them.
+   * sidebar switches to the open instrument's Library tab.
    */
-  importExercises: (incoming: Exercise[], fileFolders: Folder[], choice: ImportChoice) => Promise<number>
+  importExercises: (incoming: Exercise[], fileFolders: Folder[], choice: ImportChoice) => Promise<InstrumentCounts>
   /** The built-in exercises' clean runs, by id; a stored exercise keeps its own. */
   builtInCleanRuns: Record<string, CleanRun[]>
   /** Logs a clean run of the open exercise at its tempo, now. */
@@ -196,6 +218,15 @@ const NO_CLEAN_RUNS: CleanRun[] = []
 /** An exercise's clean runs, wherever they're kept: on it, or for a built-in one, on the side. */
 export function cleanRunsOf(state: Pick<AppState, 'builtInCleanRuns'>, exercise: Pick<Exercise, 'id' | 'cleanRuns'>): CleanRun[] {
   return (isBuiltIn(exercise.id) ? state.builtInCleanRuns[exercise.id] : exercise.cleanRuns) ?? NO_CLEAN_RUNS
+}
+
+/**
+ * The editor with the kit exercise open, for the parts of the app shown only for one (the bar editor,
+ * the groove and sticking settings). Throws on a darbuka exercise, so none of them can act on it.
+ */
+export function kitEditor({ editor }: Pick<AppState, 'editor'>): KitEditorState {
+  if (!isKitEditor(editor)) throw new Error('The open exercise is not for the drum kit')
+  return editor
 }
 
 /** How long a slider must rest before its value is saved. */
@@ -328,14 +359,61 @@ export const useAppStore = create<AppState>()((set, get) => {
     autosave(exercise, options)
   }
 
+  /** Changes the open exercise if it's the kit's. The groove layer and the swing are the kit's alone. */
+  function changeKit(next: (exercise: KitExercise) => KitExercise, options?: { debounced?: boolean }) {
+    const { editor } = get()
+    if (!isKitEditor(editor)) return
+    const exercise = next(editor.exercise)
+    if (exercise !== editor.exercise) change(exercise, { ...editor, exercise }, options)
+  }
+
+  /** The exercise with that id as it is now, stored or built in. None for a darbuka one in an app without the darbuka. */
+  const exerciseNow = (id: string) =>
+    [...get().library, ...builtInExercises()].find((e) => e.id === id && (DARBUKA_ENABLED || isKitExercise(e)))
+
+  /** Counts what's been opened or asked for, so a change of instrument waiting for its saves can tell it's been overtaken. */
+  let asked = 0
+
+  /** Stays with the open instrument, if a change of instrument is waiting. */
+  function forgetSwitch() {
+    asked++
+    if (get().switching) set({ switching: false })
+  }
+
+  /**
+   * Goes over to another instrument's exercise, which `open` opens: stops the exercise, saves
+   * everything, and only then leaves, so a save that fails leaves the edits and the undo history where
+   * they are. Resolves to whether it went.
+   */
+  async function switchOver(open: () => void): Promise<boolean> {
+    const mine = ++asked
+    set({ switching: true })
+    const saved = await get().saveNow()
+    if (mine !== asked) return false
+    set({ switching: false })
+    if (saved) open()
+    return saved
+  }
+
+  /**
+   * Opens the exercise last open on an instrument, or what `exerciseToOpenOn` has instead. `remaining`
+   * as for `switchTo`.
+   */
+  function openLastOn(instrument: ExerciseInstrument, lastOpenedId: string | null, remaining?: Exercise[]) {
+    const next = exerciseToOpenOn(instrument, remaining ?? get().library, lastOpenedId)
+    if (next) switchTo(next, updatedInPlace, remaining)
+    else switchTo(untitledExercise(), addedOnTop, remaining)
+  }
+
   /**
    * Leaves the open exercise and opens another, now, remembering it as the last one open. `remaining`
    * is the library once the open exercise is gone, when it was deleted rather than left.
    */
-  function switchTo(next: KitExercise, place: (library: Exercise[], next: Exercise) => Exercise[], remaining?: Exercise[]) {
+  function switchTo(next: Exercise, place: (library: Exercise[], next: Exercise) => Exercise[], remaining?: Exercise[]) {
+    forgetSwitch()
     const { editor, library, device } = get()
     const opened = { ...next, lastOpened: Date.now() }
-    const deviceNow = { ...device, lastOpenedId: opened.id, libraryTab: tabListing(opened.id) }
+    const deviceNow = withLastOpened(device, opened)
     set({
       editor: newEditorState(opened),
       editing: false,
@@ -384,7 +462,7 @@ export const useAppStore = create<AppState>()((set, get) => {
   ): Promise<void> {
     const { editor } = get()
     const open = moved.find((e) => e.id === editor.exercise.id)
-    set({ ...changes, ...(open && isKitExercise(open) && { editor: { ...editor, exercise: open } }) })
+    set({ ...changes, ...(open && { editor: { ...editor, exercise: open } }) })
     // An unchanged new exercise isn't stored, and moving it doesn't change that. One
     // changed and then changed back is stored, so if that isn't saved yet, it still has to be.
     return storeNewVersions(moved.filter((e) => !isUnchangedNew(e) || unsaved.has(e.id)))
@@ -411,6 +489,7 @@ export const useAppStore = create<AppState>()((set, get) => {
       } while (settling || underway.size > 0)
       return unsaved.size === 0
     },
+    switching: false,
     playing: false,
     metronomePlaying: false,
     paused: undefined,
@@ -420,9 +499,20 @@ export const useAppStore = create<AppState>()((set, get) => {
       const { editor } = get()
       const { id } = editor.exercise
       if (isBuiltIn(id) && !builtInAccepts(id, command)) return set({ refusedEdits: get().refusedEdits + 1 })
+      if (!isKitEditor(editor)) {
+        if (command.type === 'moveTo') set({ editor: moveTo(editor, command.bar, command.beat) })
+        return
+      }
       const next = applyEdit(editor, command)
       if (next.exercise !== editor.exercise) change(next.exercise, next)
       else set({ editor: next })
+    },
+    setLeadHand: (leadHand) => {
+      const { editor } = get()
+      if (isKitEditor(editor)) return get().dispatch({ type: 'setExerciseSettings', settings: { leadHand } })
+      if (leadHand === editor.exercise.leadHand) return
+      const exercise = { ...editor.exercise, leadHand }
+      change(exercise, { ...editor, exercise })
     },
     setBpm: (bpm, { dragging = false } = {}) => {
       const { editor } = get()
@@ -434,13 +524,10 @@ export const useAppStore = create<AppState>()((set, get) => {
       const exercise = withNormalBpm(editor.exercise, bpm)
       change(exercise, { ...editor, exercise })
     },
-    setSwing: (swing, { dragging = false } = {}) => {
-      const { editor } = get()
-      const exercise = withSwing(editor.exercise, swing)
-      change(exercise, { ...editor, exercise }, { debounced: dragging })
-    },
+    setSwing: (swing, { dragging = false } = {}) => changeKit((exercise) => withSwing(exercise, swing), { debounced: dragging }),
     setPattern: (pattern) => {
       const { editor } = get()
+      if (!isKitEditor(editor)) return
       const { exercise, suggested } = withPattern(editor.exercise, pattern)
       if (exercise === editor.exercise) return
       const before = Object.fromEntries(suggested.map((setting) => [setting, editor.exercise.practice[setting]]))
@@ -450,28 +537,20 @@ export const useAppStore = create<AppState>()((set, get) => {
     },
     patternNote: null,
     undoPatternNote: () => {
-      const { editor, patternNote } = get()
+      const { patternNote } = get()
       if (!patternNote) return
       set({ patternNote: null })
-      const exercise = { ...editor.exercise, practice: { ...editor.exercise.practice, ...patternNote.before } }
-      change(exercise, { ...editor, exercise })
+      changeKit((exercise) => ({ ...exercise, practice: { ...exercise.practice, ...patternNote.before } }))
     },
     dismissPatternNote: () => set({ patternNote: null }),
-    setBassDrum: (bassDrum) => {
-      const { editor } = get()
-      const exercise = withBassDrum(editor.exercise, bassDrum)
-      if (exercise !== editor.exercise) change(exercise, { ...editor, exercise })
-    },
-    setHihatFoot: (hihatFoot) => {
-      const { editor } = get()
-      const exercise = withHihatFoot(editor.exercise, hihatFoot)
-      if (exercise !== editor.exercise) change(exercise, { ...editor, exercise })
-    },
+    setBassDrum: (bassDrum) => changeKit((exercise) => withBassDrum(exercise, bassDrum)),
+    setHihatFoot: (hihatFoot) => changeKit((exercise) => withHihatFoot(exercise, hihatFoot)),
     setPlaying: (playing) => set({ playing }),
     setMetronomePlaying: (metronomePlaying) => set({ metronomePlaying }),
     setPaused: (paused) => set({ paused }),
     setDarbukaSounds: (darbukaSounds) => set({ darbukaSounds }),
-    setEditing: (editing) => set({ editing: editing && !isBuiltIn(get().editor.exercise.id) }),
+    // The darbuka has no editor yet (ticket 07).
+    setEditing: (editing) => set({ editing: editing && isKitEditor(get().editor) && !isBuiltIn(get().editor.exercise.id) }),
     setBrowsing: (browsing) => set({ browsing }),
     setDeviceSettings: (settings, { dragging = false } = {}) => {
       const device = { ...get().device, ...settings }
@@ -507,14 +586,33 @@ export const useAppStore = create<AppState>()((set, get) => {
       change(exercise, { ...editor, exercise })
     },
     openExercise: (id) => {
-      const target = [...get().library, ...builtInExercises()].find((e) => e.id === id)
-      // Practice and the editor are the kit's alone so far.
-      if (target && isKitExercise(target) && id !== get().editor.exercise.id) switchTo(target, updatedInPlace)
+      const target = exerciseNow(id)
+      const open = get().editor.exercise
+      if (!target) return
+      if (id === open.id) return forgetSwitch()
+      if (target.instrument === open.instrument) return switchTo(target, updatedInPlace)
+      void switchOver(() => {
+        // It may have been changed or deleted while the saves went through.
+        const now = exerciseNow(id)
+        if (now) switchTo(now, updatedInPlace)
+      })
     },
-    createExercise: () => openNew(newExerciseBeside(get().editor.exercise, { id: crypto.randomUUID(), now: Date.now() })),
+    switchInstrument: async (instrument) => {
+      if (instrument === get().editor.exercise.instrument) {
+        forgetSwitch()
+        return true
+      }
+      if (!DARBUKA_ENABLED) return false
+      return switchOver(() => openLastOn(instrument, get().device.lastOpenedIds[instrument]))
+    },
+    createExercise: () => {
+      const { exercise } = get().editor
+      if (isKitExercise(exercise)) openNew(newExerciseBeside(exercise, { id: crypto.randomUUID(), now: Date.now() }))
+    },
     createFromPattern: ({ pattern, grid, bars }) => {
-      const { folderId } = get().editor.exercise
-      openNew(exerciseFromPattern({ id: crypto.randomUUID(), now: Date.now(), folderId, pattern, grid, bars }))
+      const { exercise } = get().editor
+      if (!isKitExercise(exercise)) return
+      openNew(exerciseFromPattern({ id: crypto.randomUUID(), now: Date.now(), folderId: exercise.folderId, pattern, grid, bars }))
     },
     createFolder: () => {
       const folder = newFolder({ id: crypto.randomUUID(), name: '' })
@@ -565,12 +663,10 @@ export const useAppStore = create<AppState>()((set, get) => {
     },
     deleteExercises: (ids) => {
       const { editor, library } = get()
-      const openId = editor.exercise.id
+      const { id: openId, instrument } = editor.exercise
       const remaining = remove(ids, library)
-      if (!ids.includes(openId)) return set({ library: remaining })
-      const next = exerciseToOpenAfterDelete(library.filter(isKitExercise), openId, ids)
-      if (next) switchTo(next, updatedInPlace, remaining)
-      else switchTo(untitledExercise(), addedOnTop, remaining)
+      if (ids.includes(openId)) openLastOn(instrument, openId, remaining)
+      else set({ library: remaining })
     },
     importConflicts: async (incoming) => importConflicts(importable(incoming), [...(await listStored()), ...get().library]),
     importExercises: async (incoming, fileFolders, choice) => {
@@ -579,7 +675,7 @@ export const useAppStore = create<AppState>()((set, get) => {
       const { editor, library, folders } = get()
       const newId = () => crypto.randomUUID()
       const planned = planImport(importable(incoming), [...inStorage, ...library], choice, { newId })
-      if (planned.length === 0) return 0
+      if (planned.length === 0) return countByInstrument([])
       const { exercises: stored, created } = fileIntoFolders(planned, fileFolders, folders, { newId })
       for (const folder of created) {
         storage?.folders.put(folder).catch((error) => console.error('Saving the folder failed', error))
@@ -596,9 +692,9 @@ export const useAppStore = create<AppState>()((set, get) => {
         library: [...added, ...library.map((e) => replaced.get(e.id) ?? e)],
         folders: [...folders, ...created],
         device,
-        ...(open && isKitExercise(open) && { editor: newEditorState(open), patternNote: null }),
+        ...(open && { editor: newEditorState(open), patternNote: null }),
       })
-      return stored.length
+      return countByInstrument(stored)
     },
     builtInCleanRuns: {},
     logCleanRun: () => {
@@ -613,9 +709,17 @@ export const useAppStore = create<AppState>()((set, get) => {
   }
 })
 
+/** The device settings with an exercise the last one open, of all and on its instrument, and the Browser on the tab listing it. */
+const withLastOpened = (device: DeviceSettings, { id, instrument }: Exercise): DeviceSettings => ({
+  ...device,
+  lastOpenedId: id,
+  lastOpenedIds: { ...device.lastOpenedIds, [instrument]: id },
+  libraryTab: tabListing(id),
+})
+
 /**
- * Opens storage and the exercise to work on: the one last open, a built-in one among them, or the
- * first example on a fresh device, or a new Untitled one when the library was emptied. Examples an
+ * Opens storage and the exercise to work on: the one last open, a built-in one among them, or if
+ * it's gone, what its instrument has instead (`exerciseToOpenOn`), or a new Untitled one. Examples an
  * earlier version stored, unchanged, are deleted first. A new exercise isn't stored until it is
  * first changed, and a built-in one never is. If storage can't be opened, the app runs on an unsaved
  * new exercise and says that it isn't saving.
@@ -632,9 +736,8 @@ export async function launchApp() {
     const leftovers = leftoverExamples(listed)
     if (leftovers.length > 0) await opened.exercises.deleteMany(leftovers)
     const stored = listed.filter((e) => !leftovers.includes(e.id))
-    // A deleted leftover that was open counts as nothing open, so its device starts as a fresh one.
-    const lastOpenedId = device.lastOpenedId !== null && leftovers.includes(device.lastOpenedId) ? null : device.lastOpenedId
-    const found = exerciseToOpenAtLaunch(stored.filter(isKitExercise), lastOpenedId)
+    const instrument = DARBUKA_ENABLED ? instrumentAtLaunch(device) : 'drum-kit'
+    const found = exerciseToOpenOn(instrument, stored, device.lastOpenedIds[instrument])
     const exercise = found ? { ...found, lastOpened: now } : untitledExercise()
     const builtIn = isBuiltIn(exercise.id)
     if (found && !builtIn) await opened.exercises.put(exercise)
@@ -642,7 +745,7 @@ export async function launchApp() {
     const order = launchListOrder(stored)
     // A built-in exercise isn't listed; a new Untitled exercise goes on top.
     const library = builtIn ? order : found ? updatedInPlace(order, exercise) : addedOnTop(order, exercise)
-    const deviceNow = { ...device, lastOpenedId: exercise.id, libraryTab: tabListing(exercise.id) }
+    const deviceNow = withLastOpened(device, exercise)
     await opened.device.save(deviceNow)
 
     // Only now does autosave start, so it never stores a placeholder from a launch that failed halfway.

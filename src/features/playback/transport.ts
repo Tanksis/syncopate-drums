@@ -1,7 +1,7 @@
 // Starting, pausing and stopping playback: the engine plays the exercise or the metronome, one at a
 // time, and the store records which is playing and where a pause resumes.
 
-import { clampMetronomeBpm, isKitExercise, type DarbukaStroke, type PlayPosition } from '@/core'
+import { clampMetronomeBpm, isKitExercise, withLoopRange, type DarbukaStroke, type PlayPosition } from '@/core'
 import { useAppStore } from '@/app/store'
 import { audioInterrupted, cancelRamp, heardRampBpm, loadRecordings, pausePlayback, previewStroke, startPlayback, stopPlayback } from './engine'
 
@@ -41,9 +41,11 @@ export function stopExercise(): void {
   setPlaying(false)
 }
 
-// An exercise never carries on into one for another instrument: the engine has only loaded the first one's recordings.
+// An exercise never carries on into one for another instrument: the engine has only loaded the first one's
+// recordings. It stops as the change is asked for, not once the saves it waits for are done.
 useAppStore.subscribe((state, before) => {
-  if (state.editor.exercise.instrument !== before.editor.exercise.instrument) stopExercise()
+  const asked = state.switching && !before.switching
+  if (asked || state.editor.exercise.instrument !== before.editor.exercise.instrument) stopExercise()
 })
 
 /**
@@ -117,10 +119,9 @@ function play(from: PlayPosition | 'start'): void {
     const { editor, device, editing } = useAppStore.getState()
     const { exercise, cursor } = editor
     if (!editing) return { kind: 'exercise', exercise, device }
-    const loopRange = { first: cursor.bar, last: cursor.bar }
     return {
       kind: 'exercise',
-      exercise: { ...exercise, practice: { ...exercise.practice, loopRange } },
+      exercise: withLoopRange(exercise, { first: cursor.bar, last: cursor.bar }),
       device: { ...device, callAndResponse: false },
     }
   }, from).catch((error: unknown) => {
