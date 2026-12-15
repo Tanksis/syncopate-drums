@@ -97,7 +97,7 @@ Colour has jobs, and nothing else gets one, and every job is one blue: the origi
 ## Out of Scope
 
 - Darbuka mode: its own spec. The browser keeps a place for the instrument switch, hidden until then.
-- The metronome trainer drawn on the canvas (Gap: play some bars, mute some; Ramp: raise the tempo every few bars): its own spec. It is also the call-and-response idea.
+- The metronome trainer drawn on the canvas (Gap: play some bars, mute some; Ramp: raise the tempo every few bars): its own spec. The [played call and response](../call-and-response/spec.md) belongs on Practice.
 - MIDI input and timing feedback.
 - A desktop app wrapper.
 

@@ -1,6 +1,8 @@
 # 02. Ramp timing and the heard tempo
 
-**Status:** needs-triage
+**Status:** needs-info
+
+Can Gap and Ramp run together? If so, do silent bars count toward a tempo increase? See [open question](../spec.md#choice-to-review-before-building).
 
 **Blocked by:** [01](01-gap.md)
 

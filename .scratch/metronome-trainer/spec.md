@@ -1,15 +1,18 @@
 # Metronome trainer
 
-Draft for review · 14 December 2026
+Draft for review · 15 December 2026
 
 A drummer wants to find out whether they keep time when the click drops out, then build speed without reaching for the phone every few bars. **Gap** alternates bars of click and silence. **Ramp** raises the tempo in steps and holds at a target.
 
 The [Console plan](../console-redesign/issues/14-metronome-in-console.md) puts Gap beside Play and both trainers in More. [ADR 0014](../../docs/adr/0014-metronome-is-its-own-screen.md) keeps the metronome independent of the exercise. The ranges, defaults and live-edit rules below are proposals for the first version.
 
-## Choices to review before building
+## Call and response
 
-- Keep Gap on the standalone Metronome. Playing an exercise as the call would require a separate Practice feature.
-- Allow Gap and Ramp together, counting silent bars toward the next increase.
+The [played call and response](../call-and-response/spec.md) belongs on Practice. The app plays the exercise with its groove, then leaves room for the drummer to answer. Gap controls only the standalone Metronome’s clicks.
+
+## Choice to review before building
+
+Should Gap and Ramp run together and count silent bars toward the next increase? The timing example and Ramp tickets below assume yes.
 
 ## Try it at the kit
 
@@ -84,7 +87,7 @@ The first increase lands in silence. The return at 7.846 seconds is the check th
 
 ## Scope and handoff
 
-This version trains against clicks. For the [video](../next-steps.md#7-last-the-linkedin-video), the jazz-comping call needs a played exercise. Use the two-bar workaround with an empty response bar and mute any click or groove that would fill the silence. Standalone Gap can demonstrate the same timing with clicks alone. Exercise playback, automatic changes to exercise BPM, random gaps, continuous acceleration and saved trainer presets remain separate work.
+Exercise playback, automatic changes to exercise BPM, random gaps, continuous acceleration and saved trainer presets remain separate work.
 
 ## Build order
 

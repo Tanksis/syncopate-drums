@@ -1,6 +1,8 @@
 # 03. Ramp controls and combined runs
 
-**Status:** needs-triage
+**Status:** needs-info
+
+The Ramp controls and playback checks depend on whether Gap can run alongside Ramp and when the tempo changes. See [open question](../spec.md#choice-to-review-before-building).
 
 **Blocked by:** [02](02-ramp-timing.md)
 
