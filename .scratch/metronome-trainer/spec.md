@@ -1,6 +1,6 @@
 # Metronome trainer
 
-Draft for review · 15 December 2026
+Ready to build · 15 December 2026
 
 A drummer wants to find out whether they keep time when the click drops out, then build speed without reaching for the phone every few bars. **Gap** alternates bars of click and silence. **Ramp** raises the tempo in steps and holds at a target.
 
@@ -10,9 +10,11 @@ The [Console plan](../console-redesign/issues/14-metronome-in-console.md) puts G
 
 The [played call and response](../call-and-response/spec.md) belongs on Practice. The app plays the exercise with its groove, then leaves room for the drummer to answer. Gap controls only the standalone Metronome’s clicks.
 
-## Choice to review before building
+## Gap and Ramp together
 
-Should Gap and Ramp run together and count silent bars toward the next increase? The timing example and Ramp tickets below assume yes.
+Settled 15 December 2026. Both can be on at once, and every bar counts toward the next increase, silent or not. An increase that falls due in silence waits for the click to return. Otherwise a drummer could keep perfect time through the gap and still come back in wrong. Counting starts again on the bar where the tempo rises, so a return is never more than one Add faster.
+
+With the defaults, one bar on, one off and an increase every four bars, each increase already falls on an audible bar and nothing waits.
 
 ## Try it at the kit
 
@@ -42,8 +44,8 @@ Should Gap and Ramp run together and count silent bars toward the next increase?
 
 - Play starts at the saved metronome BPM on beat 1 of bar 1. Gap always begins with the click enabled. Stop clears all progress. Restart always starts over. An interruption that stops playback does the same. Opening a sheet, rotating the phone or leaving and returning to a still-playing Metronome preserves the run. Starting an exercise stops it.
 - Use the Metronome's definition of a bar. At 120 BPM, 6/8 lasts three seconds because the metronome counts six eighths. Clicks per beat never change the bar length. A bar with all beat levels Off still counts.
-- Gap and Ramp can run together. Count silent bars toward each tempo change. An increase can land in silence. Keep the gap cycle going as the tempo changes.
-- The first beat after each completed Ramp interval starts the faster tempo. Finish the previous beat at the old tempo. Clamp the last increase to Target and keep playing. If Target equals the starting tempo, show “At target”. If Target is lower, hold the start and show “Raise target above 92 BPM” in More using the actual starting value. At 300 BPM, show “At maximum” instead. Never slow the drummer down.
+- Gap and Ramp can run together. Count silent bars toward each tempo change. Hold an increase due in a silent phase until the first bar of the next On phase, then start a new interval from that bar. A bar whose beats are all set to Off still belongs to the On phase. Keep the gap cycle going as the tempo changes.
+- The first On-phase downbeat after each completed Ramp interval starts the faster tempo. Finish the previous beat at the old tempo. Clamp the last increase to Target and keep playing. If Target equals the starting tempo, show “At target”. If Target is lower, hold the start and show “Raise target above 92 BPM” in More using the actual starting value. At 300 BPM, show “At maximum” instead. Never slow the drummer down.
 - Volume, sound, beat levels, clicks per beat and Visual keep their current behavior. Editing them leaves both bar counts intact. Changing meter starts a fresh trainer cycle at the next available downbeat in the new meter, using the saved starting BPM.
 
 ### While playing
@@ -53,7 +55,7 @@ Apply trainer changes at the first downbeat the engine has yet to schedule. The 
 | Action | What happens |
 | --- | --- |
 | Enable Gap or change its lengths | Begin a fresh audible phase. Ramp keeps its place. |
-| Disable Gap | Resume ordinary clicks. Preserve beat levels, volume and the Ramp count. |
+| Disable Gap | Resume ordinary clicks. Preserve beat levels, volume and the Ramp count. A waiting increase lands on that downbeat. |
 | Enable Ramp | Begin a full interval at the current tempo. Gap keeps its place. |
 | Change Add, Every or Target | Begin a new interval at the current tempo. A lower target holds that tempo. |
 | Disable Ramp | Hold the current tempo until Stop. Leave the saved start untouched. |
@@ -70,17 +72,19 @@ At 4/4 and 120 BPM, set Gap to one bar on and one off. Add 10 BPM every three ba
 | 1 | 0.000 | 120 | On |
 | 2 | 2.000 | 120 | Silent |
 | 3 | 4.000 | 120 | On |
-| 4 | 6.000 | 130 | Silent |
-| 5 | 7.846 | 130 | On |
-| 6 | 9.692 | 130 | Silent |
-| 7 | 11.538 | 135 | On |
+| 4 | 6.000 | 120 | Silent |
+| 5 | 8.000 | 130 | On |
+| 6 | 9.846 | 130 | Silent |
+| 7 | 11.692 | 130 | On |
+| 8 | 13.538 | 130 | Silent |
+| 9 | 15.385 | 135 | On |
 
-The first increase lands in silence. The return at 7.846 seconds is the check that silence used the new tempo. The second step lands exactly on the target.
+The first increase falls due at bar 4, waits out the silence and lands at bar 5. The return at 8.000 seconds checks that the silent bar kept the old tempo. Counting restarts at bar 5, so the next increase falls due at bar 8 and lands at bar 9, exactly on the target.
 
 ## Scheduling and storage
 
 - Extend `MetronomeSettings` in [metronome.ts](../../src/core/metronome.ts) with Gap and Ramp settings. Save switches and valid parameters on the device through `setMetronome`. Validate each field independently in `metronomeSettingsFrom`. Missing or malformed fields take their defaults. Old devices start with both switches off. Keep automatic tempo, bar counters, pending changes and phase in the current run only. No exercise migration or export changes.
-- Keep bar decisions pure in `src/core/`. For an uninterrupted run, bar index `b` starts at zero. Gap is silent when enabled and `b % (on + off) >= on`. For example, two bars on and one off gives two bars of click followed by one silent bar. Ramp uses `min(max(start, target), start + floor(b / every) * add)` when enabled. After an edit count from the affected trainer's own restart bar.
+- Keep bar decisions pure in `src/core/`. For an uninterrupted run, bar index `b` starts at zero. Gap is silent when enabled and `b % (on + off) >= on`. For example, two bars on and one off gives two bars of click followed by one silent bar. For Ramp, carry the current BPM and the bar `s` where its interval began. At each On-phase downbeat, if `b - s >= every` and the BPM is below Target, set it to `min(target, bpm + add)` and `s` to `b`. With Gap off this equals `min(max(start, target), start + floor(b / every) * add)`. After an edit count from the affected trainer's own restart bar.
 - In `metronomeSchedule`, preserve each scheduled position through silence. Use the existing Off level for silent beat and between-beat events. The engine already skips zero-gain voices. Keep original settings intact, including intentionally Off clicks.
 - Accumulate time in constant-tempo spans. A scheduling window can cross an increase. Carry the first unscheduled position and its correct time into the next window. Keep the same results whether one call or many windows cover the run. Use the existing audio clock and worker.
 - Carry the scheduled tempo and phase to the heard timeline in [engine.ts](../../src/features/playback/engine.ts). The dial, beat progress, bounce, ring, flash and click highlights should read the heard position, including silent beats. Preserve a beat anchor through between-beat clicks when trimming the timeline. Keep UI refresh separate from timing decisions. No timer-driven muting or per-beat storage writes.
@@ -95,4 +99,4 @@ Exercise playback, automatic changes to exercise BPM, random gaps, continuous ac
 2. [Ramp timing and the heard tempo](issues/02-ramp-timing.md)
 3. [Ramp controls and combined runs](issues/03-ramp-controls.md)
 
-The [device checklist](../next-steps.md#3-build-console) stays open for the real iPhone. Include a run with the silent switch on, a silent bar with the screen awake and a tempo change during silence.
+The [device checklist](../next-steps.md#3-build-console) stays open for the real iPhone. Include a run with the silent switch on, a silent bar with the screen awake and an increase that waits for the click to return.

@@ -39,13 +39,13 @@ Where things stood after the redesign sessions of 11–12 December. Work from th
 
 - [x] Draft the [Metronome trainer spec](metronome-trainer/spec.md) and [three tickets](metronome-trainer/spec.md#build-order) for Gap and Ramp.
 - [x] Confirm that the video uses a played exercise as the call. Draft [Call and response on Practice](call-and-response/spec.md).
-- [ ] Review [longer exercises](call-and-response/spec.md#longer-exercises) and the [Gap and Ramp timing question](metronome-trainer/spec.md#choice-to-review-before-building).
+- [x] Settle [longer exercises](call-and-response/spec.md#longer-exercises) (the response is as long as the loop) and [Gap and Ramp together](metronome-trainer/spec.md#gap-and-ramp-together) (an increase waits for the click to return). Both features have tickets ready to build.
 - [ ] **Darbuka mode**: instrument switch that follows the open exercise, one-line staff, D/T/K strokes, a Rhythms collection (maqsum, saidi, baladi, malfuf). Needs CC0 darbuka samples (find or record). Drawn on the canvas. Use the stroke colours in the console-redesign spec, and the step grid on the canvas (16ths, two rows of two beats, a dash where a stroke rings on). The animated hands wait for your own drawings; the canvas has a stand-in.
 - [ ] Optional: **video overlay view** (`?overlay`): only the notation, white ink, transparent background, Written / Played from the URL, so an OBS Browser Source can show the live app over camera footage. Not needed for the video.
 
 ## 6. Build the follow-ups
 
-- [ ] Build [Call and response on Practice](call-and-response/spec.md) for the video.
+- [ ] Build [Call and response on Practice](call-and-response/spec.md#build-order) for the video.
 - [ ] Build the [Metronome trainer](metronome-trainer/spec.md#build-order).
 - [ ] Darbuka mode.
 
