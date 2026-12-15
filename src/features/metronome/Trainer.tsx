@@ -35,7 +35,7 @@ export function Trainer({ compact = false }: { compact?: boolean }) {
   const { gap, barsOn, barsOff } = useAppStore((s) => s.device.metronome)
   const setMetronome = useAppStore((s) => s.setMetronome)
   const body = (
-    <div className="flex flex-col gap-2">
+    <div id="metronome-trainer" className="flex scroll-mb-3 flex-col gap-2">
       <div className="flex items-center justify-between gap-2 [&>button[role=switch]]:min-h-11">
         <Switch label="Gap" checked={gap} onChange={(gap) => setMetronome({ gap })} />
         <GuideButton topic="gap" />
@@ -90,7 +90,8 @@ export function TrainerField({ label, value, unit = 'bars', min, max, compact, o
   }
   const step = (by: -1 | 1) => (
     <Button
-      icon size={compact ? 'md' : 'lg'}
+      icon
+      size={compact ? 'md' : 'lg'}
       aria-label={`${by === 1 ? 'Increase' : 'Decrease'} ${label.toLowerCase()}`}
       disabled={by === 1 ? next >= max : next <= min}
       onClick={() => apply(clamp(next + by))}

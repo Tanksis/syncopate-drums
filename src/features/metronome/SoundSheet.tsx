@@ -24,7 +24,7 @@ export function pickSound(sound: MetronomeSound): void {
   previewMetronomeSound(useAppStore.getState().device.metronome).catch((error: unknown) => console.error(error))
 }
 
-/** The phone's More sheet: the click's sound, heard at once when picked, the volume, and the visual. */
+/** The phone's More sheet: the click's sound, heard at once when picked, the volume, visual and trainer. */
 export function SoundSheet({ onDone }: { onDone: () => void }) {
   const sound = useAppStore((s) => s.device.metronome.sound)
   return (

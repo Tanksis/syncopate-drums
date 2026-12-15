@@ -21,7 +21,7 @@ const BLOCK_PITCH = 128
  * The desktop's Metronome page (ADR 0020): the phone's screen, larger, so a drummer who knows one
  * knows the other. The beat blocks with the bounce; Meter, Clicks and More, which open the panel
  * on the right (`onPanel`, the settings sidebar, holding the time signature, the clicks per beat
- * and the visual; the header's speaker holds the sound and volume); the tempo wheel with − and +
+ * and the visual and trainer; the header's speaker holds the sound and volume); the tempo wheel with − and +
  * beside it; Tap, Play and Gap; and a line of keys. Space, − + and the arrows, and T work from anywhere
  * on it, and the mouse wheel over the wheel changes the BPM.
  */
@@ -30,13 +30,18 @@ export function MetronomePage({ onPanel }: { onPanel: () => void }) {
   const tap = useTapTempo()
   useMetronomeKeys(tap)
   const beats = useAppStore((s) => s.device.metronome.levels.length)
+  const showMore = () => {
+    onPanel()
+    // The trainer can be below the fold, even if the panel was already open.
+    requestAnimationFrame(() => document.getElementById('metronome-trainer')?.scrollIntoView({ block: 'nearest' }))
+  }
   return (
-    <main aria-label="Metronome" className="relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center-safe gap-6 overflow-auto bg-bg p-6">
+    <main aria-label="Metronome" className="relative flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center-safe gap-6 overflow-auto bg-bg p-6 [@media(max-height:860px)]:gap-2 [@media(max-height:860px)]:py-3">
       <Flash />
       <div className="w-full" style={{ maxWidth: blockColumns(beats) * BLOCK_PITCH - 8 }}>
         <BeatBlocks beat={beat} large />
       </div>
-      <RoundButtons large onRhythm={onPanel} onMore={onPanel} />
+      <RoundButtons large onRhythm={onPanel} onMore={showMore} />
       <div className="flex items-center gap-6">
         <BpmStep step={-1} tempo="metronome" className={stepClass}>
           <span aria-hidden>−</span>
