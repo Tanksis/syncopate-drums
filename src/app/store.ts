@@ -2,7 +2,7 @@
 // change, unless it is built in (an example or a rudiment), which is never stored (ADR 0008, 0018).
 
 import { create } from 'zustand'
-import type { BassDrum, CleanRun, DeviceSettings, EditCommand, MetronomeSettings, EditorState, Exercise, Folder, HihatFoot, ImportChoice, KitExercise, PatternGrid, PatternId, PatternSuggestion, PlayPosition, PracticeSettings } from '@/core'
+import type { BassDrum, CleanRun, DeviceSettings, EditCommand, MetronomeSettings, EditorState, Exercise, Folder, HihatFoot, ImportChoice, ImportConflicts, KitExercise, PatternGrid, PatternId, PatternSuggestion, PlayPosition, PracticeSettings, StoredExercise } from '@/core'
 import {
   DEFAULT_DEVICE_SETTINGS,
   addedOnTop,
@@ -16,6 +16,7 @@ import {
   exerciseToOpenAfterDelete,
   exerciseToOpenAtLaunch,
   fileIntoFolders,
+  importConflicts,
   isBuiltIn,
   isKitExercise,
   isUnchangedNew,
@@ -164,13 +165,20 @@ interface AppState {
    */
   deleteExercises: (ids: string[]) => void
   /**
-   * Stores exercises read from an import file, with `choice` for those the library already holds,
-   * and returns how many were stored. New ones go on top of the list; replaced ones stay in place,
+   * How many exercises read from an import file are already stored, hidden ones from a newer version
+   * of the app included, and how many of those Replace would replace. Rejects if storage can't be read.
+   */
+  importConflicts: (incoming: Exercise[]) => Promise<ImportConflicts>
+  /**
+   * Stores exercises read from an import file, with `choice` for those already stored, and resolves
+   * to how many it took. Storage is read again first, as it may have changed since the drummer was
+   * asked: if it can't be, this rejects and nothing is imported. Any that then can't be saved are in
+   * `failedSaves`. New ones go on top of the list; replaced ones stay in place,
    * and a replaced open exercise reopens as imported. Nothing is deleted. One in a folder of the
    * file (`fileFolders`) goes in the library's folder of that name, made if it's missing. The
    * sidebar switches to the Library tab, to show them.
    */
-  importExercises: (incoming: Exercise[], fileFolders: Folder[], choice: ImportChoice) => number
+  importExercises: (incoming: Exercise[], fileFolders: Folder[], choice: ImportChoice) => Promise<number>
   /** The built-in exercises' clean runs, by id; a stored exercise keeps its own. */
   builtInCleanRuns: Record<string, CleanRun[]>
   /** Logs a clean run of the open exercise at its tempo, now. */
@@ -296,6 +304,15 @@ function leave(exercise: Exercise, library: Exercise[]): Exercise[] {
   // It is stored only if it was changed and then changed back.
   return remove([exercise.id], library)
 }
+
+/**
+ * Every exercise in storage now. An import is checked against these and the Library's, as one of
+ * those may not be stored (an unchanged new one, or any of them when storage couldn't be opened).
+ */
+const listStored = async (): Promise<StoredExercise[]> => (storage ? storage.exercises.listStored() : [])
+
+/** An import's exercises but for the built-in ones, whose ids are the app's own and are never stored. */
+const importable = (incoming: Exercise[]) => incoming.filter((e) => !isBuiltIn(e.id))
 
 /** A new Untitled exercise, made now. */
 const untitledExercise = () => newExercise({ id: crypto.randomUUID(), now: Date.now() })
@@ -550,21 +567,20 @@ export const useAppStore = create<AppState>()((set, get) => {
       if (next) switchTo(next, updatedInPlace, remaining)
       else switchTo(untitledExercise(), addedOnTop, remaining)
     },
-    importExercises: (incoming, fileFolders, choice) => {
+    importConflicts: async (incoming) => importConflicts(importable(incoming), [...(await listStored()), ...get().library]),
+    importExercises: async (incoming, fileFolders, choice) => {
+      const inStorage = await listStored()
+      // Nothing below waits, so it all goes by one Library: the one after any edit or import made meanwhile.
       const { editor, library, folders } = get()
       const newId = () => crypto.randomUUID()
-      const planned = planImport(
-        // A built-in exercise's id is the app's own; one in a file is never stored.
-        incoming.filter((e) => !isBuiltIn(e.id)),
-        library,
-        choice,
-        { newId },
-      )
+      const planned = planImport(importable(incoming), [...inStorage, ...library], choice, { newId })
       if (planned.length === 0) return 0
       const { exercises: stored, created } = fileIntoFolders(planned, fileFolders, folders, { newId })
       for (const folder of created) {
         storage?.folders.put(folder).catch((error) => console.error('Saving the folder failed', error))
       }
+      // Unsaved until they're stored, so one that can't be is named as any other is.
+      if (storage) for (const exercise of stored) unsaved.set(exercise.id, exercise)
       storeNewVersions(stored).catch((error) => console.error('Import failed', error))
       const device: DeviceSettings = { ...get().device, libraryTab: 'library' }
       saveDevice(device)

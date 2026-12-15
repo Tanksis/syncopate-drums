@@ -15,6 +15,7 @@ vi.mock('./repository', () => ({
   openStorage: async (): Promise<AppStorage> => ({
     exercises: {
       list: async () => [...held.exercises.values()] as Exercise[],
+      listStored: async () => [...held.exercises.values()] as Exercise[],
       get: async (id) => held.exercises.get(id) as Exercise | undefined,
       put: async (exercise) => void held.exercises.set(exercise.id, exercise),
       putMany: async (exercises) => exercises.forEach((e) => held.exercises.set(e.id, e)),
@@ -58,10 +59,10 @@ describe('the rhythms, before the darbuka has a screen', () => {
     expect([...held.exercises.keys()]).toEqual(['kit'])
   })
 
-  it('are never stored by an import, though the rest of its file is', () => {
+  it('are never stored by an import, though the rest of its file is', async () => {
     const copy = { ...maqsum, id: 'copy' }
-    expect(useAppStore.getState().importExercises([maqsum, copy], [], 'replace')).toBe(1)
-    expect(useAppStore.getState().importExercises([maqsum], [], 'keepBoth')).toBe(0)
+    expect(await useAppStore.getState().importExercises([maqsum, copy], [], 'replace')).toBe(1)
+    expect(await useAppStore.getState().importExercises([maqsum], [], 'keepBoth')).toBe(0)
     expect([...held.exercises.keys()]).toEqual(['kit', 'copy'])
     expect(useAppStore.getState().library.map((e) => e.id)).toEqual(['copy', 'kit'])
   })

@@ -2,7 +2,9 @@ import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Exercise } from '@/core'
-import { newExercise } from '@/core'
+import { SCHEMA_VERSION, newExercise } from '@/core'
+import type { StoredRow } from './testStorage'
+import { kitExercise, newerRow, storedRow, storedRows, v12Row, writeRows } from './testStorage'
 
 type Store = typeof import('./store')
 
@@ -17,7 +19,7 @@ async function reload(): Promise<Store['useAppStore']> {
 /** The app opened on a library with these exercises, the first of them open. */
 async function openWith(...names: string[]) {
   const app = await reload()
-  app.getState().importExercises(names.map((name, i) => ({ ...newExercise({ id: name, now: i }), name })), [], 'skip')
+  await app.getState().importExercises(names.map((name, i) => ({ ...newExercise({ id: name, now: i }), name })), [], 'skip')
   app.getState().openExercise(names[0])
   await savesDone()
   return app
@@ -226,7 +228,7 @@ describe('with a save failed', () => {
     app.getState().setBpm(123)
     await savesDone()
     const imported = { ...newExercise({ id: 'A', now: 5 }), name: 'A from a file' }
-    app.getState().importExercises([imported], [], 'replace')
+    await app.getState().importExercises([imported], [], 'replace')
     await savesDone()
     expect(app.getState().failedSaves).toEqual(['A'])
     put.mockRestore()
@@ -241,7 +243,7 @@ describe('with a save failed', () => {
     app.getState().setBpm(123)
     await savesDone()
     put.mockRestore()
-    app.getState().importExercises([{ ...newExercise({ id: 'A', now: 5 }), name: 'A from a file' }], [], 'replace')
+    await app.getState().importExercises([{ ...newExercise({ id: 'A', now: 5 }), name: 'A from a file' }], [], 'replace')
     await savesDone()
     expect(app.getState().failedSaves).toEqual([])
     expect(inLibrary(await reload(), 'A')?.name).toBe('A from a file')
@@ -353,5 +355,86 @@ describe('waiting for saves', () => {
     expect(await app.getState().saveNow()).toBe(true)
     expect(app.getState().failedSaves).toEqual([])
     put.mockRestore()
+  })
+})
+
+describe('with a newer version of an exercise stored since', () => {
+  it("doesn't save an edit over it, and says the edit isn't saved", async () => {
+    const app = await openWith('A', 'B')
+    await writeRows(newerRow('A'))
+    app.getState().setBpm(123)
+    await savesDone()
+    expect(app.getState().failedSaves).toEqual(['A'])
+    expect(await app.getState().saveNow()).toBe(false)
+    expect(app.getState().failedSaves).toEqual(['A'])
+    expect(await storedRow('A')).toEqual(newerRow('A'))
+    // The edit isn't stuck: it can be saved as a copy.
+    app.getState().duplicateOpenExercise()
+    expect(await app.getState().saveNow()).toBe(false)
+    const { id } = app.getState().editor.exercise
+    const reloaded = await reload()
+    expect(inLibrary(reloaded, id)?.practice.bpm).toBe(123)
+    expect(inLibrary(reloaded, 'A')).toBeUndefined()
+  })
+
+  it('moves nothing of a batch with it in, and then saves the others one by one', async () => {
+    const app = await openWith('A', 'B', 'C')
+    const folderId = app.getState().createFolder()
+    const put = failSaves()
+    app.getState().renameExercise('A', 'Line 1')
+    app.getState().renameExercise('B', 'Line 2')
+    await savesDone()
+    put.mockRestore()
+    await writeRows(newerRow('A'))
+    const before = await storedRows()
+    app.getState().moveToFolder(['A', 'B', 'C'], folderId)
+    await savesDone()
+    expect(await storedRows()).toEqual(before)
+    expect(app.getState().failedSaves).toEqual(['A', 'B'])
+    expect(await app.getState().saveNow()).toBe(false)
+    expect(app.getState().failedSaves).toEqual(['A'])
+    expect(await storedRow('A')).toEqual(newerRow('A'))
+    expect(await storedRow('B')).toMatchObject({ name: 'Line 2', folderId })
+  })
+
+  it('leaves it stored when the one in the Library is deleted', async () => {
+    const app = await openWith('A', 'B')
+    await writeRows(newerRow('A'))
+    app.getState().deleteExercises(['A', 'B'])
+    await savesDone()
+    expect(await storedRows()).toEqual([newerRow('A')])
+  })
+})
+
+describe('launching on exercises from an older version', () => {
+  it('brings them all up to date once, and back again if an older tab stores one', async () => {
+    await reload()
+    await writeRows(v12Row('A'), v12Row('B'), v12Row('C'))
+    const app = await reload()
+    expect(app.getState().library.map((e) => e.id).sort()).toEqual(['A', 'B', 'C'])
+    // The one opened is also stored with when that was.
+    const untimed = async () => (await storedRows()).map((row) => ({ ...row, lastOpened: 1 }))
+    const migrated = ['A', 'B', 'C'].map((id) => kitExercise(id))
+    expect(await untimed()).toEqual(migrated)
+    await reload()
+    expect(await untimed()).toEqual(migrated)
+
+    const edited: StoredRow = { ...v12Row('B'), name: 'Edited in the older tab' }
+    await writeRows(edited)
+    const again = await reload()
+    expect(await untimed()).toEqual([migrated[0], { ...migrated[1], name: 'Edited in the older tab' }, migrated[2]])
+    expect(inLibrary(again, 'B')).toMatchObject({ name: 'Edited in the older tab', instrument: 'drum-kit', schemaVersion: SCHEMA_VERSION })
+  })
+
+  it('runs without saving, and changes nothing stored, when one of them cannot be brought up to date', async () => {
+    await reload()
+    const before = [v12Row('A'), { id: 'B', schemaVersion: 1, voice: 'bass', bars: [{ items: [null] }] }, v12Row('C')]
+    await writeRows(...before)
+    const app = await reload()
+    expect(app.getState().saving).toBe(false)
+    app.getState().setBpm(123)
+    expect(await app.getState().saveNow()).toBe(true)
+    expect(app.getState().failedSaves).toEqual([])
+    expect(await storedRows()).toEqual(before)
   })
 })

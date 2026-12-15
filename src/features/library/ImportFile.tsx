@@ -2,18 +2,22 @@ import type { ChangeEvent, ReactNode } from 'react'
 import { useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { Dialog, DialogButton } from '@/components/Dialog'
-import type { ImportChoice, ParsedImport } from '@/core'
-import { importConflicts, parseImport } from '@/core'
+import type { ImportChoice, ImportConflicts, ParsedImport } from '@/core'
+import { parseImport } from '@/core'
 import { exerciseCount } from './exerciseCount'
+import { importQuestion } from './importQuestion'
 
 /** A file's exercises and the folders they're in, as read. */
 type ReadImport = Extract<ParsedImport, { ok: true }>
+
+const UNREADABLE = "The exercises saved on this device couldn't be read, so nothing was imported. Try again, or reload the app first."
 
 /**
  * Import: `children` gets `pick`, which opens the file picker (call it in a click, as browsers
  * open one only from a user's gesture), and the picked JSON file's exercises go into the library.
  * When some are already there it asks once, with the count, whether to replace, keep both or skip
- * them; a refused file says why. `onImported` hears how many exercises were stored.
+ * them, without Replace when it could replace none; a refused file says why, as does one that can't
+ * be imported because storage can't be read. `onImported` hears how many exercises were taken.
  */
 export function ImportFile({
   onImported,
@@ -23,14 +27,25 @@ export function ImportFile({
   children: (pick: () => void) => ReactNode
 }) {
   const importExercises = useAppStore((s) => s.importExercises)
+  const importConflicts = useAppStore((s) => s.importConflicts)
   const picker = useRef<HTMLInputElement>(null)
   /** An import waiting on the conflict choice. */
-  const [conflicting, setConflicting] = useState<(ReadImport & { conflictCount: number }) | null>(null)
+  const [conflicting, setConflicting] = useState<(ReadImport & { conflicts: ImportConflicts }) | null>(null)
   const [refusal, setRefusal] = useState<string | null>(null)
 
-  const finish = ({ exercises, folders }: ReadImport, choice: ImportChoice) => {
+  const unreadable = (error: unknown) => {
+    console.error('Reading the stored exercises for an import failed', error)
+    setRefusal(UNREADABLE)
+  }
+
+  const finish = async ({ exercises, folders }: ReadImport, choice: ImportChoice) => {
+    // The question goes at once, so a second click can't import again.
     setConflicting(null)
-    onImported(importExercises(exercises, folders, choice))
+    try {
+      onImported(await importExercises(exercises, folders, choice))
+    } catch (error) {
+      unreadable(error)
+    }
   }
 
   const read = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -40,10 +55,14 @@ export function ImportFile({
     if (!file) return
     const parsed = parseImport(await file.text())
     if (!parsed.ok) return setRefusal(parsed.reason)
-    const conflictCount = importConflicts(parsed.exercises, useAppStore.getState().library).total
-    // With nothing in the library already, every choice imports the same.
-    if (conflictCount === 0) finish(parsed, 'skip')
-    else setConflicting({ ...parsed, conflictCount })
+    try {
+      const conflicts = await importConflicts(parsed.exercises)
+      // With nothing in the library already, every choice imports the same.
+      if (conflicts.total === 0) await finish(parsed, 'skip')
+      else setConflicting({ ...parsed, conflicts })
+    } catch (error) {
+      unreadable(error)
+    }
   }
 
   return (
@@ -59,7 +78,7 @@ export function ImportFile({
       />
       {conflicting && (
         <Dialog
-          title={`${exerciseCount(conflicting.conflictCount)} already in the library`}
+          title={`${exerciseCount(conflicting.conflicts.total)} already in the library`}
           onCancel={() => setConflicting(null)}
           buttons={
             <>
@@ -68,17 +87,15 @@ export function ImportFile({
               </DialogButton>
               <DialogButton onClick={() => finish(conflicting, 'skip')}>Skip</DialogButton>
               <DialogButton onClick={() => finish(conflicting, 'keepBoth')}>Keep both</DialogButton>
-              <DialogButton danger onClick={() => finish(conflicting, 'replace')}>
-                Replace
-              </DialogButton>
+              {conflicting.conflicts.replaceable > 0 && (
+                <DialogButton danger onClick={() => finish(conflicting, 'replace')}>
+                  Replace
+                </DialogButton>
+              )}
             </>
           }
         >
-          {conflicting.conflictCount === 1 ? 'It' : 'They'} can replace the {conflicting.conflictCount === 1 ? 'copy' : 'copies'} you
-          have, be kept as {conflicting.conflictCount === 1 ? 'a copy' : 'copies'} alongside, or be skipped.
-          {conflicting.exercises.length - conflicting.conflictCount === 1 && ' The other exercise is imported either way.'}
-          {conflicting.exercises.length - conflicting.conflictCount > 1 &&
-            ` The other ${conflicting.exercises.length - conflicting.conflictCount} exercises are imported either way.`}
+          {importQuestion(conflicting.conflicts, conflicting.exercises.length)}
         </Dialog>
       )}
       {refusal && (
