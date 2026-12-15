@@ -70,6 +70,8 @@ export function beatProgressAt(
   const last = lastBeat(timeline, lastAt(timeline, time))
   if (last < 0) return undefined
   const from = timeline[last]
+  // The schedule may already be in a faster interval than the beat reaching the speakers.
+  if (from.position.ramp) secondsPerBeat = 60 / from.position.ramp.bpm
   return { from: from.position, progress: Math.min(1, Math.max(0, (time - from.time) / secondsPerBeat)) }
 }
 

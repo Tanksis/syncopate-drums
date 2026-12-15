@@ -183,6 +183,19 @@ export function playhead(): Playhead | undefined {
   return playheadAt(timeline, heardTime(audio.ctx))
 }
 
+/** Follow the heard tempo through a Ramp or hold. A manual change takes over immediately. */
+export function heardRampBpm(): number | undefined {
+  if (!cursor || cursor.position === 'start' || !cursor.position.ramp) return undefined
+  return playhead()?.position.ramp?.bpm
+}
+
+/** A manual edit can pick the saved start itself. Drop the running interval even in that case. */
+export function cancelRamp(): void {
+  if (!cursor || cursor.position === 'start' || !cursor.position.ramp) return
+  cursor.position = { ...cursor.position }
+  delete cursor.position.ramp
+}
+
 /**
  * How far through the beat heard the metronome is, timed from the audio clock like the playhead:
  * the beat heard and the share of it since, a beat lasting 60 / BPM. Undefined when stopped.

@@ -1,6 +1,6 @@
 // The metronome: its own screen's settings, and the clicks they make (ADR 0014).
 
-import { MAX_VOLUME, TICKS_PER_BEAT, clampBpm } from './units'
+import { MAX_BPM, MAX_VOLUME, TICKS_PER_BEAT, clampBpm } from './units'
 import type { PlayPosition, ScheduledEvent, ScheduleResult } from './schedule'
 
 /** The metronome goes slower than an exercise; both top out at MAX_BPM. */
@@ -166,7 +166,14 @@ export function clicksFromSubdivision(id: string): ClickPattern | undefined {
 /** Each part of a Gap cycle lasts between one and sixteen bars. */
 export const MAX_GAP_BARS = 16
 
+export const MAX_RAMP_ADD = 20
+export const MAX_RAMP_EVERY = 16
+
 export interface MetronomeSettings {
+  ramp: boolean
+  rampAdd: number
+  rampEvery: number
+  rampTarget: number
   gap: boolean
   barsOn: number
   barsOff: number
@@ -194,6 +201,10 @@ function freshLevels(beats: number): BeatLevel[] {
 }
 
 export const DEFAULT_METRONOME_SETTINGS: MetronomeSettings = {
+  ramp: false,
+  rampAdd: 5,
+  rampEvery: 4,
+  rampTarget: 120,
   gap: false,
   barsOn: 1,
   barsOff: 1,
@@ -222,8 +233,8 @@ export function metronomeSettingsFrom(stored: unknown): MetronomeSettings {
   const number = (value: unknown) => (typeof value === 'number' && !Number.isNaN(value) ? value : undefined)
   const oneOf = <T>(value: unknown, options: readonly T[], fallback: T) => (options.includes(value as T) ? (value as T) : fallback)
   const volume = (value: unknown, fallback: number) => Math.min(MAX_VOLUME, Math.max(0, number(value) ?? fallback))
-  const bars = (value: unknown, fallback: number) =>
-    typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= MAX_GAP_BARS ? value : fallback
+  const integer = (value: unknown, min: number, max: number, fallback: number) =>
+    typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max ? value : fallback
   const storedBeats = number(s.beats)
   const beats = storedBeats !== undefined && Number.isInteger(storedBeats) && storedBeats >= 1 && storedBeats <= MAX_BEATS ? storedBeats : defaults.beats
   const storedLevels: unknown = s.levels
@@ -231,9 +242,13 @@ export function metronomeSettingsFrom(stored: unknown): MetronomeSettings {
     ? Array.from({ length: beats }, (_, beat): BeatLevel => oneOf(storedLevels[beat], BEAT_LEVELS, 'soft'))
     : freshLevels(beats)
   return {
+    ramp: typeof s.ramp === 'boolean' ? s.ramp : defaults.ramp,
+    rampAdd: integer(s.rampAdd, 1, MAX_RAMP_ADD, defaults.rampAdd),
+    rampEvery: integer(s.rampEvery, 1, MAX_RAMP_EVERY, defaults.rampEvery),
+    rampTarget: integer(s.rampTarget, MIN_METRONOME_BPM, MAX_BPM, defaults.rampTarget),
     gap: typeof s.gap === 'boolean' ? s.gap : defaults.gap,
-    barsOn: bars(s.barsOn, defaults.barsOn),
-    barsOff: bars(s.barsOff, defaults.barsOff),
+    barsOn: integer(s.barsOn, 1, MAX_GAP_BARS, defaults.barsOn),
+    barsOff: integer(s.barsOff, 1, MAX_GAP_BARS, defaults.barsOff),
     bpm: clampMetronomeBpm(number(s.bpm) ?? defaults.bpm),
     beats,
     noteValue: oneOf(s.noteValue, NOTE_VALUES, defaults.noteValue),
@@ -293,6 +308,33 @@ export function gapPhase({ bar, gap }: PlayPosition) {
     : { silent: true, bar: offset - gap.barsOn + 1, total: gap.barsOff }
 }
 
+/** Run-only tempo and the settings that started this interval. Switching Ramp off holds its BPM. */
+export interface RampInterval {
+  bpm: number
+  startBpm: number
+  firstBar: number
+  enabled: boolean
+  add: number
+  every: number
+  target: number
+  beats: number
+  noteValue: NoteValue
+}
+
+/** A due step waits through silence. Only an actual increase starts the next interval. */
+function rampAtDownbeat(settings: MetronomeSettings, bar: number, silent: boolean, run?: RampInterval): RampInterval | undefined {
+  const { bpm: startBpm, beats, noteValue, ramp: enabled, rampAdd: add, rampEvery: every, rampTarget: target } = settings
+  if (run && (run.beats !== beats || run.noteValue !== noteValue)) run = undefined
+  if (!enabled && (!run || run.bpm === startBpm)) return undefined
+  if (!run || run.enabled !== enabled || run.add !== add || run.every !== every || run.target !== target) {
+    return { bpm: run?.bpm ?? startBpm, startBpm, firstBar: bar, enabled, add, every, target, beats, noteValue }
+  }
+  if (enabled && !silent && bar - run.firstBar >= every && run.bpm < target) {
+    return { ...run, bpm: Math.min(target, run.bpm + add), firstBar: bar }
+  }
+  return run
+}
+
 /**
  * Every click from `from` up to `window` seconds later, looping bar after bar forever. A position's
  * tick counts TICKS_PER_BEAT to a beat, whatever the note value: a beat lasts 60 / BPM seconds, so
@@ -300,22 +342,41 @@ export function gapPhase({ bar, gap }: PlayPosition) {
  */
 export function metronomeSchedule(settings: MetronomeSettings, from: PlayPosition | 'start', window: number): ScheduleResult {
   const ticksPerBar = settings.beats * TICKS_PER_BEAT
-  // Time is counted in whole ticks from the start position, so no rounding error builds up.
-  const secondsAfter = (ticks: number) => (ticks * 60) / (settings.bpm * TICKS_PER_BEAT)
   let position: PlayPosition = from === 'start' ? { bar: 0, tick: 0 } : from
+  // A manual tempo takes over at the next tick, even in the middle of a bar.
+  if (position.ramp && position.ramp.startBpm !== settings.bpm) {
+    position = { ...position }
+    delete position.ramp
+  }
   let cycle = position.gap
+  let run = position.ramp
+  // Count whole ticks within a constant-tempo span. Its last tick ends at the old tempo.
+  let bpm = run?.bpm ?? settings.bpm
+  let spanStart = 0
+  const secondsAfter = (ticks: number) => spanStart + (ticks * 60) / (bpm * TICKS_PER_BEAT)
   if (position.tick >= ticksPerBar) position = { bar: position.bar + 1, tick: 0 }
   // The clicks after the beat, by their tick within it: an Off one is still scheduled, silent.
   const between = new Map(clickTicks(settings.clicks).slice(1).map((tick, i) => [tick, settings.clickLevels[i] ?? 'soft']))
   let elapsed = 0
-  let silent = gapPhase(position)?.silent
+  let silent = gapPhase(position)?.silent ?? false
   const events: ScheduledEvent[] = []
-  for (let time = 0; time < window; time = secondsAfter(++elapsed)) {
+  // Subtracting two span times can leave a fraction of a nanosecond past a downbeat.
+  // Keep that boundary unscheduled so a new setting can still apply there.
+  const end = run || settings.ramp ? window - 1e-10 : window
+  for (let time = 0; time < end; time = secondsAfter(++elapsed)) {
     if (position.tick === 0) {
       cycle = gapAtDownbeat(settings, position.bar, cycle)
       position = { bar: position.bar, tick: 0 }
       if (cycle) position.gap = cycle
-      silent = gapPhase(position)?.silent
+      silent = gapPhase(position)?.silent ?? false
+      run = rampAtDownbeat(settings, position.bar, silent, run)
+      if (run) position.ramp = run
+      const nextBpm = run?.bpm ?? settings.bpm
+      if (nextBpm !== bpm) {
+        spanStart = time
+        elapsed = 0
+        bpm = nextBpm
+      }
     }
     const beatTick = position.tick % TICKS_PER_BEAT
     if (beatTick === 0) {
@@ -328,6 +389,7 @@ export function metronomeSchedule(settings: MetronomeSettings, from: PlayPositio
     }
     position = position.tick + 1 < ticksPerBar ? { bar: position.bar, tick: position.tick + 1 } : { bar: position.bar + 1, tick: 0 }
     if (cycle) position.gap = cycle
+    if (run) position.ramp = run
   }
   return { events, next: position, nextTime: secondsAfter(elapsed) }
 }
