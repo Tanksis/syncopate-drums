@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Menu } from '@/components/Menu'
 import { SelectButtonFace, selectButtonClass } from '@/components/SelectMenu'
-import type { CardFilters, CleanRun, Folder, KitExercise, TimeSignature } from '@/core'
+import type { CardFilters, CleanRun, Exercise, Folder, TimeSignature } from '@/core'
 import { TIME_SIGNATURES, bestCleanBpm, foldersByName } from '@/core'
 import { PatternStripView } from './PatternStripView'
 
@@ -34,7 +34,7 @@ export function ExerciseCard({
   selected = false,
   onToggleSelected,
 }: {
-  exercise: KitExercise
+  exercise: Exercise
   name?: string
   meta?: string
   runs: readonly CleanRun[] | undefined
@@ -50,15 +50,16 @@ export function ExerciseCard({
         type="button"
         aria-current={open}
         onClick={onOpen}
-        className={`flex h-full w-full cursor-pointer touch-manipulation flex-col gap-1.5 rounded-xl border p-2.5 text-left ${
+        className={`flex h-full w-full cursor-pointer touch-manipulation flex-col gap-1.5 rounded-xl border p-2.5 text-left [&>svg]:order-first ${
           open ? 'border-selection bg-select' : 'border-line bg-card active:bg-hover'
         }`}
       >
-        <PatternStripView exercise={exercise} width={STRIP_WIDTH} height={STRIP_HEIGHT} open={open} />
         <span className="line-clamp-2 text-[15px]/snug font-semibold text-ink">{name}</span>
         <span className={`mt-auto text-xs text-mute tabular-nums ${onToggleSelected ? 'pr-7' : ''}`}>
           {[meta, exercise.timeSignature, best === undefined ? undefined : `best ${best}`].filter(Boolean).join(' · ')}
         </span>
+        {/* Drawn on top, but after the name, so a screen reader says the name before a darbuka's strokes. */}
+        <PatternStripView exercise={exercise} width={STRIP_WIDTH} height={STRIP_HEIGHT} open={open} />
       </button>
       {onToggleSelected && (
         <input

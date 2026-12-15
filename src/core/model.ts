@@ -243,6 +243,9 @@ export type DarbukaStroke = 'D' | 'T' | 'K'
 
 export const DARBUKA_STROKES: readonly DarbukaStroke[] = ['D', 'T', 'K']
 
+/** Each stroke's name, for wherever its letter or its colour isn't enough. */
+export const STROKE_NAME: Record<DarbukaStroke, string> = { D: 'Dum', T: 'Tek', K: 'Ka' }
+
 /** One struck note of a darbuka bar, in sixteenths. */
 export interface DarbukaAttack {
   stroke: DarbukaStroke

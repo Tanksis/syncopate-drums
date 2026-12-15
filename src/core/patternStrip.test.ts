@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { EditCommand, EditorState } from './editor'
 import { applyEdit, newEditorState } from './editor'
-import { newExercise } from './model'
+import { newDarbukaExercise, newExercise } from './model'
 import { patternStrip } from './patternStrip'
+import { rhythmBar } from './rhythms'
 
 /** A new one-bar 4/4 exercise with these edits made. */
 function edited(...commands: EditCommand[]) {
@@ -53,5 +54,32 @@ describe('patternStrip', () => {
     const strip = patternStrip(edited({ type: 'setTimeSignature', timeSignature: '6/8' }, snare(0, 0), snare(0, 1), snare(1, 2)))
     expect(strip.barTicks).toBe(24)
     expect(strip.marks.map((m) => m.start)).toEqual([0, 4, 20])
+  })
+})
+
+describe('patternStrip for a darbuka exercise', () => {
+  const darbuka = (...bars: string[]) => ({ ...newDarbukaExercise({ id: 'd1', now: 0, timeSignature: '2/4' }), bars: bars.map((bar) => rhythmBar(bar, '2/4')) })
+
+  it('marks every stroke, the Ka too, once for as long as it is held', () => {
+    expect(patternStrip(darbuka('D-----K.')).marks).toEqual([
+      { bar: 0, start: 0, length: 18, kind: 'D' },
+      { bar: 0, start: 18, length: 3, kind: 'K' },
+    ])
+  })
+
+  it('shows a silent bar with no marks', () => {
+    expect(patternStrip(darbuka('........'))).toEqual({ bars: 1, barTicks: 24, marks: [] })
+  })
+
+  it('shows the first four bars of a longer exercise', () => {
+    const exercise = darbuka('D.......', '........', 'T.......', 'K.......', 'DDDDDDDD', 'DDDDDDDD')
+    const strip = patternStrip(exercise)
+    expect(strip.bars).toBe(4)
+    expect(strip.marks.map((m) => [m.bar, m.kind])).toEqual([
+      [0, 'D'],
+      [2, 'T'],
+      [3, 'K'],
+    ])
+    expect(patternStrip(exercise, 2).bars).toBe(2)
   })
 })
