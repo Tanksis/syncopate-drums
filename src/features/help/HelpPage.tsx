@@ -140,7 +140,7 @@ export function HelpPage({ onClose }: { onClose: () => void }) {
               >
                 Send feedback
               </a>
-              <span className="text-mute">: a GitHub issue, opened in a new tab with this version filled in.</span>
+              <span className="text-mute">: a short form, opened in a new tab with this version filled in.</span>
             </p>
             <p className="m-0 text-xs text-mute tabular-nums">Version {APP_BUILD}</p>
           </Section>
