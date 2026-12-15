@@ -89,9 +89,11 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
   const builtInOpen = isBuiltIn(openId)
   const openInStore = useAppStore((s) => s.openExercise)
   // An exercise opened from the Metronome screen shows on Practice, where it can be seen.
+  // On the phone it leaves the Library or Rudiments tab for Practice too.
   const openExercise = (id: string) => {
     openInStore(id)
     setDeviceSettings({ screen: 'practice' })
+    useAppStore.getState().setBrowsing(false)
   }
   const createExercise = useAppStore((s) => s.createExercise)
   const createFromPattern = useAppStore((s) => s.createFromPattern)

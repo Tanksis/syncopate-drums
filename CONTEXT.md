@@ -184,6 +184,10 @@ The large count of the bar's beats (1 2 3 4 in 4/4) in the notation view's top-r
 What the app shows: **Practice** (the exercise, its notation and editor) or **Metronome**, switched in the header (ADR 0014). The screen last shown is remembered.
 _Avoid_: Mode (that is light or dark)
 
+**Tab bar**:
+The phone's foot: Practice, Library, Rudiments and the Metronome. Library and Rudiments show the exercises in that collection where Practice was; opening one goes back to Practice. Sideways, a rail down the left holds Practice and the Metronome.
+_Avoid_: Bottom nav
+
 **Metronome**:
 The screen that plays a click on its own, with its own BPM, time signature, clicks per beat, beat levels, sound and visual, remembered on the device. Not part of any exercise. One layout on the desktop and the phone: the beat blocks with the bounce over them; Meter, Clicks and More (a sheet on the phone, the panel on the right on the desktop); the tempo wheel, − and + beside it; Tap and Play.
 

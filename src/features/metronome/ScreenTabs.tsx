@@ -1,9 +1,9 @@
 import type { KeyboardEvent, ReactNode } from 'react'
 import { useRef } from 'react'
 import { useAppStore } from '@/app/store'
-import { MetronomeIcon, PracticeIcon } from '@/components/icons'
+import { LibraryIcon, MetronomeIcon, PracticeIcon, SticksIcon } from '@/components/icons'
 import { keepFocus } from '@/components/keepFocus'
-import type { Screen } from '@/core'
+import type { LibraryTab, Screen } from '@/core'
 import { SCREENS } from '@/core'
 import { stopExercise } from '@/features/playback/transport'
 
@@ -12,6 +12,16 @@ const SCREEN_TABS: Record<Screen, { name: string; icon: ReactNode }> = {
   practice: { name: 'Practice', icon: <PracticeIcon /> },
   metronome: { name: 'Metronome', icon: <MetronomeIcon /> },
 }
+
+/** A tab in the phone's tab bar: a screen, or a collection of exercises shown in Practice's place. */
+type FootTab = Screen | Extract<LibraryTab, 'library' | 'rudiments'>
+
+const FOOT_TABS: readonly { id: FootTab; name: string; icon: ReactNode }[] = [
+  { id: 'practice', ...SCREEN_TABS.practice },
+  { id: 'library', name: 'Library', icon: <LibraryIcon /> },
+  { id: 'rudiments', name: 'Rudiments', icon: <SticksIcon /> },
+  { id: 'metronome', ...SCREEN_TABS.metronome },
+]
 
 /**
  * Where the tabs sit: the phone's tab bar at the foot of the screen, the rail down its side when
@@ -22,7 +32,7 @@ type ScreenTabsPlace = 'foot' | 'rail' | 'header'
 /**
  * The tabs switching between Practice and the Metronome, remembered on this device. Leaving
  * Practice stops the exercise. The arrow keys, Home and End move between them, as in any tab list.
- * At the phone's foot they're a bar of icons over names. On the `rail`, with the phone turned
+ * At the phone's foot they're the tab bar (`FootTabs`), with Library and Rudiments too. On the `rail`, with the phone turned
  * sideways, they're icons only, one over the other; the current one is in the ink on a neutral
  * square. In the desktop `header` they're a switch of two names, the current one filled.
  */
@@ -103,28 +113,66 @@ export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
         ))}
       </div>
     )
+  return <FootTabs />
+}
+
+/**
+ * The phone's tab bar: Practice, Library, Rudiments and the Metronome, icons over names. Library
+ * and Rudiments show the exercises in that collection where Practice was (Examples is under
+ * Library); opening one goes back to Practice. Leaving Practice stops the exercise.
+ */
+function FootTabs() {
+  const screen = useAppStore((s) => s.device.screen)
+  const browsing = useAppStore((s) => s.browsing)
+  const libraryTab = useAppStore((s) => s.device.libraryTab)
+  const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
+  const setBrowsing = useAppStore((s) => s.setBrowsing)
+  const list = useRef<HTMLDivElement>(null)
+  const current: FootTab = browsing ? (libraryTab === 'rudiments' ? 'rudiments' : 'library') : screen
+  const choose = (next: FootTab) => {
+    if (next === current) return
+    if (current === 'practice') stopExercise()
+    if (next === 'practice' || next === 'metronome') {
+      setBrowsing(false)
+      setDeviceSettings({ screen: next })
+      return
+    }
+    // Library keeps Examples, if that's the collection showing; Rudiments is its own tab.
+    if (next === 'rudiments' || libraryTab === 'rudiments') setDeviceSettings({ libraryTab: next })
+    setBrowsing(true)
+  }
+  const onKeyDown = (e: KeyboardEvent) => {
+    const i = FOOT_TABS.findIndex((t) => t.id === current)
+    const n = FOOT_TABS.length
+    const keys: Record<string, number> = { ArrowLeft: (i - 1 + n) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 }
+    const next = keys[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    choose(FOOT_TABS[next].id)
+    list.current?.querySelectorAll<HTMLElement>('[role=tab]')[next]?.focus()
+  }
   return (
     <div
       ref={list}
       role="tablist"
       aria-label="Screen"
       onKeyDown={onKeyDown}
-      className="grid shrink-0 grid-cols-2 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)]"
+      className="grid shrink-0 grid-cols-4 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)]"
     >
-      {SCREENS.map((s) => (
+      {FOOT_TABS.map((t) => (
         <button
-          key={s}
+          key={t.id}
           type="button"
           role="tab"
-          aria-selected={s === screen}
-          tabIndex={s === screen ? 0 : -1}
-          onClick={() => choose(s)}
+          aria-selected={t.id === current}
+          tabIndex={t.id === current ? 0 : -1}
+          onClick={() => choose(t.id)}
           className="flex h-15 cursor-pointer touch-manipulation flex-col items-center justify-center gap-0.5 border-0 bg-transparent text-xs text-mute aria-selected:font-bold aria-selected:text-ink"
         >
           <span aria-hidden className="flex [&>svg]:size-5.5">
-            {SCREEN_TABS[s].icon}
+            {t.icon}
           </span>
-          {SCREEN_TABS[s].name}
+          {t.name}
         </button>
       ))}
     </div>

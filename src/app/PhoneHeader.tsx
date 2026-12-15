@@ -1,0 +1,106 @@
+import type { ReactNode } from 'react'
+import { useAppStore } from '@/app/store'
+import { cleanRunsOf } from '@/app/store'
+import { Button } from '@/components/Button'
+import { ChevronIcon, PencilIcon, SettingsIcon } from '@/components/icons'
+import { bestCleanBpm, isBuiltIn, rudimentList, tabListing } from '@/core'
+import { CleanRunsSheet } from '@/features/playback/CleanRuns'
+
+const RUDIMENTS = rudimentList()
+
+/**
+ * Where the open exercise comes from, as its line under the name says it: the Library folder (the
+ * book) it's filed in, the rudiment's PAS number, or Example.
+ */
+function useBook(): string {
+  const { id, folderId } = useAppStore((s) => s.editor.exercise)
+  const folder = useAppStore((s) => s.folders.find((f) => f.id === folderId))
+  const listing = tabListing(id)
+  if (listing === 'examples') return 'Example'
+  if (listing === 'rudiments') {
+    const rudiment = RUDIMENTS.find((r) => r.id === id)
+    return rudiment ? `PAS ${rudiment.number}` : 'Rudiment'
+  }
+  return folder?.name ?? 'Library'
+}
+
+/**
+ * The phone's header on Practice: back to the exercises, the exercise's name (`name`, which renames
+ * it) over a line with its book, time signature and best clean tempo (which opens the clean runs),
+ * the Edit pencil (`onEdit`; Copy in its place on a built-in, `onCopy`), and settings.
+ */
+export function PhonePracticeHeader({
+  name,
+  onBack,
+  onEdit,
+  onCopy,
+  onSettings,
+  settingsOpen,
+}: {
+  name: ReactNode
+  onBack: () => void
+  onEdit: () => void
+  onCopy: () => void
+  onSettings: () => void
+  settingsOpen: boolean
+}) {
+  const id = useAppStore((s) => s.editor.exercise.id)
+  const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
+  const best = useAppStore((s) => bestCleanBpm(cleanRunsOf(s, s.editor.exercise)))
+  const book = useBook()
+  return (
+    <header className="flex shrink-0 items-center gap-1 border-b border-line bg-card px-1 pt-[env(safe-area-inset-top)]">
+      <HeaderButton label="Back to the exercises" onClick={onBack}>
+        <span className="flex rotate-90">
+          <ChevronIcon />
+        </span>
+      </HeaderButton>
+      <div className="flex min-w-0 flex-1 flex-col items-center py-1">
+        <div className="flex w-full justify-center text-base font-semibold text-ink [&_button]:text-ink [&>span]:text-ink">{name}</div>
+        <CleanRunsSheet>
+          {(open) => (
+            <button
+              type="button"
+              aria-label={`${book}, ${timeSignature}${best === undefined ? '' : `, best clean ${best} BPM`}. Clean runs`}
+              onClick={open}
+              className="flex max-w-full cursor-pointer touch-manipulation items-center gap-1.5 truncate border-0 bg-transparent px-1 text-xs text-mute"
+            >
+              <span className="truncate">{book}</span>
+              <span aria-hidden>·</span>
+              <span className="tabular-nums">{timeSignature}</span>
+              {best !== undefined && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span className="text-accent tabular-nums">best {best}</span>
+                </>
+              )}
+            </button>
+          )}
+        </CleanRunsSheet>
+      </div>
+      {isBuiltIn(id) ? (
+        <Button size="md" aria-label="Copy to Library" title="Copy to Library: make an editable copy" onClick={onCopy} className="mr-1">
+          Copy
+        </Button>
+      ) : (
+        <HeaderButton label="Edit" onClick={onEdit}>
+          <PencilIcon />
+        </HeaderButton>
+      )}
+      <HeaderButton label="Open settings" expanded={settingsOpen} onClick={onSettings}>
+        <SettingsIcon />
+      </HeaderButton>
+    </header>
+  )
+}
+
+/** A header button, its icon drawn larger, big enough for a finger. */
+function HeaderButton({ label, expanded, onClick, children }: { label: string; expanded?: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <Button variant="ghost" size="lg" icon aria-label={label} aria-expanded={expanded} onClick={onClick} className="shrink-0 active:bg-hover">
+      <span aria-hidden className="flex [&_svg]:size-5">
+        {children}
+      </span>
+    </Button>
+  )
+}

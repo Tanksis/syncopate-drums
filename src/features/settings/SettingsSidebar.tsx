@@ -14,8 +14,9 @@ import { ValueField } from '@/components/ValueField'
 import { keepFocus } from '@/components/keepFocus'
 import { MetronomeVolume } from '@/features/metronome/MetronomeVolume'
 import { SOUND_OPTIONS, pickSound } from '@/features/metronome/SoundSheet'
-import { LoopChip } from '@/features/playback/LoopChip'
-import { CountInToggle } from '@/features/playback/TransportControls'
+import { BpmStep } from '@/features/playback/BpmStep'
+import { BpmInput, CountInToggle } from '@/features/playback/TransportControls'
+import { fieldClass } from '@/components/ValueField'
 import type { BassDrum, ExerciseSettings, Hand, HihatFoot, Layer, PatternSuggestion, StickingMode, Theme, TimeSignature, VolumeSetting } from '@/core'
 import {
   DEFAULT_DEVICE_SETTINGS,
@@ -125,7 +126,7 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
     <aside aria-label="Settings" className="flex w-full flex-col bg-panel">
       <FullScreenHeading name="Settings" onClose={onDone} className="px-4 pt-3.5 pb-2.5" />
       <div className="flex items-center justify-between gap-3 px-4 pb-3.5">
-        <LoopChip large />
+        <PhoneTempo />
         <CountInToggle />
       </div>
       <PhoneTabs id={id} tab={tab} onChange={setTab} />
@@ -160,6 +161,26 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
         )}
       </div>
     </aside>
+  )
+}
+
+/** The tempo, to type or step: on the phone the transport has the presets, and this, its exact BPM. */
+function PhoneTempo() {
+  const step = 'size-11 rounded-md border-edge bg-card text-xl/none font-semibold active:border-accent active:text-accent'
+  return (
+    <div className="flex items-center gap-2">
+      <BpmStep step={-1} className={step}>
+        <span aria-hidden>−</span>
+      </BpmStep>
+      <label className="flex flex-col items-center">
+        {/* 16 px or more, so iOS doesn't zoom in when it's focused. */}
+        <BpmInput className={`${fieldClass} w-16 [appearance:textfield] px-1 py-1 text-center text-base font-semibold [&::-webkit-inner-spin-button]:appearance-none`} />
+        <span className="text-[11px] text-mute">BPM</span>
+      </label>
+      <BpmStep step={1} className={step}>
+        <span aria-hidden>+</span>
+      </BpmStep>
+    </div>
   )
 }
 

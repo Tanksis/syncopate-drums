@@ -20,7 +20,8 @@ import { ExampleLinks, FirstRunSheet, useFirstRun } from '@/features/library/Fir
 import { BarRuler } from '@/features/notation/BarRuler'
 import { NotationView } from '@/features/notation/NotationView'
 import { PlayButton } from '@/features/playback/PlayButton'
-import { TransportBar } from '@/features/playback/TransportBar'
+import { PracticeTransport, TransportBar } from '@/features/playback/TransportBar'
+import { PhonePracticeHeader } from '@/app/PhoneHeader'
 import { CleanRunsSheet, CleanRunsStrip } from '@/features/playback/CleanRuns'
 import { HeaderMix } from '@/features/playback/HeaderMix'
 import { TempoPresetPills, TempoPresetRow } from '@/features/playback/TempoPresets'
@@ -148,15 +149,16 @@ function Wordmark() {
 }
 
 /**
- * The phone layout: a compact header (menu, the exercise name or the screen's, settings), the screen
- * chosen, and the tab bar at the foot that switches between Practice and the Metronome; Help is at the
- * foot of the menu's sidebar, and `onHelp` opens it. Practice is
- * the notation filling the screen over the transport bar. Menu and settings open their sidebar over
- * the whole screen, sliding in; so does a swipe right and left on the screen, which pulls it in
- * under the finger, and a swipe back the other way closes it. Edit, in the transport bar, slides the
- * grid editor up as a sheet over the transport and tab bars, which its Done or a drag down closes;
- * while it's up, a play button floats over the notation above it. A built-in exercise, which can't be
- * changed, has no read-only notice; Copy takes Edit's place instead, and opens an editable copy.
+ * The phone layout (ADR 0020): the screen chosen, and the tab bar at the foot, Practice, Library,
+ * Rudiments and the Metronome; Help is at the foot of the exercises, and `onHelp` opens it. Practice
+ * has one job: its header holds back (to the exercises), the name over its book, time signature and
+ * best clean tempo (which opens the clean runs), the Edit pencil and settings; then the notation;
+ * then Click, Play and Loop, and the tempo presets. Settings open over the whole screen, sliding in;
+ * so do the exercises and settings on a swipe right and left on the screen, which pulls them in
+ * under the finger, and a swipe back the other way closes them. Edit slides the grid editor up as a
+ * sheet over the transport and tab bars, which its Done or a drag down closes; while it's up, a
+ * play button floats over the notation above it. A built-in exercise, which can't be changed, has
+ * no read-only notice; Copy takes Edit's place instead, and opens an editable copy.
  *
  * Turned sideways, the screen is short, so the header and tab bar go: a rail down the left holds
  * the exercises button, the screen tabs and settings, the exercise's name sits over the notation,
@@ -172,10 +174,13 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
   const landscape = orientation === 'landscape'
   const editing = useAppStore((s) => s.editing)
   const setEditing = useAppStore((s) => s.setEditing)
+  const browsing = useAppStore((s) => s.browsing)
+  const setBrowsing = useAppStore((s) => s.setBrowsing)
+  const practising = !onMetronome && !browsing
   // Built-ins are read-only; changing screens also leaves the editing mode.
   useEffect(() => {
-    if (builtIn || onMetronome) setEditing(false)
-  }, [builtIn, onMetronome, setEditing])
+    if (builtIn || !practising) setEditing(false)
+  }, [builtIn, practising, setEditing])
   const openEditor = useCallback(() => setEditing(true), [setEditing])
   const closeEditor = useCallback(() => setEditing(false), [setEditing])
   // A swipe up on the transport or tab bar pulls the sheet up, as Edit opens it.
@@ -211,27 +216,24 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
         </nav>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        {!landscape && (
+        {!landscape && practising && (
+          <PhonePracticeHeader
+            name={<ExerciseName plain className="w-full text-center" />}
+            onBack={() => setBrowsing(true)}
+            onEdit={openEditor}
+            onCopy={copyToLibrary}
+            onSettings={settings.onOpen}
+            settingsOpen={settings.state === 'overlay'}
+          />
+        )}
+        {!landscape && onMetronome && (
           <header className="flex shrink-0 items-center gap-1 border-b border-line bg-card px-1 pt-[env(safe-area-inset-top)]">
             <PhoneHeaderButton label="Open exercises" expanded={library.state === 'overlay'} onClick={library.onOpen}>
               <MenuIcon />
             </PhoneHeaderButton>
             <div className="flex min-w-0 flex-1 justify-center text-base">
-              {onMetronome ? (
-                <h1 className="m-0 text-lg font-semibold">Metronome</h1>
-              ) : (
-                <ExerciseName className="w-full text-center" />
-              )}
+              <h1 className="m-0 text-lg font-semibold">Metronome</h1>
             </div>
-            {!onMetronome && (
-              <CleanRunsSheet>
-                {(open, tick) => (
-                  <PhoneHeaderButton label="Clean runs" expanded={false} onClick={open}>
-                    {tick}
-                  </PhoneHeaderButton>
-                )}
-              </CleanRunsSheet>
-            )}
             <PhoneHeaderButton label="Open settings" expanded={settings.state === 'overlay'} onClick={settings.onOpen}>
               <SettingsIcon />
             </PhoneHeaderButton>
@@ -239,14 +241,18 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
         )}
         <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
         {/* Sideways there's no header: the name sits over the notation, and the rail's lit icon names the Metronome. */}
-        {landscape && !onMetronome && (
+        {landscape && practising && (
           <div data-sheet className="flex shrink-0 bg-paper pt-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-3 text-sm text-ink">
             <ExerciseName className="max-w-full" />
           </div>
         )}
         {/* A swipe left on the screen opens the settings, and right the exercises, as their buttons do. */}
         <div {...screenSwipe.props} className="relative flex min-h-0 flex-1 touch-pan-y flex-col">
-          {onMetronome ? (
+          {browsing ? (
+            <div className="flex min-h-0 flex-1 bg-panel [&>*]:flex-1">
+              <Browser fullScreen onCollapse={() => setBrowsing(false)} onHelp={onHelp} />
+            </div>
+          ) : onMetronome ? (
             <MetronomeScreen landscape={landscape} />
           ) : (
             <>
@@ -257,17 +263,16 @@ function PhoneLayout({ sidebars, onHelp }: { sidebars: Record<SidebarId, Sidebar
         </div>
         {/* Under the sheet while it is up, so out of reach. */}
         <div ref={footer} {...footerSwipe.props} inert={editing} className="flex shrink-0 touch-pan-x flex-col">
-          {!onMetronome && (
-            <TransportBar
-              slim={landscape}
-              onEdit={builtIn || editing ? undefined : openEditor}
-              onCopy={builtIn ? copyToLibrary : undefined}
-            />
+          {practising && landscape && (
+            <TransportBar slim onEdit={builtIn || editing ? undefined : openEditor} onCopy={builtIn ? copyToLibrary : undefined} />
           )}
-          {!onMetronome && !landscape && (
-            <div className="bg-card px-3 pb-2">
-              <TempoPresetPills />
-            </div>
+          {practising && !landscape && (
+            <>
+              <PracticeTransport />
+              <div className="bg-card px-3 pb-2">
+                <TempoPresetPills />
+              </div>
+            </>
           )}
           {!landscape && <ScreenTabs />}
         </div>
@@ -496,7 +501,7 @@ function SidebarSlot({ name, side, state, onOpen, onCollapse, children }: Sideba
 }
 
 /** The open exercise's name and a pencil; click either to rename it in place. A built-in exercise's name is fixed, with no pencil. */
-function ExerciseName({ className = '' }: { className?: string }) {
+function ExerciseName({ className = '', plain = false }: { className?: string; plain?: boolean }) {
   const { id, name } = useAppStore((s) => s.editor.exercise)
   const renameExercise = useAppStore((s) => s.renameExercise)
   const [renaming, setRenaming] = useState(false)
@@ -521,9 +526,12 @@ function ExerciseName({ className = '' }: { className?: string }) {
       className={`group inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded border border-transparent bg-transparent px-1 text-mute hover:border-edge hover:text-ink ${className}`}
     >
       <span className="truncate">{name}</span>
-      <span className="flex shrink-0 group-hover:text-accent">
-        <PencilIcon />
-      </span>
+      {/* `plain` on the phone, where the pencil beside it edits the exercise. */}
+      {!plain && (
+        <span className="flex shrink-0 group-hover:text-accent">
+          <PencilIcon />
+        </span>
+      )}
     </button>
   )
 }
