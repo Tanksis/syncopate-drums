@@ -16,7 +16,7 @@ export interface TimelineEntry {
 /** Where playback is at a moment, and where the latest hit on the staff is. */
 export interface Playhead {
   position: PlayPosition
-  /** The latest staff hit, where the notation draws the playhead line. */
+  /** The latest staff hit, where the notation draws the playhead line. None during a response, or after it until the call strikes one. */
   hit?: PlayPosition
 }
 
@@ -45,8 +45,8 @@ export function recordEvents(
 
 /**
  * The playhead at `time`, from a timeline in time order: the position of the latest event that
- * has sounded, and the latest staff hit, which holds until the next. Undefined before anything
- * has sounded.
+ * has sounded, and the latest staff hit, which holds until the next or until a response begins.
+ * Undefined before anything has sounded.
  */
 export function playheadAt(timeline: readonly TimelineEntry[], time: number): Playhead | undefined {
   const last = lastAt(timeline, time)
@@ -124,9 +124,8 @@ function lastAt(timeline: readonly TimelineEntry[], time: number): number {
   return i
 }
 
-/** The index of the last staff hit at or before index `from`, or -1. */
+/** The index of the last staff hit at or before index `from`, or -1 if there's none since the last response. */
 function lastHit(timeline: readonly TimelineEntry[], from: number): number {
-  let i = from
-  while (i >= 0 && !timeline[i].staffHit) i--
-  return i
+  for (let i = from; i >= 0 && !timeline[i].position.response; i--) if (timeline[i].staffHit) return i
+  return -1
 }

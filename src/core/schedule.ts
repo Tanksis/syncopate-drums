@@ -12,6 +12,11 @@ import { placeItems } from './speller'
 export interface PlayPosition {
   bar: number
   tick: number
+  /**
+   * In the response of Call and response: the loop range's bars again, silent, for the drummer to
+   * play. Left out in the call, and whenever Call and response is off.
+   */
+  response?: true
 }
 
 export type Instrument =
@@ -71,6 +76,10 @@ export interface ScheduleResult {
  * count-in on, one bar of clicks, in the exercise's time signature, comes before the loop range. Playback wraps from the end of the
  * loop range to its start, so a changed range applies at the next wrap, or at once from a
  * position already past its end.
+ *
+ * With Call and response on, each pass of the loop range (the call) is followed by the same bars
+ * as the response: their beats are scheduled, so the position keeps moving, and nothing else. Those
+ * clicks aren't heard (see `clickHeard`). A range jumped to from past its end starts with its call.
  */
 export function schedule(
   exercise: Exercise,
@@ -90,20 +99,23 @@ export function schedule(
   const ticksPerBar = barTicks(beats)
   let position: PlayPosition
   if (from === 'start') position = device.countIn ? { bar: -1, tick: 0 } : { bar: loop.first, tick: 0 }
-  else position = from.bar > loop.last ? { bar: loop.first, tick: 0 } : from
+  else if (from.bar > loop.last) position = { bar: loop.first, tick: 0 }
+  // Switched off during a response, the sound carries on from the same place.
+  else position = from.response && !device.callAndResponse ? { bar: from.bar, tick: from.tick } : from
   let elapsed = 0
   const events: ScheduledEvent[] = []
   // Time is counted in whole ticks from the start position, so no rounding error builds up.
   // Swing moves an event off its straight time, but never moves where the window ends.
   for (let straight = 0; straight < window; straight = ++elapsed * secondsPerTick) {
     const { bar, tick } = position
+    const sounds = bar >= 0 && !position.response
     const time = straight + swingShift(tick % TICKS_PER_BEAT, swing) * secondsPerTick
     if (tick % TICKS_PER_BEAT === 0) {
       events.push({ time, kind: 'click', instrument: 'click', accent: tick === 0, position })
     }
-    // The count-in (a negative bar) strikes nothing.
+    // The count-in (a negative bar) and the response strike nothing.
     const strikes = struck.flatMap(({ row, notes }) => {
-      const strike = bar >= 0 ? notes[bar]?.get(tick) : undefined
+      const strike = sounds ? notes[bar]?.get(tick) : undefined
       return strike ? [{ row, ...strike }] : []
     })
     for (const { row, note, ticks } of strikes) {
@@ -119,17 +131,21 @@ export function schedule(
       if (note.roll === 'double') {
         // Halfway between the note's swung start and its swung end, so swing moves it with them.
         const end = straight + (ticks + swingShift((tick + ticks) % TICKS_PER_BEAT, swing)) * secondsPerTick
-        events.push({ time: (time + end) / 2, kind: 'exercise', instrument, accent: false, ...ghost, secondStroke: true, position })
+        const second = (time + end) / 2
+        // Held past the end of the loop range, it would sound in the response.
+        const callEnd = straight + ((loop.last - bar + 1) * ticksPerBar - tick) * secondsPerTick
+        if (device.callAndResponse && second >= callEnd) continue
+        events.push({ time: second, kind: 'exercise', instrument, accent: false, ...ghost, secondStroke: true, position })
       }
     }
-    if (bar >= 0) {
+    if (sounds) {
       for (const { instrument, velocity } of groove.get(tick) ?? []) {
         // One drum is played once: a kick row's hit replaces the groove's bass drum there.
         if (strikes.some((s) => s.row === 'kick') && BASS_DRUMS.has(instrument)) continue
         events.push({ time, kind: 'groove', instrument, accent: false, velocity, position })
       }
     }
-    position = advance(position, loop, ticksPerBar)
+    position = advance(position, loop, ticksPerBar, device.callAndResponse)
   }
   // Swing can move a groove's & past a triplet note later in the beat, so put the events in time order.
   events.sort((a, b) => a.time - b.time)
@@ -165,10 +181,16 @@ function swingShift(beatTick: number, swing: number): number {
   return (warped - x) * TICKS_PER_BEAT
 }
 
-/** The next tick: from the count-in into the loop range, and from its last bar back to its first. */
-function advance({ bar, tick }: PlayPosition, loop: LoopRange, ticksPerBar: number): PlayPosition {
-  if (tick + 1 < ticksPerBar) return { bar, tick: tick + 1 }
-  return { bar: bar < 0 || bar >= loop.last ? loop.first : bar + 1, tick: 0 }
+/**
+ * The next tick: from the count-in into the loop range, and from its last bar back to its first,
+ * where Call and response changes turns.
+ */
+function advance(position: PlayPosition, loop: LoopRange, ticksPerBar: number, callAndResponse: boolean): PlayPosition {
+  const { bar, tick, response } = position
+  if (tick + 1 < ticksPerBar) return { ...position, tick: tick + 1 }
+  if (bar >= 0 && bar < loop.last) return { ...position, bar: bar + 1, tick: 0 }
+  const start = { bar: loop.first, tick: 0 }
+  return callAndResponse && bar >= 0 && !response ? { ...start, response: true } : start
 }
 
 /** The instrument each row is played on. */
