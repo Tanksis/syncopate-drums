@@ -266,14 +266,18 @@ export interface DeviceSettings {
   fitNotation: boolean
   /** While an exercise plays, the notation card's corner counts the beats of the bar. */
   beatCount: boolean
-  /** The version of the line the notation shows when the two differ: as played, or as written (ADR 0016). */
+  /**
+   * The version of the line the notation shows when the two differ: as played, or as written (ADR
+   * 0016); or, on the desktop, as written with the limbs of the bar being played under it (a phone
+   * shows that as played).
+   */
   notationShows: NotationShows
 }
 
-/** The versions of an exercise's line the notation can show (ADR 0016). */
-export type NotationShows = 'played' | 'written'
+/** The versions of an exercise's line the notation can show (ADR 0016), and the Limbs view. */
+export type NotationShows = 'played' | 'written' | 'limbs'
 
-export const NOTATION_SHOWS: readonly NotationShows[] = ['played', 'written']
+export const NOTATION_SHOWS: readonly NotationShows[] = ['played', 'written', 'limbs']
 
 /** The app's screens, switched in the header. */
 export type Screen = 'practice' | 'metronome'

@@ -97,6 +97,10 @@ An exercise's line alone, as it was entered: straight, on the snare and kick row
 **As played**:
 An exercise as the drummer hears it: swung onto the triplet grid, with the groove layer and the feet. The notation view shows it unless As written is chosen; when nothing changes the line in playback, the two are the same.
 
+**Limbs view**:
+The desktop's third choice beside Written and Played: the line as written on the sheet, and under it a row of boxes per limb for the bar being played (ride or hi-hat with the right hand, snare with the left, kick with the right foot, hi-hat with the left foot), a box per step of the bar's grid grouped by beat. A hit is a filled box in its drum's colour, a soft hit an outlined one, and the step being played is ringed in the selection blue. Limbs that play nothing in the bar have no row. Read from the same played groove the audio uses. A phone shows it as played.
+_Avoid_: Piano roll, grid view
+
 **Hands part**:
 Everything on the staff played with the hands (snare, ride, hi-hat), written stems up as one rhythm: hits that land together share a stem, and a rest appears only where no hand plays. In a bar where the feet only play with the hands, or never do (a linear fill such as `RLKK`), the feet's notes hang on its stems too (one voice).
 _Avoid_: Upper voice
