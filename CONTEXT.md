@@ -165,7 +165,7 @@ One place a hit can fall within a beat: one of its four sixteenths, or one of it
 _Avoid_: Cell, step, slot
 
 **Selected note**:
-The one struck note the editor acts on, picked by clicking a hit, or a position its hold sounds through (ADR 0020). Its hand, note marks and hold are set in the inspector or with keys; the arrow keys move the selection to the next or previous struck note in its row, across bars, and up or down to the other row. It follows its note through edits to its hold and grid switches that keep it, and is cleared when the note goes. A selection is always a hit, never a hold, a rest or a tied continuation.
+The one struck note the editor acts on, picked by clicking a hit, or a position its hold sounds through (ADR 0020). Its hand, note marks and hold are set in the inspector or with keys; the arrow keys move the selection to the next or previous struck note in its row, across bars, and up or down to the other row. It follows its note through edits to its hold and grid switches that keep it, and is cleared when the note goes. A selection is always a hit, never a hold, a rest or a tied continuation. On a phone held upright, tapping an empty position adds a hit and selects it, and the **selected-note sheet** opens at the editor sheet's foot (Hand, Dynamic, Grace, Delete); a swipe down deselects.
 _Avoid_: Cursor, focus, active note
 
 **Click**:

@@ -14,6 +14,7 @@ import { BarEditor } from './BarEditor'
 import { BeatStrip } from './BeatStrip'
 import { CheatSheet } from './CheatSheet'
 import { EditorHint } from './EditorHint'
+import { NoteSheet } from './NoteSheet'
 import { useEditorKeys } from './useEditorKeys'
 
 /**
@@ -57,17 +58,25 @@ function EditorSheet({
   const cardsPull = usePullDown(cards, onDone)
   const drag = swipe.offset.y || cardsPull
   const slide = useBarSlide()
+  const portrait = orientation === 'portrait'
+  const noteSelected = useAppStore((s) => portrait && s.editor.noteSelection !== null)
+  // A note selected below the fold is brought into view over the sheet that opens for it.
+  const selectedKey = useAppStore((s) => (portrait && s.editor.noteSelection ? JSON.stringify(s.editor.noteSelection) : null))
+  useEffect(() => {
+    if (selectedKey) cards.current?.querySelector('[data-selected]')?.scrollIntoView({ block: 'nearest' })
+  }, [selectedKey])
   // Made once, so following a finger moves the sheet without drawing its contents again.
   const strip = useMemo(() => <BeatStrip phone={orientation} />, [orientation])
   const row = useMemo(
     () => (
       // Most of the home indicator's room is left out, so the cards fit: on the iPhone in Chrome the browser's bar sits under the sheet anyway.
       <div className="flex shrink-0 items-center border-t border-line px-2 pt-0.5 pb-[max(0.25rem,calc(env(safe-area-inset-bottom)-1.375rem))]">
-        <BarActions large dots={<BarDots />} />
-        <DoneButton quiet label="Done editing" onClick={onDone} />
+        <BarActions large noUndo={portrait} dots={<BarDots />} />
+        {/* Held upright, Done is in the header, with Undo. */}
+        {!portrait && <DoneButton quiet label="Done editing" onClick={onDone} />}
       </div>
     ),
-    [onDone],
+    [onDone, portrait],
   )
   const transform = open ? `translateY(${drag}px)` : `translateY(max(0px, calc(100% + ${Math.min(0, pull)}px)))`
   return (
@@ -86,7 +95,7 @@ function EditorSheet({
       <div className="relative flex min-h-0 flex-1 flex-col">
         {/* The beat cards, centred between the ‹ and ›. While going to another bar, the bar left
             behind is drawn beside them, and the two slide across together. */}
-        <div ref={cards} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-6 pb-2">
+        <div ref={cards} className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pb-2 ${portrait ? 'px-2.5' : 'px-6'}`}>
           <div className="mb-2 empty:hidden">
             <EditorHint tap />
           </div>
@@ -102,10 +111,11 @@ function EditorSheet({
             )}
           </div>
         </div>
-        <BarStep side="left" />
-        <BarStep side="right" />
+        {/* Held upright the blocks take the width; the ruler over the notation and the dots move between bars. */}
+        {!portrait && <BarStep side="left" />}
+        {!portrait && <BarStep side="right" />}
       </div>
-      {row}
+      {noteSelected ? <NoteSheet /> : row}
     </section>
   )
 }

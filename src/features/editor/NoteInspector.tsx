@@ -7,7 +7,7 @@ import type { HandChoice, Mark } from '@/core'
 import { ROWS, barRange, canTieOverBarline, editorBeatViews, marksAt, meter, selectedNoteInfo } from '@/core'
 
 /** The marks that share a field, each field's options in order: the first, None or Normal, is no mark. */
-const MARK_FIELDS: readonly { name: string; none: string; marks: readonly { mark: Mark; label: string }[] }[] = [
+export const MARK_FIELDS: readonly { name: string; none: string; marks: readonly { mark: Mark; label: string }[] }[] = [
   { name: 'Dynamic', none: 'Normal', marks: [{ mark: 'accent', label: 'Accent' }, { mark: 'ghost', label: 'Ghost' }] },
   { name: 'Grace', none: 'None', marks: [{ mark: 'flam', label: 'Flam' }, { mark: 'drag', label: 'Drag' }] },
   { name: 'Roll', none: 'None', marks: [{ mark: 'double', label: 'Double' }, { mark: 'buzz', label: 'Buzz' }] },

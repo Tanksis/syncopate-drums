@@ -2,11 +2,14 @@ import type { ReactNode } from 'react'
 import { useAppStore } from '@/app/store'
 import { cleanRunsOf } from '@/app/store'
 import { Button } from '@/components/Button'
-import { ChevronIcon, PencilIcon, SettingsIcon } from '@/components/icons'
+import { ChevronIcon, PencilIcon, SettingsIcon, UndoIcon } from '@/components/icons'
 import { bestCleanBpm, isBuiltIn, rudimentList, tabListing } from '@/core'
 import { CleanRunsSheet } from '@/features/playback/CleanRuns'
 
 const RUDIMENTS = rudimentList()
+
+/** Both headers, Practice's and editing's, are one height, so going into editing moves nothing under them. */
+const headerClass = 'flex h-[calc(3.25rem+env(safe-area-inset-top))] shrink-0 items-center gap-1 border-b border-line bg-card px-1 pt-[env(safe-area-inset-top)]'
 
 /**
  * Where the open exercise comes from, as its line under the name says it: the Library folder (the
@@ -49,13 +52,13 @@ export function PhonePracticeHeader({
   const best = useAppStore((s) => bestCleanBpm(cleanRunsOf(s, s.editor.exercise)))
   const book = useBook()
   return (
-    <header className="flex shrink-0 items-center gap-1 border-b border-line bg-card px-1 pt-[env(safe-area-inset-top)]">
+    <header className={headerClass}>
       <HeaderButton label="Back to the exercises" onClick={onBack}>
         <span className="flex rotate-90">
           <ChevronIcon />
         </span>
       </HeaderButton>
-      <div className="flex min-w-0 flex-1 flex-col items-center py-1">
+      <div className="flex min-w-0 flex-1 flex-col items-center">
         <div className="flex w-full justify-center text-base font-semibold text-ink [&_button]:text-ink [&>span]:text-ink">{name}</div>
         <CleanRunsSheet>
           {(open) => (
@@ -102,5 +105,27 @@ function HeaderButton({ label, expanded, onClick, children }: { label: string; e
         {children}
       </span>
     </Button>
+  )
+}
+
+/**
+ * The phone's header while editing, held upright: Undo, the exercise's name (`name`), and Done,
+ * which closes the editor.
+ */
+export function PhoneEditingHeader({ name, onDone }: { name: ReactNode; onDone: () => void }) {
+  const canUndo = useAppStore((s) => s.editor.history.undo.length > 0)
+  const dispatch = useAppStore((s) => s.dispatch)
+  return (
+    <header className={headerClass}>
+      <Button variant="ghost" size="lg" icon aria-label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={() => dispatch({ type: 'undo' })} className="shrink-0 active:bg-hover">
+        <span aria-hidden className="flex [&_svg]:size-5">
+          <UndoIcon />
+        </span>
+      </Button>
+      <div className="flex min-w-0 flex-1 justify-center text-base font-semibold text-ink [&_button]:text-ink">{name}</div>
+      <Button variant="primary" size="lg" aria-label="Done editing" onClick={onDone} className="mr-1 shrink-0">
+        Done
+      </Button>
+    </header>
   )
 }

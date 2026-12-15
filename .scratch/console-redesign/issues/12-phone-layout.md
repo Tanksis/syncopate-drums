@@ -8,8 +8,10 @@
 
 **Blocked by:** 02, 03, 05, 08, 09
 
-**Status:** in-progress (the tab bar and Practice's header and transport in #200; editing and the selected-note sheet next)
+**Status:** done
 
-- [ ] Practice and editing at 390 × 844 and 360 × 740
+- [x] Practice and editing at 390 × 844 and 360 × 740
 - [x] Tab bar
-- [ ] Selected-note sheet
+- [x] Selected-note sheet
+
+Shipped in two parts: the tab bar and Practice (#200), then editing and the selected-note sheet. While editing, the ruler lies over the top of the notation, where the Written | Played pills sit, so the staff doesn't move. Turned sideways, the phone keeps its rail and slim transport.
