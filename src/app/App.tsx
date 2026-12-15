@@ -12,6 +12,7 @@ import { EDITOR_SHEET_HEIGHT, GridEditor } from '@/features/editor/GridEditor'
 import { useUndoKeys } from '@/features/editor/useEditorKeys'
 import { HelpPage } from '@/features/help/HelpPage'
 import { ExampleNotice } from '@/features/library/ExampleNotice'
+import { SaveFailed } from '@/features/library/SaveFailed'
 import { Browser } from '@/features/library/Browser'
 import { MetronomePage } from '@/features/metronome/MetronomePage'
 import { MetronomeScreen } from '@/features/metronome/MetronomeScreen'
@@ -109,14 +110,18 @@ export function App() {
         )}
 
         {onMetronome ? (
-          <MetronomePage onPanel={sidebars.settings.onOpen} />
+          <div className="flex min-h-0 min-w-0 flex-col">
+            <SaveFailed className="border-b border-line bg-card px-4 py-1.5" />
+            <MetronomePage onPanel={sidebars.settings.onOpen} />
+          </div>
         ) : (
           <main className="flex min-h-0 min-w-0 flex-col">
-            {/* The exercise's bar: its name. */}
+            {/* The exercise's bar: its name, and at the right, in the same height, a save that failed. */}
             <div className="flex h-12 items-center gap-3 border-b border-line px-4">
               <div className="flex min-w-[10ch] flex-1">
                 <ExerciseName />
               </div>
+              <SaveFailed className="max-w-3/4 min-w-0" />
             </div>
             <ExampleNotice />
             {/* Practice keeps the sheet in place; editing adds the bar editor below it. */}
@@ -142,6 +147,9 @@ export function App() {
 
 /** The desktop header, on either screen. */
 const headerClass = 'items-center gap-3 border-b border-line bg-card px-4 py-2'
+
+/** How tall the failed-save message is on a phone held upright, where it lies over the notation's foot. */
+const SAVE_FAILED_HEIGHT = '3rem'
 
 type PhoneProps = { sidebars: Record<SidebarId, SidebarControl>; onHelp: () => void }
 
@@ -197,6 +205,11 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
   // The sheet floats over the screen and moves nothing under it; the notation only gains room at its
   // end, so its last lines can still scroll up clear of the sheet.
   const underSheet = `max(0px, calc(${EDITOR_SHEET_HEIGHT[orientation]} - ${footerHeight}px))`
+  // So does the failed-save message, held upright. Once made, its room stays, as taking it away could scroll the notation.
+  const saveFailed = useAppStore((s) => s.failedSaves.length > 0)
+  const [messageRoom, setMessageRoom] = useState(false)
+  if (saveFailed && !messageRoom) setMessageRoom(true)
+  const covered = [editing && underSheet, messageRoom && !landscape && SAVE_FAILED_HEIGHT].filter(Boolean).join(' + ')
   return (
     <div className="relative flex h-dvh overflow-hidden">
       {landscape && (
@@ -246,10 +259,13 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
           </header>
         )}
         <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
+        {!practising && <SaveFailed className="border-b border-line bg-card py-1.5 pr-[max(0.75rem,env(safe-area-inset-right))] pl-3" />}
         {/* Sideways there's no header: the name sits over the notation, and the rail's lit icon names the Metronome. */}
         {landscape && practising && (
-          <div data-sheet className="flex shrink-0 bg-paper pt-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-3 text-sm text-ink">
+          <div data-sheet className="flex shrink-0 gap-3 bg-paper pt-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-3 text-sm text-ink">
             <ExerciseName className="max-w-full" />
+            {/* Shorter than the name, so the row keeps its height; its buttons stand out over the notation's top margin. */}
+            <SaveFailed className="relative z-10 ml-auto h-5 max-w-3/4 min-w-0" />
           </div>
         )}
         {/* A swipe left on the screen opens the settings, and right the exercises, as their buttons do. */}
@@ -269,7 +285,13 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
                   <BarRuler />
                 </div>
               )}
-              <NotationView coveredBottom={editing ? underSheet : undefined} />
+              <NotationView coveredBottom={covered ? `calc(${covered})` : undefined} />
+              {/* Over the notation's foot, above the transport bar or the editor sheet. */}
+              {!landscape && (
+                <div className="absolute inset-x-0 z-10" style={{ bottom: editing ? underSheet : 0, height: saveFailed ? SAVE_FAILED_HEIGHT : 0 }}>
+                  <SaveFailed className="h-full border-t border-line bg-card px-3" />
+                </div>
+              )}
               <FirstRunSheet examples />
             </>
           )}

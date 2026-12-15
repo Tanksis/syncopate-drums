@@ -21,8 +21,8 @@ const LIMBS = { value: 'limbs', label: 'Limbs', title: 'The line as written, and
  * The notation, scrolling in its own area. Given `corner` (the desktop play button), that's pinned
  * at the top left, in a gutter of its own so it never covers bar 1's number, and stays put as the
  * staff scrolls. Given `coveredBottom` (a CSS length: how much of the view the phone's editor sheet
- * covers), the staff gains that much room at its end, so its last lines can scroll up clear of the
- * sheet, and the cursor's line is kept above it; nothing is laid out again. Given `grow` (the
+ * or failed-save message covers), the staff gains that much room at its end, so its last lines can
+ * scroll up clear of it, and the cursor's or playing line is kept above it; nothing is laid out again. Given `grow` (the
  * desktop, with Appearance's Notation on Fit), a short exercise grows to fill the view, and the staff
  * is centred in it top to bottom. While an exercise plays, the beat count shows in the top-right
  * corner, and with Call and response on, whose turn it is on the left. The top padding always holds room for them, even when stopped or switched off, so the
@@ -124,7 +124,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
 
   useEffect(() => {
     if (!playing) return setPage(null)
-    return followPlayback(scrollerRef.current!, staffRef.current!, () => drawingRef.current, phone ? undefined : setPage)
+    return followPlayback(scrollerRef.current!, staffRef.current!, () => drawingRef.current, phone ? undefined : setPage, () => coverRef.current?.offsetHeight)
   }, [playing, phone])
 
   return (

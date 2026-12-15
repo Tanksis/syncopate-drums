@@ -76,6 +76,15 @@ interface AppState {
   browsing: boolean
   /** False when storage couldn't be opened, so changes are not being saved. */
   saving: boolean
+  /** The exercises with edits that couldn't be saved, by id, each until it is saved or deleted. */
+  failedSaves: string[]
+  /**
+   * Saves every exercise still waiting, now: a slider's drag before it settles, and the ones whose
+   * save failed. Resolves once no save is under way, edits made meanwhile included: true if every
+   * exercise is saved, or storage couldn't be opened, so there is nothing to wait for; false if one
+   * or more are in `failedSaves`. Never rejects.
+   */
+  saveNow: () => Promise<boolean>
   /** Transport: whether the exercise is playing (or starting). */
   playing: boolean
   /** Whether the metronome is playing (or starting). At most one of it and `playing` is true. */
@@ -181,7 +190,12 @@ export function cleanRunsOf(state: Pick<AppState, 'builtInCleanRuns'>, exercise:
 const DRAG_SAVE_DELAY_MS = 400
 
 let storage: AppStorage | null = null
-let unsaved: Exercise | null = null
+/** The newest version of each exercise with an edit that isn't stored yet, by id, until its save succeeds. */
+const unsaved = new Map<string, Exercise>()
+/** The saves under way. Each resolves once it's over, whether it succeeded or failed. */
+const underway = new Set<Promise<void>>()
+/** The exercise waiting for a slider's drag to settle before it's saved. */
+let settling: Exercise | null = null
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 
 /**
@@ -190,8 +204,9 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined
  * rudiment's Lead hand, last only until another exercise opens.
  */
 function autosave(exercise: Exercise, { debounced = false } = {}) {
-  if (isBuiltIn(exercise.id)) return
-  unsaved = exercise
+  if (!storage || isBuiltIn(exercise.id)) return
+  unsaved.set(exercise.id, exercise)
+  settling = exercise
   clearTimeout(saveTimer)
   if (debounced) saveTimer = setTimeout(flushSave, DRAG_SAVE_DELAY_MS)
   else flushSave()
@@ -199,9 +214,58 @@ function autosave(exercise: Exercise, { debounced = false } = {}) {
 
 function flushSave() {
   clearTimeout(saveTimer)
-  if (!storage || !unsaved) return
-  storage.exercises.put(unsaved).catch((error) => console.error('Autosave failed', error))
-  unsaved = null
+  if (!settling) return
+  const exercise = settling
+  settling = null
+  save(exercise)
+}
+
+function save(exercise: Exercise) {
+  unsaved.set(exercise.id, exercise)
+  store([exercise]).catch((error) => console.error('Autosave failed', error))
+}
+
+/**
+ * Stores exercises. Of those with unsaved edits, each is then saved, or if this fails, in
+ * `failedSaves`, unless a newer version has taken its place: that one's own save decides. IndexedDB
+ * writes in the order asked, so an older version never lands on a newer one.
+ */
+function store(exercises: Exercise[]): Promise<void> {
+  if (!storage) return Promise.resolve()
+  const stillNewest = () => exercises.filter((e) => unsaved.get(e.id) === e).map((e) => e.id)
+  const stored = storage.exercises.putMany(exercises).then(
+    () => forget(stillNewest()),
+    (error) => {
+      const { failedSaves } = useAppStore.getState()
+      const failed = stillNewest().filter((id) => !failedSaves.includes(id))
+      if (failed.length > 0) useAppStore.setState({ failedSaves: [...failedSaves, ...failed] })
+      throw error
+    },
+  )
+  const over = stored.catch(() => {}).finally(() => underway.delete(over))
+  underway.add(over)
+  return stored
+}
+
+/**
+ * Stores new versions made by something other than an edit (a move, an import, opening it), which
+ * supersede any pending save. One with unsaved edits has them in its new version, or has had them
+ * replaced, so it's that version that stays unsaved until this succeeds.
+ */
+function storeNewVersions(exercises: Exercise[]): Promise<void> {
+  for (const exercise of exercises) {
+    if (settling?.id === exercise.id) settling = null
+    if (unsaved.has(exercise.id)) unsaved.set(exercise.id, exercise)
+  }
+  return store(exercises)
+}
+
+/** These exercises are saved or gone, so nothing of theirs is waiting. */
+function forget(ids: string[]) {
+  if (settling && ids.includes(settling.id)) settling = null
+  for (const id of ids) unsaved.delete(id)
+  const { failedSaves } = useAppStore.getState()
+  if (failedSaves.some((id) => ids.includes(id))) useAppStore.setState({ failedSaves: failedSaves.filter((id) => !ids.includes(id)) })
 }
 
 let deviceSaveTimer: ReturnType<typeof setTimeout> | undefined
@@ -215,17 +279,9 @@ function saveDevice(device: DeviceSettings, { debounced = false } = {}) {
   else save()
 }
 
-/** Forgets a pending save of any of these exercises, which would otherwise overwrite what replaces them. */
-function dropPendingSave(ids: string[]) {
-  if (unsaved && ids.includes(unsaved.id)) {
-    clearTimeout(saveTimer)
-    unsaved = null
-  }
-}
-
 /** Drops exercises from storage, with any save of theirs still pending, and returns the library without them. */
 function remove(ids: string[], library: Exercise[]): Exercise[] {
-  dropPendingSave(ids)
+  forget(ids)
   storage?.exercises.deleteMany(ids).catch((error) => console.error('Delete failed', error))
   return library.filter((e) => !ids.includes(e.id))
 }
@@ -267,7 +323,11 @@ export const useAppStore = create<AppState>()((set, get) => {
       patternNote: null,
     })
     // A new exercise isn't stored until it is first changed.
-    if (!isUnchangedNew(opened)) autosave(opened)
+    if (!isUnchangedNew(opened)) {
+      // One the library had is new only in when it was opened, which isn't an edit to keep or warn about.
+      if (library.some((e) => e.id === opened.id)) storeNewVersions([opened]).catch((error) => console.error('Saving when it was opened failed', error))
+      else autosave(opened)
+    }
     saveDevice(deviceNow)
   }
 
@@ -304,9 +364,9 @@ export const useAppStore = create<AppState>()((set, get) => {
     const { editor } = get()
     const open = moved.find((e) => e.id === editor.exercise.id)
     set({ ...changes, ...(open && { editor: { ...editor, exercise: open } }) })
-    dropPendingSave(moved.map((e) => e.id))
-    // An unchanged new exercise isn't stored, and moving it doesn't change that.
-    return storage?.exercises.putMany(moved.filter((e) => !isUnchangedNew(e))) ?? Promise.resolve()
+    // An unchanged new exercise isn't stored, and moving it doesn't change that. One
+    // changed and then changed back is stored, so if that isn't saved yet, it still has to be.
+    return storeNewVersions(moved.filter((e) => !isUnchangedNew(e) || unsaved.has(e.id)))
   }
 
   return {
@@ -318,6 +378,18 @@ export const useAppStore = create<AppState>()((set, get) => {
     editing: false,
     browsing: false,
     saving: false,
+    failedSaves: [],
+    saveNow: async () => {
+      for (const id of get().failedSaves) {
+        const exercise = unsaved.get(id)
+        if (exercise) save(exercise)
+      }
+      do {
+        flushSave()
+        await Promise.all(underway)
+      } while (settling || underway.size > 0)
+      return unsaved.size === 0
+    },
     playing: false,
     metronomePlaying: false,
     paused: undefined,
@@ -464,7 +536,7 @@ export const useAppStore = create<AppState>()((set, get) => {
       } else {
         const renamed = { ...target, name: trimmed }
         set({ library: updatedInPlace(library, renamed) })
-        storage?.exercises.put(renamed).catch((error) => console.error('Saving the name failed', error))
+        if (storage) save(renamed)
       }
     },
     deleteExercises: (ids) => {
@@ -488,11 +560,10 @@ export const useAppStore = create<AppState>()((set, get) => {
       )
       if (planned.length === 0) return 0
       const { exercises: stored, created } = fileIntoFolders(planned, fileFolders, folders, { newId })
-      dropPendingSave(stored.map((e) => e.id))
       for (const folder of created) {
         storage?.folders.put(folder).catch((error) => console.error('Saving the folder failed', error))
       }
-      storage?.exercises.putMany(stored).catch((error) => console.error('Import failed', error))
+      storeNewVersions(stored).catch((error) => console.error('Import failed', error))
       const device: DeviceSettings = { ...get().device, libraryTab: 'library' }
       saveDevice(device)
       const replaced = new Map(stored.map((e) => [e.id, e]))
