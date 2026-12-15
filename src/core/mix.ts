@@ -17,7 +17,7 @@ export function layerLevels(device: DeviceSettings): Record<Layer, number> {
   }
 }
 
-/** Whether an exercise's click sounds: with the click muted, only the count-in's do. */
+/** Whether an exercise's click sounds: with the click muted, only the count-in's do, and in a response none do. */
 export function clickHeard(event: ScheduledEvent, device: DeviceSettings): boolean {
-  return !device.clickMuted || event.position.bar < 0
+  return !event.position.response && (!device.clickMuted || event.position.bar < 0)
 }

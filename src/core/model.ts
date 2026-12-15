@@ -233,6 +233,8 @@ export interface Folder {
 /** Settings kept per device rather than per exercise, and never exported. */
 export interface DeviceSettings {
   countIn: boolean
+  /** After each pass of the loop range (the call), the same bars again in silence, for the drummer to play back. */
+  callAndResponse: boolean
   /** The click's volume, from 0 (silent) to MAX_VOLUME; 1 is its usual level. */
   clickVolume: number
   /** The exercise's volume, as for the click. */
@@ -325,6 +327,7 @@ export type LibraryTab = (typeof LIBRARY_TABS)[number]
 
 export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   countIn: true,
+  callAndResponse: false,
   clickVolume: 1,
   exerciseVolume: 1,
   grooveVolume: 1,
