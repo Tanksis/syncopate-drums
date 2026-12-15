@@ -57,7 +57,7 @@ _Avoid_: Timeline, overview
 How an exercise is practiced rather than what it contains: BPM, loop range, pattern, bass drum, hi-hat foot and swing amount. Remembered per exercise.
 
 **Inspector**:
-The right desktop sidebar for Practice settings, arranged as four foldable sections: Time (meter and swing), Groove (pattern and feet), Sticking (mode and lead hand), and Playback (tempo, count-in, loop and click). A setting's value opens its control in place. Folded sections are remembered per device. Rudiments hide Pattern and Sticking mode; their stored hands remain fixed and Lead hand remains available.
+The right desktop sidebar for Practice settings, arranged as four foldable sections: Time (meter and swing), Groove (pattern and feet), Sticking (mode and lead hand), and Playback (tempo, count-in, loop, call and response, and click). A setting's value opens its control in place. Folded sections are remembered per device. Rudiments hide Pattern and Sticking mode; their stored hands remain fixed and Lead hand remains available.
 
 **Tempo presets**:
 Three one-tap tempos on every exercise: **Slow** (80% of Normal, to a whole BPM), **Normal** (the exercise's own tempo) and **Goal** (the best clean run plus 4, or Normal plus 4 before the first). The one the tempo is at is lit; a tempo set any other way lights none. Normal stays where it was when the tempo moves off it, and is set in the inspector's Tempo presets (a tempo at Normal moves with it). Under the sheet beside the clean runs on the desktop; three pills under the transport on a phone, where a long press and a drag sideways sets the tempo.
@@ -67,7 +67,7 @@ _Avoid_: Speed levels, tempo steps
 A tempo an exercise was played cleanly at, and the day: logged with "Played it clean at 72" at the end of the strip of chips under the sheet ("64 · 5 Dec", oldest first, the best in the selection blue), kept one a day at each BPM, and removable from its chip's menu. The **Browser** shows a small trophy and the best one beside an exercise. A stored exercise keeps its own, which go with it on export and start afresh on a copy; a **Built-in exercise**'s are kept on the device beside it (ADR 0019).
 
 **Device settings**:
-How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open, which collection the **Browser** shows (Library, Rudiments or Examples), which folders are collapsed and which rudiment families open, which **Inspector** sections are folded, which screen is showing, and the metronome's settings. Kept per device and never exported. Editing is temporary app state, not a device setting.
+How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, **Call and response**, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open, which collection the **Browser** shows (Library, Rudiments or Examples), which folders are collapsed and which rudiment families open, which **Inspector** sections are folded, which screen is showing, and the metronome's settings. Kept per device and never exported. Editing is temporary app state, not a device setting.
 
 **Mix**:
 How loud each playback layer (click, exercise, groove) plays on this device, and which are muted, set on the desktop in the header's **Mix row** on the Practice screen: a toggle per layer (Click, Line, Groove) showing its volume or Off, clicked to mute and dragged sideways for the volume. Under 1200 px wide the row folds into the header speaker's panel; on the Metronome screen the speaker opens the metronome's sound and volume; on a phone, the settings' Mix tab. A muted layer plays nothing, so the drummer can practise against any combination; a muted click still plays the count-in. The click's mute is also in the Practice screen's transport.
@@ -96,7 +96,7 @@ The standard drum-staff rendering of an exercise and its groove layer, with stic
 _Avoid_: Score, sheet
 
 **Stand view**:
-Turn a phone sideways while playing on Practice to read two large bars at a time. As bar 2 starts, bar 3 takes bar 1’s place so the bar being played stays put. One or two bars fill the width without turning. The header shows position, tempo, exercise name, bar numbers and four beat squares. Stop is the only control. A band flashes on beat 1 by default, with a switch in Appearance. Stopping or turning the phone upright returns to the usual Practice layout. Turning it upright keeps playback going.
+Turn a phone sideways while playing on Practice to read two large bars at a time. As bar 2 starts, bar 3 takes bar 1’s place so the bar being played stays put. One or two bars fill the width without turning. The header shows position, tempo, exercise name, bar numbers and four beat squares, and whose turn it is with **Call and response** on. Stop is the only control. A band flashes on beat 1 by default, with a switch in Appearance. Stopping or turning the phone upright returns to the usual Practice layout. Turning it upright keeps playback going.
 
 **Editing**:
 The temporary app mode entered with Edit and left with Done editing or Esc. On the desktop the button is at the right end of the row under the sheet, over where the bar editor opens. The app opens ready to practise, with the Browser, desk and Inspector visible and no bar editor. On desktop the editor appears below the notation and uses the remaining height; on a phone it opens as a sheet. The notation stays in place. Hands on the staff are swapped only while editing. Practising on the desktop, an exercise too long for the sheet turns half a page at a time while it plays, like a music stand: when one half of the page starts playing, the other half takes the lines after it, so the line being read never moves. Built-in exercises remain read-only and offer Copy to Library to make an editable exercise.
@@ -177,6 +177,10 @@ _Avoid_: Beep, tick
 
 **Count-in**:
 One bar of click, in the exercise's time signature, played before an exercise starts.
+
+**Call and response**:
+Playing the **Loop range**, then leaving the same bars silent for the drummer to play back, over and over. The app's pass is the **call**, labelled **Listen**, and the drummer's the **response**, labelled **Your turn**; each is a **turn**. Line, groove and click are all silent in the response, while the beat count, bar shading and page turns carry on. The label shows while playing, beside the beat count or in the **Stand view** header, even with the beat count off. Off at first, switched in the Inspector's Playback section or the phone's settings, on this device. Editing has no response.
+_Avoid_: Trading, echo, question and answer
 
 **Beat count**:
 The large count of the bar's beats (1 2 3 4 in 4/4) in the notation view's top-right corner while an exercise plays: the beat being heard is enlarged, beat 1 is in the accent colour, and **count-in** shows beside it during the count-in. On unless switched off in Appearance, on this device.

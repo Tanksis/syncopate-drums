@@ -18,6 +18,7 @@ import {
   toggleMark,
   toggleTie,
   trimTimeline,
+  turnAt,
 } from './index'
 
 const off: DeviceSettings = { ...DEFAULT_DEVICE_SETTINGS, countIn: false }
@@ -214,6 +215,12 @@ describe('the timeline through a response', () => {
     expect(playheadAt(timeline, 3.9)).toEqual({ position: { bar: 0, tick: 36, response: true } })
     expect(playheadAt(timeline, 4)).toEqual({ position: { bar: 0, tick: 0 } })
     expect(playheadAt(timeline, 4.5)).toEqual({ hit: { bar: 0, tick: 12 }, position: { bar: 0, tick: 12 } })
+  })
+
+  it('tells the turn being heard, though the bar and beat repeat', () => {
+    const counted = recordEvents([], run(ex, { ...on, countIn: true }, 'start', 8).events, 0)
+    const heardTurn = (time: number) => turnAt(playheadAt(counted, time)!.position)
+    expect([0, 1.99, 2, 3.99, 4, 5.99, 6].map(heardTurn)).toEqual([undefined, undefined, 'call', 'call', 'response', 'response', 'call'])
   })
 
   it('gives the same playhead once trimmed', () => {

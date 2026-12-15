@@ -93,6 +93,15 @@ export function positionLabel({ bar, tick }: PlayPosition, { compound }: Meter):
   return `${bar < 0 ? 0 : bar + 1} . ${beat} . ${part}`
 }
 
+/** Whose turn it is in Call and response: the app's, playing the call, or the drummer's, in the response. */
+export type Turn = 'call' | 'response'
+
+/** The turn at a playback position, with Call and response on: none during the count-in. */
+export function turnAt({ bar, response }: PlayPosition): Turn | undefined {
+  if (bar < 0) return undefined
+  return response ? 'response' : 'call'
+}
+
 /** The beat the beat count shows at a position: the beat (counted from 0) of a bar of `beats`, and whether it's the count-in. */
 export interface CountedBeat {
   countIn: boolean
