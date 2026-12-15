@@ -100,9 +100,9 @@ const UNDO_LIMIT = 200
 
 export type EditCommand =
   /**
-   * A click on a grid position in the bar editor: on an empty position adds a hit and selects it;
-   * on a hit, or a position a note is held through, selects that note. Moves the cursor to the beat
-   * and row either way.
+   * A click on a grid position in the bar editor: on an empty position, or one a note is held
+   * through, adds a hit and selects it; on a hit selects it, or removes it if it's already the
+   * selected note. Moves the cursor to the beat and row either way.
    */
   | ({ type: 'pickNote' } & GridPoint)
   /** Selects the note struck at or held through a grid position, or with null clears the selection. */
@@ -375,12 +375,16 @@ function holdOf(state: EditorState) {
   }
 }
 
-/** `pickNote`: adds a hit where the position is empty, then selects the note there. */
+/** `pickNote`: adds a hit where none is struck and selects it; selects a hit, or removes the selected one. */
 function pickNote(state: EditorState, { row, bar, beat, position }: GridPoint): EditorState {
   const point = { row, bar, beat, position }
   const shown = editorBeatViews(state)[bar]?.[beat]?.[row].positions[position]
   if (shown === undefined) return state
-  const added = shown === 'empty' ? applyEdit(state, { type: 'toggleGridPosition', ...point }) : state
+  const picked = state.noteSelection
+  const again = picked?.row === row && picked.bar === bar && picked.beat === beat && picked.position === position
+  // On a hit already selected, the toggle removes it, and `selectAt` finds no note to select.
+  const added = shown !== 'hit' || again ? applyEdit(state, { type: 'toggleGridPosition', ...point }) : state
+  if (shown === 'hit' && again) return added
   return { ...added, cursor: { bar, beat, row }, noteSelection: selectAt(added.exercise, point) }
 }
 

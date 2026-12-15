@@ -1276,12 +1276,39 @@ describe('the selected note', () => {
     expect(picked.history.undo).toHaveLength(1)
   })
 
-  it('selects a hit without changing it, and a held position selects the note held there', () => {
+  it('selects a hit without changing it, and removes it when it is already selected', () => {
     const struck = applyEdit(start(), { type: 'pickNote', ...at(0, 0, 0) })
-    const held = applyEdit(struck, { type: 'setHold', from: at(0, 0, 0), to: at(0, 0, 3) })
-    const again = applyEdit({ ...held, noteSelection: null }, { type: 'pickNote', ...at(0, 0, 2) })
-    expect(again.exercise).toBe(held.exercise)
-    expect(again.noteSelection).toEqual(at(0, 0, 0))
+    const selected = applyEdit({ ...struck, noteSelection: null }, { type: 'pickNote', ...at(0, 0, 0) })
+    expect(selected.exercise).toBe(struck.exercise)
+    expect(selected.noteSelection).toEqual(at(0, 0, 0))
+    const removed = applyEdit(selected, { type: 'pickNote', ...at(0, 0, 0) })
+    expect(editorBeatViews(removed)[0][0].snare.positions).toEqual(['empty', 'empty', 'empty', 'empty'])
+    expect(removed.noteSelection).toBeNull()
+    expect(applyEdit(removed, { type: 'undo' }).exercise.bars).toEqual(struck.exercise.bars)
+  })
+
+  it('only selects a hit while another note is selected, in the other row too', () => {
+    const both = applyEdit(applyEdit(start(), { type: 'pickNote', ...at(0, 0, 0) }), { type: 'pickNote', ...at(0, 0, 0, 'kick') })
+    const snare = applyEdit(both, { type: 'pickNote', ...at(0, 0, 0) })
+    expect(snare.exercise).toBe(both.exercise)
+    expect(snare.noteSelection).toEqual(at(0, 0, 0))
+  })
+
+  it('adds a hit on a held position, the note before it held up to there', () => {
+    const struck = applyEdit(start(), { type: 'pickNote', ...at(0, 0, 0) })
+    const held = applyEdit(struck, { type: 'setHold', from: at(0, 0, 0), to: at(0, 1, 1) })
+    const split = applyEdit(held, { type: 'pickNote', ...at(0, 0, 2) })
+    const beats = editorBeatViews(split)[0]
+    expect(beats[0].snare.positions).toEqual(['hit', 'hold', 'hit', 'hold'])
+    expect(beats[1].snare.positions[0]).toBe('hold')
+    expect(split.noteSelection).toEqual(at(0, 0, 2))
+    // Clicked again, it goes, and the first note is held on as before.
+    expect(applyEdit(split, { type: 'pickNote', ...at(0, 0, 2) }).exercise.bars).toEqual(held.exercise.bars)
+  })
+
+  it('adds sixteenths by clicking along a beat', () => {
+    const four = [0, 1, 2, 3].reduce((s, position) => applyEdit(s, { type: 'pickNote', ...at(0, 0, position) }), start())
+    expect(editorBeatViews(four)[0][0].snare.positions).toEqual(['hit', 'hit', 'hit', 'hit'])
   })
 
   it('follows its note through other edits, and clears when the note goes', () => {

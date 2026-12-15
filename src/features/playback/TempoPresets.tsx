@@ -29,7 +29,7 @@ export function TempoPresetRow() {
   const setBpm = useAppStore((s) => s.setBpm)
   return (
     <div role="group" aria-label="Tempo presets" className="flex shrink-0 items-center gap-1.5">
-      <span className="mr-0.5 text-xs text-mute">Tempo</span>
+      <span className="mr-0.5 hidden text-xs text-mute @min-[45rem]:inline">Tempo</span>
       {PRESETS.map(({ preset, name, rule }) => (
         <button
           key={preset}

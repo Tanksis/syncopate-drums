@@ -32,9 +32,9 @@ const countLabels = (beat: number, triplet: boolean, compound: boolean) =>
  * built-in exercise) switches the grid, rests the beat, or ties a bar's first beat over the
  * barline. Turned sideways, all four sit in one row, and tapping a cell turns a hit on or off.
  * Held upright (`portrait`, ADR 0020) the bar is two blocks, beats 1–2 and 3–4, packed tight so
- * every position is at least 38 × 38 px on a 360 px phone; tapping an empty cell adds a hit and
- * selects it, tapping a hit selects it (the selected-note sheet then opens), and the selected note
- * is ringed. `bar` draws another bar than the cursor's, for the slide from one bar to the next.
+ * every position is at least 38 × 38 px on a 360 px phone; tapping an empty or held cell adds a hit
+ * and selects it, tapping a hit selects it (the selected-note sheet then opens), and tapping the
+ * selected note, which is ringed, removes it. `bar` draws another bar than the cursor's, for the slide from one bar to the next.
  */
 export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: number }) {
   const editor = useAppStore((s) => s.editor)
