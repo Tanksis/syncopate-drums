@@ -29,6 +29,10 @@ Settled 15 December 2026. The response is as long as the loop range. With no loo
 
 Changing the loop while playing follows the existing rule in both turns: it applies at the next wrap, or at once from a bar already past its end.
 
+## Guide
+
+The app explains what Call and response is for and how to practise with it, in a Guide section of Help that the control links to. Gap and Ramp add their own entries when they are built.
+
 ## Scope
 
 Separate call and response lengths, alternating one bar at a time, a click during the response, and recording or judging the answer remain separate work.
@@ -37,3 +41,4 @@ Separate call and response lengths, alternating one bar at a time, a click durin
 
 1. [The response in the schedule and timeline](issues/01-response-timing.md)
 2. [The control and whose turn it is](issues/02-turn-controls.md)
+3. [The guide, starting with Call and response](issues/03-guide.md)
