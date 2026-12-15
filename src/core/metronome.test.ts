@@ -291,6 +291,10 @@ describe('stored device settings', () => {
 
   it('keep a stored metronome', () => {
     const metronome: MetronomeSettings = {
+      ...DEFAULT_METRONOME_SETTINGS,
+      gap: true,
+      barsOn: 2,
+      barsOff: 3,
       bpm: 140,
       beats: 7,
       noteValue: 8,
