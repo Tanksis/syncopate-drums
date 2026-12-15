@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useAppStore } from '@/app/store'
 import { onControl } from '@/components/focus'
-import { commandForKey } from '@/core'
+import { commandForKey, noteKeyCommand } from '@/core'
 
 /**
  * Turns key presses into editor commands, via the core's key map, while the focus is on the page
@@ -34,10 +34,11 @@ export function useEditorKeys(onHelp: () => void) {
         if (!e.repeat) loopCursorBars()
         return
       }
-      // With a note selected, Delete and Backspace remove it.
-      if ((e.key === 'Delete' || e.key === 'Backspace') && !e.ctrlKey && useAppStore.getState().editor.noteSelection) {
+      // With a note selected, its keys come first: the marks, H, Delete and the arrows.
+      const noteCommand = !e.altKey && !e.metaKey ? noteKeyCommand(e, useAppStore.getState().editor) : null
+      if (noteCommand) {
         e.preventDefault()
-        dispatch({ type: 'deleteNote' })
+        dispatch(noteCommand)
         return
       }
       const command = commandForKey(e)

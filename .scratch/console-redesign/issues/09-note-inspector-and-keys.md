@@ -8,8 +8,8 @@
 
 **Blocked by:** 05, 08
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Note and Bar sections
-- [ ] Keys, and the keyboard help
-- [ ] With nothing selected, the inspector says "Click a hit to select it"
+- [x] Note and Bar sections
+- [x] Keys, and the keyboard help
+- [x] With nothing selected, the inspector says "Click a hit to select it"

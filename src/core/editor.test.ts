@@ -9,12 +9,15 @@ import {
   canTieOverBarline,
   commandForKey,
   editorBeatViews,
+  holdLabel,
   loopAt,
   loopRangeForKey,
   pickLoopBar,
   marksAt,
   newEditorState,
   newExercise,
+  noteKeyCommand,
+  selectedNoteInfo,
   placeItems,
   restBar,
   setBeat,
@@ -1299,5 +1302,99 @@ describe('the selected note', () => {
     expect(cleared.noteSelection).toBeNull()
     expect(cleared.exercise).toBe(picked.exercise)
     expect(applyEdit(cleared, { type: 'selectNote', at: at(0, 0, 0) }).noteSelection).toEqual(at(0, 0, 0))
+  })
+})
+
+describe("the selected note's fields", () => {
+  const at = (bar: number, beat: number, position: number, row: Row = 'snare') => ({ row, bar, beat, position })
+  const picked = (point = at(0, 1, 2)) => {
+    const state = newEditorState({ ...newExercise({ id: 'e1', now: 0 }), sticking: 'natural' })
+    return applyEdit(state, { type: 'pickNote', ...point })
+  }
+
+  it('describes the note by its row, bar, beat and place, and its length', () => {
+    expect(selectedNoteInfo(picked())).toMatchObject({ label: 'Snare · bar 1, beat 2 &', ticks: 6, holdLabel: '1 eighth', canShorten: true, canLengthen: true })
+    expect(selectedNoteInfo(picked(at(0, 0, 0, 'kick')))?.label).toBe('Kick · bar 1, beat 1')
+    expect(selectedNoteInfo(newEditorState(newExercise({ id: 'e1', now: 0 })))).toBeNull()
+  })
+
+  it('lengthens and shortens the hold a grid position at a time, across beats, within the bar', () => {
+    const longer = applyEdit(applyEdit(picked(), { type: 'changeHold', by: 1 }), { type: 'changeHold', by: 1 })
+    expect(selectedNoteInfo(longer)).toMatchObject({ ticks: 12, holdLabel: '1 beat', canShorten: true })
+    expect(editorBeatViews(longer)[0][2].snare.positions[0]).toBe('hold')
+    const shorter = applyEdit(longer, { type: 'changeHold', by: -3 })
+    expect(selectedNoteInfo(shorter)?.ticks).toBe(3)
+    expect(applyEdit(shorter, { type: 'changeHold', by: -1 })).toBe(shorter)
+    const atEnd = applyEdit(picked(at(0, 3, 3)), { type: 'changeHold', by: 1 })
+    expect(selectedNoteInfo(atEnd)?.ticks).toBe(3)
+  })
+
+  it('sets the hand, and back to Auto', () => {
+    const state = picked()
+    const computed = sticking(state.exercise).find((n) => n.row === 'snare')?.shown
+    const other = computed === 'R' ? 'L' : 'R'
+    const set = applyEdit(state, { type: 'setHand', hand: other })
+    expect(sticking(set.exercise).find((n) => n.row === 'snare')?.shown).toBe(other)
+    expect(set.history.undo.length).toBe(state.history.undo.length + 1)
+    const auto = applyEdit(set, { type: 'setHand', hand: 'auto' })
+    expect(sticking(auto.exercise).find((n) => n.row === 'snare')?.override).toBeUndefined()
+  })
+
+  it('says note values in compound time as eighths', () => {
+    expect(holdLabel(8, true)).toBe('2 eighths')
+    expect(holdLabel(6, false)).toBe('1 eighth')
+    expect(holdLabel(18, false)).toBe('1.5 beats')
+  })
+})
+
+describe('the keys for the selected note', () => {
+  const press = (key: string) => ({ key, ctrlKey: false, shiftKey: false, altKey: false, metaKey: false })
+  const picked = (...points: { row: Row; bar: number; beat: number; position: number }[]) =>
+    points.reduce((state, point) => applyEdit(state, { type: 'pickNote', ...point }), newEditorState({ ...newExercise({ id: 'e1', now: 0 }), sticking: 'natural' }))
+
+  it('give nothing with no note selected, leaving the keys to the editor', () => {
+    expect(noteKeyCommand(press('a'), newEditorState(newExercise({ id: 'e1', now: 0 })))).toBeNull()
+  })
+
+  it('toggle the marks on a snare note, and none on a kick', () => {
+    const state = picked({ row: 'snare', bar: 0, beat: 0, position: 0 })
+    const accented = applyEdit(state, noteKeyCommand(press('A'), state)!)
+    expect(marksAt(accented, state.noteSelection!)).toEqual(['accent'])
+    expect(noteKeyCommand(press('z'), state)).toMatchObject({ type: 'toggleMark', mark: 'buzz' })
+    expect(noteKeyCommand(press('a'), picked({ row: 'kick', bar: 0, beat: 0, position: 0 }))).toBeNull()
+  })
+
+  it('cycle the hand: Auto, the other hand, Auto', () => {
+    const state = picked({ row: 'snare', bar: 0, beat: 0, position: 0 })
+    const other = applyEdit(state, noteKeyCommand(press('h'), state)!)
+    expect(selectedNoteInfo(other)?.hand?.override).toBe(selectedNoteInfo(state)?.hand?.computed === 'R' ? 'L' : 'R')
+    expect(noteKeyCommand(press('h'), other)).toEqual({ type: 'setHand', hand: 'auto' })
+  })
+
+  it('remove the note with Delete or Backspace', () => {
+    const state = picked({ row: 'snare', bar: 0, beat: 0, position: 0 })
+    expect(noteKeyCommand(press('Backspace'), state)).toEqual({ type: 'deleteNote' })
+  })
+
+  it('move the selection along the struck notes, and between the rows', () => {
+    const snare = { row: 'snare' as const, bar: 0, beat: 1, position: 0 }
+    const kick = { row: 'kick' as const, bar: 0, beat: 1, position: 0 }
+    const state = picked({ row: 'snare', bar: 0, beat: 0, position: 2 }, kick, snare)
+    expect(noteKeyCommand(press('ArrowLeft'), state)).toEqual({ type: 'selectNote', at: { row: 'snare', bar: 0, beat: 0, position: 2 } })
+    expect(noteKeyCommand(press('ArrowRight'), state)).toEqual({ type: 'selectNote', at: kick })
+    expect(noteKeyCommand(press('ArrowDown'), state)).toEqual({ type: 'selectNote', at: kick })
+    expect(noteKeyCommand(press('ArrowUp'), state)).toEqual({ type: 'selectNote', at: snare })
+  })
+})
+
+describe("the selected note's hold", () => {
+  it("can't lengthen into the next hit", () => {
+    const state = [2, 0].reduce(
+      (s, position) => applyEdit(s, { type: 'pickNote', row: 'snare', bar: 0, beat: 0, position }),
+      newEditorState(newExercise({ id: 'e1', now: 0 })),
+    )
+    const first = applyEdit(state, { type: 'selectNote', at: { row: 'snare', bar: 0, beat: 0, position: 0 } })
+    expect(selectedNoteInfo(first)).toMatchObject({ ticks: 6, canLengthen: false, canShorten: true })
+    expect(applyEdit(first, { type: 'changeHold', by: 1 })).toBe(first)
   })
 })

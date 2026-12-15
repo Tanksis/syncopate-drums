@@ -109,7 +109,11 @@ Where the user enters and edits an exercise, one bar at a time, under the sheet 
 _Avoid_: Grid editor, beat strip, sequencer, piano roll
 
 **Selected note**:
-The struck note the bar editor rings in the selection blue, which the note inspector and the keys act on: Delete removes it. It follows its note through edits and clears when the note goes; it isn't saved.
+The struck note the bar editor rings in the selection blue, which the **Note inspector** and the keys act on: A, G, F, D, O and Z toggle its marks, H cycles its hand (Auto, the other hand, Auto), Delete or Backspace removes it (its hold with it), and the arrows select the struck note before or after it, or the other row's at the same place. It follows its note through edits and clears when the note goes; it isn't saved.
+
+**Note inspector**:
+The top of the inspector while editing: the selected note, named by its row and place ("Snare · bar 2, beat 2 &"), with its Hand (Auto shows the computed hand), Dynamic, Grace, Roll and Hold (a kick has only Hold), then the bar being edited: each beat's grid, the tie over the barline into it, and Duplicate, Copy, Paste over and Delete. The practice sections fold under them while editing.
+_Avoid_: Note panel, properties
 _Avoid_: Cursor (the beat the keys and pastes start from)
 
 **Beat figure**:
