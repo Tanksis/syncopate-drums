@@ -16,18 +16,13 @@ import { downloadExport } from './download'
 import { exerciseCount } from './exerciseCount'
 import { ImportFile } from './ImportFile'
 import { CardFilterRow, CardGrid, ExerciseCard } from './LibraryCards'
-import { PatternStripView } from './PatternStripView'
 import { useExerciseDrop } from './useExerciseDrop'
 
 /** The built-in examples, the same every time; never stored (ADR 0008). */
 const EXAMPLES = exampleExercises()
 
-/** The rudiments' exercises by id, for their pattern strips. */
+/** The rudiments' exercises by id, for the phone's cards. */
 const RUDIMENT_EXERCISES = new Map(rudimentExercises().map((exercise) => [exercise.id, exercise]))
-
-/** A row's pattern strip, at the right of the desktop's rows (ticket 16), in px. */
-const STRIP_WIDTH = 84
-const STRIP_HEIGHT = 16
 
 /** The 40 rudiments by family; never stored (ADR 0018). */
 const RUDIMENT_LIST = rudimentList()
@@ -208,7 +203,6 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
           </button>
           <BestCleanBpm runs={exercise.cleanRuns} />
           <RenamePencil name={exercise.name} onClick={() => setRenamingId(exercise.id)} />
-          {!fullScreen && <PatternStripView exercise={exercise} width={STRIP_WIDTH} height={STRIP_HEIGHT} open={exercise.id === openId} />}
         </>
       )}
     </li>
@@ -289,7 +283,6 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
                   {exampleTitle(example)}
                 </button>
                 <BestCleanBpm runs={builtInCleanRuns[example.id]} />
-                {!fullScreen && <PatternStripView exercise={example} width={STRIP_WIDTH} height={STRIP_HEIGHT} open={example.id === openId} />}
               </li>
             ))}
           </ul>
@@ -347,11 +340,6 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
                               {name} <BestCleanBpm runs={builtInCleanRuns[id]} />
                             </span>
                           </button>
-                          {!fullScreen && RUDIMENT_EXERCISES.has(id) && (
-                            <span className="self-center">
-                              <PatternStripView exercise={RUDIMENT_EXERCISES.get(id)!} width={STRIP_WIDTH} height={STRIP_HEIGHT} open={id === openId} />
-                            </span>
-                          )}
                         </li>
                       ))}
                     </ul>
