@@ -2,7 +2,7 @@
 
 **What to build:** Hide boxes until Select.
 
-**Status:** done
+**Status:** done (merged in PR #237, 2026-12-16)
 
 **Depends on:** 07
 
