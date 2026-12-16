@@ -2,7 +2,7 @@
 
 **What to build:** Keep tabs still as Home enters from the left.
 
-**Status:** done
+**Status:** done (merged in PR #236, 2026-12-16)
 
 **Depends on:** 06
 
