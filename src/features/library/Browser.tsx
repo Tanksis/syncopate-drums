@@ -163,8 +163,8 @@ export function Browser({
   if (selecting && onSelecting) return <SelectExercises instrument={instrument} onDone={() => onSelecting(false)} />
   if (fullScreen) {
     return (
-      <aside aria-label={name} className="flex min-h-0 w-full flex-col bg-panel [&_dialog_button]:min-h-11 [&_dialog_input]:min-h-11">
-        <header className="flex h-13 shrink-0 items-center gap-1 border-b border-line pr-1.5 pl-3.5">
+      <aside aria-label={name} className="flex min-h-0 w-full flex-col [&_dialog_button]:min-h-11 [&_dialog_input]:min-h-11">
+        <header className="flex h-13 shrink-0 items-center gap-1 pr-1.5 pl-3.5">
           <h1 ref={heading} tabIndex={-1} className="mr-auto text-xl font-bold outline-none">{name}</h1>
           <InstrumentSwitch />
           <AppearanceButton phone />

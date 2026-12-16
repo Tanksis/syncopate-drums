@@ -19,7 +19,7 @@ export function BarNumbers() {
     row.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [current, count])
   return (
-    <div role="group" aria-label="Bars" className="flex shrink-0 gap-1.5 border-b border-line bg-card px-2 py-1">
+    <div role="group" aria-label="Bars" className="flex shrink-0 gap-1.5 px-2 py-1">
       <div ref={row} className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none]">
         {Array.from({ length: count }, (_, bar) => {
           // Shift+arrows on a keyboard select several bars, which the bin and the bar menu act on.

@@ -164,10 +164,11 @@ function PhoneLayout(props: PhoneProps) {
 }
 
 /** Home's foot, at the top of the upright phone's tab bar (`ScreenTabs`). Its shadow is clipped there too, so it falls only on the screen beside it. */
-const ABOVE_TAB_BAR = 'bottom-[calc(3.75rem+1px+env(safe-area-inset-bottom))] [clip-path:inset(0_-3rem_0_0)]'
+const ABOVE_TAB_BAR = 'bottom-[calc(3.75rem+env(safe-area-inset-bottom))] [clip-path:inset(0_-3rem_0_0)]'
 
 /**
- * The phone layout (ADR 0022): Practice or the Metronome, with Home over it. Home shows the exercises,
+ * The phone layout (ADR 0022): Practice or the Metronome, with Home over it, all on one ground, with no bars
+ * drawn behind the header and the tabs (ADR 0023). Home shows the exercises,
  * with Help beside the instrument switch. It slides in from the left, from its tab or under the finger on a
  * swipe right, and leaves the tab bar clear; another tab, or a swipe back, returns to the screen under it.
  * The exercise plays on until Home is all the way in. Practice's header holds the name over its book, time signature and
@@ -224,7 +225,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
   return (
     <div className="relative flex h-dvh overflow-hidden">
       {landscape && (
-        <nav aria-label="Screens" className="flex w-[calc(3rem+env(safe-area-inset-left))] shrink-0 flex-col items-center gap-1 border-r border-line bg-panel pt-1 pb-1.5 pl-[env(safe-area-inset-left)]">
+        <nav aria-label="Screens" className="flex w-[calc(3rem+env(safe-area-inset-left))] shrink-0 flex-col items-center gap-1 pt-1 pb-1.5 pl-[env(safe-area-inset-left)]">
           <ScreenTabs place="rail" />
           {/* These are the screen's own, so not over Home. */}
           {practicing && !browsing && (
@@ -256,7 +257,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
             />
           )}
           {!landscape && onMetronome && (
-            <header className="flex shrink-0 items-center gap-1 border-b border-line bg-card px-1 pt-[env(safe-area-inset-top)]">
+            <header className="flex shrink-0 items-center gap-1 px-1 pt-[env(safe-area-inset-top)]">
               <h1 className="m-0 min-w-0 flex-1 pl-3 text-lg font-semibold">Metronome</h1>
               <PhoneHeaderButton label="Open settings" expanded={settings.state === 'overlay'} onClick={settings.onOpen}>
                 <SettingsIcon />
@@ -267,7 +268,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
           {!practicing && <SaveFailed className="border-b border-line bg-card py-1.5 pr-[max(0.75rem,env(safe-area-inset-right))] pl-3" />}
           {/* Sideways there's no header: the name sits over the notation, and the rail's lit icon names the Metronome. */}
           {landscape && practicing && (
-            <div data-sheet className="flex shrink-0 gap-3 bg-paper pt-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-3 text-sm text-ink">
+            <div className="flex shrink-0 gap-3 pt-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-3 text-sm text-ink">
               <ExerciseName className="max-w-full" />
               {/* Shorter than the name, so the row keeps its height; its buttons stand out over the notation's top margin. */}
               <SaveFailed className="relative z-10 ml-auto h-5 max-w-3/4 min-w-0" />
@@ -283,13 +284,13 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
                 {/* The ruler picks the bar of the darbuka's the sheet edits. It lies across the notation's top
                     margin, so the staff doesn't move. */}
                 {editing && !landscape && !kit && (
-                  <div className="absolute inset-x-0 top-0 z-10 border-b border-line bg-card px-2 py-1.5">
+                  <div className="absolute inset-x-0 top-0 z-10 bg-bg px-2 py-1.5">
                     <BarRuler />
                   </div>
                 )}
                 <NotationView sliding={sliding} coveredBottom={room && !sliding ? `calc(${room})` : undefined} />
                 {/* The sliding line is drawn to fit over them, so nothing on it is covered. */}
-                {sliding && <div data-sheet aria-hidden className="shrink-0 bg-paper" style={{ height: `calc(${room})` }} />}
+                {sliding && <div aria-hidden className="shrink-0" style={{ height: `calc(${room})` }} />}
                 {/* Over the notation's foot, above the transport bar or the editor sheet. */}
                 {!landscape && (
                   <div className="absolute inset-x-0 z-10" style={{ bottom: editing ? underSheet : 0, height: saveFailed ? SAVE_FAILED_HEIGHT : 0 }}>
@@ -312,7 +313,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
             {practicing && !landscape && (
               <>
                 <PracticeTransport />
-                <div className="bg-card px-3 pb-2">
+                <div className="px-3 pb-2">
                   <TempoPresetPills />
                 </div>
               </>

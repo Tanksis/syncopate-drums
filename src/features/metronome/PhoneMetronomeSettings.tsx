@@ -28,7 +28,7 @@ export function pickSound(sound: MetronomeSound): void {
 export function PhoneMetronomeSettings({ onDone }: { onDone: () => void }) {
   const sound = useAppStore((s) => s.device.metronome.sound)
   return (
-    <aside aria-label="Metronome settings" className="flex w-full flex-col bg-panel">
+    <aside aria-label="Metronome settings" className="flex w-full flex-col">
       <FullScreenHeading name="Metronome settings" onClose={onDone} className="px-4 pt-3.5 pb-2.5" />
       <div className="flex min-h-0 flex-1 touch-pan-y flex-col gap-5 overflow-auto px-4 pt-2 pb-5">
         <div className="flex flex-col gap-2">

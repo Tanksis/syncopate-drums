@@ -4,7 +4,7 @@ Date: 2026-12-11
 
 Status: accepted (the user chose Console on 2026-12-11; docs landed 2026-12-14)
 
-Amended by [ADR 0022](0022-the-phone-opens-on-home.md) for the phone's tabs and the screen it opens on.
+Amended by [ADR 0022](0022-the-phone-opens-on-home.md) for the phone's tabs and the screen it opens on, and by [ADR 0023](0023-one-ground-on-the-phone.md) for the phone's background and sheet.
 
 The user found that the app "still feels like a website" and that it is hard to open it and know what to do. They compared it with Discord and Superior Drummer, apps that feel like software. A review of the live app found three causes: everything shows at once (about 30 controls before a note is played), the accent colour marks every selected option so Play doesn't stand out, and the Warm look (cream, a terracotta accent, a serif display face, rounded pill chips) is now widely recognised as the look of AI-generated sites.
 

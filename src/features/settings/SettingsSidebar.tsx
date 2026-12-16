@@ -141,7 +141,7 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
   const tip = rhythmTip(exercise.id)
   const id = useId()
   return (
-    <aside aria-label="Settings" className="flex w-full flex-col bg-panel">
+    <aside aria-label="Settings" className="flex w-full flex-col">
       <FullScreenHeading name="Settings" onClose={onDone} className="px-4 pt-3.5 pb-2.5" />
       <div className="flex items-start justify-between gap-2 px-4 pb-3">
         <PhoneTempo />

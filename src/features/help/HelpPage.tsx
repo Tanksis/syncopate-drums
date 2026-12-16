@@ -102,10 +102,10 @@ export function HelpPage({ onClose }: { onClose: () => void }) {
     <dialog
       {...modal}
       aria-label="Help"
-      className={`border-line bg-panel p-0 text-ink backdrop:bg-shade/30 ${
+      className={`border-line p-0 text-ink backdrop:bg-shade/30 ${
         phone
-          ? 'm-0 h-dvh max-h-none w-full max-w-none border-0 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]'
-          : 'm-auto h-[min(44rem,calc(100dvh-4rem))] w-[42rem] max-w-[calc(100vw-2rem)] rounded-lg border shadow-popover'
+          ? 'm-0 h-dvh max-h-none bg-bg w-full max-w-none border-0 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]'
+          : 'm-auto bg-panel h-[min(44rem,calc(100dvh-4rem))] w-[42rem] max-w-[calc(100vw-2rem)] rounded-lg border shadow-popover'
       }`}
     >
       <div className="flex h-full flex-col">

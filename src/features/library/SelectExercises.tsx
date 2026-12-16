@@ -46,8 +46,8 @@ export function SelectExercises({ instrument, onDone }: { instrument: ExerciseIn
   }
 
   return (
-    <aside aria-label="Select exercises" className="flex min-h-0 w-full flex-col bg-panel [&_dialog_button]:min-h-11">
-      <header className="flex h-13 shrink-0 items-center gap-1 border-b border-line pr-1.5 pl-3.5">
+    <aside aria-label="Select exercises" className="flex min-h-0 w-full flex-col [&_dialog_button]:min-h-11">
+      <header className="flex h-13 shrink-0 items-center gap-1 pr-1.5 pl-3.5">
         <h1 ref={heading} tabIndex={-1} aria-live="polite" className="mr-auto text-xl font-bold outline-none">
           {none ? 'Select exercises' : `${selected.length} selected`}
         </h1>
@@ -62,7 +62,7 @@ export function SelectExercises({ instrument, onDone }: { instrument: ExerciseIn
           ))}
         </CardGrid>
       </div>
-      <div role="group" aria-label="With the selected exercises" className="grid shrink-0 grid-cols-4 border-t border-line pb-[env(safe-area-inset-bottom)]">
+      <div role="group" aria-label="With the selected exercises" className="grid shrink-0 grid-cols-4 pb-[env(safe-area-inset-bottom)]">
         <select
           aria-label="Move the selected exercises to a folder"
           disabled={none}

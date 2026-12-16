@@ -7,7 +7,7 @@ import { useBook } from '@/features/library/useBook'
 import { CleanRunsSheet } from '@/features/playback/CleanRuns'
 
 /** Both headers, Practice's and editing's, are one height, so going into editing moves nothing under them. */
-const headerClass = 'flex h-[calc(3.25rem+env(safe-area-inset-top))] shrink-0 items-center gap-1 border-b border-line bg-card px-1 pt-[env(safe-area-inset-top)]'
+const headerClass = 'flex h-[calc(3.25rem+env(safe-area-inset-top))] shrink-0 items-center gap-1 px-1 pt-[env(safe-area-inset-top)]'
 
 /**
  * The name opens for renaming. The line under it shows the book, time signature and best clean

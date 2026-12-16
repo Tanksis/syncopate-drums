@@ -132,7 +132,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage, s
     if (paged) scrollerRef.current!.scrollTop = 0
     // Keep the cursor's line in view as typing runs past the bottom.
     if (!playing) scrollLineIntoView(scrollerRef.current!, staffRef.current!, drawing.line(cursorBar), coverRef.current?.offsetHeight)
-  }, [exercise, cursorBar, cursorBeat, area, grow, fontsReady, fontsLoaded, playing, theme, shows, limbs, limbBars, paged, page, standPage, sliding])
+  }, [exercise, cursorBar, cursorBeat, area, grow, fontsReady, fontsLoaded, playing, theme, phone, shows, limbs, limbBars, paged, page, standPage, sliding])
 
   useEffect(() => {
     if (!sliding) return
@@ -153,8 +153,8 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage, s
   }, [playing, phone])
 
   return (
-    // The sheet: white in both modes, and everything on it drawn in the light colours.
-    <div data-sheet className="@container relative flex min-h-0 flex-1 flex-col text-ink">
+    // The desktop's sheet: white in both modes, and everything on it drawn in the light colours. A phone has none.
+    <div data-sheet={phone ? undefined : ''} className="@container relative flex min-h-0 flex-1 flex-col text-ink">
       <section
         ref={scrollerRef}
         aria-label="Notation view"
@@ -162,7 +162,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage, s
           const bar = sliding ? tappedBar(e) : cursorBar
           if (bar !== cursorBar) dispatch({ type: 'moveTo', bar, beat: 0 })
         }}
-        className={standPage ? 'flex min-h-0 flex-1 flex-col overflow-hidden bg-paper' : sliding ? 'relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto bg-paper px-4' : `relative min-h-0 flex-1 overflow-auto bg-paper pr-4 pb-2.5 ${phone ? 'touch-pan-y pt-10' : 'pt-14'} ${corner ? 'pl-14' : 'pl-4'} ${grow ? 'flex flex-col' : ''}`}
+        className={standPage ? 'flex min-h-0 flex-1 flex-col overflow-hidden bg-paper' : sliding ? 'relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto bg-paper px-4' : `relative min-h-0 flex-1 overflow-auto bg-paper pr-4 ${phone ? 'touch-pan-y pt-10 pb-6 [mask-image:linear-gradient(to_top,transparent,black_1.5rem)]' : 'pt-14 pb-2.5'} ${corner ? 'pl-14' : 'pl-4'} ${grow ? 'flex flex-col' : ''}`}
       >
         {/* Grown, the staff is centred in what height is left; a staff taller than the view starts at its top. */}
         {/* A page starts at the top, where the whole exercise it's part of started. */}

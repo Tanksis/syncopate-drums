@@ -123,7 +123,7 @@ function PhoneTabs({ rail }: { rail: boolean }) {
       aria-label="Screen"
       aria-orientation={rail ? 'vertical' : undefined}
       onKeyDown={onKeyDown}
-      className={rail ? 'flex flex-col gap-1' : 'grid shrink-0 grid-cols-3 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)]'}
+      className={rail ? 'flex flex-col gap-1' : 'grid shrink-0 grid-cols-3 pb-[env(safe-area-inset-bottom)]'}
     >
       {tabs.map((t) => (
         <button

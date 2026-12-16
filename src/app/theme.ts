@@ -1,5 +1,5 @@
 import { useAppStore } from '@/app/store'
-import { SYSTEM_DARK, useSystemDark } from '@/app/useMediaQuery'
+import { PHONE, SYSTEM_DARK, useSystemDark } from '@/app/useMediaQuery'
 import { drawnMode } from '@/core'
 
 /**
@@ -19,16 +19,23 @@ export function useResolvedTheme(): 'light' | 'dark' {
  * Keeps <html> in step with the mode setting and, for `auto`, the device's: `data-theme` switches
  * the design tokens, and the colour scheme darkens the native controls and scrollbars. The setting
  * is mirrored. This runs outside React, so the tokens have changed before anything redraws with them
- * (the notation reads them as it draws). Call it once the device settings have loaded, before the
+ * (the notation reads them as it draws). The browser's own bars, and an iPhone's status bar, take the colour
+ * at the top of the app (theme-color): a phone's ground, or the desktop's header. Call it once the device settings have loaded, before the
  * app renders; until then the inline script's mode stands.
  */
 export function followTheme() {
   const media = window.matchMedia(SYSTEM_DARK)
+  const phone = window.matchMedia(PHONE)
   const root = document.documentElement
+  const top = document.querySelector<HTMLMetaElement>('meta[name=theme-color]')
+  const matchTop = () => {
+    if (top) top.content = getComputedStyle(root).getPropertyValue(phone.matches ? '--bg' : '--card').trim()
+  }
   const apply = () => {
     const mode = drawnMode(useAppStore.getState().device.theme, media.matches)
     root.dataset.theme = mode
     root.style.colorScheme = mode
+    matchTop()
   }
   const mirror = (theme: string) => {
     try {
@@ -42,8 +49,9 @@ export function followTheme() {
   if (useAppStore.getState().saving) {
     apply()
     mirror(useAppStore.getState().device.theme)
-  }
+  } else matchTop()
   media.addEventListener('change', apply)
+  phone.addEventListener('change', matchTop)
   useAppStore.subscribe((state, previous) => {
     if (state.device.theme === previous.device.theme) return
     apply()

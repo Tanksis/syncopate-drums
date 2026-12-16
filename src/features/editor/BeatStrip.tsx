@@ -153,7 +153,7 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
                 }}
                 className={
                   portrait
-                    ? 'relative flex min-w-0 flex-col gap-0.5 rounded-lg bg-bg p-1 pt-0'
+                    ? 'relative flex min-w-0 flex-col gap-0.5 rounded-lg bg-well p-1 pt-0'
                     : `relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-xl border p-2 ${looped || selected ? 'bg-card/60' : 'bg-card'} ${
                         current ? 'border-accent ring-2 ring-accent dark:ring-0' : 'border-line'
                       }`

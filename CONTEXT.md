@@ -115,7 +115,7 @@ _Avoid_: Voice, lane, track
 ### Practice
 
 **Notation view**:
-What the drummer reads while practicing. On the kit the staff shows the exercise and its groove layer, with sticking below. On the darbuka a single percussion line has stems up and a **Stroke** letter under each attack.
+What the drummer reads while practicing. On the kit the staff shows the exercise and its groove layer, with sticking below. On the darbuka a single percussion line has stems up and a **Stroke** letter under each attack. The desktop prints it on a white sheet in both modes. A phone has no sheet: the notation sits on the ground, the one colour behind every phone screen, and in dark its ink is light (ADR 0023).
 _Avoid_: Score, sheet
 
 **Stand view**:
