@@ -29,7 +29,7 @@ const DESKTOP = {
 /**
  * The instrument switch (Drum kit | Darbuka). On the desktop it's at the foot of the Browser, boxed
  * with a neutral fill as `Segmented` is, so it isn't taken for the header's Practice | Metronome tabs;
- * on a phone it's two tabs under the Exercises panel's title. Choosing one opens the
+ * on a phone it's two tabs above the exercises. Choosing one opens the
  * exercise last open on it, once everything is saved (`switchInstrument`); until then, and if a save
  * fails, the open instrument stays chosen. On the desktop, editing goes on there; a phone opens it
  * practising. The arrow keys, Home and End choose too, and the focus

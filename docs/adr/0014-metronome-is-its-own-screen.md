@@ -4,6 +4,8 @@ Date: 2026-10-15
 
 Status: accepted
 
+Amended by [ADR 0022](0022-the-phone-opens-on-home.md) for the phone's tabs and the screen it opens on.
+
 The user wants a metronome like the Pro Metronome phone app: time signatures, subdivisions, beat blocks with levels, a visual pulse and a choice of sounds. It is mainly for the phone, with a place on the desktop too. Two ways were considered:
 
 - **Grow the exercise's click** into the metronome: time signatures and subdivisions on the exercise's practice settings. Exercises are 4/4 throughout (`BEATS_PER_BAR` in the model, editor, speller, sticking and notation), so a time signature here means reworking all of them.

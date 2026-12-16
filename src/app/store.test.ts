@@ -81,7 +81,7 @@ describe('desktop editing', () => {
     expect(app.getState().editing).toBe(false)
   })
 
-  it('opens an exercise for practice from the phone library', async () => {
+  it('opens an exercise for practice from Home', async () => {
     const app = await openWith('A', 'B')
     app.getState().setEditing(true)
     app.getState().setBrowsing(true)
@@ -142,6 +142,26 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
+})
+
+describe('Home', () => {
+  it('leaves Home for the chosen screen, even when it was already the device setting', async () => {
+    const app = await openWith('A')
+    app.getState().setBrowsing(true)
+    app.getState().setDeviceSettings({ libraryTab: 'rudiments' })
+    expect(app.getState().browsing).toBe(true)
+    app.getState().setDeviceSettings({ screen: 'practice' })
+    expect(app.getState()).toMatchObject({ browsing: false, device: { screen: 'practice' } })
+  })
+
+  it('opens New on Practice from Home even after the Metronome', async () => {
+    const app = await openWith('A')
+    app.getState().setDeviceSettings({ screen: 'metronome' })
+    app.getState().setBrowsing(true)
+    app.getState().createExercise()
+    expect(app.getState()).toMatchObject({ browsing: false, editing: false, device: { screen: 'practice' } })
+    expect(app.getState().editor.exercise.id).not.toBe('A')
+  })
 })
 
 describe('saving an edit', () => {

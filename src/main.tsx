@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from '@/app/App'
+import { followScreen } from '@/app/screen'
 import { launchApp } from '@/app/store'
 import { followTheme } from '@/app/theme'
 import { stopWhenAudioInterrupted } from '@/features/playback/transport'
@@ -17,6 +18,7 @@ keepAwakeWhilePlaying()
 stopWhenAudioInterrupted()
 
 launchApp().then(() => {
+  followScreen()
   followTheme()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

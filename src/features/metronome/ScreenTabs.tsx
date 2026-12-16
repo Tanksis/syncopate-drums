@@ -1,9 +1,10 @@
 import type { KeyboardEvent, ReactNode } from 'react'
 import { useRef } from 'react'
+import type { PhoneScreen } from '@/app/screen'
 import { useAppStore } from '@/app/store'
-import { DarbukaIcon, LibraryIcon, MetronomeIcon, PracticeIcon, SticksIcon } from '@/components/icons'
+import { HomeIcon, MetronomeIcon, PracticeIcon } from '@/components/icons'
 import { keepFocus } from '@/components/keepFocus'
-import type { ExerciseInstrument, LibraryTab, Screen } from '@/core'
+import type { Screen } from '@/core'
 import { SCREENS } from '@/core'
 import { stopExercise } from '@/features/playback/transport'
 
@@ -13,28 +14,11 @@ const SCREEN_TABS: Record<Screen, { name: string; icon: ReactNode }> = {
   metronome: { name: 'Metronome', icon: <MetronomeIcon /> },
 }
 
-/** A tab in the phone's tab bar: a screen, or a collection of exercises shown in Practice's place. */
-type FootTab = Screen | Exclude<LibraryTab, 'examples'>
-
-interface FootTabLook {
-  id: FootTab
-  name: string
-  icon: ReactNode
-}
-
-/** The four tabs, the third the built-in collection to learn the open instrument from. */
-const footTabs = (builtIn: FootTabLook & { id: 'rudiments' | 'rhythms' }) =>
-  [
-    { id: 'practice', ...SCREEN_TABS.practice },
-    { id: 'library', name: 'Library', icon: <LibraryIcon /> },
-    builtIn,
-    { id: 'metronome', ...SCREEN_TABS.metronome },
-  ] satisfies FootTabLook[]
-
-const FOOT_TABS: Record<ExerciseInstrument, readonly FootTabLook[]> = {
-  'drum-kit': footTabs({ id: 'rudiments', name: 'Rudiments', icon: <SticksIcon /> }),
-  darbuka: footTabs({ id: 'rhythms', name: 'Rhythms', icon: <DarbukaIcon /> }),
-}
+const FOOT_TABS = [
+  { id: 'home', name: 'Home', icon: <HomeIcon /> },
+  { id: 'practice', ...SCREEN_TABS.practice },
+  { id: 'metronome', ...SCREEN_TABS.metronome },
+] as const
 
 /**
  * Where the tabs sit: the phone's tab bar at the foot of the screen, the rail down its side when
@@ -45,18 +29,18 @@ type ScreenTabsPlace = 'foot' | 'rail' | 'header'
 /**
  * The tabs switching between Practice and the Metronome, remembered on this device. Leaving
  * Practice stops the exercise. The arrow keys, Home and End move between them, as in any tab list.
- * At the phone's foot they're the tab bar (`FootTabs`), with Library and Rudiments (or Rhythms) too. On the `rail`, with the phone turned
- * sideways, they're icons only, one over the other; the current one is in the ink on a neutral
- * square. In the desktop `header` they underline the active screen and keep the row as tall
- * as Practice's transport plus its padding, even on the Metronome.
+ * The phone's tab bar adds Home. Sideways the rail shows icons alone, one over the other.
+ * The desktop header underlines the active screen and keeps the row as tall as Practice's
+ * transport plus its padding, even on the Metronome.
  */
 export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
   const rail = place === 'rail'
+  const home = useAppStore((s) => rail && s.browsing)
   const screen = useAppStore((s) => s.device.screen)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   const list = useRef<HTMLDivElement>(null)
   const choose = (next: Screen) => {
-    if (next === screen) return
+    if (next === screen && !home) return
     if (screen === 'practice') stopExercise()
     setDeviceSettings({ screen: next })
   }
@@ -116,7 +100,7 @@ export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
             role="tab"
             aria-label={SCREEN_TABS[s].name}
             title={SCREEN_TABS[s].name}
-            aria-selected={s === screen}
+            aria-selected={!home && s === screen}
             tabIndex={s === screen ? 0 : -1}
             onClick={() => choose(s)}
             className="flex size-10 cursor-pointer touch-manipulation items-center justify-center rounded-md border-0 bg-transparent text-mute active:bg-hover aria-selected:bg-select aria-selected:text-ink"
@@ -131,32 +115,18 @@ export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
   return <FootTabs />
 }
 
-/**
- * The phone's tab bar: Practice, Library, Rudiments (Rhythms on the darbuka) and the Metronome, icons
- * over names. Library and Rudiments show the exercises in that collection where Practice was (Examples
- * is under Library); opening one goes back to Practice. Leaving Practice stops the exercise.
- */
+/** The upright phone's tab bar, icons over names. Home keeps the chosen collection. */
 function FootTabs() {
-  const screen = useAppStore((s) => s.device.screen)
-  const browsing = useAppStore((s) => s.browsing)
-  const tabs = FOOT_TABS[useAppStore((s) => s.editor.exercise.instrument)]
-  const libraryTab = useAppStore((s) => s.device.libraryTab)
+  const current = useAppStore((s) => (s.browsing ? 'home' : s.device.screen))
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   const setBrowsing = useAppStore((s) => s.setBrowsing)
   const list = useRef<HTMLDivElement>(null)
-  // Library keeps Examples, if that's the collection showing; Rudiments or Rhythms is its own tab.
-  const collection = libraryTab === 'examples' ? 'library' : libraryTab
-  const current: FootTab = browsing ? collection : screen
-  const choose = (next: FootTab) => {
+  const tabs = FOOT_TABS
+  const choose = (next: PhoneScreen) => {
     if (next === current) return
     if (current === 'practice') stopExercise()
-    if (next === 'practice' || next === 'metronome') {
-      setBrowsing(false)
-      setDeviceSettings({ screen: next })
-      return
-    }
-    if (next !== collection) setDeviceSettings({ libraryTab: next })
-    setBrowsing(true)
+    if (next === 'home') setBrowsing(true)
+    else setDeviceSettings({ screen: next })
   }
   const onKeyDown = (e: KeyboardEvent) => {
     const i = tabs.findIndex((t) => t.id === current)
@@ -174,7 +144,7 @@ function FootTabs() {
       role="tablist"
       aria-label="Screen"
       onKeyDown={onKeyDown}
-      className="grid shrink-0 grid-cols-4 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)]"
+      className="grid shrink-0 grid-cols-3 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)]"
     >
       {tabs.map((t) => (
         <button

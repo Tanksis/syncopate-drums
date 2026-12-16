@@ -83,10 +83,7 @@ interface AppState {
   editing: boolean
   /** Remember Edit while a read-only exercise hides the editor. */
   keepEditing: boolean
-  /**
-   * On the phone, the Library or Rudiments tab is showing the exercises in place of Practice. Never
-   * saved: the phone opens on Practice or the Metronome. Opening or making an exercise ends it.
-   */
+  /** Home is showing on the phone. Only this tab remembers it (ADR 0022). */
   browsing: boolean
   /** False when storage couldn't be opened, so changes are not being saved. */
   saving: boolean
@@ -479,7 +476,7 @@ export const useAppStore = create<AppState>()((set, get) => {
   function openNew(created: Exercise, options?: SwitchOptions) {
     if (created.folderId !== null) get().setFolderCollapsed(created.folderId, false)
     switchTo(created, addedOnTop, options)
-    set({ browsing: false })
+    if (get().browsing) get().setDeviceSettings({ screen: 'practice' })
   }
 
   /**
@@ -572,7 +569,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     setBrowsing: (browsing) => set({ browsing, ...(browsing && practising) }),
     setDeviceSettings: (settings, { dragging = false } = {}) => {
       const device = { ...get().device, ...settings }
-      set({ device, ...(settings.screen === 'metronome' && practising) })
+      set({ device, ...(settings.screen && { browsing: false }), ...(settings.screen === 'metronome' && practising) })
       saveDevice(device, { debounced: dragging })
     },
     setMetronome: (settings, options) => {
