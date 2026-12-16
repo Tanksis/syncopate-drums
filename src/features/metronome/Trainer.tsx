@@ -17,7 +17,7 @@ export function GapButton({ phase }: { phase: ReturnType<typeof gapPhase> }) {
       aria-label="Gap"
       aria-pressed={enabled}
       aria-describedby={description}
-      title="Alternate bars of click and silence. Set the lengths in More."
+      title="Alternate bars of click and silence. Set the lengths under Trainer in Metronome settings."
       onClick={() => setMetronome({ gap: !enabled })}
       className="w-22 flex-col gap-0! px-1! aria-pressed:border-ink aria-pressed:bg-select"
     >
@@ -29,7 +29,7 @@ export function GapButton({ phase }: { phase: ReturnType<typeof gapPhase> }) {
   )
 }
 
-/** More on either screen. Keep the lengths editable even with Gap off. */
+/** Keep the lengths editable even with Gap off. */
 export function Trainer({ compact = false }: { compact?: boolean }) {
   const { gap, barsOn, barsOff, bpm, ramp, rampAdd, rampEvery, rampTarget } = useAppStore((s) => s.device.metronome)
   const setMetronome = useAppStore((s) => s.setMetronome)
