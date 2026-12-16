@@ -39,7 +39,7 @@ import { PAPER_EDGE, drawLimbBar, drawLimbNames, limbLetterSize, limbRowHeight, 
 
 /**
  * A design token from styles/index.css, read from the element the notation is drawn in when it draws:
- * the sheet, which takes the light colours in both modes.
+ * the desktop's sheet, which takes the light colours in both modes, or a phone's ground, in the mode's own.
  */
 const tokenIn = (el: Element) => (name: string) => getComputedStyle(el).getPropertyValue(`--${name}`).trim()
 /** Height of the loop band drawn behind the bar numbers of the looped bars. */
@@ -524,14 +524,15 @@ export function drawExercise(
   ctx.scale(scale, scale)
   const token = tokenIn(el)
   const colour = {
-    ink: token('ink'),
+    ink: token('note'),
+    staff: token('staff'),
     notationAccent: token('selection'),
     currentBar: token('selection-tint'),
     loopInk: token('loop-ink'),
     loop: token('loop-band'),
     snare: token('snare'),
   }
-  const strokeColour: Record<DarbukaStroke, string> = { D: token('kick'), T: colour.snare, K: token('hihat') }
+  const strokeColour: Record<DarbukaStroke, string> = { D: token('note-kick'), T: colour.snare, K: token('hihat') }
   const font = token('font-numbers')
   const stickings = new Map((kit ? sticking(kit) : []).map((n) => [n.noteId, n]))
   // A rudiment's hands are all overrides, and they are the rudiment: none is a changed hand (ADR 0018).
@@ -668,6 +669,8 @@ export function drawExercise(
   }
   ties.forEach((t) => t.setContext(ctx).draw())
   recolour(el, colour.ink)
+  for (const lines of el.querySelectorAll('.vf-stave')) lines.setAttribute('stroke', colour.staff)
+  for (const barline of el.querySelectorAll('.vf-stavebarline')) barline.setAttribute('fill', colour.staff)
 
   // In the page's pixels, so scaled.
   const line = (bar: number) => {

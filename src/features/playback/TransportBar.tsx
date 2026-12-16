@@ -27,7 +27,7 @@ export function TransportBar({ onEdit, onCopy, slim = false }: { onEdit?: () => 
     <div
       aria-label="Transport"
       role="toolbar"
-      className={`flex shrink-0 items-center gap-3 border-t border-line bg-card ${
+      className={`flex shrink-0 items-center gap-3 ${
         slim ? 'pt-1 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(0.25rem,calc(env(safe-area-inset-bottom)-0.75rem))] pl-4' : 'px-3 py-2'
       }`}
     >
@@ -64,7 +64,7 @@ export function TransportBar({ onEdit, onCopy, slim = false }: { onEdit?: () => 
  */
 export function PracticeTransport() {
   return (
-    <div aria-label="Transport" role="toolbar" className="flex shrink-0 items-center justify-center gap-6 border-t border-line bg-card px-3 pt-2.5 pb-2">
+    <div aria-label="Transport" role="toolbar" className="flex shrink-0 items-center justify-center gap-6 px-3 pt-2.5 pb-2">
       <ClickTile />
       <PlayPauseButton className="size-14" />
       <LoopChip tile />

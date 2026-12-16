@@ -13,9 +13,11 @@
  *
  * Each colour is a plain custom property below (`--ink`), set for light on :root and for dark under
  * :root[data-theme='dark'], and the utilities read it where they are drawn (`@theme inline`), so an
- * element can set its own. The sheet the notation sits on ([data-sheet]) is white in both modes and
- * takes the light values, so anything drawn on it, the notation included (staff.ts reads them from
- * its own element), uses the light colours in both modes.
+ * element can set its own. The desktop's sheet, which the notation sits on ([data-sheet]), is white in
+ * both modes and takes the light values, so anything drawn on it, the notation included (staff.ts reads
+ * them from its own element), uses the light colours in both modes. A phone has no sheet (ADR 0023): the
+ * notation sits on the ground, in the mode's own colours, and the ground is the one colour behind every
+ * screen, white in light.
  *
  * Colour has jobs, and every job is one blue (OKLCH hue about 256 in dark, 259 in light):
  * - the selection blue (accent, or selection): the selection, the playing note, the playhead, Play,
@@ -37,7 +39,9 @@
   --color-panel: var(--panel);
   /* A recessed display, such as the transport's readout. */
   --color-display: var(--display);
-  /* The sheet the notation is printed on: white in both modes. */
+  /* A tray in a panel that groups a few controls, such as a beat of the phone's editor. */
+  --color-well: var(--well);
+  /* What the notation is printed on: the desktop's sheet, white in both modes, or a phone's ground. */
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-mute: var(--mute);
@@ -65,6 +69,7 @@
   --color-danger: var(--danger);
   /* The strokes, one per drum (and darbuka stroke), steps of the one blue. */
   --color-kick: var(--kick);
+  --color-on-kick: var(--on-kick);
   --color-snare: var(--snare);
   --color-ride: var(--ride);
   --color-hihat: var(--hihat);
@@ -83,6 +88,7 @@
   --card: #ffffff;
   --panel: #ffffff;
   --display: #f4f5f7;
+  --well: #eceef1;
   --paper: #ffffff;
   --ink: #16181c;
   --mute: #5d636d;
@@ -95,9 +101,14 @@
   --selection-tint: #e9f2ff;
   --danger: #c0262d;
   --kick: #06285c;
+  --on-kick: #ffffff;
   --snare: #164182;
   --ride: #325b9c;
   --hihat: #5577ab;
+  /* The notation's ink, its staff and bar lines, and the Dum's letters and heads. */
+  --note: #16181c;
+  --staff: #16181c;
+  --note-kick: #06285c;
   --loop: #596d8c;
   --loop-band: #e4e9f0;
   --loop-ink: #4f6383;
@@ -118,7 +129,7 @@
   --card: #1f2024;
   --panel: #1f2024;
   --display: #0d0e10;
-  --paper: #ffffff;
+  --well: #17181b;
   --ink: #e8e9eb;
   --mute: #8d929b;
   --line: #2e3035;
@@ -133,10 +144,22 @@
   --snare: #6e97cf;
   --ride: #9bbae3;
   --hihat: #c9ddf7;
+  /* Softer than the text, with the staff behind the notes, so a phone's dark page doesn't glare. */
+  --note: #c3c6cc;
+  --staff: #6e737c;
+  --note-kick: #4f84c9;
   --loop: #b2bfd0;
   --loop-band: #2a3038;
   --loop-ink: #b2bfd0;
   --shade: #000000;
+}
+
+/* The phone layout (PHONE in useMediaQuery.ts): one ground behind everything, the notation included. */
+@media (width < 640px), (height < 500px) and (pointer: coarse) {
+  :root {
+    --bg: #ffffff;
+    --paper: var(--bg);
+  }
 }
 
 /*

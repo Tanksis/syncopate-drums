@@ -1,7 +1,7 @@
 // Fails if any pair of Console's colour tokens (src/styles/index.css) that the app draws one on the
 // other falls short of WCAG AA: 4.5:1 for text, 3:1 for control borders, marks and states (non-text
-// contrast, and large text). Checks the light mode, the dark mode, and the sheet, which takes the
-// light values in both. Run with `npm run check-contrast`; `--all` prints every pair.
+// contrast, and large text). Checks the light mode, the dark mode, the desktop's sheet, which takes the
+// light values in both, and a phone's ground in each mode, which the notation sits on. Run with `npm run check-contrast`; `--all` prints every pair.
 import { readFileSync } from 'node:fs'
 
 const css = readFileSync(new URL('../src/styles/index.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
@@ -16,6 +16,10 @@ function tokens(selector) {
 
 const light = tokens(':root,\n[data-sheet]')
 const dark = { ...light, ...tokens(":root[data-theme='dark']") }
+/** A phone's ground, the notation's paper too, is the dark ground or, in light, the phone rule's own. */
+const phoneLight = { ...light, ...tokens('  :root') }
+phoneLight.paper = phoneLight.bg
+const phoneDark = { ...dark, paper: dark.bg }
 
 const channel = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
 const luminance = (hex) => {
@@ -29,13 +33,13 @@ const ratio = (a, b) => {
 
 const TEXT = 4.5
 const MARK = 3
-const chrome = ['bg', 'card', 'panel']
+const chrome = ['bg', 'card', 'panel', 'well']
 /** [foreground, backgrounds, minimum, what it is]: the pairs the chrome draws, in either mode. */
 const CHROME_PAIRS = [
   ['ink', [...chrome, 'display', 'hover', 'select', 'selection-tint', 'loop-band'], TEXT, 'text'],
   ['mute', [...chrome, 'display', 'hover', 'selection-tint'], TEXT, 'secondary text'],
   ['on-selection', ['selection', 'danger'], TEXT, 'text on Play and a danger button'],
-  ['paper', ['kick'], TEXT, 'the Dum’s letter on its button'],
+  ['on-kick', ['kick'], TEXT, 'the Dum’s letter on its button'],
   ['on-selection', ['snare', 'hihat'], TEXT, 'the Tek’s and the Ka’s letters on their buttons'],
   ['danger', chrome, TEXT, 'danger text'],
   ['loop-ink', ['loop-band', ...chrome], TEXT, 'the loop’s bar numbers'],
@@ -52,16 +56,18 @@ const DARK_ONLY = [
   ...['snare', 'ride', 'hihat'].map((stroke) => [stroke, [...chrome], TEXT, `the ${stroke} stroke as text`]),
 ]
 const LIGHT_ONLY = [...['kick', 'snare', 'ride'].map((stroke) => [stroke, [...chrome], TEXT, `the ${stroke} stroke as text`]), ['hihat', ['card', 'panel'], TEXT, 'the hihat stroke as text']]
-/** On the white sheet, in both modes, with the light values. */
+/** On the desktop's white sheet, in both modes, with the light values, and on a phone's ground. */
 const SHEET_PAIRS = [
-  ['ink', ['paper', 'selection-tint', 'loop-band'], TEXT, 'the notation and its text'],
+  ['ink', ['paper', 'selection-tint', 'loop-band'], TEXT, 'text on the sheet'],
+  ['note', ['paper', 'selection-tint', 'loop-band'], TEXT, 'the notation'],
+  ['staff', ['paper', 'selection-tint'], MARK, 'the staff and bar lines'],
   ['mute', ['paper'], TEXT, 'captions'],
   ['selection', ['paper'], TEXT, 'the playing note and a changed hand'],
   // The current bar's wash is paler than the panel, but the light blue reaches only 4.1:1 on it: the
   // playing note and a changed hand's letter there are marks at 3:1, also told apart by position.
   ['selection', ['selection-tint'], MARK, 'the playing note on the current bar'],
   ['loop-ink', ['loop-band'], TEXT, 'the loop’s bar numbers'],
-  ...['kick', 'snare', 'ride', 'hihat'].map((stroke) => [stroke, ['paper'], TEXT, `the ${stroke} stroke`]),
+  ...['note-kick', 'snare', 'ride', 'hihat'].map((stroke) => [stroke, ['paper'], TEXT, `the ${stroke} stroke`]),
   ['loop', ['paper', 'loop-band'], MARK, 'the loop’s brace'],
 ]
 
@@ -72,6 +78,8 @@ for (const [mode, values, pairs] of [
   ['light', light, [...CHROME_PAIRS, ...LIGHT_ONLY]],
   ['dark', dark, [...CHROME_PAIRS, ...DARK_ONLY]],
   ['sheet', light, SHEET_PAIRS],
+  ['phone, light', phoneLight, [...CHROME_PAIRS, ...LIGHT_ONLY, ...SHEET_PAIRS]],
+  ['phone, dark', phoneDark, [...CHROME_PAIRS, ...DARK_ONLY, ...SHEET_PAIRS]],
 ]) {
   for (const [fg, bgs, min, what] of pairs)
     for (const bg of bgs) {
@@ -87,4 +95,4 @@ if (failures) {
   console.error(`${failures} of ${checked} colour pairs fall short of WCAG AA.`)
   process.exit(1)
 }
-console.log(`All ${checked} colour pairs meet WCAG AA (text 4.5:1, marks and borders 3:1), in light, dark and on the sheet.`)
+console.log(`All ${checked} colour pairs meet WCAG AA (text 4.5:1, marks and borders 3:1), in light, dark, on the sheet and on a phone.`)

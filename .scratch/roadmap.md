@@ -4,6 +4,7 @@ What's planned beyond the open specs. Each item becomes a spec and tickets when 
 
 ## In progress
 
+- **The phone's look, then an iPhone app:** [spec](phone-look/spec.md), nine tickets. The owner's next priority (2026-12-16).
 - **Ghost notes:** a softer dynamic beside the accent, entered with the tool palette: [spec](ghost-notes/spec.md), two tickets. Asked for on 2026-10-26, grilled on 2026-10-30.
 
 ## Done

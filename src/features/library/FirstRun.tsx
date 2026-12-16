@@ -1,4 +1,5 @@
 import { useAppStore } from '@/app/store'
+import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Button } from '@/components/Button'
 import { exampleExercises, isKitExercise, isUnchangedNew } from '@/core'
 
@@ -42,9 +43,10 @@ export function WriteBarOne({ home = false }: { home?: boolean }) {
  */
 export function FirstRunSheet({ examples = false }: { examples?: boolean }) {
   const firstRun = useFirstRun()
+  const phone = usePhoneWindow()
   if (!firstRun) return null
   return (
-    <div data-sheet className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-paper px-6 text-center text-ink">
+    <div data-sheet={phone ? undefined : ''} className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-paper px-6 text-center text-ink">
       <EmptyBars />
       <h2 className="m-0 text-xl font-bold">Write a line from your book</h2>
       <p className="m-0 max-w-md text-mute">Click a square in the grid to add a hit. The notation writes itself as you go, with the sticking underneath.</p>

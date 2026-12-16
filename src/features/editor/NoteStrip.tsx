@@ -20,7 +20,7 @@ const PAIRS: { mark: PhoneMark; label: string }[][] = [
   ],
 ]
 
-const box = 'flex min-w-0 rounded-lg border border-line bg-bg p-0.5'
+const box = 'flex min-w-0 rounded-lg border border-line bg-well p-0.5'
 const tile =
   'flex h-[52px] min-w-0 flex-1 cursor-pointer touch-manipulation flex-col items-center justify-center gap-0.5 rounded-md border-0 bg-transparent px-0 text-[11px]/none text-mute select-none active:bg-hover aria-pressed:bg-select aria-pressed:font-semibold aria-pressed:text-ink'
 

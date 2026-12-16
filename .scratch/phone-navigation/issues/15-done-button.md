@@ -6,6 +6,8 @@
 
 **Depends on:** None
 
+**Update, the same day:** shown three looks, the owner chose none: "i dont want it to say done." The word goes, and [phone look ticket 02](../../phone-look/issues/02-no-done.md) does it.
+
 They haven't said which Done or what is wrong with it. The phone has several looks, so settle them together:
 
 - Editor header (`PhoneHeader.tsx`): a wide grey box with a border, beside the name
