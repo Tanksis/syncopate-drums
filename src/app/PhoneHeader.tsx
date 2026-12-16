@@ -3,7 +3,7 @@ import { useAppStore } from '@/app/store'
 import { cleanRunsOf } from '@/app/store'
 import { Button } from '@/components/Button'
 import { ChevronIcon, PencilIcon, SettingsIcon, UndoIcon } from '@/components/icons'
-import { bestCleanBpm, isBuiltIn, isKitExercise, rudimentList, tabListing } from '@/core'
+import { bestCleanBpm, isBuiltIn, rudimentList, tabListing } from '@/core'
 import { CleanRunsSheet } from '@/features/playback/CleanRuns'
 
 const RUDIMENTS = rudimentList()
@@ -31,8 +31,7 @@ function useBook(): string {
 /**
  * The phone's header on Practice: back to the exercises, the exercise's name (`name`, which renames
  * it) over a line with its book, time signature and best clean tempo (which opens the clean runs),
- * the Edit pencil (`onEdit`; Copy in its place on a built-in, `onCopy`), and settings. A darbuka copy
- * has no pencil until it can be edited (ticket 07), but its place is kept.
+ * the Edit pencil (`onEdit`; Copy in its place on a built-in, `onCopy`), and settings.
  */
 export function PhonePracticeHeader({
   name,
@@ -50,7 +49,6 @@ export function PhonePracticeHeader({
   settingsOpen: boolean
 }) {
   const id = useAppStore((s) => s.editor.exercise.id)
-  const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const best = useAppStore((s) => bestCleanBpm(cleanRunsOf(s, s.editor.exercise)))
   const book = useBook()
@@ -89,7 +87,7 @@ export function PhonePracticeHeader({
           Copy
         </Button>
       ) : (
-        <HeaderButton label="Edit" onClick={onEdit} className={kit ? '' : 'invisible'}>
+        <HeaderButton label="Edit" onClick={onEdit}>
           <PencilIcon />
         </HeaderButton>
       )}

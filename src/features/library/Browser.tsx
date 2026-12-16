@@ -157,8 +157,8 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
  * double-click to rename, × to delete), each with its exercises indented, then the exercises in no
  * folder (click to open, double-click to rename, tick to select, drag onto a folder or "No folder"
  * to move it there). The selection stays through filtering and can be exported, deleted or moved
- * to a folder together. An empty Library says so, with New exercise and Import a file. The darbuka
- * has no New or New from pattern until it can be edited (ticket 07).
+ * to a folder together. An empty Library says so, with New exercise and Import a file. The darbuka's
+ * New is one for each time signature, which its bars then keep, and it has no New from pattern.
  * Rudiments: the 40 PAS rudiments in their families, folders that fold (remembered on the device)
  * and count their rudiments; each opens, its name wrapping rather than cut short.
  * Examples: the built-in examples, to open. (The read-only notice over the notation has Copy to
@@ -202,6 +202,7 @@ function Collections({
     if (fullScreen) onCollapse()
   }
   const createExercise = useAppStore((s) => s.createExercise)
+  const createDarbukaExercise = useAppStore((s) => s.createDarbukaExercise)
   const createFromPattern = useAppStore((s) => s.createFromPattern)
   const duplicateOpenExercise = useAppStore((s) => s.duplicateOpenExercise)
   const renameExercise = useAppStore((s) => s.renameExercise)
@@ -489,7 +490,7 @@ function Collections({
                         { label: 'New', onSelect: createExercise },
                         { label: 'New from pattern…', onSelect: () => setNewFromPatternOpen(true) },
                       ]
-                    : []),
+                    : DARBUKA_TIME_SIGNATURES.map((time) => ({ label: `New in ${time}`, onSelect: () => createDarbukaExercise(time) }))),
                   {
                     label: 'New folder',
                     onSelect: () => {
@@ -697,12 +698,18 @@ function Collections({
                   // An empty Library says so, and offers the two ways to fill it.
                   <li className="flex flex-col gap-2 px-2 py-1">
                     <span className="text-mute">No exercises in your Library yet.</span>
-                    {!kit && <span className="text-mute">Copy a rhythm to make one of your own.</span>}
+                    {!kit && <span className="text-mute">Copy a rhythm to make one of your own, or start from an empty bar.</span>}
                     <div className="flex flex-col gap-1.5">
-                      {kit && (
+                      {kit ? (
                         <Button size={toolSize(fullScreen)} onClick={createExercise}>
                           New exercise
                         </Button>
+                      ) : (
+                        DARBUKA_TIME_SIGNATURES.map((time) => (
+                          <Button key={time} size={toolSize(fullScreen)} onClick={() => createDarbukaExercise(time)}>
+                            New exercise in {time}
+                          </Button>
+                        ))
                       )}
                       <Button size={toolSize(fullScreen)} onClick={onImport}>
                         Import a file

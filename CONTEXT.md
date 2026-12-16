@@ -132,8 +132,16 @@ _Avoid_: Lower voice
 The line across the staff during playback that marks the position of the latest hit, from any instrument.
 
 **Bar editor**:
-Where the user enters and edits an exercise, one bar at a time, under the sheet while editing: a column per beat with its grid, the snare and kick rows of grid positions, the position names and the hands under the hits, under a toolbar with the sticking pattern box, Fill bar and Kicks in the gaps. Clicking an empty position, or one a note is held through, adds a hit and selects it; clicking a hit selects it (the **Selected note**), and clicking it again removes it; dragging a note right sets its hold. On a phone the bar shows as beat cards in the editor sheet: held upright a tap does the same, and sideways it turns a hit on or off. The notation view mirrors it. Entry is the grid only (ADR 0009). The app decides the spelling (notes, rests, dots, ties).
+Where the user enters and edits an exercise, one bar at a time, under the sheet while editing: a column per beat with its grid, the snare and kick rows of grid positions, the position names and the hands under the hits, under a toolbar with the sticking pattern box, Fill bar and Kicks in the gaps. Clicking an empty position, or one a note is held through, adds a hit and selects it; clicking a hit selects it (the **Selected note**), and clicking it again removes it; dragging a note right sets its hold. On a phone the bar shows as beat cards in the editor sheet: held upright a tap does the same, and sideways it turns a hit on or off. The notation view mirrors it. Entry is the grid only (ADR 0009). The app decides the spelling (notes, rests, dots, ties). On the darbuka it's the bar's **Steps** under the **Stroke choice** instead, at the same height, two beats to a row on a phone.
 _Avoid_: Grid editor, beat strip, sequencer, piano roll
+
+**Step**:
+A sixteenth of a darbuka bar in its bar editor, four to a beat: struck (its stroke's letter on the stroke's colour), held (a dash) or a rest (a dot). The **selected step** is the one last tapped or moved to, ringed in the selection blue; the keys act on it. Unlike the kit's **Selected note**, it can be a rest.
+_Avoid_: Cell, slot, tile
+
+**Stroke choice**:
+What a tap on a step writes: Dum, Tek, Ka or **Hold**, chosen first, over the steps or with D, T, K and -. Choosing a stroke plays it. A stroke goes on an empty step, takes the place of another, splits a hold it lands in, and is cleared by a tap with the same stroke. Hold lengthens the stroke just before the step, or ends a hold there. A drag from a stroke sets its hold whatever is chosen. It isn't saved.
+_Avoid_: Tool, brush, armed stroke, mode
 
 **Selected note**:
 The struck note the bar editor rings in the selection blue, which the **Note inspector** and the keys act on: A, G, F, D, O and Z toggle its marks, H cycles its hand (Auto, the other hand, Auto), Delete or Backspace removes it (its hold with it), and the arrows select the struck note before or after it, or the other row's at the same place. It follows its note through edits and clears when the note goes; it isn't saved.

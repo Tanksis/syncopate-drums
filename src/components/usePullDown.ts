@@ -9,7 +9,8 @@ const FLICK_MIN = 24
 /**
  * A drag down on a scroller already at its top, as on a phone's sheet: rather than bounce the page,
  * it pulls what holds the scroller down, and past a little way or on a flick calls `onPull`. A drag
- * that starts any other way scrolls as usual. Touch only: a mouse drags the sheet by its header.
+ * that starts any other way scrolls as usual, and one on a `[data-no-pull]` is that element's own.
+ * Touch only: a mouse drags the sheet by its header.
  * `offset` is how far the finger has pulled, for the sheet to follow.
  */
 export function usePullDown(scroller: RefObject<HTMLElement | null>, onPull: () => void) {
@@ -25,7 +26,7 @@ export function usePullDown(scroller: RefObject<HTMLElement | null>, onPull: () 
     let moved = 0
 
     const touchStart = (e: TouchEvent) => {
-      if (e.touches.length !== 1) return (start = undefined)
+      if (e.touches.length !== 1 || (e.target instanceof Element && e.target.closest('[data-no-pull]'))) return (start = undefined)
       const t = e.touches[0]
       start = { x: t.clientX, y: t.clientY, time: e.timeStamp, atTop: el.scrollTop <= 0 }
       pulling = false

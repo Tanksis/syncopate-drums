@@ -1,6 +1,7 @@
 // The example exercises, built into the app and never stored (ADR 0008): originals in the style of
 // a syncopation method book (never copied from one), each showing one part of the app.
 
+import type { StepCommand } from './darbukaEditor'
 import type { EditCommand } from './editor'
 import type { Bar, Dynamic, Exercise, KitExercise, LibraryTab, PracticeSettings, Row, TimeSignature } from './model'
 import { MIN_SWING, TRIPLET_SWING, meter, newExercise, restBar } from './model'
@@ -170,7 +171,7 @@ export function tabListing(id: string): LibraryTab {
  * and redo, since it has no changes to go back over. A new command must be listed here, so it can't
  * slip past the read-only rule. (Practice settings aren't edit commands.)
  */
-const EXAMPLE_ACCEPTS: Record<EditCommand['type'], boolean> = {
+const EXAMPLE_ACCEPTS: Record<(EditCommand | StepCommand)['type'], boolean> = {
   move: true,
   moveTo: true,
   moveRow: true,
@@ -201,10 +202,16 @@ const EXAMPLE_ACCEPTS: Record<EditCommand['type'], boolean> = {
   resetOverrides: false,
   undo: false,
   redo: false,
+  chooseStroke: true,
+  moveStep: true,
+  tapStep: false,
+  holdThrough: false,
+  clearStep: false,
+  clearBar: false,
 }
 
 /** Whether an open example takes this edit command; a refused one leaves it as it is. */
-export function exampleAccepts(command: EditCommand): boolean {
+export function exampleAccepts(command: EditCommand | StepCommand): boolean {
   return EXAMPLE_ACCEPTS[command.type]
 }
 
@@ -213,7 +220,7 @@ export function exampleAccepts(command: EditCommand): boolean {
  * a rhythm's, which also takes a change of Lead hand alone, since it is practised leading with
  * either hand (ADR 0018). A rudiment's sticking mode stays put: the hands are the rudiment.
  */
-export function builtInAccepts(id: string, command: EditCommand): boolean {
+export function builtInAccepts(id: string, command: EditCommand | StepCommand): boolean {
   if ((isRudiment(id) || isRhythm(id)) && command.type === 'setExerciseSettings') return Object.keys(command.settings).every((key) => key === 'leadHand')
   return exampleAccepts(command)
 }

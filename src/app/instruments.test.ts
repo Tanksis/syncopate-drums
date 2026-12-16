@@ -238,33 +238,55 @@ describe('a darbuka exercise', () => {
     return app
   }
 
-  it('refuses every kit edit, as a copy too, and only its cursor moves', async () => {
+  it('takes none of the kit’s own edits, as a copy too', async () => {
     const app = await openCopy()
     const { exercise } = app.getState().editor
     const state = app.getState()
-    state.dispatch({ type: 'addBar' })
     state.dispatch({ type: 'toggleGridPosition', row: 'snare', bar: 0, beat: 0, position: 0 })
+    state.dispatch({ type: 'rest', stepBack: false })
     state.dispatch({ type: 'setTimeSignature', timeSignature: '3/4' })
-    state.dispatch({ type: 'undo' })
+    state.dispatch({ type: 'setExerciseSettings', settings: { sticking: 'alternate' } })
     state.setSwing(60)
     state.setPattern('hihatEighths')
     state.setBassDrum('feathered')
     state.setHihatFoot('twoAndFour')
-    state.setEditing(true)
     state.createExercise()
     state.createFromPattern({ pattern: 'R L', grid: 'sixteenths', bars: 1 })
     expect(open(app)).toBe(exercise)
-    expect(app.getState()).toMatchObject({ editing: false, refusedEdits: 0 })
+    expect(app.getState()).toMatchObject({ refusedEdits: 0, editor: { history: { undo: [] } } })
 
     state.dispatch({ type: 'moveTo', bar: 0, beat: 2 })
-    expect(app.getState().editor.cursor).toMatchObject({ bar: 0, beat: 2 })
+    expect(app.getState().editor.cursor).toEqual({ bar: 0, position: 8 })
   })
 
-  it('counts a refused edit on a rhythm, for its notice', async () => {
+  it('takes none of the kit’s edits and a kit exercise none of the darbuka’s', async () => {
+    const app = await openWith(kitExercise('kit'), darbuka('d'))
+    const { dispatch, createDarbukaExercise } = app.getState()
+    const { exercise, history } = app.getState().editor
+    dispatch({ type: 'chooseStroke', choice: 'K' })
+    dispatch({ type: 'tapStep', bar: 0, position: 0 })
+    dispatch({ type: 'clearBar' })
+    createDarbukaExercise('2/4')
+    expect(app.getState().editor).toMatchObject({ exercise, history })
+    expect('choice' in app.getState().editor).toBe(false)
+  })
+
+  it('counts each refused edit on a rhythm, for its notice', async () => {
     const app = await openWith(kitExercise('kit'))
     await app.getState().switchInstrument('darbuka')
-    app.getState().dispatch({ type: 'addBar' })
-    expect(app.getState().refusedEdits).toBe(1)
+    const { bars } = open(app)
+    const edits = [
+      { type: 'addBar' },
+      { type: 'tapStep', bar: 0, position: 0 },
+      { type: 'holdThrough', bar: 0, position: 0, through: 1 },
+      { type: 'clearStep' },
+      { type: 'clearBar' },
+      { type: 'deleteBar' },
+      { type: 'undo' },
+    ] as const
+    for (const edit of edits) app.getState().dispatch(edit)
+    expect(app.getState().refusedEdits).toBe(edits.length)
+    expect(open(app).bars).toBe(bars)
     app.getState().setEditing(true)
     expect(app.getState().editing).toBe(false)
   })

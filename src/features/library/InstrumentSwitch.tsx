@@ -2,6 +2,7 @@ import type { KeyboardEvent, ReactNode } from 'react'
 import { useRef } from 'react'
 import { DARBUKA_ENABLED } from '@/app/darbuka'
 import { useAppStore } from '@/app/store'
+import { usePhoneWindow } from '@/app/useMediaQuery'
 import { DarbukaIcon, DrumKitIcon } from '@/components/icons'
 import { keepFocus } from '@/components/keepFocus'
 import type { ExerciseInstrument } from '@/core'
@@ -12,19 +13,21 @@ const ICONS: Record<ExerciseInstrument, ReactNode> = { 'drum-kit': <DrumKitIcon 
 /**
  * The instrument switch (Drum kit | Darbuka), at the top of the Browser. Choosing one opens the
  * exercise last open on it, once everything is saved (`switchInstrument`); until then, and if a save
- * fails, the open instrument stays chosen. The arrow keys, Home and End choose too, and the focus
+ * fails, the open instrument stays chosen. On the desktop, editing goes on there; a phone opens it
+ * practising. The arrow keys, Home and End choose too, and the focus
  * follows the choice once it's made.
  */
 export function InstrumentSwitch() {
   const open = useAppStore((s) => s.editor.exercise.instrument)
   const switchInstrument = useAppStore((s) => s.switchInstrument)
+  const phone = usePhoneWindow()
   const group = useRef<HTMLDivElement>(null)
   if (!DARBUKA_ENABLED) return null
 
   const choose = (instrument: ExerciseInstrument) => {
     // A name or a tempo being typed is kept as it's left, so leave it before its exercise goes.
     if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
-    void switchInstrument(instrument).then((switched) => {
+    void switchInstrument(instrument, { keepEditing: !phone }).then((switched) => {
       const focused = group.current?.contains(document.activeElement)
       if (switched && focused) group.current?.querySelectorAll('button')[INSTRUMENTS.indexOf(instrument)]?.focus()
     })

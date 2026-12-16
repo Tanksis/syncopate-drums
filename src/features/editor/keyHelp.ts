@@ -1,11 +1,35 @@
-// The cheat sheet's list of keys. Keep it in step with the core's key maps (`commandForKey`, `noteKeyCommand`).
+// The cheat sheet's list of keys. Keep it in step with the core's key maps (`commandForKey`, `noteKeyCommand`, `darbukaKeyCommand`).
 
 export interface KeyHelpGroup {
   title: string
   keys: [keys: string, does: string][]
 }
 
-/** Every key the editor takes; notes are entered on the grid (ADR 0009). */
+/** The keys both instruments' editors take. */
+const BARS: KeyHelpGroup = {
+  title: 'Bars',
+  keys: [
+    ['Shift+← →', 'select bars'],
+    ['L', 'loop the bar or selection; again for all bars'],
+    ['Ctrl+C  Ctrl+V', 'copy / paste over from the cursor bar'],
+    ['Ctrl+Enter', 'add a bar after'],
+    ['Ctrl+D', 'duplicate the bar'],
+    ['Ctrl+Backspace', 'delete the bar or selection'],
+    ['Ctrl+Z  Ctrl+Shift+Z', 'undo / redo'],
+  ],
+}
+const APP: KeyHelpGroup = {
+  title: 'App',
+  keys: [
+    ['Space', 'pause / resume'],
+    ['Ctrl+Space', 'play from the count-in / stop'],
+    ['Shift+Tab', 'into the controls'],
+    ['Esc', 'leave editing'],
+    ['?', 'show / hide the key sheet'],
+  ],
+}
+
+/** Every key the kit's editor takes; notes are entered on the grid (ADR 0009). */
 export const KEY_HELP: KeyHelpGroup[] = [
   {
     title: 'Move',
@@ -34,26 +58,29 @@ export const KEY_HELP: KeyHelpGroup[] = [
       ['← →  ↑ ↓', 'the note before / after, the other row'],
     ],
   },
+  BARS,
+  APP,
+]
+
+/** Every key the darbuka's editor takes. */
+export const DARBUKA_KEY_HELP: KeyHelpGroup[] = [
   {
-    title: 'Bars',
+    title: 'Move',
     keys: [
-      ['Shift+← →', 'select bars'],
-      ['L', 'loop the bar or selection; again for all bars'],
-      ['Ctrl+C  Ctrl+V', 'copy / paste over from the cursor bar'],
-      ['Ctrl+Enter', 'add a bar after'],
-      ['Ctrl+D', 'duplicate the bar'],
-      ['Ctrl+Backspace', 'delete the bar or selection'],
-      ['Ctrl+Z  Ctrl+Shift+Z', 'undo / redo'],
+      ['← →', 'step back / on'],
+      ['↑ ↓  Ctrl+← →', 'bar back / on'],
+      ['Home  End', 'start / end of the exercise'],
     ],
   },
   {
-    title: 'App',
+    title: 'Strokes',
     keys: [
-      ['Space', 'pause / resume'],
-      ['Ctrl+Space', 'play from the count-in / stop'],
-      ['Shift+Tab', 'into the controls'],
-      ['Esc', 'leave editing'],
-      ['?', 'show / hide the key sheet'],
+      ['D  T  K', 'choose Dum / Tek / Ka'],
+      ['-', 'choose Hold'],
+      ['Enter', 'write it on the selected step, as a click does'],
+      ['Delete  Backspace', 'clear the stroke and its hold'],
     ],
   },
+  BARS,
+  APP,
 ]

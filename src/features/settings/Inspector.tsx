@@ -3,6 +3,7 @@ import { kitEditor, useAppStore } from '@/app/store'
 import { BpmStep } from '@/features/playback/BpmStep'
 import { Switch } from '@/components/Switch'
 import { NoteInspector } from '@/features/editor/NoteInspector'
+import { StepInspector } from '@/features/editor/StepInspector'
 import { TempoPresetRows } from '@/features/playback/TempoPresets'
 import { Button } from '@/components/Button'
 import { ChevronIcon, MinusIcon, PlusIcon } from '@/components/icons'
@@ -73,7 +74,7 @@ export function Inspector() {
   }
   return (
     <div className="flex flex-col gap-1">
-      {editing && <NoteInspector />}
+      {editing && (isKitExercise(exercise) ? <NoteInspector /> : <StepInspector />)}
       {SECTIONS.filter((section) => rows[section]).map((section) => (
         <InspectorSection key={section} name={section} collapsed={collapsed(section)} onToggle={() => toggleSection(section)}>
           {rows[section]?.map((row) => (

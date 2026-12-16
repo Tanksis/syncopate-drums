@@ -5,7 +5,7 @@ import { useResolvedTheme } from '@/app/theme'
 import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Segmented } from '@/components/Segmented'
 import type { Exercise } from '@/core'
-import { isKitExercise, limbLanes, meter, playedAsWritten } from '@/core'
+import { isKitEditor, isKitExercise, limbLanes, meter, playedAsWritten } from '@/core'
 import { useTurn } from '@/features/playback/useTurn'
 import { BeatCount, useBeatCount } from './BeatCount'
 import { LimbsReadout } from './LimbsReadout'
@@ -42,7 +42,9 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
 }) {
   const exercise = useAppStore((s): Exercise => s.editor.exercise)
   const kit = isKitExercise(exercise) ? exercise : null
-  const cursor = useAppStore((s) => s.editor.cursor)
+  // The beat the cursor is in: a darbuka's step or a kit's beat.
+  const cursorBar = useAppStore((s) => s.editor.cursor.bar)
+  const cursorBeat = useAppStore((s) => (isKitEditor(s.editor) ? s.editor.cursor.beat : Math.floor(s.editor.cursor.position / 4)))
   const dispatch = useAppStore((s) => s.dispatch)
   const loopBar = useAppStore((s) => s.loopBar)
   const playing = useAppStore((s) => s.playing)
@@ -114,7 +116,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
     const drawing = (drawingRef.current = drawExercise(
       staffRef.current!,
       exercise,
-      playing ? null : cursor,
+      playing ? null : { bar: cursorBar, beat: cursorBeat },
       { ...area, grow, standPage },
       shows,
       paged ? page : undefined,
@@ -123,8 +125,8 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
     // A page is drawn to fit the view, from its top.
     if (paged) scrollerRef.current!.scrollTop = 0
     // Keep the cursor's line in view as typing runs past the bottom.
-    if (!playing) scrollLineIntoView(scrollerRef.current!, staffRef.current!, drawing.line(cursor.bar), coverRef.current?.offsetHeight)
-  }, [exercise, cursor, area, grow, fontsReady, fontsLoaded, playing, theme, shows, limbs, limbBars, paged, page, standPage])
+    if (!playing) scrollLineIntoView(scrollerRef.current!, staffRef.current!, drawing.line(cursorBar), coverRef.current?.offsetHeight)
+  }, [exercise, cursorBar, cursorBeat, area, grow, fontsReady, fontsLoaded, playing, theme, shows, limbs, limbBars, paged, page, standPage])
 
   useEffect(() => {
     if (!playing) return setPage(null)

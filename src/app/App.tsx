@@ -186,8 +186,6 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
   const { library, settings } = sidebars
   const builtIn = useAppStore((s) => isBuiltIn(s.editor.exercise.id))
   const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
-  // The darbuka has no editor yet (ticket 07).
-  const editable = kit && !builtIn
   const copyToLibrary = useAppStore((s) => s.duplicateOpenExercise)
   const onMetronome = useAppStore((s) => s.device.screen === 'metronome')
   const landscape = orientation === 'landscape'
@@ -198,12 +196,12 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
   const practising = !onMetronome && !browsing
   // Built-ins are read-only; changing screens also leaves the editing mode.
   useEffect(() => {
-    if (!editable || !practising) setEditing(false)
-  }, [editable, practising, setEditing])
+    if (builtIn || !practising) setEditing(false)
+  }, [builtIn, practising, setEditing])
   const openEditor = useCallback(() => setEditing(true), [setEditing])
   const closeEditor = useCallback(() => setEditing(false), [setEditing])
   // A swipe up on the transport or tab bar pulls the sheet up, as Edit opens it.
-  const footerSwipe = useSwipe({ up: !editable || onMetronome ? undefined : openEditor })
+  const footerSwipe = useSwipe({ up: builtIn || onMetronome ? undefined : openEditor })
   const pull = Math.min(0, footerSwipe.offset.y)
   const sheet = useSlide(editing, pull !== 0)
   const [footer, footerHeight] = useHeight()
@@ -307,7 +305,7 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
         {/* Under the sheet while it is up, so out of reach. */}
         <div ref={footer} {...footerSwipe.props} inert={editing} className="flex shrink-0 touch-pan-x flex-col">
           {practising && landscape && (
-            <TransportBar slim onEdit={!editable || editing ? undefined : openEditor} onCopy={builtIn ? copyToLibrary : undefined} />
+            <TransportBar slim onEdit={builtIn || editing ? undefined : openEditor} onCopy={builtIn ? copyToLibrary : undefined} />
           )}
           {practising && !landscape && (
             <>
@@ -320,8 +318,7 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
           {!landscape && <ScreenTabs />}
         </div>
       </div>
-      {/* It slides out after editing ends, but not over a darbuka exercise, which it can't show. */}
-      {kit && sheet.present && <GridEditor orientation={orientation} open={sheet.atOpen} pull={pull} onDone={closeEditor} />}
+      {sheet.present && <GridEditor orientation={orientation} open={sheet.atOpen} pull={pull} onDone={closeEditor} />}
 
       {/* A swipe on the screen pulls in the exercises from the left, or the settings from the right. */}
       <SidebarFullScreen side="left" open={library.state === 'overlay'} pull={Math.max(0, screenSwipe.offset.x)} onClose={library.onCollapse}>
@@ -441,14 +438,12 @@ const EDIT_CLASS = 'border-accent! bg-card! text-accent! hover:bg-select! hover:
 
 /**
  * Edit, at the right end of the row under the sheet, over where the editor opens; built-ins offer
- * their copy action in the same place. A darbuka copy has nothing to open yet (ticket 07), but its
- * place is kept, so the row is the same on both instruments.
+ * their copy action in the same place.
  */
 function EditModeButton() {
   const editing = useAppStore((s) => s.editing)
   const setEditing = useAppStore((s) => s.setEditing)
   const builtIn = useAppStore((s) => isBuiltIn(s.editor.exercise.id))
-  const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
   const copyToLibrary = useAppStore((s) => s.duplicateOpenExercise)
   if (builtIn)
     return (
@@ -464,7 +459,7 @@ function EditModeButton() {
       aria-pressed={editing}
       title={editing ? 'Done editing' : 'Edit this exercise'}
       onClick={() => setEditing(!editing)}
-      className={`${kit ? '' : 'invisible'} ${editing ? 'border-accent! bg-accent! text-on-accent! hover:opacity-90' : EDIT_CLASS}`}
+      className={editing ? 'border-accent! bg-accent! text-on-accent! hover:opacity-90' : EDIT_CLASS}
     >
       {!editing && <PencilIcon />}
       {editing ? 'Done editing' : 'Edit'}

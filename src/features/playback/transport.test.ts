@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Exercise } from '@/core'
-import { DEFAULT_DEVICE_SETTINGS, rudimentExercises } from '@/core'
+import { DEFAULT_DEVICE_SETTINGS, newEditorState, rudimentExercises } from '@/core'
 import type { FakeAudio } from './fakeAudio'
 import { DARBUKA_FILES, darbukaLine, fakeAudio, settled } from './fakeAudio'
 
@@ -27,7 +27,7 @@ afterEach(() => {
 
 /** Opens an exercise as it is. */
 function open(exercise: Exercise) {
-  store.setState({ editor: { ...store.getState().editor, exercise } })
+  store.setState({ editor: newEditorState(exercise) })
 }
 
 const playing = () => {
@@ -71,6 +71,23 @@ describe('a darbuka exercise', () => {
     audio.advance(0.5)
     expect(playing().playing).toBe(false)
     expect(audio.heard()).toEqual([])
+  })
+})
+
+describe('editing a darbuka exercise', () => {
+  it('loops the bar being edited, as it is now, with no response turn', async () => {
+    open({ ...darbukaLine, bars: [darbukaLine.bars[0], { attacks: [] }] })
+    const { setDeviceSettings, dispatch, setEditing } = store.getState()
+    setDeviceSettings({ callAndResponse: true })
+    setEditing(true)
+    dispatch({ type: 'moveTo', bar: 1, beat: 0 })
+    dispatch({ type: 'chooseStroke', choice: 'K' })
+    dispatch({ type: 'tapStep', bar: 1, position: 4 })
+    transport.togglePlayback()
+    await settled()
+    // Three passes of a second each: the first bar is never heard, and no pass is left to the player.
+    for (let i = 0; i < 29; i++) audio.advance(0.1)
+    expect(files()).toEqual(['darbuka/ka.wav', 'darbuka/ka.wav', 'darbuka/ka.wav'])
   })
 })
 
@@ -188,6 +205,17 @@ describe('the darbuka’s recordings failing to load', () => {
 })
 
 describe('hearing a stroke', () => {
+  it('comes with choosing it in the bar editor, and Hold is silent', async () => {
+    const { chooseStroke } = await import('@/features/editor/chooseStroke')
+    chooseStroke('T')
+    await settled()
+    expect(store.getState().editor).toMatchObject({ choice: 'T' })
+    chooseStroke('hold')
+    await settled()
+    expect(store.getState().editor).toMatchObject({ choice: 'hold' })
+    expect(files()).toEqual(['darbuka/tek.wav'])
+  })
+
   it('plays it with the mix as it is, unless something is playing', async () => {
     transport.hearStroke('K')
     await settled()

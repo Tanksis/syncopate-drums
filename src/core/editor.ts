@@ -1,9 +1,10 @@
 // The grid editor's commands: a pure reducer over the editor state, and the key map that
 // turns a key press into a command, so the UI only dispatches.
 
+import type { DarbukaEditorState } from './darbukaEditor'
 import { REST_FIGURE } from './figures'
 import { fittedPractice } from './groove'
-import type { Bar, Exercise, KitExercise, Hand, PatternId, HihatFoot, Item, LoopRange, Mark, Row, TimeSignature } from './model'
+import type { Bar, DarbukaExercise, Exercise, KitExercise, Hand, PatternId, HihatFoot, Item, LoopRange, Mark, Row, TimeSignature } from './model'
 import {
   ROWS,
   TICKS_PER_BEAT,
@@ -52,16 +53,20 @@ export interface BarSelection {
 }
 
 /**
- * The open exercise and where the drummer is in it. The cursor is in an exercise for either
- * instrument; the rest is the kit's editor's, and stays empty on a darbuka exercise.
+ * The open exercise and where the drummer is in it: the kit's editor or the darbuka's, by the
+ * exercise's instrument. Both have a cursor with its bar, a bar selection, a clipboard and an undo
+ * history, each in its own instrument's shape.
  */
-export interface EditorState {
-  exercise: Exercise
+export type EditorState = KitEditorState | DarbukaEditorState
+
+/** The editor with a drum kit exercise open, which is all that its commands (`applyEdit`) and views take. */
+export interface KitEditorState {
+  exercise: KitExercise
   cursor: Cursor
   selection: BarSelection | null
   /** Bars copied with Ctrl+C and the time signature they were in, kept for the session only. */
   clipboard: { bars: Bar[]; timeSignature: TimeSignature } | null
-  history: History
+  history: History<Snapshot>
   /**
    * The pending grid: beats (bar × beats + beat) switched to the triplet grid whose notes read the same
    * on either grid (empty, or only a downbeat), so can't say so yet. Not saved; a beat leaves it
@@ -74,11 +79,6 @@ export interface EditorState {
    * the note goes. Not saved, and not part of the undo history.
    */
   noteSelection: NoteSelection | null
-}
-
-/** The editor with a drum kit exercise open, which is all that its commands (`applyEdit`) and views take. */
-export interface KitEditorState extends EditorState {
-  exercise: KitExercise
 }
 
 export function isKitEditor(state: EditorState): state is KitEditorState {
@@ -104,13 +104,14 @@ interface Snapshot {
   loopRange: LoopRange | null
 }
 
-interface History {
-  undo: Snapshot[]
-  redo: Snapshot[]
+/** The states an editor can go back and forward to, the nearest last. */
+export interface History<State> {
+  undo: State[]
+  redo: State[]
 }
 
 /** How many changes back undo can go. */
-const UNDO_LIMIT = 200
+export const UNDO_LIMIT = 200
 
 export type EditCommand =
   /**
@@ -226,8 +227,12 @@ export interface KeyPress {
 }
 
 export function newEditorState(exercise: KitExercise): KitEditorState
+export function newEditorState(exercise: DarbukaExercise): DarbukaEditorState
 export function newEditorState(exercise: Exercise): EditorState
 export function newEditorState(exercise: Exercise): EditorState {
+  if (!isKitExercise(exercise)) {
+    return { exercise, cursor: { bar: 0, position: 0 }, selection: null, clipboard: null, history: { undo: [], redo: [] }, choice: 'D' }
+  }
   return {
     exercise,
     cursor: { bar: 0, beat: 0, row: 'snare' },
@@ -237,6 +242,12 @@ export function newEditorState(exercise: Exercise): EditorState {
     pendingGrid: [],
     noteSelection: null,
   }
+}
+
+/** The editor with its exercise changed outside the undo history (its tempo, name or folder), all else as it was. */
+export function withExercise(state: EditorState, exercise: Exercise): EditorState {
+  if (isKitEditor(state)) return isKitExercise(exercise) ? { ...state, exercise } : newEditorState(exercise)
+  return isKitExercise(exercise) ? newEditorState(exercise) : { ...state, exercise }
 }
 
 /**
@@ -680,7 +691,7 @@ function selectTo(state: KitEditorState, cursor: Cursor): KitEditorState {
 }
 
 /** The selection, or else the cursor bar. */
-function selectedBars(state: KitEditorState): BarSelection {
+export function selectedBars(state: Pick<EditorState, 'cursor' | 'selection'>): BarSelection {
   const { bar } = state.cursor
   return state.selection ?? { first: bar, last: bar }
 }
@@ -746,8 +757,8 @@ function deleteBars(state: KitEditorState, first: number, last: number): KitEdit
   return moveTo({ ...state, exercise: withLoopRange({ ...state.exercise, bars: next }, loopRange) }, cursorBar, beat)
 }
 
-/** Puts the cursor on a beat of an exercise for either instrument, kept inside it, in `row` or else the row it was in. */
-export function moveTo<S extends EditorState>(state: S, bar: number, beat: number, row = state.cursor.row): S {
+/** Puts the cursor on a beat, kept inside the exercise, in `row` or else the row it was in. */
+function moveTo(state: KitEditorState, bar: number, beat: number, row = state.cursor.row): KitEditorState {
   const last = state.exercise.bars.length - 1
   return { ...state, cursor: { bar: clamp(bar, 0, last), beat: clamp(beat, 0, beatsIn(state) - 1), row } }
 }
@@ -762,7 +773,7 @@ function tripletGrid(state: KitEditorState): number[] {
 }
 
 /** How many beats each bar of the exercise has. */
-const beatsIn = (state: EditorState) => meter(state.exercise.timeSignature).beats
+const beatsIn = (state: KitEditorState) => meter(state.exercise.timeSignature).beats
 
 /** A bar's beats, as indices across the exercise. */
 const beatsOf = (state: KitEditorState, bar: number) =>

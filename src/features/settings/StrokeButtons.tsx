@@ -1,16 +1,13 @@
 import { useId } from 'react'
 import { useAppStore } from '@/app/store'
 import { keepFocus } from '@/components/keepFocus'
+import { STROKE_FILL } from '@/components/strokeFill'
 import type { DarbukaStroke } from '@/core'
 import { DARBUKA_STROKES, STROKE_NAME, strokeHand } from '@/core'
 import { hearStroke } from '@/features/playback/transport'
 
-/** Each stroke's letter on its own colour, and where on the darbuka it's struck. */
-const LOOK: Record<DarbukaStroke, { letter: string; place: string }> = {
-  D: { letter: 'bg-kick text-paper', place: 'Centre' },
-  T: { letter: 'bg-snare text-on-accent', place: 'Rim' },
-  K: { letter: 'bg-hihat text-on-accent', place: 'Rim' },
-}
+/** Where on the darbuka each stroke is struck. */
+const PLACE: Record<DarbukaStroke, string> = { D: 'Centre', T: 'Rim', K: 'Rim' }
 
 /**
  * The darbuka's three strokes, each a button to hear it, with where it's struck and the hand that
@@ -38,12 +35,12 @@ export function StrokeButtons({ large = false }: { large?: boolean }) {
             large ? 'min-h-12 border border-edge bg-card px-3 active:border-accent' : 'min-h-9 border-0 bg-transparent px-1 text-sm'
           }`}
         >
-          <span aria-hidden className={`grid size-6 shrink-0 place-items-center rounded-sm font-mono font-bold ${LOOK[stroke].letter}`}>
+          <span aria-hidden className={`grid size-6 shrink-0 place-items-center rounded-sm font-mono font-bold ${STROKE_FILL[stroke]}`}>
             {stroke}
           </span>
           <span className="font-semibold">{STROKE_NAME[stroke]}</span>
           <span className={`ml-auto text-mute ${large ? 'text-sm' : 'pr-2 text-xs'}`}>
-            {LOOK[stroke].place} · {strokeHand(stroke, lead) === 'R' ? 'right hand' : 'left hand'}
+            {PLACE[stroke]} · {strokeHand(stroke, lead) === 'R' ? 'right hand' : 'left hand'}
           </span>
         </button>
       ))}

@@ -475,7 +475,7 @@ export interface StaffLimbs {
 export function drawExercise(
   el: HTMLElement,
   exercise: Exercise,
-  cursor: Cursor | null,
+  cursor: Pick<Cursor, 'bar' | 'beat'> | null,
   area: NotationArea,
   shows: NotationShows = 'played',
   page?: (number | null)[],
