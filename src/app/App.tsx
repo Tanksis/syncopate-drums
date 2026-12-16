@@ -106,7 +106,7 @@ export function App() {
       {/* The sidebars stay put under it on both screens; an overlay opens over this, below the header. */}
       <div className={`relative grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] ${layout.library === 'hidden' ? 'grid-cols-[1fr_auto]' : 'grid-cols-[auto_1fr_auto]'}`}>
         {layout.library !== 'hidden' && (
-          <SidebarSlot name="Browser" side="left" {...sidebars.library}>
+          <SidebarSlot name="Collections" side="left" {...sidebars.library}>
             <Browser onCollapse={sidebars.library.onCollapse} />
           </SidebarSlot>
         )}

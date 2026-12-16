@@ -43,11 +43,11 @@ An **Example** or **Rudiment** on the drum kit, or a **Rhythm** on the darbuka. 
 _Avoid_: Preset, template
 
 **Browser**:
-The left sidebar on the desktop (on a phone, the Exercises panel): the **Instrument switch**, then the open instrument's **collections**, Library (the **Exercise library**), Rudiments and Examples on the drum kit, Library and Rhythms on the darbuka, each with its count, and under them the chosen collection's tree: its folders (a Rudiment's family is one), which fold, with their exercises indented, the open one in the selection fill. The Library's tree is where exercises are made, filtered, renamed, duplicated, dragged into folders, imported and exported (ADR 0020).
+The left sidebar on the desktop, named Collections on screen both open and collapsed (on a phone, the Exercises panel): the open instrument's **collections**, Library (the **Exercise library**), Rudiments and Examples on the drum kit, Library and Rhythms on the darbuka, each with its count, and under them the chosen collection's tree: its folders (a Rudiment's family is one), which fold, with their exercises indented, the open one in the selection fill. The Library's tree is where exercises are made, filtered, renamed, duplicated, dragged into folders, imported and exported (ADR 0020). The **Instrument switch** is at its foot, or on a phone at its top.
 _Avoid_: Library sidebar, file tree, tabs
 
 **Instrument switch**:
-Drum kit | Darbuka, at the top of the **Browser**. It stops the exercise, saves every edit and opens the exercise last open on the other instrument: the first time on the darbuka, Maqsum. If an edit can't be saved it stays, with the edits and undo history as they were. An exercise is for one instrument and is never converted; only the open instrument's are listed.
+Drum kit | Darbuka, at the foot of the **Browser** on the desktop and at the top of the phone's Exercises panel. It stops the exercise, saves every edit and opens the exercise last open on the other instrument: the first time on the darbuka, Maqsum. If an edit can't be saved it stays, with the edits and undo history as they were. An exercise is for one instrument and is never converted; only the open instrument's are listed.
 _Avoid_: Mode, instrument filter
 
 **Bar**:
@@ -73,7 +73,7 @@ _Avoid_: Timeline, overview
 How an exercise is practiced rather than what it contains: BPM, loop range, pattern, bass drum, hi-hat foot and swing amount. Remembered per exercise.
 
 **Inspector**:
-The right desktop sidebar for Practice settings, arranged as four foldable sections: Time (meter and swing), Groove (pattern and feet), Sticking (mode and lead hand), and Playback (tempo, count-in, loop, call and response, and click). A setting's value opens its control in place. Folded sections are remembered per device. Rudiments hide Pattern and Sticking mode; their stored hands remain fixed and Lead hand remains available. On the darbuka, Strokes takes the place of Groove and Sticking: the lead hand, and a button to hear each stroke with the hand that plays it. The meter is fixed there, there is no swing, and a **Rhythm** has its Practice tip.
+The right desktop sidebar for Practice settings, named Settings on screen both open and collapsed, arranged as four foldable sections: Time (meter and swing), Groove (pattern and feet), Sticking (mode and lead hand), and Playback (tempo, count-in, loop, call and response, and click). A setting's value opens its control in place. Folded sections are remembered per device. Rudiments hide Pattern and Sticking mode; their stored hands remain fixed and Lead hand remains available. On the darbuka, Strokes takes the place of Groove and Sticking: the lead hand, and a button to hear each stroke with the hand that plays it. The meter is fixed there, there is no swing, and a **Rhythm** has its Practice tip.
 
 **Tempo presets**:
 Three one-tap tempos on every exercise: **Slow** (80% of Normal, to a whole BPM), **Normal** (the exercise's own tempo) and **Goal** (the best clean run plus 4, or Normal plus 4 before the first). The one the tempo is at is lit; a tempo set any other way lights none. Normal stays where it was when the tempo moves off it, and is set in the inspector's Tempo presets (a tempo at Normal moves with it). Under the sheet beside the clean runs on the desktop; three pills under the transport on a phone, where a long press and a drag sideways sets the tempo.
@@ -90,7 +90,7 @@ How loud each playback layer (click, exercise, groove) plays on this device, and
 _Avoid_: Volume (for the section)
 
 **Transport display**:
-The recessed panel in the desktop header, beside Play, of figures in the mono face: POSITION (bar . beat . sixteenth, or eighth in compound time; the count-in is bar 0), TEMPO, and METER, or LOOP while a loop range is set.
+The recessed panel in the desktop header, beside Play, of figures in the mono face: POSITION (bar . beat . sixteenth, or eighth in compound time; the count-in is bar 0), TEMPO, a number to type into, with − and + from 960 px wide, and METER, or LOOP while a loop range is set.
 _Avoid_: Counter, LCD
 
 **Mode**:

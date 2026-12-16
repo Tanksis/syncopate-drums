@@ -5,7 +5,7 @@ import { Inspector } from '@/features/settings/Inspector'
 
 /**
  * The desktop's settings sidebar, at the same width and in the same state on both screens: the
- * screen's own settings, headed Inspector or Metronome settings: Practice's time, groove and
+ * screen's own settings, headed Settings or Metronome settings: Practice's time, groove and
  * sticking, or the Metronome's time signature and clicks per beat. It scrolls when it must. The screen's
  * sound (the mix, or the metronome's click and volume) and the appearance are in the header's speaker
  * and Appearance. Its rows are the same at every window width; a wide window gives it a little more
@@ -19,7 +19,7 @@ export function SettingsSidebar({ wide = false, onCollapse }: { wide?: boolean; 
       {/* The scrollbar's room is kept, so its coming and going doesn't narrow the rows and move them; the
           padding beside it is less, so the rows sit nearly centred without it. */}
       <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto p-3 pr-1.5 [scrollbar-gutter:stable]">
-        <SidebarHeading name={onMetronome ? 'Metronome settings' : 'Inspector'} sidebarName="Settings" side="right" onCollapse={onCollapse} />
+        <SidebarHeading name={onMetronome ? 'Metronome settings' : 'Settings'} sidebarName="Settings" side="right" onCollapse={onCollapse} />
         {onMetronome ? <MetronomeRhythm /> : <Inspector />}
       </div>
     </aside>

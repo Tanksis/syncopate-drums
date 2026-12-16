@@ -1,27 +1,36 @@
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { keepFocus } from '@/components/keepFocus'
 import { CheckIcon, MetronomeIcon, MetronomeOffIcon } from '@/components/icons'
 import { MAX_BPM, MIN_BPM } from '@/core'
 
-/** The tempo as a number box to type into; `className` gives it its look. */
-export function BpmInput({ className }: { className: string }) {
+/**
+ * The tempo as a number box to type into; `className` gives it its look. `selectOnFocus` selects the
+ * tempo when it's clicked, so typing replaces it. Escape puts back the tempo it had when it took the focus.
+ */
+export function BpmInput({ className, title, selectOnFocus = false }: { className: string; title?: string; selectOnFocus?: boolean }) {
   const bpm = useAppStore((s) => s.editor.exercise.practice.bpm)
   const setBpm = useAppStore((s) => s.setBpm)
   // While typing, the box holds the text as typed. A value in range applies at once, unless
   // more digits could still follow (typing 300 shouldn't play at 30 on the way); Enter or
-  // leaving the box applies whatever is there.
-  const [draft, setDraft] = useState<string | null>(null)
+  // leaving the box applies whatever is there. The text is dropped once the tempo moves from `at`
+  // some other way, such as by the − and + beside the box, which leave the focus in it.
+  const [typed, setTyped] = useState<{ text: string; at: number } | null>(null)
+  const draft = typed?.at === bpm ? typed.text : null
+  const before = useRef(bpm)
+  const reverting = useRef(false)
 
   const type = (text: string) => {
-    setDraft(text)
     const value = Number(text)
     if (text !== '' && value >= MIN_BPM && value <= MAX_BPM && value * 10 > MAX_BPM) setBpm(value)
+    setTyped({ text, at: useAppStore.getState().editor.exercise.practice.bpm })
   }
   const commit = () => {
-    if (draft !== null && draft !== '') setBpm(Number(draft))
-    setDraft(null)
+    if (reverting.current) setBpm(before.current)
+    else if (draft !== null && draft !== '') setBpm(Number(draft))
+    reverting.current = false
+    setTyped(null)
   }
 
   return (
@@ -33,8 +42,20 @@ export function BpmInput({ className }: { className: string }) {
       max={MAX_BPM}
       value={draft ?? bpm}
       onChange={(e) => type(e.target.value)}
+      title={title}
+      onFocus={(e) => {
+        before.current = bpm
+        if (selectOnFocus) e.currentTarget.select()
+      }}
       onBlur={commit}
-      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          // This Escape is the box's own: it doesn't close a drawer or leave the editor too.
+          e.stopPropagation()
+          reverting.current = true
+        }
+        if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
+      }}
       className={className}
     />
   )
