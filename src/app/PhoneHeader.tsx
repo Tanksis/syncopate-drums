@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { cleanRunsOf, useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
+import { LeaveButton } from '@/components/LeaveButton'
 import { PencilIcon, RedoIcon, SettingsIcon, UndoIcon } from '@/components/icons'
 import { bestCleanBpm, isBuiltIn } from '@/core'
 import { useBook } from '@/features/library/useBook'
@@ -8,6 +9,9 @@ import { CleanRunsSheet } from '@/features/playback/CleanRuns'
 
 /** Both headers, Practice's and editing's, are one height, so going into editing moves nothing under them. */
 const headerClass = 'flex h-[calc(3.25rem+env(safe-area-inset-top))] shrink-0 items-center gap-1 px-1 pt-[env(safe-area-inset-top)]'
+
+/** Edit, or Copy in its place: filled but not blue, as Play is the screen's one blue button. */
+const actionClass = 'mr-1 h-11 touch-manipulation border-transparent! text-[15px]'
 
 /**
  * The name opens for renaming. The line under it shows the book, time signature and best clean
@@ -56,11 +60,11 @@ export function PhonePracticeHeader({
         </CleanRunsSheet>
       </div>
       {isBuiltIn(id) ? (
-        <Button size="md" aria-label="Copy to Library" title="Copy to Library: make an editable copy" onClick={onCopy} className="mr-1 h-10 touch-manipulation text-[15px]">
+        <Button variant="primary" size="md" aria-label="Copy to Library" title="Copy to Library: make an editable copy" onClick={onCopy} className={actionClass}>
           Copy
         </Button>
       ) : (
-        <Button size="md" onClick={onEdit} className="mr-1 h-10 touch-manipulation border-accent! text-[15px] text-accent!">
+        <Button variant="primary" size="md" onClick={onEdit} className={actionClass}>
           <PencilIcon />
           Edit
         </Button>
@@ -96,25 +100,23 @@ function HeaderButton({
 }
 
 /**
- * The phone's header while editing, held upright: Undo and Redo, the exercise's name (`name`), and Done,
- * which closes the editor.
+ * The phone's header while editing, held upright: a back arrow, which closes the editor, the exercise's
+ * name (`name`), and Undo and Redo.
  */
-export function PhoneEditingHeader({ name, onDone }: { name: ReactNode; onDone: () => void }) {
+export function PhoneEditingHeader({ name, onBack }: { name: ReactNode; onBack: () => void }) {
   const canUndo = useAppStore((s) => s.editor.history.undo.length > 0)
   const canRedo = useAppStore((s) => s.editor.history.redo.length > 0)
   const dispatch = useAppStore((s) => s.dispatch)
   return (
     <header className={headerClass}>
+      <LeaveButton way="back" label="Back to Practice" onClick={onBack} />
+      <div className="flex min-w-0 flex-1 text-base font-semibold text-ink [&_button]:text-ink">{name}</div>
       <HeaderButton label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={() => dispatch({ type: 'undo' })}>
         <UndoIcon />
       </HeaderButton>
       <HeaderButton label="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={() => dispatch({ type: 'redo' })}>
         <RedoIcon />
       </HeaderButton>
-      <div className="flex min-w-0 flex-1 justify-center text-base font-semibold text-ink [&_button]:text-ink">{name}</div>
-      <Button variant="primary" size="lg" aria-label="Done editing" onClick={onDone} className="mr-1 shrink-0">
-        Done
-      </Button>
     </header>
   )
 }

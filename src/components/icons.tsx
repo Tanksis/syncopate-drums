@@ -79,6 +79,13 @@ export const ChevronIcon = () => (
   </Icon>
 )
 
+/** A chevron pointing left: back to the screen before. */
+export const BackIcon = () => (
+  <Icon>
+    <path d="M10 3L5 8l5 5" />
+  </Icon>
+)
+
 /** A minus sign. */
 export const MinusIcon = () => (
   <Icon>

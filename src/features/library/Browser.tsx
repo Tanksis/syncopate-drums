@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { Button, buttonClass } from '@/components/Button'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { ChevronIcon, CloseIcon, DuplicateIcon, HelpIcon, MoreIcon, PencilIcon, PlusIcon, TrashIcon } from '@/components/icons'
+import { CheckIcon, ChevronIcon, CloseIcon, DuplicateIcon, HelpIcon, MoreIcon, PencilIcon, PlusIcon, TrashIcon } from '@/components/icons'
 import { Menu, type MenuItem } from '@/components/Menu'
 import { NameInput } from '@/components/NameInput'
 import { PatternDialog } from '@/components/PatternDialog'
@@ -662,11 +662,14 @@ function Collections({
                 />
                 <Button
                   size="lg"
+                  icon
+                  aria-label="Save the name"
+                  title="Save the name"
                   onClick={() => {
                     if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
                   }}
                 >
-                  Done
+                  <CheckIcon />
                 </Button>
               </div>
             )}

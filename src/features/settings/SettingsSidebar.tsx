@@ -131,7 +131,7 @@ type PhoneTab = (typeof PHONE_TABS)[ExerciseInstrument][number]['id']
 
 /**
  * The settings over the whole phone screen: the tempo, Count-in and Call and response in one row pinned at the top, then a tab for each
- * section, so one section shows at a time and nothing needs a long scroll. Done closes them.
+ * section, so one section shows at a time and nothing needs a long scroll. The back arrow closes them.
  */
 export function PhoneSettings({ onDone }: { onDone: () => void }) {
   const exercise = useAppStore((s) => s.editor.exercise)
@@ -142,8 +142,8 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
   const id = useId()
   return (
     <aside aria-label="Settings" className="flex w-full flex-col">
-      <FullScreenHeading name="Settings" onClose={onDone} className="px-4 pt-3.5 pb-2.5" />
-      <div className="flex items-start justify-between gap-2 px-4 pb-3">
+      <FullScreenHeading name="Settings" back="Practice" onBack={onDone} />
+      <div className="flex items-start justify-between gap-2 px-4 pt-1 pb-3">
         <PhoneTempo />
         <div className="flex gap-1.5">
           <CountInToggle />
