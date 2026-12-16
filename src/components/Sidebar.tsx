@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useEffect } from 'react'
-import { DoneButton } from './DoneButton'
+import { LeaveButton } from './LeaveButton'
 import { PanelHeading } from './PanelHeading'
 import { keepFocus } from './keepFocus'
 import { SLIDE_MS, slideTransition, useSlide } from './useSlide'
@@ -56,14 +56,14 @@ export function SidebarHeading({
 }
 
 /**
- * A phone's full-screen panel's title, as large as a sheet's, or `title` in its place as for
- * `SidebarHeading`, and the Done that closes the panel.
+ * The heading of a screen that slid in over a phone's: a back arrow, named for the screen it goes `back`
+ * to, then its name. As tall as the phone's other headers.
  */
-export function FullScreenHeading({ name, title, onClose, className = '' }: { name: string; title?: ReactNode; onClose: () => void; className?: string }) {
+export function FullScreenHeading({ name, back, onBack }: { name: string; back: string; onBack: () => void }) {
   return (
-    <div className={`flex items-center justify-between gap-2 ${className}`}>
-      {title ?? <h2 className="m-0 text-2xl font-semibold">{name}</h2>}
-      <DoneButton label={`Close ${name.toLowerCase()}`} onClick={onClose} />
+    <div className="flex h-13 shrink-0 items-center px-1">
+      <LeaveButton way="back" label={`Back to ${back}`} onClick={onBack} />
+      <h2 className="m-0 truncate text-base font-semibold">{name}</h2>
     </div>
   )
 }

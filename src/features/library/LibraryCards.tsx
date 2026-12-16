@@ -176,7 +176,7 @@ export function LibraryFilters({
             </label>
             <div className="flex justify-between gap-2">
               <Button size="lg" disabled={!active} onClick={() => onChange({ ...ALL_CARDS, name: filters.name })}>Clear filters</Button>
-              <Button size="lg" variant="primary" onClick={close}>Done</Button>
+              <Button size="lg" variant="primary" onClick={close}>Close</Button>
             </div>
           </div>
         )}

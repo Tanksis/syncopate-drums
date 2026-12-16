@@ -92,7 +92,7 @@ export function TrainerField({ label, value, unit = 'bars', min, max, compact, d
   const next = typed && /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(typed) ? clamp(Number(typed)) : value
   const units = unit === 'bars' && next === 1 ? 'bar' : unit
 
-  // Other buttons keep focus on mouse down. Commit before a tap on Done or a stepper.
+  // Other buttons keep focus on mouse down. Commit before a tap on the back arrow or a stepper.
   useEffect(() => {
     if (!editing) return
     const leave = (e: PointerEvent) => {

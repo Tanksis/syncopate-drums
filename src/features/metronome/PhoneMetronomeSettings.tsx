@@ -24,12 +24,12 @@ export function pickSound(sound: MetronomeSound): void {
   previewMetronomeSound(useAppStore.getState().device.metronome).catch((error: unknown) => console.error(error))
 }
 
-/** The Metronome's settings over the whole phone screen: the click's sound, heard at once when picked, the volume, visual and trainer. Done closes them. */
+/** The Metronome's settings over the whole phone screen: the click's sound, heard at once when picked, the volume, visual and trainer. The back arrow closes them. */
 export function PhoneMetronomeSettings({ onDone }: { onDone: () => void }) {
   const sound = useAppStore((s) => s.device.metronome.sound)
   return (
     <aside aria-label="Metronome settings" className="flex w-full flex-col">
-      <FullScreenHeading name="Metronome settings" onClose={onDone} className="px-4 pt-3.5 pb-2.5" />
+      <FullScreenHeading name="Metronome settings" back="the Metronome" onBack={onDone} />
       <div className="flex min-h-0 flex-1 touch-pan-y flex-col gap-5 overflow-auto px-4 pt-2 pb-5">
         <div className="flex flex-col gap-2">
           <span className="font-semibold">Click</span>

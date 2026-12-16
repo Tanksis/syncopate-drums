@@ -175,7 +175,7 @@ const ABOVE_TAB_BAR = 'bottom-[calc(3.75rem+env(safe-area-inset-bottom))] [clip-
  * best clean tempo (which opens the clean runs), Edit and settings; then the notation;
  * then Click, Play and Loop, and the tempo presets. The screen's settings slide in from the right over the whole
  * screen, from their button or on a swipe left, and a swipe back closes them. Edit slides the grid editor up as a
- * sheet over the transport and tab bars, which Done or a drag down closes. A built-in exercise, which can't be changed, has
+ * sheet over the transport and tab bars, which the back arrow or a drag down closes. A built-in exercise, which can't be changed, has
  * no read-only notice; Copy takes Edit's place instead, and opens an editable copy.
  *
  * Turned sideways, the screen is short, so the header and tab bar go: a rail down the left holds
@@ -246,7 +246,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
       )}
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         <div inert={browsing} className="contents">
-          {!landscape && practicing && editing && <PhoneEditingHeader name={<ExerciseName plain className="w-full text-center" />} onDone={closeEditor} />}
+          {!landscape && practicing && editing && <PhoneEditingHeader name={<ExerciseName plain className="w-full justify-start! text-left" />} onBack={closeEditor} />}
           {!landscape && practicing && !editing && (
             <PhonePracticeHeader
               name={<ExerciseName plain className="w-full justify-start! text-left" />}

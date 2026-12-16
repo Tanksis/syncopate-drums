@@ -3,7 +3,7 @@ import { darbukaEditor, useAppStore } from '@/app/store'
 import type { PhoneOrientation } from '@/app/useMediaQuery'
 import { useCoarsePointer } from '@/app/useMediaQuery'
 import { Button } from '@/components/Button'
-import { DoneButton } from '@/components/DoneButton'
+import { LeaveButton } from '@/components/LeaveButton'
 import { keepFocus } from '@/components/keepFocus'
 import { usePullDown } from '@/components/usePullDown'
 import { slideTransition } from '@/components/useSlide'
@@ -27,8 +27,8 @@ import { useEditorKeys } from './useEditorKeys'
  * else they scroll), the selected note's options, and Play, the bin and bar menu, with the header and the bar numbers over the
  * notation. The darbuka's, and either turned sideways (`orientation`), has a grab handle and a fixed height, the cards
  * in one row with a small ‹ and › either side when sideways, and a row at its foot of the bar dots and +, the bin and the
- * bar menu, with undo, redo and Done there too when sideways. A swipe on the cards goes to another bar (`BarPager`);
- * Done, or a drag down on the handle or the cards, closes the sheet (`onDone`). It is drawn in place
+ * bar menu, with undo, redo and a cross there too when sideways. A swipe on the cards goes to another bar (`BarPager`).
+ * The cross, the back arrow in the upright phone's header, or a drag down on the handle or the cards, closes the sheet (`onDone`). It is drawn in place
  * while `open`, and below the screen, to slide in and out, while not. `onHeight` hears how tall it is. Otherwise it's docked under
  * the notation. It is absent while practicing and appears below the notation while editing.
  */
@@ -100,8 +100,8 @@ function EditorSheet({
         )}
         {/* One, whichever way the phone is held, so turning it keeps a pattern being typed. */}
         <BarActions large noHistory={portrait} dots={kitUpright ? undefined : <BarDots />} />
-        {/* Held upright, Done is in the header, with Undo and Redo. */}
-        {!portrait && <DoneButton quiet label="Done editing" onClick={onDone} />}
+        {/* Held upright, the way back is in the header, with Undo and Redo. */}
+        {!portrait && <LeaveButton way="close" label="Close the editor" onClick={onDone} />}
       </div>
     ),
     [onDone, portrait, kitUpright],

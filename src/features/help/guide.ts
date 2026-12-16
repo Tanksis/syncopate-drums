@@ -19,7 +19,7 @@ const darbuka: GuideEntry = {
   screen: 'Practice',
   what: 'Use your right hand for D (Dum) in the centre and T (Tek) on the rim. Play K (Ka) on the rim with your left. Swap hands for a left lead. On a drum kit line, K means kick.',
   why: 'Open Darbuka → Rhythms → Maqsum. Listen for five strokes at 90 BPM. Can you fill the space at the start of beat 2 without moving the next Tek?',
-  how: 'Choose Copy to Library to edit a copy. Choose Ka and tap the first step of beat 2. Choose Hold and tap the next step, marked “e”. The Ka becomes an eighth note and the Tek stays on the & of 2. Choose Done editing, turn on Call and response and press Play. Listen for one bar, then play it back over one silent bar.',
+  how: 'Choose Copy to Library to edit a copy. Choose Ka and tap the first step of beat 2. Choose Hold and tap the next step, marked “e”. The Ka becomes an eighth note and the Tek stays on the & of 2. Close the editor, turn on Call and response and press Play. Listen for one bar, then play it back over one silent bar.',
   tryLabel: 'Try Malfuf in 2/4.',
   tryIt: 'Open Malfuf in Rhythms. Turn off Call and response and turn on Click. Count one bar of eight sixteenths in groups of 3 + 3 + 2. Play Dum on step 1 and Tek on steps 4 and 7. Land the next Dum with the first click of the next bar.',
 }

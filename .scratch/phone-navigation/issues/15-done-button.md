@@ -2,7 +2,7 @@
 
 **What to build:** Restyle Done on the phone. The owner, on 16 December 2026: "I really don't like how the 'Done' button looks."
 
-**Status:** needs-info
+**Status:** done, by [phone look ticket 02](../../phone-look/issues/02-no-done.md) (2026-12-16)
 
 **Depends on:** None
 

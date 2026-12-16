@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { cleanRunsOf, useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
-import { CloseIcon, TrophyIcon } from '@/components/icons'
+import { CloseIcon, TrashIcon, TrophyIcon } from '@/components/icons'
 import { Menu } from '@/components/Menu'
 import { Sheet } from '@/components/Sheet'
 import type { CleanRun } from '@/core'
@@ -96,7 +96,7 @@ export function CleanRunsSheet({ children }: { children: (open: () => void, tick
 
 /**
  * Logs a clean run at the tempo now, and lists the runs logged, newest first, the best marked, each
- * with × to drop one logged by mistake. `large` for a finger.
+ * with × to drop one logged by mistake. `large` for a finger, with a bin, as the phone's sheet has a cross to close it.
  */
 function CleanRunsPanel({ large = false }: { large?: boolean }) {
   const runs = useOpenCleanRuns()
@@ -120,7 +120,7 @@ function CleanRunsPanel({ large = false }: { large?: boolean }) {
               <span className="flex-1 text-mute">{dayOf(run)}</span>
               {run.bpm === best && <span className="text-xs font-semibold text-accent">best</span>}
               <Button variant="ghost" size={large ? 'lg' : 'sm'} icon aria-label={`Remove the clean run at ${run.bpm} BPM on ${dayOf(run)}`} title="Remove" onClick={() => removeCleanRun(run.at)}>
-                <CloseIcon />
+                {large ? <TrashIcon /> : <CloseIcon />}
               </Button>
             </li>
           ))}
