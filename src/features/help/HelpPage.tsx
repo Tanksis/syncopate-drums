@@ -68,7 +68,7 @@ const WORDS: [word: string, meaning: string][] = [
   ['Gap', 'On the Metronome, alternate bars of click and silence to check your timing. Choose the lengths under Trainer in Metronome settings (More on desktop).'],
   ['Ramp', 'On the Metronome, raise the tempo every few bars and hold at a target. Set Add, Every and Target under Trainer in Metronome settings (More on desktop).'],
   ['Count-in', 'One bar of click before the exercise starts, turned on and off with the Count-in chip.'],
-  ['Editing', 'Edit opens the bar editor under the notation. On a phone held upright, the notation is one long line that follows you from bar to bar. On the desktop it stays open across exercises. Built-ins hide it until you open one of your own or choose Copy to edit. Done editing, Esc or switching to the Metronome ends editing.'],
+  ['Editing', 'Edit opens the bar editor under the notation. On a phone held upright, the drum kit’s notation is one long line that follows you from bar to bar. On the desktop it stays open across exercises. Built-ins hide it until you open one of your own or choose Copy to edit. Done editing, Esc or switching to the Metronome ends editing.'],
 ]
 
 const TABS = [

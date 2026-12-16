@@ -90,6 +90,8 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
 
   const b = bar ?? cursor.bar
   const beats = views[b]
+  // A bar sliding away can be deleted before it's gone.
+  if (!beats) return null
   const selected = selection !== null && b >= selection.first && b <= selection.last
   const looped = inLoopRange(loopRange, b)
   return (

@@ -201,8 +201,8 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
   const sheet = useSlide(editing, pull !== 0)
   const [footer, footerHeight] = useHeight()
   const screenSwipe = useSwipe({ left: settings.onOpen, right: library.onOpen })
-  // The sheet floats over the screen and moves nothing under it; the notation only gains room at its
-  // end, so its last lines can still scroll up clear of the sheet.
+  // The sheet floats over the screen and moves nothing under it (but the kit's sliding line, below); the
+  // notation only gains room at its end, so its last lines can still scroll up clear of the sheet.
   const underSheet = `max(0px, calc(${EDITOR_SHEET_HEIGHT[orientation]} - ${footerHeight}px))`
   // So does the failed-save message, held upright. Once made, its room stays, as taking it away could scroll the notation.
   const saveFailed = useAppStore((s) => s.failedSaves.length > 0)

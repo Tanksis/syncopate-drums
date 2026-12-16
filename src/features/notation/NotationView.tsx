@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { useResolvedTheme } from '@/app/theme'
@@ -33,7 +33,7 @@ const LIMBS = { value: 'limbs', label: 'Limbs', title: 'The line as written, and
  * When the exercise isn't played as written, a Written | Played switch sits at the top left, in the
  * same padding, and switching moves nothing: each line is laid out for both versions (ADR 0016).
  * A darbuka exercise is always played as written, so it has no switch and no Limbs view.
- * `sliding` (editing on a phone) draws every bar on one line, the bar being edited in the middle, which follows
+ * `sliding` (editing the kit on a phone held upright) draws every bar on one line, the bar being edited in the middle, which follows
  * a swipe on the grid under it (`linePosition`). It keeps the view chosen, without the switch, and a tap on
  * another bar goes there.
  */
@@ -139,8 +139,10 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage, s
     return onLinePosition((position) => drawingRef.current && placeLine(scrollerRef.current!, drawingRef.current, position))
   }, [sliding])
 
-  /** The bar of the sliding line under a tap. */
-  const tappedBar = (clientX: number) => {
+  /** The bar of the sliding line under a tap, or the one whose number was tapped, which reaches over the barline. */
+  const tappedBar = ({ target, clientX }: MouseEvent) => {
+    const number = (target as Element).closest<SVGElement>('[data-loop-bar]')
+    if (number) return Number(number.dataset.loopBar)
     const { svg, barAt } = drawingRef.current ?? {}
     return svg && barAt ? barAt(clientX - svg.getBoundingClientRect().left) : cursorBar
   }
@@ -157,7 +159,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage, s
         ref={scrollerRef}
         aria-label="Notation view"
         onClick={(e) => {
-          const bar = sliding ? tappedBar(e.clientX) : cursorBar
+          const bar = sliding ? tappedBar(e) : cursorBar
           if (bar !== cursorBar) dispatch({ type: 'moveTo', bar, beat: 0 })
         }}
         className={standPage ? 'flex min-h-0 flex-1 flex-col overflow-hidden bg-paper' : sliding ? 'relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto bg-paper px-4' : `relative min-h-0 flex-1 overflow-auto bg-paper pr-4 pb-2.5 ${phone ? 'pt-10' : 'pt-14'} ${corner ? 'pl-14' : 'pl-4'} ${grow ? 'flex flex-col' : ''}`}
@@ -170,7 +172,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage, s
             // Shift+click on a bar number would otherwise select text.
             className={standPage ? 'pointer-events-none select-none' : 'select-none'}
             onClick={(e) => {
-              if (standPage || (sliding && tappedBar(e.clientX) !== cursorBar)) return
+              if (standPage || (sliding && tappedBar(e) !== cursorBar)) return
               // A click on a bar number loops that bar (Shift extends the loop), on a hand flips its
               // sticking (while editing, so practising never changes the exercise), and on a note
               // moves the cursor to its beat.
@@ -183,7 +185,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage, s
             }}
           />
         </div>
-        {coveredBottom && <div ref={coverRef} aria-hidden style={{ height: coveredBottom }} />}
+        {coveredBottom && <div ref={coverRef} aria-hidden className="shrink-0" style={{ height: coveredBottom }} />}
       </section>
       {corner && <div className="absolute top-2.5 left-2.5 z-10">{corner}</div>}
       {!standPage && !sliding && (

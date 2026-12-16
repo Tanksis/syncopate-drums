@@ -222,6 +222,11 @@ describe('editLineFit', () => {
     expect(fit({ minBarWidth: sixteenthBarWidth + 4 * graceRoom.drag }).barWidth).toBeGreaterThan(fit().barWidth)
   })
 
+  it('keeps a bar full of drags within the view', () => {
+    const { scale, barWidth } = fit({ minBarWidth: NOTATION_LAYOUT.sixteenthBarWidth + 8 * NOTATION_LAYOUT.graceRoom.drag })
+    expect(barWidth * scale).toBeLessThanOrEqual(358)
+  })
+
   it('fills the view with a single bar', () => {
     const { scale, barWidth } = fit({ bars: 1 })
     expect((barWidth + NOTATION_LAYOUT.clefWidth + 2 * NOTATION_LAYOUT.margin) * scale).toBeCloseTo(358)

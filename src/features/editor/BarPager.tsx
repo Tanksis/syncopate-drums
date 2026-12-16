@@ -30,9 +30,10 @@ export function BarPager({ orientation }: { orientation: PhoneOrientation }) {
   const track = useRef<HTMLDivElement>(null)
   /** The bar drawn beside the cursor's while they slide, on the side it lies on. */
   const [beside, setBeside] = useState<number | null>(null)
-  /** How far, in px, the cursor's bar is from its place, and where that was as the finger took hold. */
+  /** How far, in px, the cursor's bar is from its place. */
   const offset = useRef(0)
-  const grabbed = useRef<number | null>(null)
+  /** Where a swipe took hold: that offset, and, if a slide was still under way, how far the line had to go for each px of it. */
+  const grabbed = useRef<{ offset: number; line: number } | null>(null)
   const frame = useRef(0)
   const last = useRef<{ bar: number; exerciseId: string } | null>(null)
 
@@ -84,8 +85,10 @@ export function BarPager({ orientation }: { orientation: PhoneOrientation }) {
     }
     if (dx !== 0) {
       stop()
-      grabbed.current ??= offset.current
-      const px = Math.max(-step, Math.min(step, grabbed.current + dx))
+      grabbed.current ??= { offset: offset.current, line: offset.current && (linePosition() - current) / offset.current }
+      const px = Math.max(-step, Math.min(step, grabbed.current.offset + dx))
+      // Caught in the middle of a slide, the bar it came from stays beside this one, however far off it is.
+      if (px * grabbed.current.offset > 0) return place(px, current + px * grabbed.current.line)
       const next = px < 0 ? current + 1 : current - 1
       const there = next >= 0 && next < count
       setBeside(there ? next : null)

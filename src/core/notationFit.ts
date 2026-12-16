@@ -106,8 +106,8 @@ const EDIT_LINE_SCALE = 0.85
 const EDIT_LINE_BAR_SHARE = 0.6
 
 /**
- * The phone's editing line: every bar on one line, as tall as fits `height` (no limit to how small, so
- * nothing on it is ever cut off). Its bars have room for sixteenths and a drag whatever is in them, so an edit
+ * The phone's editing line: every bar on one line, as large as fits `height` and leaves the
+ * busiest bar in view (no limit to how small, so nothing on it is ever cut off). Its bars have room for sixteenths and a drag whatever is in them, so an edit
  * doesn't change their width and move the line; only a bar with more grace notes than that widens them. A line shorter than
  * the view fills it.
  */
@@ -119,7 +119,7 @@ export function editLineFit({ bars, width, height, lineHeight, minBarWidth }: {
   minBarWidth: number
 }) {
   const { sixteenthBarWidth, graceRoom, staveTop } = NOTATION_LAYOUT
-  const scale = Math.min(EDIT_LINE_SCALE, height / (lineHeight + staveTop))
+  const scale = Math.min(EDIT_LINE_SCALE, height / (lineHeight + staveTop), width / (minBarWidth * SCALE_UP_SQUEEZE))
   const barWidth = Math.max(
     Math.max(sixteenthBarWidth + graceRoom.drag, minBarWidth) * SCALE_UP_SQUEEZE,
     (width / scale) * EDIT_LINE_BAR_SHARE,
