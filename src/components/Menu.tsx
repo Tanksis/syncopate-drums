@@ -177,7 +177,7 @@ export function Menu({
             aria-label={label}
             onKeyDown={onMenuKeyDown}
             style={align === 'left' ? { left: anchor.left } : { right: anchor.right }}
-            className="fixed z-30 flex min-w-44 flex-col overflow-y-auto overscroll-contain rounded-lg border border-line bg-card p-1 text-sm shadow-popover"
+            className="fixed z-30 flex w-max max-w-[calc(100vw-0.5rem)] min-w-44 flex-col overflow-y-auto overscroll-contain rounded-lg border border-line bg-card p-1 text-sm shadow-popover"
           >
             {/* By place, as two items may share a label (two folders of one name). */}
             {items.map((item, index) => (
@@ -198,7 +198,7 @@ export function Menu({
                   }}
                   className={`flex cursor-pointer flex-wrap items-center gap-x-2 rounded px-2 text-left whitespace-nowrap ${large ? 'py-3 text-base' : 'py-1.5'} enabled:hover:bg-hover focus-visible:bg-hover focus-visible:-outline-offset-2 disabled:cursor-default disabled:opacity-40`}
                 >
-                  <span aria-hidden className="flex w-4 text-accent">
+                  <span aria-hidden className="flex w-4 shrink-0 text-accent">
                     {item.checked && <CheckIcon />}
                   </span>
                   {item.label}

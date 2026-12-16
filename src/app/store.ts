@@ -195,6 +195,8 @@ interface AppState {
    * editing.
    */
   duplicateOpenExercise: () => void
+  /** Copies the ticked exercises to the top of the Library, leaving the open exercise in place. */
+  duplicateExercises: (ids: string[]) => void
   /** Empty or blank names are ignored, as is a built-in exercise, whose name is fixed. */
   renameExercise: (id: string, name: string) => void
   /**
@@ -659,6 +661,18 @@ export const useAppStore = create<AppState>()((set, get) => {
     duplicateOpenExercise: () => {
       const { exercise } = get().editor
       switchTo(duplicateExercise(exercise, { id: crypto.randomUUID(), now: Date.now() }), addedOnTop, isRhythm(exercise.id) ? { editing: true } : undefined)
+    },
+    duplicateExercises: (ids) => {
+      const { library } = get()
+      const now = Date.now()
+      const selected = new Set(ids)
+      const copies = library.filter((e) => selected.has(e.id)).map((e) => duplicateExercise(e, { id: crypto.randomUUID(), now }))
+      if (!copies.length) return
+      set({ library: [...copies, ...library] })
+      if (storage) {
+        for (const copy of copies) unsaved.set(copy.id, copy)
+        store(copies).catch((error) => console.error('Saving the copies failed', error))
+      }
     },
     renameExercise: (id, name) => {
       const trimmed = name.trim()

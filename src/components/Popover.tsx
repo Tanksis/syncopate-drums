@@ -24,7 +24,7 @@ interface Anchor {
  * the focus goes to the panel's first control, and back to the button when `Esc` or Tab closes it.
  * The panel is a `dialog`, so a `Menu` inside it opens in it. `icon` is what the button shows, and
  * `buttonClassName` replaces its look, a kit button's with an icon. `label` names the button and the
- * panel, unless `panelLabel` names the panel.
+ * panel, unless `panelLabel` names the panel. A child function gets a way to close it.
  */
 export function Popover({
   label,
@@ -39,7 +39,7 @@ export function Popover({
   title?: string
   icon: ReactNode
   buttonClassName?: string
-  children: ReactNode
+  children: ReactNode | ((close: () => void) => ReactNode)
 }) {
   const [anchor, setAnchor] = useState<Anchor | null>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -50,7 +50,7 @@ export function Popover({
     setAnchor({ bottom: box.bottom, right: window.innerWidth - box.right, byKeyboard })
   }
   /** The panel's controls the keyboard reaches, in order. */
-  const controls = () => [...(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), [tabindex="0"]') ?? [])]
+  const controls = () => [...(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex="0"]') ?? [])]
   /** Closes the panel; if the focus was in it, it goes back to the button. */
   const close = () => {
     if (panel.current?.contains(document.activeElement)) button.current?.focus()
@@ -132,7 +132,7 @@ export function Popover({
             style={{ top: anchor.bottom + 6, right: anchor.right }}
             className="fixed left-auto z-30 m-0 flex w-72 flex-col gap-3.5 overflow-y-auto overscroll-contain rounded-lg border border-line bg-card p-3 text-ink shadow-popover"
           >
-            {children}
+            {typeof children === 'function' ? children(close) : children}
           </dialog>,
           document.body,
         )}

@@ -26,6 +26,14 @@ export const PlusIcon = () => (
   </Icon>
 )
 
+/** A magnifying glass. */
+export const SearchIcon = () => (
+  <Icon>
+    <circle cx="6.5" cy="6.5" r="4.5" />
+    <path d="m10 10 4 4" />
+  </Icon>
+)
+
 /** Two overlapping sheets. */
 export const DuplicateIcon = () => (
   <Icon>
