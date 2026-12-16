@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { Button, buttonClass } from '@/components/Button'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -37,7 +37,9 @@ import { ImportFile } from './ImportFile'
 import { deleteFolderMessage, importedMessage } from './instrumentCounts'
 import { InstrumentSwitch } from './InstrumentSwitch'
 import { CardGrid, ExerciseCard, LibraryFilters } from '@/features/library/LibraryCards'
+import { DeleteExercisesDialog } from './DeleteExercisesDialog'
 import { PatternStripView } from './PatternStripView'
+import { SelectExercises } from './SelectExercises'
 import { useExerciseDrop } from './useExerciseDrop'
 
 /** The built-in examples, the same every time; never stored (ADR 0008). */
@@ -110,8 +112,21 @@ const dropTargetClass = (over: boolean) => `rounded-md ${over ? 'outline-2 -outl
 
 /**
  * Collections on the desktop, or Home on a phone (`fullScreen`), which has no collapse button. Import lives here so changing collection or instrument keeps its question and message.
+ * On the phone Select… in ⋯ shows `SelectExercises` in its place while `selecting`.
  */
-export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse?: () => void; fullScreen?: boolean; onHelp?: () => void }) {
+export function Browser({
+  onCollapse,
+  fullScreen = false,
+  onHelp,
+  selecting = false,
+  onSelecting,
+}: {
+  onCollapse?: () => void
+  fullScreen?: boolean
+  onHelp?: () => void
+  selecting?: boolean
+  onSelecting?: (selecting: boolean) => void
+}) {
   const instrument = useAppStore((s) => s.editor.exercise.instrument)
   /** How many exercises the last import stored for each instrument, shown until it's dismissed. */
   const [imported, setImported] = useState<InstrumentCounts | null>(null)
@@ -120,7 +135,14 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
   const view = homeSession[instrument]
   useLayoutEffect(() => {
     if (scroll.current) scroll.current.scrollTop = view.scroll
-  }, [view])
+  }, [view, selecting])
+  // Back from selecting, the focus starts again at Home's heading, as what had it has gone.
+  const heading = useRef<HTMLHeadingElement>(null)
+  const selectedBefore = useRef(selecting)
+  useEffect(() => {
+    if (selectedBefore.current && !selecting) heading.current?.focus()
+    selectedBefore.current = selecting
+  }, [selecting])
 
   const listing = (
     <ImportFile onImported={setImported}>
@@ -133,15 +155,17 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
           onImport={pick}
           imported={imported}
           onDismissImported={() => setImported(null)}
+          onSelect={onSelecting && (() => onSelecting(true))}
         />
       )}
     </ImportFile>
   )
+  if (selecting && onSelecting) return <SelectExercises instrument={instrument} onDone={() => onSelecting(false)} />
   if (fullScreen) {
     return (
       <aside aria-label={name} className="flex min-h-0 w-full flex-col bg-panel [&_dialog_button]:min-h-11 [&_dialog_input]:min-h-11">
         <header className="flex h-13 shrink-0 items-center gap-1 border-b border-line pr-1.5 pl-3.5">
-          <h1 className="mr-auto text-xl font-bold">{name}</h1>
+          <h1 ref={heading} tabIndex={-1} className="mr-auto text-xl font-bold outline-none">{name}</h1>
           <InstrumentSwitch />
           <AppearanceButton phone />
           {onHelp && (
@@ -176,7 +200,7 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
  * The open instrument's collections, with a dot on the one holding the open exercise while another
  * shows. The desktop has a tree under the collection rows. The phone has cards under a row of tabs.
  * Only this instrument's exercises are listed, counted, filtered and ticked. The folders are shared.
- * Ticks stay through filtering. On the desktop a double-click renames and a drag moves exercises
+ * On the desktop ticks stay through filtering, a double-click renames and a drag moves exercises
  * into or out of a folder. On the phone Filter offers Rename and Delete for the chosen book.
  */
 function Collections({
@@ -185,12 +209,14 @@ function Collections({
   onImport,
   imported,
   onDismissImported,
+  onSelect,
 }: {
   instrument: ExerciseInstrument
   fullScreen: boolean
   onImport: () => void
   imported: InstrumentCounts | null
   onDismissImported: () => void
+  onSelect?: () => void
 }) {
   const kit = instrument === 'drum-kit'
   const collections = COLLECTIONS[instrument]
@@ -221,9 +247,7 @@ function Collections({
   const createDarbukaExercise = useAppStore((s) => s.createDarbukaExercise)
   const createFromPattern = useAppStore((s) => s.createFromPattern)
   const duplicateOpenExercise = useAppStore((s) => s.duplicateOpenExercise)
-  const duplicateExercises = useAppStore((s) => s.duplicateExercises)
   const renameExercise = useAppStore((s) => s.renameExercise)
-  const deleteExercises = useAppStore((s) => s.deleteExercises)
   const folders = useAppStore((s) => s.folders)
   const collapsedIds = useAppStore((s) => s.device.collapsedFolderIds)
   const createFolder = useAppStore((s) => s.createFolder)
@@ -267,24 +291,11 @@ function Collections({
   const panelId = useId()
   const deleteOpen = () => setToDelete(library.filter((e) => e.id === openId))
   const more: MenuItem[] = [
+    ...(onSelect ? [{ label: 'Select…', disabled: cards.length === 0, onSelect }] : []),
     { label: 'Import…', onSelect: onImport },
     { label: 'Export all', onSelect: () => downloadExport(stored, folders) },
   ]
-  if (fullScreen && selected.length) {
-    const group = `${selected.length} selected`
-    more.push(
-      {
-        label: 'Duplicate',
-        group,
-        onSelect: () => {
-          duplicateExercises(selected.map((e) => e.id))
-          setSelectedIds(new Set())
-        },
-      },
-      { label: 'Export', group, onSelect: () => downloadExport(selected, folders) },
-      { label: 'Delete', group, onSelect: () => setToDelete(selected) },
-    )
-  } else if (fullScreen) {
+  if (fullScreen) {
     more.push(
       { label: builtInOpen ? 'Copy to Library' : 'Duplicate', group: 'Open exercise', onSelect: () => duplicateOpenExercise() },
       { label: 'Delete', group: 'Open exercise', disabled: builtInOpen, onSelect: deleteOpen },
@@ -413,7 +424,7 @@ function Collections({
                 name={exampleTitle(example)}
                 runs={builtInCleanRuns[example.id]}
                 open={example.id === openId}
-                onOpen={() => openExercise(example.id)}
+                onTap={() => openExercise(example.id)}
               />
             ))}
           </CardGrid>
@@ -470,7 +481,7 @@ function Collections({
                           meta={`PAS ${number}`}
                           runs={builtInCleanRuns[id]}
                           open={id === openId}
-                          onOpen={() => openExercise(id)}
+                          onTap={() => openExercise(id)}
                         />
                       ))}
                     </CardGrid>
@@ -506,7 +517,7 @@ function Collections({
         {tab === 'rhythms' && fullScreen && (
           <CardGrid label="Rhythms">
             {RHYTHMS.map((rhythm) => (
-              <ExerciseCard key={rhythm.id} exercise={rhythm} runs={builtInCleanRuns[rhythm.id]} open={rhythm.id === openId} onOpen={() => openExercise(rhythm.id)} />
+              <ExerciseCard key={rhythm.id} exercise={rhythm} runs={builtInCleanRuns[rhythm.id]} open={rhythm.id === openId} onTap={() => openExercise(rhythm.id)} />
             ))}
           </CardGrid>
         )}
@@ -610,22 +621,6 @@ function Collections({
                 className="rounded-md border border-edge bg-card px-2 py-1 outline-none focus:border-accent"
               />
             )}
-            {fullScreen && selected.length > 0 && (
-              <div className="flex items-center gap-2">
-                <span className="flex-1 text-mute">{selected.length} selected</span>
-                <Button size="lg" onClick={() => setSelectedIds(new Set())}>Clear</Button>
-                <select
-                  aria-label="Move the selected exercises to a folder"
-                  value=""
-                  onChange={(e) => moveSelected(e.target.value === 'none' ? null : e.target.value)}
-                  className="h-11 w-29 rounded-md border border-edge bg-card px-2 text-base"
-                >
-                  <option value="" disabled>Move to…</option>
-                  <option value="none">No folder</option>
-                  {foldersByName(folders).map((folder) => <option key={folder.id} value={folder.id}>{folder.name}</option>)}
-                </select>
-              </div>
-            )}
             {!fullScreen && selected.length > 0 && (
               <div className="flex flex-col gap-1.5 text-xs whitespace-nowrap">
                 <div className="flex items-center gap-1.5">
@@ -683,9 +678,7 @@ function Collections({
                     exercise={exercise}
                     runs={exercise.cleanRuns}
                     open={exercise.id === openId}
-                    onOpen={() => openExercise(exercise.id)}
-                    selected={selectedIds.has(exercise.id)}
-                    onToggleSelected={() => toggleSelected(exercise.id)}
+                    onTap={() => openExercise(exercise.id)}
                   />
                 ))}
               </CardGrid>
@@ -812,19 +805,15 @@ function Collections({
         />
       )}
       {toDelete && (
-        <ConfirmDialog
-          title={toDelete.length === 1 ? `Delete “${toDelete[0].name}”?` : `Delete ${exerciseCount(toDelete.length)}?`}
-          confirmLabel={`Delete ${exerciseCount(toDelete.length)}`}
-          onConfirm={() => {
+        <DeleteExercisesDialog
+          exercises={toDelete}
+          onDeleted={() => {
             const ids = toDelete.map((e) => e.id)
-            deleteExercises(ids)
             setSelectedIds((selected) => new Set([...selected].filter((id) => !ids.includes(id))))
             setToDelete(null)
           }}
           onCancel={() => setToDelete(null)}
-        >
-          This can't be undone.
-        </ConfirmDialog>
+        />
       )}
     </>
   )

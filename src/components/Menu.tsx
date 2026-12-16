@@ -35,7 +35,7 @@ interface Anchor {
 /**
  * A ⋯ button (or `icon`) that opens a small popover of items under it, or over it where there's no
  * room below, or, with room for it on neither side, on the roomier side, scrolling; the popover lines up with the button's right edge, or its left with `align="left"`, as far as the window's edges allow.
- * It closes on a choice, `Esc`, a click or tap outside it, or a scroll.
+ * It closes on a choice, `Esc`, a click or tap outside it, or a scroll of anything but itself.
  *
  * Tab reaches the button; Enter, Space or ↓ opens the menu with focus on the ticked item (or the
  * first), ↑/↓, Home and End move, Enter chooses, and Esc or Tab closes it and gives focus back to
@@ -96,6 +96,9 @@ export function Menu({
     if (!anchor) return
     // A click outside, a scroll or a resize leaves the focus where it lands.
     const dismiss = () => setAnchor(null)
+    const onScroll = (e: Event) => {
+      if (e.target !== popover.current) dismiss()
+    }
     const onPointerDown = (e: PointerEvent) => {
       if (!(e.target instanceof Node && (root.current?.contains(e.target) || popover.current?.contains(e.target)))) dismiss()
     }
@@ -108,12 +111,12 @@ export function Menu({
     }
     window.addEventListener('pointerdown', onPointerDown, { capture: true })
     window.addEventListener('keydown', onKeyDown, { capture: true })
-    window.addEventListener('scroll', dismiss, { capture: true })
+    window.addEventListener('scroll', onScroll, { capture: true })
     window.addEventListener('resize', dismiss)
     return () => {
       window.removeEventListener('pointerdown', onPointerDown, { capture: true })
       window.removeEventListener('keydown', onKeyDown, { capture: true })
-      window.removeEventListener('scroll', dismiss, { capture: true })
+      window.removeEventListener('scroll', onScroll, { capture: true })
       window.removeEventListener('resize', dismiss)
     }
   }, [anchor])
