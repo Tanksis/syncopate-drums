@@ -208,9 +208,9 @@ describe('duplicating an exercise', () => {
       leadHand: 'L',
       practice: { bpm: 72, normalBpm: 90, loopRange: { first: 0, last: 0 } },
     }
-    const practised = { ...maqsum, cleanRuns: [{ bpm: 72, at: 50 }] }
-    expect(duplicateExercise(practised, { id: 'copy', now: 900 })).toEqual({ ...maqsum, id: 'copy', name: 'Maqsum (copy)', lastOpened: 900 })
-    expect(practised.cleanRuns).toHaveLength(1)
+    const practiced = { ...maqsum, cleanRuns: [{ bpm: 72, at: 50 }] }
+    expect(duplicateExercise(practiced, { id: 'copy', now: 900 })).toEqual({ ...maqsum, id: 'copy', name: 'Maqsum (copy)', lastOpened: 900 })
+    expect(practiced.cleanRuns).toHaveLength(1)
   })
 
   it('copies an example to the library, as Copy to Library does', () => {

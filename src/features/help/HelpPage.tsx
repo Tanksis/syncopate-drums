@@ -18,7 +18,7 @@ import { GUIDE, GUIDE_SCREENS } from './guide'
 /** The drum kit editor and Metronome keys. */
 const KEYS: KeyHelpGroup[] = [...KEY_HELP, METRONOME_KEY_HELP]
 
-/** The steps to a first exercise and the way to practise it, on a phone and on the desktop. */
+/** The steps to a first exercise and the way to practice it, on a phone and on the desktop. */
 const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   {
     title: 'Make an exercise',
@@ -32,7 +32,7 @@ const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   },
   {
     title: 'Press play',
-    desktop: 'Press ▶ in the header, or Ctrl+Space, and play along. The panel beside it shows where you are, the tempo and the meter (or the loop). Press − or + beside the tempo, or click it and type, to change it. Mix turns the click, your line and the groove on and off; drag one sideways to set its volume. Space pauses and resumes. The app opens ready to practise; press Edit under the notation when you want to change your exercise.',
+    desktop: 'Press ▶ in the header, or Ctrl+Space, and play along. The panel beside it shows where you are, the tempo and the meter (or the loop). Press − or + beside the tempo, or click it and type, to change it. Mix turns the click, your line and the groove on and off; drag one sideways to set its volume. Space pauses and resumes. The app opens ready to practice; press Edit under the notation when you want to change your exercise.',
     phone: 'Press ▶ in the bar at the foot of the screen, and play along.',
   },
   {
@@ -51,7 +51,7 @@ const PROSE = 'max-w-[32em] text-pretty'
 
 /** The app's words, worded from `CONTEXT.md`. */
 const WORDS: [word: string, meaning: string][] = [
-  ['Exercise', 'A run of bars practised as one unit, such as one numbered line from a method book.'],
+  ['Exercise', 'A run of bars practiced as one unit, such as one numbered line from a method book.'],
   ['Bar', 'One measure of an exercise. In 4/4 a bar has four quarter-note beats. In 2/4 it has two.'],
   ['Snare row', 'The notes played on the snare with the hands: the bar editor’s top row.'],
   ['Kick row', 'The notes played on the bass drum with the feet: the bottom row. Each beat is on sixteenths or triplets, for both rows.'],
@@ -72,7 +72,7 @@ const WORDS: [word: string, meaning: string][] = [
 ]
 
 const PHONE_WORDS: [word: string, meaning: string][] = [
-  ['Home', 'Choose an exercise to open it on Practice. Carry on shows the last exercise on this instrument, its book, tempo and loop. Tap anywhere on the card to practise. On your first visit, tap Write bar 1 or try one of the Examples.'],
+  ['Home', 'Choose an exercise to open it on Practice. Carry on shows the last exercise on this instrument, its book, tempo and loop. Tap anywhere on the card to practice. On your first visit, tap Write bar 1 or try one of the Examples.'],
   ['Tab bar', 'Home, Practice and Metronome at the foot of the phone. Turn it sideways for the exercises button, Practice and Metronome on the left.'],
   ['Browser', 'The collections on Home. Choose Library for your own exercises, Rudiments or Examples on Drum kit, or Rhythms on Darbuka. You can also swipe right from Practice or Metronome to open the exercises panel.'],
   ['Screen', 'A fresh tab opens on Home. If your phone reloads this tab, you return to the screen you were on. If the browser blocks session storage, you start on Home.'],

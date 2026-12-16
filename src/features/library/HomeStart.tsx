@@ -50,7 +50,7 @@ function CarryOn() {
           {book} · <span className="whitespace-nowrap">{practice.bpm} BPM</span> · <span className="whitespace-nowrap">loop {loop}</span>
         </span>
       </span>
-      <span className="flex h-11 shrink-0 items-center rounded-lg bg-accent px-5 font-semibold text-on-accent">Practise</span>
+      <span className="flex h-11 shrink-0 items-center rounded-lg bg-accent px-5 font-semibold text-on-accent">Practice</span>
     </button>
   )
 }

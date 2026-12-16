@@ -14,7 +14,7 @@ import { TabStrip } from '@/components/TabStrip'
 import { ValueField } from '@/components/ValueField'
 import { keepFocus } from '@/components/keepFocus'
 import { MetronomeVolume } from '@/features/metronome/MetronomeVolume'
-import { SOUND_OPTIONS, pickSound } from '@/features/metronome/SoundSheet'
+import { SOUND_OPTIONS, pickSound } from '@/features/metronome/PhoneMetronomeSettings'
 import { BpmStep } from '@/features/playback/BpmStep'
 import { BpmInput, CallAndResponseToggle, CountInToggle } from '@/features/playback/TransportControls'
 import { fieldClass } from '@/components/ValueField'
@@ -130,7 +130,7 @@ const PHONE_TABS = {
 type PhoneTab = (typeof PHONE_TABS)[ExerciseInstrument][number]['id']
 
 /**
- * The settings over the whole phone screen: the tempo, Count-in and Call and response pinned at the top, then a tab for each
+ * The settings over the whole phone screen: the tempo, Count-in and Call and response in one row pinned at the top, then a tab for each
  * section, so one section shows at a time and nothing needs a long scroll. Done closes them.
  */
 export function PhoneSettings({ onDone }: { onDone: () => void }) {
@@ -143,16 +143,15 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
   return (
     <aside aria-label="Settings" className="flex w-full flex-col bg-panel">
       <FullScreenHeading name="Settings" onClose={onDone} className="px-4 pt-3.5 pb-2.5" />
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 pb-3.5">
+      <div className="flex items-start justify-between gap-2 px-4 pb-3">
         <PhoneTempo />
-        {/* Under the tempo where there isn't room beside it. */}
-        <div className="flex flex-wrap items-start gap-x-2">
+        <div className="flex gap-1.5">
           <CountInToggle />
           <CallAndResponseToggle />
         </div>
       </div>
       <TabStrip id={id} label="Settings sections" tabs={tabs} tab={tab} onChange={setTab} className="mx-4" />
-      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`} className="flex min-h-0 flex-1 flex-col gap-5 overflow-auto px-4 py-5">
+      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`} className="flex min-h-0 flex-1 touch-pan-y flex-col gap-5 overflow-auto px-4 py-5">
         {tab === 'groove' && (
           <>
             <TimeSignatureChoice large />
@@ -202,13 +201,13 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
 function PhoneTempo() {
   const step = 'size-11 rounded-md border-edge bg-card text-xl/none font-semibold active:border-accent active:text-accent'
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-start gap-1.5">
       <BpmStep step={-1} className={step}>
         <span aria-hidden>−</span>
       </BpmStep>
       <label className="flex flex-col items-center">
         {/* 16 px or more, so iOS doesn't zoom in when it's focused. */}
-        <BpmInput className={`${fieldClass} w-16 [appearance:textfield] px-1 py-1 text-center text-base font-semibold [&::-webkit-inner-spin-button]:appearance-none`} />
+        <BpmInput className={`${fieldClass} w-14 [appearance:textfield] px-1 py-1 text-center text-base font-semibold [&::-webkit-inner-spin-button]:appearance-none`} />
         <span className="text-[11px] text-mute">BPM</span>
       </label>
       <BpmStep step={1} className={step}>
@@ -519,7 +518,7 @@ const MIX_TITLES: Partial<Record<Layer, string>> = {
 
 /**
  * A playback layer in the mix: its volume on this device, 100% being its usual level, and a button
- * that mutes it, so the drummer can practise against any combination; both apply while playing.
+ * that mutes it, so the drummer can practice against any combination; both apply while playing.
  * `large`, on a phone, its name and percent sit over the slider and a finger-sized mute.
  */
 function MixRow({ layer, large = false }: { layer: Layer; large?: boolean }) {

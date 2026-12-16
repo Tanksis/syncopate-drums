@@ -85,7 +85,7 @@ function sameValue(a: unknown, b: unknown): boolean {
  */
 export function duplicateExercise<E extends Exercise>(exercise: E, { id, now }: { id: string; now: number }): E {
   if (isBuiltIn(exercise.id)) return copyExample(exercise, { id, now, folderId: null })
-  // A copy is practised afresh.
+  // A copy is practiced afresh.
   const copy = { ...exercise, id, name: `${exercise.name} (copy)`, lastOpened: now }
   delete copy.cleanRuns
   return copy

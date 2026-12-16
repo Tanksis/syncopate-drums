@@ -168,7 +168,7 @@ describe('switching instrument while editing', () => {
     expect(app.getState().editing).toBe(false)
   })
 
-  it('practises a rhythm, then resumes editing on returning to the kit', async () => {
+  it('practices a rhythm, then resumes editing on returning to the kit', async () => {
     const app = await openWith(kitExercise('kit'), darbuka('mine'))
     app.getState().setEditing(true)
     await app.getState().switchInstrument('darbuka', { keepEditing: true })

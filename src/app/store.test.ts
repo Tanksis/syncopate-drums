@@ -100,7 +100,7 @@ describe('desktop editing', () => {
     expect(app.getState().editing).toBe(false)
   })
 
-  it('starts practising after a reload, even if editing was on', async () => {
+  it('starts practicing after a reload, even if editing was on', async () => {
     const app = await openWith('A', 'B')
     app.getState().setEditing(true)
     const restarted = await reload()

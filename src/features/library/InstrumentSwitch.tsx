@@ -32,7 +32,7 @@ const DESKTOP = {
  * on a phone it's two tabs above the exercises. Choosing one opens the
  * exercise last open on it, once everything is saved (`switchInstrument`); until then, and if a save
  * fails, the open instrument stays chosen. On the desktop, editing goes on there; a phone opens it
- * practising. The arrow keys, Home and End choose too, and the focus
+ * practicing. The arrow keys, Home and End choose too, and the focus
  * follows the choice once it's made.
  */
 export function InstrumentSwitch() {

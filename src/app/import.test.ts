@@ -17,7 +17,7 @@ async function reload(): Promise<App> {
   return useAppStore
 }
 
-/** A two-bar darbuka exercise with a held Ka and a silent bar, practised in a loop. */
+/** A two-bar darbuka exercise with a held Ka and a silent bar, practiced in a loop. */
 const darbuka = (id: string): DarbukaExercise => ({
   ...newDarbukaExercise({ id, now: 1, timeSignature: '4/4' }),
   name: id,

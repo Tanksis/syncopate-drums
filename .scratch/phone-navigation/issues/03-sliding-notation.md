@@ -2,7 +2,7 @@
 
 **What to build:** Draw every bar on one sliding line while editing upright. Use the centre view in the [prototype](../mockups/editing-prototype.png).
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #229, 2026-12-16)
 
 **Depends on:** None
 

@@ -11,7 +11,7 @@ const note = (duration: Item['duration'], { tied = false } = {}): Note => ({
 })
 const rest: Item = { kind: 'rest', duration: 'quarter', dotted: false, triplet: false }
 
-/** Two bars with a tie across the bar line and a kick row, practised in a loop with a groove, the hi-hat foot and swing. */
+/** Two bars with a tie across the bar line and a kick row, practiced in a loop with a groove, the hi-hat foot and swing. */
 const paradiddles: KitExercise = {
   ...newExercise({ id: 'paradiddles', now: 300 }),
   name: 'Paradiddles',
@@ -145,8 +145,8 @@ describe('parsing an import', () => {
   })
 
   it('reads back the clean runs', () => {
-    const practised: Exercise = { ...paradiddles, cleanRuns: [{ bpm: 96, at: 1000 }, { bpm: 120, at: 2000 }] }
-    expect(parseImport(asJson(exportFile([practised], [])))).toEqual({ ok: true, folders: [], exercises: [practised] })
+    const practiced: Exercise = { ...paradiddles, cleanRuns: [{ bpm: 96, at: 1000 }, { bpm: 120, at: 2000 }] }
+    expect(parseImport(asJson(exportFile([practiced], [])))).toEqual({ ok: true, folders: [], exercises: [practiced] })
   })
 
   it('is refused by an app from before clean runs, rather than read without them', () => {
@@ -327,7 +327,7 @@ describe('planning an import', () => {
   })
 })
 
-/** Two bars of Maqsum played back from memory: the second silent, practised from the left with a held Ka. */
+/** Two bars of Maqsum played back from memory: the second silent, practiced from the left with a held Ka. */
 const heldKa: DarbukaExercise = {
   instrument: 'darbuka',
   id: 'held-ka',

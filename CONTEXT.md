@@ -7,7 +7,7 @@ Syncopate! (repo `syncopate-drums`) is a personal drum practice tool: enter rhyt
 ### Exercises
 
 **Exercise**:
-An ordered run of bars practised as one unit on one **Instrument**, often one numbered line from a method book. Known to the user by a free-text name, which need not be unique.
+An ordered run of bars practiced as one unit on one **Instrument**, often one numbered line from a method book. Known to the user by a free-text name, which need not be unique.
 _Avoid_: Line, pattern, piece
 
 **Instrument**:
@@ -27,7 +27,7 @@ One of the exercises built into the app to show what it does, listed in the **Br
 _Avoid_: Demo, template, preset
 
 **Rudiment**:
-One of the 40 PAS rudiments, built into the app and listed by PAS number in the **Browser**'s Rudiments collection, in the folding families Rolls, Diddles, Flams and Drags. Read-only like an **Example**, written as the fewest bars that bring it back to its starting hand, with every hand stored as a **Sticking override** and always printed. Its **Lead hand** can be changed to practise it from the left; its sticking mode and pattern can't (ADR 0018). Copy to Library makes an ordinary exercise from it.
+One of the 40 PAS rudiments, built into the app and listed by PAS number in the **Browser**'s Rudiments collection, in the folding families Rolls, Diddles, Flams and Drags. Read-only like an **Example**, written as the fewest bars that bring it back to its starting hand, with every hand stored as a **Sticking override** and always printed. Its **Lead hand** can be changed to practice it from the left; its sticking mode and pattern can't (ADR 0018). Copy to Library makes an ordinary exercise from it.
 _Avoid_: Sticking pattern, lick
 
 **Rhythm**:
@@ -43,7 +43,7 @@ An **Example** or **Rudiment** on the drum kit, or a **Rhythm** on the darbuka. 
 _Avoid_: Preset, template
 
 **Home**:
-The phone's exercises page. **Carry on** shows the open instrument's last exercise, its book (the **Folder**, or Library if it has none), tempo and loop range. A built-in shows Example, its PAS number or Rhythm in the book's place. Tap anywhere on the card to practise. On a **First run**, "Write a line from your book" takes its place, with Write bar 1 to open the editor and Examples chosen below. The invitation is on the Practice sheet too.
+The phone's exercises page. **Carry on** shows the open instrument's last exercise, its book (the **Folder**, or Library if it has none), tempo and loop range. A built-in shows Example, its PAS number or Rhythm in the book's place. Tap anywhere on the card to practice. On a **First run**, "Write a line from your book" takes its place, with Write bar 1 to open the editor and Examples chosen below. The invitation is on the Practice sheet too.
 
 **Browser**:
 Where the drummer chooses an exercise. On the desktop it's the left sidebar, named Collections both open and collapsed. A phone shows it on **Home** and in the exercises panel opened by swiping right. Each collection has a count. The drum kit has Library (the **Exercise library**), Rudiments and Examples. The darbuka has Library and Rhythms. The chosen collection shows cards on a phone. On the desktop it shows a tree of folding folders or rudiment families, with exercises indented and the open one in the selection fill. In the Library the drummer can make, filter, duplicate, import and export exercises. On the desktop they can also rename exercises here and drag them into folders. The **Instrument switch** is at the foot on the desktop and at the top on a phone (ADR 0020, 0022).
@@ -89,7 +89,7 @@ A tempo an exercise was played cleanly at, and the day: logged with "Played it c
 How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, **Call and response**, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open on each instrument and which of them was open last of all, which collection the **Browser** shows (Library, Rudiments, Examples or Rhythms), which folders are collapsed and which rudiment families open, which **Inspector** sections are folded, which of Practice and the Metronome was last shown, and the metronome's settings. Kept per device and never exported. Editing is temporary app state, not a device setting.
 
 **Mix**:
-How loud each playback layer (click, exercise, groove) plays on this device, and which are muted, set on the desktop in the header's **Mix row** on the Practice screen: a toggle per layer (Groove, Click, Line) showing its volume or Off, clicked to mute and dragged sideways for the volume. The darbuka has no groove layer, so it has no Groove here; with Groove first in the row and last in the lists under the speaker and on a phone, nothing moves without it. Under 1200 px wide the row folds into the header speaker's panel; on the Metronome screen the speaker opens the metronome's sound and volume; on a phone, the settings' Mix tab. A muted layer plays nothing, so the drummer can practise against any combination; a muted click still plays the count-in. The click's mute is also in the Practice screen's transport.
+How loud each playback layer (click, exercise, groove) plays on this device, and which are muted, set on the desktop in the header's **Mix row** on the Practice screen: a toggle per layer (Groove, Click, Line) showing its volume or Off, clicked to mute and dragged sideways for the volume. The darbuka has no groove layer, so it has no Groove here; with Groove first in the row and last in the lists under the speaker and on a phone, nothing moves without it. Under 1200 px wide the row folds into the header speaker's panel; on the Metronome screen the speaker opens the metronome's sound and volume; on a phone, the settings' Mix tab. A muted layer plays nothing, so the drummer can practice against any combination; a muted click still plays the count-in. The click's mute is also in the Practice screen's transport.
 _Avoid_: Volume (for the section)
 
 **Transport display**:
@@ -111,14 +111,14 @@ _Avoid_: Voice, lane, track
 ### Practice
 
 **Notation view**:
-What the drummer reads while practising. On the kit the staff shows the exercise and its groove layer, with sticking below. On the darbuka a single percussion line has stems up and a **Stroke** letter under each attack.
+What the drummer reads while practicing. On the kit the staff shows the exercise and its groove layer, with sticking below. On the darbuka a single percussion line has stems up and a **Stroke** letter under each attack.
 _Avoid_: Score, sheet
 
 **Stand view**:
 Turn a phone sideways while playing on Practice to read two large bars at a time. As bar 2 starts, bar 3 takes bar 1’s place so the bar being played stays put. One or two bars fill the width without turning. The header shows position, tempo, exercise name, bar numbers and four beat squares, and whose turn it is with **Call and response** on. Stop is the only control. A band flashes on beat 1 by default, with a switch in Appearance. Stopping or turning the phone upright returns to the usual Practice layout. Turning it upright keeps playback going.
 
 **Editing**:
-The temporary app mode entered with Edit and left with Done editing, Esc or a switch to the Metronome. On the desktop it stays on across exercises and instruments. A built-in hides the editor until the drummer opens an exercise of their own or makes a copy. On a phone, choosing an exercise from the Browser opens it for practice. On the desktop the button is at the right end of the row under the sheet, over where the bar editor opens. The desktop opens Practice with the Browser, desk and Inspector visible and no bar editor. On desktop the editor appears below the notation and uses the remaining height; on a phone it opens as a sheet, where a swipe on the squares goes to the bar before or after and a drag on a note sets its hold. The notation stays in place on the desktop. On a phone held upright, the drum kit's notation becomes one long line, as Written or Played as it was, with the bar being edited in the middle and part of the bars either side: it follows the swipe, and a tap on a bar or its number goes there. Adding a note, a mark or Play doesn't move it. Hands on the staff are swapped only while editing. Practising on the desktop, an exercise too long for the sheet turns half a page at a time while it plays, like a music stand: when one half of the page starts playing, the other half takes the lines after it, so the line being read never moves. Built-in exercises remain read-only and offer Copy to Library to make an editable exercise.
+The temporary app mode entered with Edit and left with Done editing, Esc or a switch to the Metronome. On the desktop it stays on across exercises and instruments. A built-in hides the editor until the drummer opens an exercise of their own or makes a copy. On a phone, choosing an exercise from the Browser opens it for practice. On the desktop the button is at the right end of the row under the sheet, over where the bar editor opens. The desktop opens Practice with the Browser, desk and Inspector visible and no bar editor. On desktop the editor appears below the notation and uses the remaining height; on a phone it opens as a sheet, where a swipe on the squares goes to the bar before or after and a drag on a note sets its hold. The notation stays in place on the desktop. On a phone held upright, the drum kit's notation becomes one long line, as Written or Played as it was, with the bar being edited in the middle and part of the bars either side: it follows the swipe, and a tap on a bar or its number goes there. Adding a note, a mark or Play doesn't move it. Hands on the staff are swapped only while editing. Practicing on the desktop, an exercise too long for the sheet turns half a page at a time while it plays, like a music stand: when one half of the page starts playing, the other half takes the lines after it, so the line being read never moves. Built-in exercises remain read-only and offer Copy to Library to make an editable exercise.
 _Avoid_: Practice view, focus mode, full screen, stage mode
 
 **As written**:
@@ -227,7 +227,7 @@ At the foot of a phone held upright, **Home**, **Practice** and **Metronome**. O
 _Avoid_: Bottom nav
 
 **Metronome**:
-The screen that plays a click on its own, with its own BPM, time signature, clicks per beat, beat levels, sound and visual, remembered on the device. Not part of any exercise. Both layouts have beat blocks with the bounce over them, Meter and Clicks, the tempo wheel with − and + beside it, and Tap, Play and Gap. On a phone the settings button or a swipe left opens Metronome settings for click sound, volume, visual and trainer. On the desktop More opens the panel on the right and the speaker opens sound and volume.
+The screen that plays a click on its own, with its own BPM, time signature, clicks per beat, beat levels, sound and visual, remembered on the device. Not part of any exercise. Both layouts have beat blocks with the bounce over them, Meter and Clicks, the tempo wheel with − and + beside it, and Tap, Play and Gap. On a phone the settings button or a swipe left slides in Metronome settings for click sound, volume, visual and trainer, and a swipe right closes them. On the desktop More opens the panel on the right and the speaker opens sound and volume.
 
 **Gap**:
 On the Metronome, a repeating cycle of bars with the click (**Bars on**) and bars with every click silent (**Bars off**). It starts off, with one bar each way. Both lengths are 1 to 16 bars, saved on this device. Choose them under Trainer in Metronome settings (More on the desktop). Play starts with the click. Changing the cycle or meter starts it again on the next available downbeat. The beat blocks and selected visual keep time during silence. Practice has its own click.
@@ -270,7 +270,7 @@ Sticking where each hand is bound to a grid position, so the hands keep moving t
 _Avoid_: Hand-to-hand
 
 **Lead hand**:
-The hand that plays the first grid position under natural sticking, or the first note under alternate sticking; R by default. Lead hand L mirrors every hand, the sticking overrides too, so an exercise can be practised leading with either hand. On the darbuka it plays the Dum and the Tek, and the other hand the Ka.
+The hand that plays the first grid position under natural sticking, or the first note under alternate sticking; R by default. Lead hand L mirrors every hand, the sticking overrides too, so an exercise can be practiced leading with either hand. On the darbuka it plays the Dum and the Tek, and the other hand the Ka.
 
 **Sticking pattern**:
 A short run of R, L, K (kick) and `.` (rest), such as `RLRK`, laid on a grid (sixteenths or triplets) and repeated through a bar or an exercise by a **pattern fill**, which writes the typed hands as the sticking. In the sticking line under the staff, a kick that isn't played with a hand shows K.

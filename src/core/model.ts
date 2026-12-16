@@ -1,4 +1,4 @@
-// The exercise model: what an exercise contains and how it is practised.
+// The exercise model: what an exercise contains and how it is practiced.
 
 import type { CleanRun } from './cleanRuns'
 import type { MetronomeSettings } from './metronome'

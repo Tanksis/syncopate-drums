@@ -71,7 +71,7 @@ export function useEditorKeys(onHelp: () => void) {
 }
 
 /**
- * Ctrl+Z and Ctrl+Shift+Z while `active` (practising, when the editor's keys aren't on), so a
+ * Ctrl+Z and Ctrl+Shift+Z while `active` (practicing, when the editor's keys aren't on), so a
  * change made from the settings, such as a new time signature, can still be taken back.
  */
 export function useUndoKeys(active: boolean) {

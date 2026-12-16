@@ -4,7 +4,7 @@ Date: 2026-12-16
 
 Status: accepted
 
-The drummer starts by choosing what to practise or carrying on from last time. Library and Rudiments shared the tab bar with Practice and the Metronome, even though both opened the same exercises page. Examples had no tab of its own.
+The drummer starts by choosing what to practice or carrying on from last time. Library and Rudiments shared the tab bar with Practice and the Metronome, even though both opened the same exercises page. Examples had no tab of its own.
 
 ## Decision
 

@@ -217,7 +217,7 @@ export function exampleAccepts(command: EditCommand | StepCommand): boolean {
 
 /**
  * Whether an open built-in exercise takes this edit command: an example's rule, and a rudiment's or
- * a rhythm's, which also takes a change of Lead hand alone, since it is practised leading with
+ * a rhythm's, which also takes a change of Lead hand alone, since it is practiced leading with
  * either hand (ADR 0018). A rudiment's sticking mode stays put: the hands are the rudiment.
  */
 export function builtInAccepts(id: string, command: EditCommand | StepCommand): boolean {

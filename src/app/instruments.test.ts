@@ -295,12 +295,12 @@ describe('a darbuka exercise', () => {
     const app = await openWith(kitExercise('kit'))
     await app.getState().switchInstrument('darbuka')
     const strokes = open(app).bars
-    const practise = () => {
+    const practice = () => {
       app.getState().setLeadHand('L')
       app.getState().setBpm(66)
       app.getState().setLoop(0, 0)
     }
-    practise()
+    practice()
     app.getState().logCleanRun()
     app.getState().duplicateOpenExercise()
     const copy = open(app).id

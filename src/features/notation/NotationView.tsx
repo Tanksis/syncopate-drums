@@ -174,7 +174,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage, s
             onClick={(e) => {
               if (standPage || (sliding && tappedBar(e) !== cursorBar)) return
               // A click on a bar number loops that bar (Shift extends the loop), on a hand flips its
-              // sticking (while editing, so practising never changes the exercise), and on a note
+              // sticking (while editing, so practicing never changes the exercise), and on a note
               // moves the cursor to its beat.
               const barNumber = (e.target as Element).closest<SVGElement>('[data-loop-bar]')
               if (barNumber) return sliding ? undefined : loopBar(Number(barNumber.dataset.loopBar), { extend: e.shiftKey })
