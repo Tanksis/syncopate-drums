@@ -16,7 +16,8 @@ const LOOK: Record<StripMark['kind'], { fill: string; height: number }> = {
 /**
  * An exercise's rhythm as a small strip (ticket 16): a mark per struck snare note on its grid
  * position, wider where it's held, and a thin line under each bar, over its first four bars. In the
- * muted text colour, or the selection blue on the open exercise (`open`). `width` × `height` px.
+ * muted text colour, or the selection blue on the open exercise (`open`). `width` × `height` px, or
+ * narrower in a card that is.
  *
  * A darbuka exercise has a mark per stroke, in the stroke's colour whether it's open or not: the open
  * one has thick blue lines under its bars, and the card's colour behind it, as the dark Dum is too
@@ -35,7 +36,8 @@ export function PatternStripView({ exercise, width, height, open = false }: { ex
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      className={`shrink-0 ${open ? 'text-selection' : 'text-mute'} ${open && !kit ? 'bg-card ring-2 ring-card' : ''}`}
+      preserveAspectRatio="none"
+      className={`max-w-full shrink-0 ${open ? 'text-selection' : 'text-mute'} ${open && !kit ? 'bg-card ring-2 ring-card' : ''}`}
     >
       {Array.from({ length: strip.bars }, (_, bar) => (
         <rect key={bar} x={bar * (barWidth + BAR_GAP)} y={height - line.height} width={barWidth} height={line.height} fill="currentColor" opacity={line.opacity} />

@@ -118,12 +118,12 @@ const PHONE_TABS = {
     { id: 'groove', name: 'Groove' },
     { id: 'sticking', name: 'Sticking' },
     { id: 'mix', name: 'Mix' },
-    { id: 'appearance', name: 'Appearance' },
+    { id: 'display', name: 'Display' },
   ],
   darbuka: [
     { id: 'strokes', name: 'Strokes' },
     { id: 'mix', name: 'Mix' },
-    { id: 'appearance', name: 'Appearance' },
+    { id: 'display', name: 'Display' },
   ],
 } as const
 
@@ -185,9 +185,8 @@ export function PhoneSettings({ onDone }: { onDone: () => void }) {
             {isKitExercise(exercise) && <MixRow layer="groove" large />}
           </>
         )}
-        {tab === 'appearance' && (
+        {tab === 'display' && (
           <>
-            <ModeChoice stacked />
             <BeatCountSwitch large />
             <StandFlashSwitch />
           </>
@@ -595,7 +594,7 @@ function MixRow({ layer, large = false }: { layer: Layer; large?: boolean }) {
 const MODE_NAMES: Record<Theme, string> = { auto: 'Auto', light: 'Light', dark: 'Dark' }
 
 /** The mode, light or dark on this device, or Auto to follow the device's own setting. */
-function ModeChoice({ stacked = false }: { stacked?: boolean }) {
+export function ModeChoice({ stacked = false }: { stacked?: boolean }) {
   const theme = useAppStore((s) => s.device.theme)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   return (

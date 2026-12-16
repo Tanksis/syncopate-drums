@@ -71,6 +71,22 @@ describe('switching instruments', () => {
     expect((await storedRows()).map((row) => row.id).sort()).toEqual([copy, 'kit'].sort())
   })
 
+  it('stays on Home and keeps one mode across instruments without changing the Practice display settings', async () => {
+    const app = await openWith(kitExercise('kit'))
+    const { setBrowsing, setDeviceSettings, switchInstrument } = app.getState()
+    setDeviceSettings({ beatCount: false, standFlash: false })
+    setBrowsing(true)
+    setDeviceSettings({ theme: 'light' })
+    await switchInstrument('darbuka')
+    expect(app.getState()).toMatchObject({ browsing: true, device: { theme: 'light', beatCount: false, standFlash: false } })
+    expect(open(app).id).toBe('rhythm:maqsum')
+
+    setDeviceSettings({ theme: 'auto' })
+    await switchInstrument('drum-kit')
+    expect(app.getState()).toMatchObject({ browsing: true, device: { theme: 'auto', beatCount: false, standFlash: false } })
+    expect(open(app).id).toBe('kit')
+  })
+
   it('opens Maqsum in Rhythms the first time, even with darbuka exercises in the Library', async () => {
     const app = await openWith(kitExercise('kit'), darbuka('iqa'))
     await app.getState().switchInstrument('darbuka')

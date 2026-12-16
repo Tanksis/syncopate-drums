@@ -1,9 +1,10 @@
 import { useAppStore } from '@/app/store'
+import { buttonClass } from '@/components/Button'
 import { Popover } from '@/components/Popover'
 import { GroupHeadingLevel } from '@/components/SettingGroup'
 import { AppearanceIcon, SpeakerIcon, SpeakerMutedIcon } from '@/components/icons'
 import { isKitExercise } from '@/core'
-import { AppearanceSettings, MetronomeSoundSettings, MixSettings } from './SettingsSidebar'
+import { AppearanceSettings, MetronomeSoundSettings, MixSettings, ModeChoice } from '@/features/settings/SettingsSidebar'
 
 /**
  * The header's speaker, on either screen: a panel of the screen's own sound, as the settings sidebar
@@ -27,13 +28,21 @@ export function SoundButton() {
   )
 }
 
-/** The header's Appearance button, on either screen: a panel of how the app looks on this device. */
-export function AppearanceButton() {
+/** Appearance in the desktop header or on Home, where it sets just the mode. */
+export function AppearanceButton({ phone = false }: { phone?: boolean }) {
   return (
-    <Popover label="Appearance" icon={<AppearanceIcon />}>
-      <GroupHeadingLevel value={2}>
-        <AppearanceSettings />
-      </GroupHeadingLevel>
+    <Popover
+      label="Appearance"
+      icon={<AppearanceIcon />}
+      buttonClassName={phone ? `${buttonClass({ variant: 'ghost', size: 'lg', icon: true })} [&>svg]:size-5` : undefined}
+      panelClassName={phone ? 'touch-pan-y [&_button]:min-h-11' : undefined}
+      controlSelector={phone ? '[tabindex="0"]' : undefined}
+    >
+      {phone ? <ModeChoice stacked /> : (
+        <GroupHeadingLevel value={2}>
+          <AppearanceSettings />
+        </GroupHeadingLevel>
+      )}
     </Popover>
   )
 }
