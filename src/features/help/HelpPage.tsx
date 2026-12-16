@@ -80,7 +80,7 @@ const PHONE_WORDS: [word: string, meaning: string][] = [
   ['Browser', 'On Home, choose Library for your own exercises, Rudiments or Examples on Drum kit, or Rhythms on Darbuka. A dot marks the collection with the open exercise. The instrument switch, Appearance and Help stay in view as you scroll on Home. Home keeps your place on each instrument until the app reloads.'],
   ['Library', 'Search by name. Tap Filter to choose a book or time signature, put recent exercises first or clear the filters. To rename or delete a folder, choose it under Book. Deleting a folder keeps its exercises.'],
   ['+ New', 'Start an exercise or make a folder. On Drum kit you can also start from a sticking pattern. On Darbuka choose the time signature for the new exercise.'],
-  ['⋯', 'Import a file or export all your exercises. To work on a few, tick their boxes. Choose Move to for a folder, or open ⋯ to duplicate, export or delete the ticked exercises. Clear unticks them.'],
+  ['⋯', 'Import a file or export all your exercises. To work on a few, tap Select and tick their cards, then tap Move to, Duplicate, Export or Delete at the foot. Cancel goes back to Home. You can also duplicate or delete the open exercise from here.'],
   ['Screen', 'A fresh tab opens on Home. If your phone reloads this tab, you return to the screen you were on. If the browser blocks session storage, you start on Home.'],
 ]
 

@@ -103,7 +103,7 @@ export function SidebarOverlay({ side, children }: { side: Side; children: React
  * out when it closes. A swipe back towards its side follows the finger and closes it (`onClose`).
  * `pull` is how far, in px, a swipe on the screen under it has pulled it in so far: it follows that
  * finger too, before it opens. `onOpened` hears that it is all the way in, with no finger holding it.
- * `className` places it, over the whole screen unless given.
+ * Without `onClose` a swipe does nothing. `className` places it, over the whole screen unless given.
  */
 export function SidebarFullScreen({
   side,
@@ -117,7 +117,7 @@ export function SidebarFullScreen({
   side: Side
   open: boolean
   pull: number
-  onClose: () => void
+  onClose?: () => void
   onOpened?: () => void
   className?: string
   children: ReactNode

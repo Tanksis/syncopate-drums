@@ -206,7 +206,10 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
   const [footer, footerHeight] = useHeight()
   const screenSwipe = useSwipe({ left: settings.onOpen, right: () => setBrowsing(true) })
   // Made once, so following a finger doesn't draw the cards again.
-  const home = useMemo(() => <Browser fullScreen onHelp={onHelp} />, [onHelp])
+  const [selecting, setSelecting] = useState(false)
+  const home = useMemo(() => <Browser fullScreen onHelp={onHelp} selecting={selecting} onSelecting={setSelecting} />, [onHelp, selecting])
+  // Sideways the rail's tabs still leave Home.
+  if (selecting && !browsing) setSelecting(false)
   const [sheetHeight, setSheetHeight] = useState(0)
   // The sheet floats over the screen and moves nothing under it (but the kit's sliding line, below); the
   // notation only gains room at its end, so its last lines can still scroll up clear of the sheet.
@@ -315,16 +318,20 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
               </>
             )}
           </div>
-          {!landscape && <ScreenTabs />}
+          {/* Under the actions while selecting exercises on Home. */}
+          <div inert={selecting} className="contents">
+            {!landscape && <ScreenTabs />}
+          </div>
         </div>
         {/* Over the editor sheet too, as that slides away. */}
         <SidebarFullScreen
           side="left"
           open={browsing}
           pull={Math.max(0, screenSwipe.offset.x)}
-          onClose={() => setBrowsing(false)}
+          // Selecting exercises, a stray swipe would lose the ticks; Cancel is the way out.
+          onClose={selecting ? undefined : () => setBrowsing(false)}
           onOpened={stopExercise}
-          className={`absolute inset-x-0 top-0 z-25 pt-[env(safe-area-inset-top)] ${landscape ? 'bottom-0 pr-[env(safe-area-inset-right)]' : ABOVE_TAB_BAR}`}
+          className={`absolute inset-x-0 top-0 z-25 pt-[env(safe-area-inset-top)] ${landscape ? 'bottom-0 pr-[env(safe-area-inset-right)]' : selecting ? 'bottom-0' : ABOVE_TAB_BAR}`}
         >
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
