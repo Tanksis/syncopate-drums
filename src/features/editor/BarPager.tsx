@@ -99,7 +99,7 @@ export function BarPager({ orientation }: { orientation: PhoneOrientation }) {
   }, [current, count, exerciseId, dx])
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
-  // On another bar, the note selected in the last one is let go, and its sheet with it.
+  // On another bar, the note selected in the last one is let go.
   useEffect(() => {
     const { editor } = useAppStore.getState()
     if (isKitEditor(editor) && editor.noteSelection && editor.noteSelection.bar !== current) dispatch({ type: 'selectNote', at: null })

@@ -6,7 +6,7 @@ import { Button } from '@/components/Button'
 import type { MenuItem } from '@/components/Menu'
 import { Menu } from '@/components/Menu'
 import { Segmented } from '@/components/Segmented'
-import { TrashIcon } from '@/components/icons'
+import { ChevronIcon, TrashIcon } from '@/components/icons'
 import type { BeatView, EditCommand, KitEditorState, Mark, PositionState, Row, RowView } from '@/core'
 import { countLabels, ROWS, canTieOverBarline, editorBeatViews, inLoopRange, isBuiltIn, marksAt, meter } from '@/core'
 import { MARK_GLYPH, useGridPress } from './useGridPress'
@@ -27,10 +27,11 @@ const ROW_LOOK: Record<Row, { name: string; disc: string; hold: string }> = {
  * 16ths | trip switch puts it on the sixteenth or the triplet grid, and its ⋯ menu (not on a
  * built-in exercise) switches the grid, rests the beat, or ties a bar's first beat over the
  * barline. Turned sideways, all four sit in one row, and tapping a cell turns a hit on or off.
- * Held upright (`portrait`, ADR 0020) the bar is two blocks, beats 1–2 and 3–4, packed tight so
- * every position is at least 38 × 38 px on a 360 px phone; tapping an empty or held cell adds a hit
- * and selects it, tapping a hit selects it (the selected-note sheet then opens), and tapping the
- * selected note, which is ringed, removes it. `bar` draws another bar than the cursor's, for the swipe from one bar to the next (`BarPager`).
+ * Held upright (`portrait`, ADR 0020) the beats are four dark cards, two to a row, packed tight so
+ * every position is at least 38 px across on a 360 px phone. A card has one control, its grid, whose menu
+ * has the rest of the ⋯ menu too. Tapping an empty or held cell adds a hit and selects it, tapping a hit
+ * selects it (its options are in the `NoteStrip`), tapping the selected note, which is ringed, removes it, and
+ * tapping elsewhere on a card lets it go. `bar` draws another bar than the cursor's, for the swipe from one bar to the next (`BarPager`).
  */
 export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: number }) {
   const editor = useAppStore(kitEditor)
@@ -66,7 +67,7 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
         title={[view.tiedInto && 'tied into', view.cutShort && 'cut short'].filter(Boolean).join(', ') || undefined}
         className={`relative flex ${portrait ? 'gap-0.5' : 'gap-1'}`}
       >
-        {cursorHere && <span aria-hidden className="absolute inset-y-1 -left-1.5 w-1 rounded-full bg-accent" />}
+        {cursorHere && !portrait && <span aria-hidden className="absolute inset-y-1 -left-1.5 w-1 rounded-full bg-accent" />}
         {view.tiedInto && <span className="absolute -top-3 -left-3.5 text-base text-accent">⌒</span>}
         {view.positions.map((position, i) => (
           <Cell
@@ -101,7 +102,7 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
         aria-selected={selected || undefined}
         title={looped ? 'In the loop range' : undefined}
         // A selected bar in the loop range keeps the loop shading inside the selection's border.
-        // On a phone the bar has no box: the bar picker over it shows its selection and loop.
+        // On a phone the bar has no box: the bar numbers or dots show its selection.
         className={
           phone
             ? 'flex flex-col'
@@ -129,7 +130,7 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
         )}
         <div className={portrait ? 'flex flex-col gap-2' : 'grid grid-cols-4 gap-2'}>
           {pairs(beats.length, portrait).map((pair) => (
-            <div key={pair[0]} className={portrait ? 'grid grid-cols-2 gap-1 rounded-xl border border-line bg-card p-0.5' : 'contents'}>
+            <div key={pair[0]} className={portrait ? 'grid grid-cols-2 gap-2' : 'contents'}>
           {pair.map((beat) => {
             const view = beats[beat]
             const current = cursor.bar === b && cursor.beat === beat
@@ -142,23 +143,48 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
                 data-bar={b}
                 data-beat={beat}
                 aria-current={current || undefined}
-                onClick={() => dispatch({ type: 'moveTo', bar: b, beat })}
+                onClick={() => {
+                  dispatch({ type: 'moveTo', bar: b, beat })
+                  if (portrait) dispatch({ type: 'selectNote', at: null })
+                }}
                 className={
                   portrait
-                    ? `relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-lg px-px py-1 ${current ? 'bg-select' : ''}`
+                    ? 'relative flex min-w-0 flex-col gap-0.5 rounded-lg bg-bg p-1 pt-0'
                     : `relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-xl border p-2 ${looped || selected ? 'bg-card/60' : 'bg-card'} ${
                         current ? 'border-accent ring-2 ring-accent dark:ring-0' : 'border-line'
                       }`
                 }
               >
-                <div className={`flex items-center gap-1.5 ${portrait ? 'px-1' : ''}`}>
-                  <span className="text-lg/none font-bold">{beat + 1}</span>
+                <div className={`flex items-center gap-1.5 ${portrait ? 'h-7 pl-1.5' : ''}`}>
+                  {portrait ? (
+                    // The card's click, for the keyboard and a screen reader.
+                    <button
+                      type="button"
+                      aria-label={`Go to beat ${beat + 1}`}
+                      onMouseDown={keepFocus}
+                      className="h-7 flex-1 cursor-pointer rounded border-0 bg-transparent p-0 text-left text-lg/none font-bold text-ink focus-visible:-outline-offset-2"
+                    >
+                      {beat + 1}
+                    </button>
+                  ) : (
+                    <span className="text-lg/none font-bold">{beat + 1}</span>
+                  )}
                   {/* In compound time a beat's grid is its three eighths, so it has no switch. */}
-                  {!compound && <GridSwitch bar={b} beat={beat} triplet={view.triplet} disabled={builtIn} onSwitch={switchGrid} />}
+                  {!compound && !portrait && <GridSwitch bar={b} beat={beat} triplet={view.triplet} disabled={builtIn} onSwitch={switchGrid} />}
                   {!builtIn && (
                     <Menu
                       label={`Bar ${b + 1}, beat ${beat + 1} menu`}
-                      items={beatMenu(editor, b, beat, view, compound ? null : switchGrid, dispatch)}
+                      large={portrait}
+                      buttonClassName={portrait ? gridButtonClass : undefined}
+                      icon={
+                        portrait ? (
+                          <>
+                            {compound ? 'Beat' : view.triplet ? 'Triplets' : '16ths'}
+                            <ChevronIcon />
+                          </>
+                        ) : undefined
+                      }
+                      items={beatMenu(editor, b, beat, view, compound ? null : switchGrid, dispatch, portrait)}
                     />
                   )}
                 </div>
@@ -182,7 +208,11 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
   )
 }
 
-/** The bar's beats in the blocks they're drawn in: in pairs held upright, otherwise all in one. */
+/** A beat's one control held upright: its grid's name, in small print, reaching over the card's top edge for a finger. */
+const gridButtonClass =
+  'relative flex h-7 cursor-pointer touch-manipulation items-center gap-0.5 rounded-md border-0 bg-transparent pr-1 pl-3 text-xs text-mute before:absolute before:inset-x-0 before:-top-2 before:bottom-0 active:bg-hover [&_svg]:size-3.5'
+
+/** The bar's beats in the rows they're drawn in: in pairs held upright, otherwise all in one. */
 function pairs(count: number, portrait: boolean): number[][] {
   const beats = Array.from({ length: count }, (_, beat) => beat)
   if (!portrait) return [beats]
@@ -192,6 +222,7 @@ function pairs(count: number, portrait: boolean): number[][] {
 /**
  * A beat card's ⋯ menu: the other grid (none in compound time), a rest in both rows, and, on a
  * bar's first beat, a tie over the barline for each row the core offers one in, ticked when tied.
+ * `bothGrids` lists the two grids, with the beat's ticked.
  */
 function beatMenu(
   editor: KitEditorState,
@@ -200,10 +231,19 @@ function beatMenu(
   view: BeatView,
   switchGrid: (() => void) | null,
   dispatch: (command: EditCommand) => void,
+  bothGrids: boolean,
 ): MenuItem[] {
   const ties = beat === 0 ? ROWS.filter((row) => canTieOverBarline(editor, bar, row)) : []
+  const grids = !switchGrid
+    ? []
+    : bothGrids
+      ? [
+          { label: '16ths', checked: !view.triplet, onSelect: () => view.triplet && switchGrid() },
+          { label: 'Triplets', checked: view.triplet, onSelect: () => !view.triplet && switchGrid() },
+        ]
+      : [{ label: view.triplet ? 'Switch to sixteenths' : 'Switch to triplets', onSelect: switchGrid }]
   return [
-    ...(switchGrid ? [{ label: view.triplet ? 'Switch to sixteenths' : 'Switch to triplets', onSelect: switchGrid }] : []),
+    ...grids,
     { label: 'Rest the beat', onSelect: () => dispatch({ type: 'restBeat', bar, beat }) },
     ...ties.map((row) => ({
       label: `Tie ${ROW_LOOK[row].name.toLowerCase()} over the barline`,
@@ -280,7 +320,7 @@ function Cell({
   last: boolean
   /** At least 44 px tall, for a finger on a phone. */
   tall: boolean
-  /** In the phone's blocks, 2 px from the next cell and 5 px across into the next beat. */
+  /** In the phone's cards held upright, 2 px from the next cell and 16 px across into the next beat. */
   tight?: boolean
   /** The selected note, ringed. */
   selected?: boolean
@@ -316,10 +356,10 @@ function Cell({
       onContextMenu={(e) => e.preventDefault()}
       className={`group/cell relative flex min-w-0 flex-1 cursor-pointer touch-none items-center justify-center rounded border select-none [-webkit-touch-callout:none] hover:border-accent ${
         selected ? 'border-selection bg-select ring-2 ring-selection' : 'border-edge bg-card'
-      } ${tall ? 'h-11' : 'h-10'}`}
+      } ${!tall ? 'h-10' : tight ? 'h-11 [@media(max-height:700px)]:h-10' : 'h-11'}`}
     >
-      {position === 'hold' && <span className={`${holdLine} right-1/2 ${first ? (tight ? '-left-[4px]' : '-left-[14px]') : tight ? '-left-[2px]' : '-left-[3px]'}`} />}
-      {sounding && holdsOn && <span className={`${holdLine} left-1/2 ${last ? (tight ? '-right-[4px]' : '-right-[14px]') : tight ? '-right-[2px]' : '-right-[3px]'}`} />}
+      {position === 'hold' && <span className={`${holdLine} right-1/2 ${first ? (tight ? '-left-[9px]' : '-left-[14px]') : tight ? '-left-[2px]' : '-left-[3px]'}`} />}
+      {sounding && holdsOn && <span className={`${holdLine} left-1/2 ${last ? (tight ? '-right-[9px]' : '-right-[14px]') : tight ? '-right-[2px]' : '-right-[3px]'}`} />}
       {position === 'hit' ? (
         <span className={`${disc} group-hover/cell:bg-accent`} />
       ) : position === 'empty' ? (

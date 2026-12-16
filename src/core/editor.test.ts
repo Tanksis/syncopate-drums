@@ -1318,6 +1318,15 @@ describe('the selected note', () => {
     expect(applyEdit(picked, { type: 'undo' }).noteSelection).toBeNull()
   })
 
+  it('clears when its bar is deleted, even if the next bar has a note in the same place', () => {
+    const two = applyEdit(applyEdit(start(), { type: 'pickNote', ...at(0, 1, 2) }), { type: 'duplicateBar' })
+    const picked = applyEdit(applyEdit(two, { type: 'moveTo', bar: 0, beat: 1 }), { type: 'selectNote', at: at(0, 1, 2) })
+    expect(picked.noteSelection).toEqual(at(0, 1, 2))
+    const deleted = applyEdit(picked, { type: 'deleteBar' })
+    expect(editorBeatViews(deleted)[0][1].snare.positions[2]).toBe('hit')
+    expect(deleted.noteSelection).toBeNull()
+  })
+
   it('removes the selected note with deleteNote, and does nothing with none selected', () => {
     const picked = applyEdit(start(), { type: 'pickNote', ...at(0, 3, 0, 'kick') })
     const deleted = applyEdit(picked, { type: 'deleteNote' })

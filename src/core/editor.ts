@@ -76,7 +76,7 @@ export interface KitEditorState {
   /**
    * The selected note, which the bar editor rings and the note inspector and keys act on (ADR 0020),
    * or null. Every edit carries it along with its note (`selectionAfterEdit`), and clears it when
-   * the note goes. Not saved, and not part of the undo history.
+   * the note goes or a bar is deleted. Not saved, and not part of the undo history.
    */
   noteSelection: NoteSelection | null
 }
@@ -322,7 +322,8 @@ export function applyEdit(state: KitEditorState, command: EditCommand): KitEdito
   const next = command.type === 'selectBars' ? selectBars(state, command.step) : record(state, command)
   const exercise = withLoopRangeInBars(next.exercise)
   const edited = exercise === next.exercise ? next : { ...next, exercise }
-  const noteSelection = selectionAfterEdit(state.exercise, edited.exercise, state.noteSelection)
+  // The bar that takes a deleted one's place can have a note where the selected one was.
+  const noteSelection = command.type === 'deleteBar' ? null : selectionAfterEdit(state.exercise, edited.exercise, state.noteSelection)
   return noteSelection === edited.noteSelection ? edited : { ...edited, noteSelection }
 }
 
