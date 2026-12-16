@@ -11,10 +11,10 @@ import { PatternStripView } from '@/features/library/PatternStripView'
 const STRIP_WIDTH = 140
 const STRIP_HEIGHT = 26
 
-/** The phone's cards, two to a row. */
+/** The phone's cards, two to a row, or sideways as many as fit. */
 export function CardGrid({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <ul aria-label={label} className="m-0 grid list-none grid-cols-2 gap-2 p-0">
+    <ul aria-label={label} className="m-0 grid list-none grid-cols-2 gap-2 p-0 min-[540px]:grid-cols-[repeat(auto-fill,minmax(10.25rem,1fr))]">
       {children}
     </ul>
   )

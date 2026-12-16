@@ -22,7 +22,7 @@ export function WriteBarOne({ home = false }: { home?: boolean }) {
     <Button
       variant="primary"
       size="lg"
-      className={home ? 'w-full border-accent! bg-accent! text-on-accent!' : ''}
+      className={home ? 'w-full min-[540px]:w-auto min-[540px]:px-5 border-accent! bg-accent! text-on-accent!' : ''}
       onClick={() => {
         if (home) setDeviceSettings({ screen: 'practice' })
         dispatch({ type: 'moveTo', bar: 0, beat: 0 })
