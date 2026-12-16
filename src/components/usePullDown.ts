@@ -9,23 +9,21 @@ const FLICK_MIN = 24
 const SHAKE = 4
 
 /**
- * A drag down on a scroller already at its top, as on a phone's sheet or Home: rather than bounce the
- * page, it pulls something down, and past a little way or on a flick calls `onPull`. Without `onPull`
- * there's nothing to pull and every drag scrolls. A drag
+ * A drag down on a scroller already at its top, as on a phone's sheet: rather than bounce the page,
+ * it pulls what holds the scroller down, and past a little way or on a flick calls `onPull`. A drag
  * that starts any other way scrolls as usual, and one on a `[data-no-pull]` is that element's own.
  * A press the finger began on something in the scroller is let go, so the pull doesn't end in a tap there.
  * Touch only: a mouse drags the sheet by its header.
- * `offset` is how far the finger has pulled, for what it pulls to follow.
+ * `offset` is how far the finger has pulled, for the sheet to follow.
  */
-export function usePullDown(scroller: RefObject<HTMLElement | null>, onPull: (() => void) | undefined) {
+export function usePullDown(scroller: RefObject<HTMLElement | null>, onPull: () => void) {
   const [offset, setOffset] = useState(0)
   const onPullRef = useRef(onPull)
   onPullRef.current = onPull
-  const pullable = onPull !== undefined
 
   useEffect(() => {
     const el = scroller.current
-    if (!el || !pullable) return
+    if (!el) return
     let start: { x: number; y: number; time: number; atTop: boolean } | undefined
     let pulling = false
     let moved = 0
@@ -76,7 +74,7 @@ export function usePullDown(scroller: RefObject<HTMLElement | null>, onPull: (()
       pulling = false
       setOffset(0)
       const speed = moved / Math.max(1, e.timeStamp - s.time)
-      if (moved >= PULL_DISTANCE || (speed >= FLICK_SPEED && moved >= FLICK_MIN)) onPullRef.current?.()
+      if (moved >= PULL_DISTANCE || (speed >= FLICK_SPEED && moved >= FLICK_MIN)) onPullRef.current()
     }
 
     /** The system took the touch, as when the phone turns: the pull goes back. */
@@ -100,7 +98,7 @@ export function usePullDown(scroller: RefObject<HTMLElement | null>, onPull: (()
       el.removeEventListener('touchend', touchEnd)
       el.removeEventListener('touchcancel', touchCancel)
     }
-  }, [scroller, pullable])
+  }, [scroller])
 
   return offset
 }

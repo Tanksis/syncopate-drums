@@ -2,7 +2,7 @@
 
 **What to build:** Pulling Home's list down, or the arrow in Carry on's place, takes Home down off Practice with the last exercise.
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #242, 2026-12-16), then taken out by [ticket 11](11-home-slides-left.md)
 
 **Depends on:** 03
 

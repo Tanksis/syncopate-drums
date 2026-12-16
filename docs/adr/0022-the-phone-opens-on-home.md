@@ -12,7 +12,7 @@ On a phone, that page is **Home**. Held upright, the tab bar has three screens, 
 
 Home is a layer over the other two, not a screen beside them. It slides in from the left and leaves the tab bar clear, and it takes the place of the exercises panel a swipe right used to open. The exercise stops only once Home is all the way in, so a half swipe doesn't end a take.
 
-The last exercise on this instrument is at the top of Home. A tap on it, or pulling the list down, takes Home down off Practice, which is always the screen under it then, even if Home came over the Metronome. (At first it had a Carry on button, which the owner found out of place.) On a first visit to the kit, Write bar 1 opens the editor instead, with Examples to hear first on Home. The invitation stays on the Practice sheet too.
+The last exercise on this instrument is at the top of Home, and a tap on it opens it for practice. Home always leaves the way it came, to the left. We tried dragging it down into Practice instead, and the owner found that it felt bad next to the slide. On a first visit to the kit, Write bar 1 opens the editor instead, with Examples to hear first on Home. The invitation stays on the Practice sheet too.
 
 A fresh phone tab opens on Home. A phone can reload the page after the drummer switches to another app, so a reload returns to the screen that tab last showed. We keep it in session storage. If that is blocked, the phone opens on Home.
 
