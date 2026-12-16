@@ -2,7 +2,7 @@
 
 **What to build:** One colour behind every phone screen, the notation on it, and a full-screen app when added to the Home Screen.
 
-**Status:** claimed
+**Status:** done (merged in PR #239, 2026-12-16), except the owner’s check on a real iPhone
 
 **Depends on:** None
 
