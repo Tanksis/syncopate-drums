@@ -12,7 +12,7 @@ const ICONS: Record<ExerciseInstrument, ReactNode> = { 'drum-kit': <DrumKitIcon 
 
 /** The switch's look on a phone: two tabs, the open instrument's underlined. */
 const PHONE = {
-  group: 'mb-1 grid shrink-0 grid-cols-2 border-b border-line',
+  group: 'grid min-w-0 flex-1 grid-cols-2',
   option:
     'group -mb-px flex h-11 cursor-pointer touch-manipulation items-center justify-center gap-1.5 border-0 border-b-2 border-transparent bg-transparent text-[13px] font-semibold text-mute hover:bg-hover hover:text-ink focus-visible:-outline-offset-2 aria-checked:border-accent aria-checked:text-ink',
   icon: 'flex group-aria-checked:text-accent [&>svg]:size-5.5',
