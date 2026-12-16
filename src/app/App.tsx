@@ -26,12 +26,13 @@ import { TurnAnnouncer } from '@/features/notation/TurnLabel'
 import { StandView } from '@/features/notation/StandView'
 import { stopExercise } from '@/features/playback/transport'
 import { PlayButton } from '@/features/playback/PlayButton'
-import { PracticeTransport, TransportBar } from '@/features/playback/TransportBar'
+import { PracticePanel } from '@/features/playback/PracticePanel'
+import { TransportBar } from '@/features/playback/TransportBar'
 import { PhoneEditingHeader, PhonePracticeHeader } from '@/app/PhoneHeader'
 import { CleanRunsSheet, CleanRunsStrip } from '@/features/playback/CleanRuns'
 import { DarbukaSoundsMessage } from '@/features/playback/DarbukaSoundsMessage'
 import { HeaderMix } from '@/features/playback/HeaderMix'
-import { TempoPresetPills, TempoPresetRow } from '@/features/playback/TempoPresets'
+import { TempoPresetRow } from '@/features/playback/TempoPresets'
 import { TransportDisplay } from '@/features/playback/TransportDisplay'
 import { usePlaybackKeys } from '@/features/playback/usePlaybackKeys'
 import { PhoneSettings } from '@/features/settings/SettingsSidebar'
@@ -173,7 +174,7 @@ const ABOVE_TAB_BAR = 'bottom-[calc(3.75rem+env(safe-area-inset-bottom))] [clip-
  * swipe right, and leaves the tab bar clear; another tab, or a swipe back, returns to the screen under it.
  * The exercise plays on until Home is all the way in. Practice's header holds the name over its book, time signature and
  * best clean tempo (which opens the clean runs), Edit and settings; then the notation;
- * then Click, Play and Loop, and the tempo presets. The screen's settings slide in from the right over the whole
+ * then the transport's panel (`PracticePanel`). The screen's settings slide in from the right over the whole
  * screen, from their button or on a swipe left, and a swipe back closes them. Edit slides the grid editor up as a
  * sheet over the transport and tab bars, which the back arrow or a drag down closes. A built-in exercise, which can't be changed, has
  * no read-only notice; Copy takes Edit's place instead, and opens an editable copy.
@@ -310,14 +311,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
             {practicing && landscape && (
               <TransportBar slim onEdit={builtIn || editing ? undefined : openEditor} onCopy={builtIn ? copyToLibrary : undefined} />
             )}
-            {practicing && !landscape && (
-              <>
-                <PracticeTransport />
-                <div className="px-3 pb-2">
-                  <TempoPresetPills />
-                </div>
-              </>
-            )}
+            {practicing && !landscape && <PracticePanel />}
           </div>
           {/* Under the actions while selecting exercises on Home. */}
           <div inert={selecting} className="contents">

@@ -9,6 +9,7 @@ const EDGE_PX = 8
 
 /** Where the panel hangs from: the button's box, and whether the keyboard opened it. */
 interface Anchor {
+  top: number
   bottom: number
   right: number
   byKeyboard: boolean
@@ -18,7 +19,8 @@ interface Anchor {
  * A button that opens a small panel of settings under it, its right edge lined up with the button's:
  * not modal, so what's behind it stays in sight and a change shows at once. It closes on the button
  * again, `Esc`, a click or tap outside it, Tab past its last control (or Shift+Tab before its first),
- * or a resize; one taller than the room under the button scrolls.
+ * or a resize. One taller than the room under the button opens over it, if there's more room there, and
+ * scrolls if it's taller than that.
  *
  * A mouse click keeps focus where it was (`keepFocus`), so Space still plays; opened from the keyboard,
  * the focus goes to the panel's first control, and back to the button when `Esc` or Tab closes it.
@@ -52,7 +54,7 @@ export function Popover({
 
   const show = (byKeyboard: boolean) => {
     const box = button.current!.getBoundingClientRect()
-    setAnchor({ bottom: box.bottom, right: window.innerWidth - box.right, byKeyboard })
+    setAnchor({ top: box.top, bottom: box.bottom, right: window.innerWidth - box.right, byKeyboard })
   }
   /** The panel's controls the keyboard reaches, in order. */
   const controls = () => [...(panel.current?.querySelectorAll<HTMLElement>(controlSelector) ?? [])]
@@ -65,7 +67,14 @@ export function Popover({
   useLayoutEffect(() => {
     const el = panel.current
     if (!anchor || !el) return
-    el.style.maxHeight = `${window.innerHeight - anchor.bottom - 12}px`
+    const below = window.innerHeight - anchor.bottom - 12
+    const above = anchor.top - 12
+    const up = el.offsetHeight > below && above > below
+    el.style.maxHeight = `${up ? above : below}px`
+    if (up) {
+      el.style.top = 'auto'
+      el.style.bottom = `${window.innerHeight - anchor.top + 6}px`
+    }
     // A button near the left edge (the phone's) would hang the panel off the screen: it starts at the edge instead.
     if (el.getBoundingClientRect().left < EDGE_PX) {
       el.style.right = 'auto'

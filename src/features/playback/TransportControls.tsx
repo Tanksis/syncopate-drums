@@ -121,7 +121,7 @@ export function CallAndResponseToggle() {
 }
 
 /** Whether the click plays, and how to flip it: the same setting as Mix's Click mute, kept for this device. */
-function useClick() {
+export function useClick() {
   const muted = useAppStore((s) => s.device.clickMuted)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   return {

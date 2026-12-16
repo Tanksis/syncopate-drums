@@ -83,7 +83,7 @@ How an exercise is practiced rather than what it contains: BPM, loop range, patt
 The right desktop sidebar for Practice settings, named Settings on screen both open and collapsed, arranged as four foldable sections: Time (meter and swing), Groove (pattern and feet), Sticking (mode and lead hand), and Playback (tempo, count-in, loop, call and response, and click). A setting's value opens its control in place. Folded sections are remembered per device. Rudiments hide Pattern and Sticking mode; their stored hands remain fixed and Lead hand remains available. On the darbuka, Strokes takes the place of Groove and Sticking: the lead hand, and a button to hear each stroke with the hand that plays it. The meter is fixed there, there is no swing, and a **Rhythm** has its Practice tip.
 
 **Tempo presets**:
-Three one-tap tempos on every exercise: **Slow** (80% of Normal, to a whole BPM), **Normal** (the exercise's own tempo) and **Goal** (the best clean run plus 4, or Normal plus 4 before the first). The one the tempo is at is lit; a tempo set any other way lights none. Normal stays where it was when the tempo moves off it, and is set in the inspector's Tempo presets (a tempo at Normal moves with it). Under the sheet beside the clean runs on the desktop; three pills under the transport on a phone, where a long press and a drag sideways sets the tempo.
+Three one-tap tempos on every exercise: **Slow** (80% of Normal, to a whole BPM), **Normal** (the exercise's own tempo) and **Goal** (the best clean run plus 4, or Normal plus 4 before the first). The one the tempo is at is lit; a tempo set any other way lights none. Normal stays where it was when the tempo moves off it, and is set in the inspector's Tempo presets (a tempo at Normal moves with it). Under the sheet beside the clean runs on the desktop; on a phone, the first three cells of the strip in the **Practice panel**, where a long press and a drag sideways sets the tempo.
 _Avoid_: Speed levels, tempo steps
 
 **Clean run**:
@@ -97,8 +97,12 @@ How loud each playback layer (click, exercise, groove) plays on this device, and
 _Avoid_: Volume (for the section)
 
 **Transport display**:
-The recessed panel in the desktop header, beside Play, of figures in the mono face: POSITION (bar . beat . sixteenth, or eighth in compound time; the count-in is bar 0), TEMPO, a number to type into, with − and + from 960 px wide, and METER, or LOOP while a loop range is set.
+The recessed panel in the desktop header, beside Play, of figures in the mono face: POSITION (bar . beat . sixteenth, or eighth in compound time; the count-in is bar 0), TEMPO, a number to type into, with − and + from 960 px wide, and METER, or LOOP while a loop range is set. The phone's **Practice panel** has one with POSITION and TEMPO.
 _Avoid_: Counter, LCD
+
+**Practice panel**:
+The transport on a phone held upright, one panel above the **Tab bar**: Play beside the **Transport display**, over a strip of five cells, the **Tempo presets** Slow, Normal and Goal, then Click and Loop. Loop shows All or the bars that loop, and opens the bar picker over it. A swipe up on the panel opens the editor. Sideways there's a slim bar instead.
+_Avoid_: Toolbar, controls
 
 **Mode**:
 Whether the app draws light or dark: Auto (follows the device), Light or Dark, chosen in Appearance; Dark is the default. The app has one look, Console, in both (ADR 0020); there is no choice of themes or looks any more. In code it is the `theme` device setting.
