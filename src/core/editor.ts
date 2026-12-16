@@ -1,13 +1,15 @@
 // The grid editor's commands: a pure reducer over the editor state, and the key map that
 // turns a key press into a command, so the UI only dispatches.
 
+import type { DarbukaEditorState } from './darbukaEditor'
 import { REST_FIGURE } from './figures'
 import { fittedPractice } from './groove'
-import type { Bar, Exercise, Hand, PatternId, HihatFoot, Item, LoopRange, Mark, Row, TimeSignature } from './model'
+import type { Bar, DarbukaExercise, Exercise, KitExercise, Hand, PatternId, HihatFoot, Item, LoopRange, Mark, Row, TimeSignature } from './model'
 import {
   ROWS,
   TICKS_PER_BEAT,
   beatIndex,
+  isKitExercise,
   noteId,
   loopRangeAfterDelete,
   loopRangeAfterInsert,
@@ -50,13 +52,21 @@ export interface BarSelection {
   last: number
 }
 
-export interface EditorState {
-  exercise: Exercise
+/**
+ * The open exercise and where the drummer is in it: the kit's editor or the darbuka's, by the
+ * exercise's instrument. Both have a cursor with its bar, a bar selection, a clipboard and an undo
+ * history, each in its own instrument's shape.
+ */
+export type EditorState = KitEditorState | DarbukaEditorState
+
+/** The editor with a drum kit exercise open, which is all that its commands (`applyEdit`) and views take. */
+export interface KitEditorState {
+  exercise: KitExercise
   cursor: Cursor
   selection: BarSelection | null
   /** Bars copied with Ctrl+C and the time signature they were in, kept for the session only. */
   clipboard: { bars: Bar[]; timeSignature: TimeSignature } | null
-  history: History
+  history: History<Snapshot>
   /**
    * The pending grid: beats (bar × beats + beat) switched to the triplet grid whose notes read the same
    * on either grid (empty, or only a downbeat), so can't say so yet. Not saved; a beat leaves it
@@ -71,8 +81,12 @@ export interface EditorState {
   noteSelection: NoteSelection | null
 }
 
+export function isKitEditor(state: EditorState): state is KitEditorState {
+  return isKitExercise(state.exercise)
+}
+
 /** The exercise settings that are edited like its notes: every change to them can be undone. */
-export type ExerciseSettings = Pick<Exercise, 'sticking' | 'leadHand'>
+export type ExerciseSettings = Pick<KitExercise, 'sticking' | 'leadHand'>
 
 const SETTING_KEYS: readonly (keyof ExerciseSettings)[] = ['sticking', 'leadHand']
 
@@ -90,13 +104,14 @@ interface Snapshot {
   loopRange: LoopRange | null
 }
 
-interface History {
-  undo: Snapshot[]
-  redo: Snapshot[]
+/** The states an editor can go back and forward to, the nearest last. */
+export interface History<State> {
+  undo: State[]
+  redo: State[]
 }
 
 /** How many changes back undo can go. */
-const UNDO_LIMIT = 200
+export const UNDO_LIMIT = 200
 
 export type EditCommand =
   /**
@@ -211,7 +226,13 @@ export interface KeyPress {
   shiftKey: boolean
 }
 
+export function newEditorState(exercise: KitExercise): KitEditorState
+export function newEditorState(exercise: DarbukaExercise): DarbukaEditorState
+export function newEditorState(exercise: Exercise): EditorState
 export function newEditorState(exercise: Exercise): EditorState {
+  if (!isKitExercise(exercise)) {
+    return { exercise, cursor: { bar: 0, position: 0 }, selection: null, clipboard: null, history: { undo: [], redo: [] }, choice: 'D' }
+  }
   return {
     exercise,
     cursor: { bar: 0, beat: 0, row: 'snare' },
@@ -223,12 +244,18 @@ export function newEditorState(exercise: Exercise): EditorState {
   }
 }
 
+/** The editor with its exercise changed outside the undo history (its tempo, name or folder), all else as it was. */
+export function withExercise(state: EditorState, exercise: Exercise): EditorState {
+  if (isKitEditor(state)) return isKitExercise(exercise) ? { ...state, exercise } : newEditorState(exercise)
+  return isKitExercise(exercise) ? newEditorState(exercise) : { ...state, exercise }
+}
+
 /**
  * Whether a bar's first beat in a row offers "Tie over the barline": it is tied over already, or
  * it could be, as its downbeat is a hit and the bar before ends in a note in that row. Never on the
  * exercise's first beat.
  */
-export function canTieOverBarline(state: EditorState, bar: number, row: Row): boolean {
+export function canTieOverBarline(state: KitEditorState, bar: number, row: Row): boolean {
   return tiedOverBarline(state.exercise.bars, bar, row) !== null
 }
 
@@ -237,7 +264,7 @@ export function canTieOverBarline(state: EditorState, bar: number, row: Row): bo
  * long-press to flip its sticking; null where there is no hand to flip: a rest, a hold, the kick
  * row, or sticking off.
  */
-export function stickingNoteAt(state: EditorState, { row, bar, beat, position }: GridPoint): string | null {
+export function stickingNoteAt(state: KitEditorState, { row, bar, beat, position }: GridPoint): string | null {
   const view = editorBeatViews(state)[bar]?.[beat]
   if (row !== 'snare' || !view || view.snare.positions[position] !== 'hit') return null
   const id = noteId('snare', bar, beat * TICKS_PER_BEAT + slotTicks(view.triplet)[position])
@@ -248,7 +275,7 @@ export function stickingNoteAt(state: EditorState, { row, bar, beat, position }:
  * The marks on the snare note struck at a grid position, as the editor shows its grid, for its cell
  * to show; none where no snare note is struck.
  */
-export function marksAt(state: EditorState, { row, bar, beat, position }: GridPoint): Mark[] {
+export function marksAt(state: KitEditorState, { row, bar, beat, position }: GridPoint): Mark[] {
   const view = editorBeatViews(state)[bar]?.[beat]
   if (row !== 'snare' || view?.snare.positions[position] !== 'hit') return []
   const tick = beat * TICKS_PER_BEAT + slotTicks(view.triplet)[position]
@@ -265,7 +292,7 @@ function tiedOverBarline(bars: Bar[], bar: number, row: Row): Bar[] | null {
 }
 
 /** Each bar's four beats as the editor shows them: beats on the pending grid read as triplets. */
-export function editorBeatViews(state: EditorState): BeatView[][] {
+export function editorBeatViews(state: KitEditorState): BeatView[][] {
   return beatViews(state.exercise.bars, tripletGrid(state))
 }
 
@@ -273,7 +300,7 @@ export function editorBeatViews(state: EditorState): BeatView[][] {
  * Applies a command. Every change to the bars can be undone; moves and copying can't. The loop
  * range moves with its bars as bars are added and deleted, and is kept inside the bars left.
  */
-export function applyEdit(state: EditorState, command: EditCommand): EditorState {
+export function applyEdit(state: KitEditorState, command: EditCommand): KitEditorState {
   switch (command.type) {
     case 'pickNote':
       return pickNote(state, command)
@@ -316,7 +343,7 @@ export interface SelectedNoteInfo {
 }
 
 /** The selected note, described for the note inspector; null with nothing selected. */
-export function selectedNoteInfo(state: EditorState): SelectedNoteInfo | null {
+export function selectedNoteInfo(state: KitEditorState): SelectedNoteInfo | null {
   const selection = state.noteSelection
   const hold = holdOf(state)
   if (!selection || !hold) return null
@@ -348,7 +375,7 @@ export function holdLabel(ticks: number, compound: boolean): string {
  * ticks, the point just past the bar's last position, and how many positions it could reach:
  * up to the bar's end or the next hit, where a hold stops.
  */
-function holdOf(state: EditorState) {
+function holdOf(state: KitEditorState) {
   const selection = state.noteSelection
   const beats = selection && editorBeatViews(state)[selection.bar]
   if (!selection || !beats) return null
@@ -376,7 +403,7 @@ function holdOf(state: EditorState) {
 }
 
 /** `pickNote`: adds a hit where none is struck and selects it; selects a hit, or removes the selected one. */
-function pickNote(state: EditorState, { row, bar, beat, position }: GridPoint): EditorState {
+function pickNote(state: KitEditorState, { row, bar, beat, position }: GridPoint): KitEditorState {
   const point = { row, bar, beat, position }
   const shown = editorBeatViews(state)[bar]?.[beat]?.[row].positions[position]
   if (shown === undefined) return state
@@ -397,7 +424,7 @@ type RecordedCommand = Exclude<EditCommand, { type: 'selectBars' | 'pickNote' | 
  */
 const GRID_COMMANDS = new Set<EditCommand['type']>(['toggleGridPosition', 'toggleMark', 'setBeatGrid', 'setHold', 'tieOverBarline', 'fillPattern'])
 
-function record(state: EditorState, command: RecordedCommand): EditorState {
+function record(state: KitEditorState, command: RecordedCommand): KitEditorState {
   if (command.type === 'undo' || command.type === 'redo') return clearSelection(travel(state, command.type))
   // Copying keeps the selection, so it can then be deleted; any other command ends it.
   const edited = withPendingGridChecked(state, edit(state, command), command)
@@ -419,7 +446,7 @@ function withPending(pendingGrid: number[], index: number, pending: boolean): nu
  * After any command but the grid's own, the pending grid keeps only the beats whose content it
  * left as it was; a change to the number of bars clears it.
  */
-function withPendingGridChecked(before: EditorState, after: EditorState, command: RecordedCommand): EditorState {
+function withPendingGridChecked(before: KitEditorState, after: KitEditorState, command: RecordedCommand): KitEditorState {
   const { pendingGrid } = after
   if (GRID_COMMANDS.has(command.type) || pendingGrid.length === 0 || after.exercise.bars === before.exercise.bars) return after
   if (after.exercise.bars.length !== before.exercise.bars.length) return { ...after, pendingGrid: [] }
@@ -451,7 +478,7 @@ function sameRowView(a: RowView, b: RowView): boolean {
  * one the editor showed on the triplet grid stays there while the new bars don't write it as a
  * triplet group (it reads the same on either grid); beats outside them keep their place in it.
  */
-function pendingGridAfter(state: EditorState, bars: Bar[], first = 0, last = Infinity): number[] {
+function pendingGridAfter(state: KitEditorState, bars: Bar[], first = 0, last = Infinity): number[] {
   const before = editorBeatViews(state).flat()
   const after = beatViews(bars).flat()
   const outside = state.pendingGrid.filter((i) => i < first || i > last)
@@ -459,11 +486,11 @@ function pendingGridAfter(state: EditorState, bars: Bar[], first = 0, last = Inf
   return [...outside, ...inside]
 }
 
-function clearSelection(state: EditorState): EditorState {
+function clearSelection(state: KitEditorState): KitEditorState {
   return state.selection ? { ...state, selection: null } : state
 }
 
-function snapshot(state: EditorState): Snapshot {
+function snapshot(state: KitEditorState): Snapshot {
   const { exercise } = state
   const settings = Object.fromEntries(SETTING_KEYS.map((k) => [k, exercise[k]])) as ExerciseSettings
   const { cursor, pendingGrid } = state
@@ -475,7 +502,7 @@ function snapshot(state: EditorState): Snapshot {
 const sameSettings = (a: ExerciseSettings, b: ExerciseSettings) => SETTING_KEYS.every((k) => a[k] === b[k])
 
 /** Goes back a change (undo) or forward again (redo), restoring the bars and the cursor. */
-function travel(state: EditorState, direction: 'undo' | 'redo'): EditorState {
+function travel(state: KitEditorState, direction: 'undo' | 'redo'): KitEditorState {
   const { undo, redo } = state.history
   const target = (direction === 'undo' ? undo : redo).at(-1)
   if (!target) return state
@@ -493,7 +520,7 @@ function travel(state: EditorState, direction: 'undo' | 'redo'): EditorState {
   return { ...state, exercise: resized ? withLoopRange(exercise, target.loopRange) : exercise, cursor, pendingGrid, history }
 }
 
-function edit(state: EditorState, command: Exclude<RecordedCommand, { type: 'undo' | 'redo' }>): EditorState {
+function edit(state: KitEditorState, command: Exclude<RecordedCommand, { type: 'undo' | 'redo' }>): KitEditorState {
   switch (command.type) {
     case 'toggleGridPosition':
     case 'toggleMark': {
@@ -646,17 +673,17 @@ function edit(state: EditorState, command: Exclude<RecordedCommand, { type: 'und
   }
 }
 
-function overrideTarget(state: EditorState, note: OverrideTarget): NoteSticking | undefined {
+function overrideTarget(state: KitEditorState, note: OverrideTarget): NoteSticking | undefined {
   return sticking(state.exercise).find((n) => n.noteId === note.id)
 }
 
-function selectBars(state: EditorState, step: number): EditorState {
+function selectBars(state: KitEditorState, step: number): KitEditorState {
   const { bar } = state.cursor
   return selectTo(state, { ...state.cursor, bar: clamp(bar + step, 0, state.exercise.bars.length - 1) })
 }
 
 /** Moves the cursor, taking the moving end of the bar selection (or a new one) along with it. */
-function selectTo(state: EditorState, cursor: Cursor): EditorState {
+function selectTo(state: KitEditorState, cursor: Cursor): KitEditorState {
   const { first, last } = selectedBars(state)
   const anchor = state.cursor.bar === first ? last : first
   const head = cursor.bar
@@ -664,7 +691,7 @@ function selectTo(state: EditorState, cursor: Cursor): EditorState {
 }
 
 /** The selection, or else the cursor bar. */
-function selectedBars(state: EditorState): BarSelection {
+export function selectedBars(state: Pick<EditorState, 'cursor' | 'selection'>): BarSelection {
   const { bar } = state.cursor
   return state.selection ?? { first: bar, last: bar }
 }
@@ -673,7 +700,7 @@ function selectedBars(state: EditorState): BarSelection {
  * Turns a beat into a rest in the given rows, which also takes the beat off the pending grid. A
  * rest over a rest is no change.
  */
-function restBeat(state: EditorState, bar: number, beat: number, rows: readonly Row[]): EditorState {
+function restBeat(state: KitEditorState, bar: number, beat: number, rows: readonly Row[]): KitEditorState {
   const pendingGrid = withPending(state.pendingGrid, beatIndex(bar, beat, beatsIn(state)), false)
   const regridded = pendingGrid.length === state.pendingGrid.length ? state : { ...state, pendingGrid }
   const view = editorBeatViews(state)[bar][beat]
@@ -683,18 +710,18 @@ function restBeat(state: EditorState, bar: number, beat: number, rows: readonly 
   return bars === state.exercise.bars ? regridded : withBars(regridded, bars)
 }
 
-function withBars(state: EditorState, bars: Bar[]): EditorState {
+function withBars(state: KitEditorState, bars: Bar[]): KitEditorState {
   return { ...state, exercise: { ...state.exercise, bars } }
 }
 
 /** New bars with `count` bars inserted before bar `at`, and the loop range moved to match. */
-function withBarsInserted(state: EditorState, bars: Bar[], at: number, count: number): EditorState {
+function withBarsInserted(state: KitEditorState, bars: Bar[], at: number, count: number): KitEditorState {
   const loopRange = loopRangeAfterInsert(state.exercise.practice.loopRange, at, count)
   return { ...state, exercise: withLoopRange({ ...state.exercise, bars }, loopRange) }
 }
 
 /** Inserts bars before bar `at`; a tie into bar `at` no longer has that bar to run into. */
-function insertBars(state: EditorState, at: number, inserted: Bar[]): EditorState {
+function insertBars(state: KitEditorState, at: number, inserted: Bar[]): KitEditorState {
   const { bars } = state.exercise
   const next = [...untieLast(bars.slice(0, at)), ...inserted, ...bars.slice(at)]
   return withBarsInserted(state, next, at, inserted.length)
@@ -718,7 +745,7 @@ function untie(items: Item[]): Item[] {
 }
 
 /** Deletes bars `first` to `last`; deleting every bar leaves one bar of rests. */
-function deleteBars(state: EditorState, first: number, last: number): EditorState {
+function deleteBars(state: KitEditorState, first: number, last: number): KitEditorState {
   const { bars } = state.exercise
   // A lone bar of rests is already what deleting it would leave.
   if (bars.length === 1 && ROWS.every((row) => bars[0][row].every((item) => item.kind === 'rest'))) return state
@@ -731,7 +758,7 @@ function deleteBars(state: EditorState, first: number, last: number): EditorStat
 }
 
 /** Puts the cursor on a beat, kept inside the exercise, in `row` or else the row it was in. */
-function moveTo(state: EditorState, bar: number, beat: number, row = state.cursor.row): EditorState {
+function moveTo(state: KitEditorState, bar: number, beat: number, row = state.cursor.row): KitEditorState {
   const last = state.exercise.bars.length - 1
   return { ...state, cursor: { bar: clamp(bar, 0, last), beat: clamp(beat, 0, beatsIn(state) - 1), row } }
 }
@@ -740,16 +767,16 @@ function moveTo(state: EditorState, bar: number, beat: number, row = state.curso
  * The beats the editor reads on the triplet grid whatever their notes say: in compound time every
  * beat, its three eighths; otherwise the pending grid.
  */
-function tripletGrid(state: EditorState): number[] {
+function tripletGrid(state: KitEditorState): number[] {
   if (!meter(state.exercise.timeSignature).compound) return state.pendingGrid
   return Array.from({ length: state.exercise.bars.length * beatsIn(state) }, (_, index) => index)
 }
 
 /** How many beats each bar of the exercise has. */
-const beatsIn = (state: EditorState) => meter(state.exercise.timeSignature).beats
+const beatsIn = (state: KitEditorState) => meter(state.exercise.timeSignature).beats
 
 /** A bar's beats, as indices across the exercise. */
-const beatsOf = (state: EditorState, bar: number) =>
+const beatsOf = (state: KitEditorState, bar: number) =>
   Array.from({ length: beatsIn(state) }, (_, beat) => beatIndex(bar, beat, beatsIn(state)))
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
@@ -763,7 +790,7 @@ export const NOTE_MARK_KEYS: Readonly<Record<string, Mark>> = { a: 'accent', g: 
  * other hand, then back), Delete and Backspace remove the note, ← and → select the struck note
  * before or after it, and ↑ and ↓ the one in the other row at the same place.
  */
-export function noteKeyCommand(press: KeyPress, state: EditorState): EditCommand | null {
+export function noteKeyCommand(press: KeyPress, state: KitEditorState): EditCommand | null {
   const selection = state.noteSelection
   if (!selection || press.ctrlKey || press.shiftKey) return null
   const key = press.key.length === 1 ? press.key.toLowerCase() : press.key
@@ -791,7 +818,7 @@ export function noteKeyCommand(press: KeyPress, state: EditorState): EditCommand
 }
 
 /** Every struck note of the exercise, in time order, a snare note before a kick at the same place. */
-function struckNotes(state: EditorState) {
+function struckNotes(state: KitEditorState) {
   return editorBeatViews(state).flatMap((beats, bar) =>
     beats.flatMap((view, beat) =>
       slotTicks(view.triplet).flatMap((offset, position) =>
@@ -802,7 +829,7 @@ function struckNotes(state: EditorState) {
 }
 
 /** Where a grid point falls in its bar, in ticks. */
-function tickOf(state: EditorState, point: GridPoint): number {
+function tickOf(state: KitEditorState, point: GridPoint): number {
   const view = editorBeatViews(state)[point.bar][point.beat]
   return point.beat * TICKS_PER_BEAT + slotTicks(view.triplet)[point.position]
 }

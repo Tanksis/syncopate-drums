@@ -4,18 +4,21 @@
 // spreads its bars across it, a short exercise is drawn bigger and a busy one on a phone smaller,
 // at the bar width and scale the core's notationFit picks for the notation area. What to draw
 // comes from the core's staff parts: the hands part stems up, the feet part stems down, or one
-// voice stems up (ADRs 0002, 0004).
+// voice stems up (ADRs 0002, 0004). A darbuka exercise is one line, stems up, with each stroke's
+// letter where the sticking goes.
 
 import type { RenderContext, StemmableNote } from 'vexflow/bravura'
 import { Articulation, Beam, Dot, Formatter, Fraction, GhostNote, GraceNote, GraceNoteGroup, Modifier, ModifierPosition, Parenthesis, Renderer, Stave, StaveNote, StaveTie, Stem, Tuplet, Voice } from 'vexflow/bravura'
-import type { Cursor, Drum, Duration, Exercise, Grace, Limb, LimbLanes, LoopRange, Meter, NotationShows, NoteSticking, PlayheadAnchor, PlayPosition, Roll, StaffBar, StaffEvent } from '@/core'
+import type { Cursor, DarbukaStroke, Duration, Exercise, Grace, Limb, LimbLanes, LoopRange, Meter, NotationShows, NoteSticking, PlayheadAnchor, PlayPosition, Roll, StaffBar, StaffEvent, StaffNote } from '@/core'
 import {
   GRACE_NOTES,
   NOTATION_LAYOUT,
   TICKS_PER_BEAT,
+  isKitExercise,
   isRudiment,
   barTicks,
   compoundValue,
+  darbukaParts,
   inLoopRange,
   limbRows,
   limbStepAt,
@@ -262,7 +265,7 @@ function eventNote(event: StaffEvent, limb: Limb, compound: boolean): StemmableN
 }
 
 /** The index of a drum's key in a chord's StaveNote, whose keys run bottom to top. */
-const keyIndex = (event: StaffEvent, drum: Drum) =>
+const keyIndex = (event: StaffEvent, drum: StaffNote['drum']) =>
   event.kind === 'chord' ? event.notes.length - 1 - event.notes.findIndex((n) => n.drum === drum) : 0
 
 /** A part's notes grouped by the beat they start in, each group knowing whether it is a triplet group. */
@@ -418,6 +421,29 @@ function staffVersion(parts: StaffBar[], compound: boolean): StaffVersion {
   return { parts, drawnLimbs, handRow, spaceAbove }
 }
 
+/**
+ * The exercise's line as played and as written (ADR 0016), one and the same when it's played as it's
+ * written, as a darbuka exercise always is.
+ */
+function staffVersions(exercise: Exercise): { played: StaffVersion; written: StaffVersion } {
+  if (!isKitExercise(exercise)) {
+    const only = staffVersion(darbukaParts(exercise), false)
+    return { played: only, written: only }
+  }
+  const { bars, practice, timeSignature } = exercise
+  const { compound } = meter(timeSignature)
+  const played = staffVersion(
+    staffParts(bars, practice.pattern, {
+      swung: swingOn(practice),
+      hihatFoot: practice.hihatFoot,
+      bassDrum: practice.bassDrum,
+      compound,
+    }),
+    compound,
+  )
+  return { played, written: playedAsWritten(practice, timeSignature) ? played : staffVersion(staffParts(bars, 'off', { compound }), compound) }
+}
+
 /** The notation area the exercise is drawn to fit, in pixels. */
 export interface NotationArea {
   width: number
@@ -449,27 +475,19 @@ export interface StaffLimbs {
 export function drawExercise(
   el: HTMLElement,
   exercise: Exercise,
-  cursor: Cursor | null,
+  cursor: Pick<Cursor, 'bar' | 'beat'> | null,
   area: NotationArea,
   shows: NotationShows = 'played',
   page?: (number | null)[],
   limbs?: StaffLimbs,
 ): Drawing {
   el.replaceChildren()
-  const { bars, practice } = exercise
+  const { bars } = exercise
+  const kit = isKitExercise(exercise) ? exercise : undefined
   const barMeter = meter(exercise.timeSignature)
   const { compound } = barMeter
-  const played = staffVersion(
-    staffParts(bars, practice.pattern, {
-      swung: swingOn(practice),
-      hihatFoot: practice.hihatFoot,
-      bassDrum: practice.bassDrum,
-      compound,
-    }),
-    compound,
-  )
-  // Played as written, the two versions are one. Otherwise each line fits both, so switching moves nothing (ADR 0016).
-  const written = playedAsWritten(practice, exercise.timeSignature) ? played : staffVersion(staffParts(bars, 'off', { compound }), compound)
+  // Each line fits both versions, so switching moves nothing (ADR 0016).
+  const { played, written } = staffVersions(exercise)
   const versions = [played, written]
   const { parts, drawnLimbs, handRow } = shows === 'written' ? written : played
   const spaceAbove = Math.max(...versions.map((v) => v.spaceAbove))
@@ -482,7 +500,9 @@ export function drawExercise(
     (spaceAbove + Math.max(...versions.map((v) => v.handRow)) + 1) * STAVE_LINE_GAP,
     rows.length ? spaceAbove * STAVE_LINE_GAP + limbsTop + limbsHeight(rows.length) - LIMBS_OVERRUN : 0,
   )
-  const minBarWidth = Math.max(...versions.map((v) => minBarWidthFor(v.parts)))
+  // A darbuka line has more flags and rests, which crowd its beamed strokes together in a narrow 4/4 bar.
+  const least = !kit && barMeter.beats === 4 ? NOTATION_LAYOUT.tripletBarWidth : 0
+  const minBarWidth = Math.max(least, ...versions.map((v) => minBarWidthFor(v.parts)))
   const { standPage } = area
   const fit = standPage ? standFit : notationFit
   const { scale, barsPerLine, barWidth } = fit({ bars: bars.length, ...area, lineHeight: height, minBarWidth })
@@ -503,8 +523,9 @@ export function drawExercise(
     loop: token('loop-band'),
     snare: token('snare'),
   }
+  const strokeColour: Record<DarbukaStroke, string> = { D: token('kick'), T: colour.snare, K: token('hihat') }
   const font = token('font-numbers')
-  const stickings = new Map(sticking(exercise).map((n) => [n.noteId, n]))
+  const stickings = new Map((kit ? sticking(kit) : []).map((n) => [n.noteId, n]))
   // A rudiment's hands are all overrides, and they are the rudiment: none is a changed hand (ADR 0018).
   const markOverrides = !isRudiment(exercise.id)
   /** The last drawn note of each drum, with its line, to tie the next one to. */
@@ -541,6 +562,8 @@ export function drawExercise(
     const stave = new Stave(x, y, w, { spaceAboveStaffLn: spaceAbove })
     if (column === 0) stave.addClef('percussion')
     if (b === 0) stave.addTimeSignature(exercise.timeSignature)
+    // One line, the middle one, with the barlines, clef and time signature as tall as on five.
+    if (!kit) for (const line of [0, 1, 3, 4]) stave.setConfigForLine(line, { visible: false })
     const box = { x, y: stave.getYForLine(-1), width: w, height: stave.getYForLine(5) - stave.getYForLine(-1) }
     barBoxes[b] = box
     if (b === cursor?.bar) {
@@ -573,8 +596,8 @@ export function drawExercise(
     drawParts(stave, drawings, barMeter, Math.max(30, x + w - stave.getNoteStartX() - 18))
 
     const top = stave.getYForLine(-PLAYHEAD_OVERHANG)
-    // Leave daylight above the enlarged R/L letters on a phone stand.
-    const bottom = stave.getYForLine(standPage && handRow === HAND_ROW_HANDS ? 5 : 4 + PLAYHEAD_OVERHANG)
+    // Leave daylight above the enlarged R/L letters on a phone stand, and the darbuka's larger letters anywhere.
+    const bottom = stave.getYForLine(!kit || (standPage && handRow === HAND_ROW_HANDS) ? 5 : 4 + PLAYHEAD_OVERHANG)
     if (shows === 'written') {
       const anchors = writtenAnchors(drawings, { tick: barTicks(barMeter.beats), x: x + w })
       barAnchors.set(b, { anchors, top, bottom })
@@ -585,7 +608,7 @@ export function drawExercise(
     const lettered = new Set<number>()
     if (limbGroups && lanes) {
       const anchors = writtenAnchors(drawings, { tick: barTicks(barMeter.beats), x: x + w })
-      const ticks = limbStepTicks(lanes.steps, anchors.map((a) => a.tick), swingOn(practice) && !compound)
+      const ticks = limbStepTicks(lanes.steps, anchors.map((a) => a.tick), !!kit && swingOn(kit.practice) && !compound)
       limbXs.set(b, ticks.map((tick) => playheadX(anchors, tick)))
       barAnchors.set(b, { anchors, top, bottom: limbsBottom(layout) })
     }
@@ -603,6 +626,7 @@ export function drawExercise(
           const previous = lastOf.get(n.drum)
           if (n.tied && previous) ties.push(...tie(previous, { note, index, line }))
           lastOf.set(n.drum, { note, index, line })
+          if (n.stroke) drawStroke(stave, note, n.stroke, stave.getYForLine(handRow), strokeColour[n.stroke], font)
           const noteSticking = n.noteId && !n.tied ? stickings.get(n.noteId) : undefined
           if (!noteSticking) continue
           if (!limbGroups || !lanes) {
@@ -771,4 +795,23 @@ function drawSticking(
   ctx.restore()
   ctx.closeGroup()
   return group
+}
+
+/** The size of a darbuka stroke's letter: a size up from a hand, as it's what is played. */
+const STROKE_SIZE = 13
+
+/**
+ * Prints a darbuka stroke's letter centred under its note, on the baseline `y`, in the stroke's
+ * colour. Screen readers have its name from `StrokesReadout` instead.
+ */
+function drawStroke(stave: Stave, note: StaveNote, stroke: DarbukaStroke, y: number, colour: string, font: string) {
+  const ctx = stave.checkContext()
+  const group: SVGGElement = ctx.openGroup('stroke')
+  group.setAttribute('aria-hidden', 'true')
+  ctx.save()
+  ctx.setFont(font, STROKE_SIZE, 'bold')
+  ctx.setFillStyle(colour)
+  ctx.fillText(stroke, noteCentre(note) - ctx.measureText(stroke).width / 2, y)
+  ctx.restore()
+  ctx.closeGroup()
 }

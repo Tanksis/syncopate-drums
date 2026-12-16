@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
 import { useAppStore } from '@/app/store'
 import { onControl } from '@/components/focus'
-import { commandForKey, noteKeyCommand } from '@/core'
+import { commandForKey, darbukaKeyCommand, isKitEditor, noteKeyCommand } from '@/core'
+import { chooseStroke } from './chooseStroke'
 
 /**
- * Turns key presses into editor commands, via the core's key map, while the focus is on the page
+ * Turns key presses into editor commands, via the open instrument's key map in the core, while the focus is on the page
  * rather than a control (which Shift+Tab moves into); none while a dialog is open. `?` calls
  * `onHelp` instead, L loops the cursor bar or the selection (`loopCursorBars`), and Esc leaves editing.
  */
@@ -34,8 +35,19 @@ export function useEditorKeys(onHelp: () => void) {
         if (!e.repeat) loopCursorBars()
         return
       }
+      const { editor } = useAppStore.getState()
+      if (!isKitEditor(editor)) {
+        const command = darbukaKeyCommand(e, editor)
+        if (!command) return
+        e.preventDefault()
+        // Held down, Enter would put the stroke on and off again.
+        if (e.repeat && (command.type === 'chooseStroke' || command.type === 'tapStep')) return
+        if (command.type === 'chooseStroke') chooseStroke(command.choice)
+        else dispatch(command)
+        return
+      }
       // With a note selected, its keys come first: the marks, H, Delete and the arrows.
-      const noteCommand = !e.altKey && !e.metaKey ? noteKeyCommand(e, useAppStore.getState().editor) : null
+      const noteCommand = !e.altKey && !e.metaKey ? noteKeyCommand(e, editor) : null
       if (noteCommand) {
         e.preventDefault()
         dispatch(noteCommand)

@@ -1,7 +1,7 @@
 // The groove layer: a pattern played and drawn above the exercise, the same in every bar, and the
 // feet under it, the bass drum and the hi-hat foot, each a setting of its own (ADR 0010).
 
-import type { BassDrum, Exercise, HihatFoot, Meter, PatternId, PracticeSettings, TimeSignature } from './model'
+import type { BassDrum, KitExercise, HihatFoot, Meter, PatternId, PracticeSettings, TimeSignature } from './model'
 import { HIHAT_FOOT_SETTINGS, TICKS_PER_BEAT, TRIPLET_SWING, meter, swingOn } from './model'
 import type { Instrument } from './schedule'
 
@@ -211,7 +211,7 @@ export type PatternSuggestion = 'swing' | 'hihatFoot'
  * left as the drummer set it, and the bass drum is never changed. The same pattern, or one the
  * time signature doesn't offer, is no change.
  */
-export function withPattern(exercise: Exercise, id: PatternId): { exercise: Exercise; suggested: PatternSuggestion[] } {
+export function withPattern(exercise: KitExercise, id: PatternId): { exercise: KitExercise; suggested: PatternSuggestion[] } {
   const { practice, timeSignature } = exercise
   if (id === practice.pattern || fittedPattern(id, timeSignature) !== id) return { exercise, suggested: [] }
   const suggested: PatternSuggestion[] = []

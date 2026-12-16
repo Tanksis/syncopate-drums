@@ -13,13 +13,14 @@ const headerClass = 'flex h-[calc(3.25rem+env(safe-area-inset-top))] shrink-0 it
 
 /**
  * Where the open exercise comes from, as its line under the name says it: the Library folder (the
- * book) it's filed in, the rudiment's PAS number, or Example.
+ * book) it's filed in, the rudiment's PAS number, Example, or Rhythm.
  */
 function useBook(): string {
   const { id, folderId } = useAppStore((s) => s.editor.exercise)
   const folder = useAppStore((s) => s.folders.find((f) => f.id === folderId))
   const listing = tabListing(id)
   if (listing === 'examples') return 'Example'
+  if (listing === 'rhythms') return 'Rhythm'
   if (listing === 'rudiments') {
     const rudiment = RUDIMENTS.find((r) => r.id === id)
     return rudiment ? `PAS ${rudiment.number}` : 'Rudiment'
@@ -98,9 +99,21 @@ export function PhonePracticeHeader({
 }
 
 /** A header button, its icon drawn larger, big enough for a finger. */
-function HeaderButton({ label, expanded, onClick, children }: { label: string; expanded?: boolean; onClick: () => void; children: ReactNode }) {
+function HeaderButton({
+  label,
+  expanded,
+  onClick,
+  className = '',
+  children,
+}: {
+  label: string
+  expanded?: boolean
+  onClick: () => void
+  className?: string
+  children: ReactNode
+}) {
   return (
-    <Button variant="ghost" size="lg" icon aria-label={label} aria-expanded={expanded} onClick={onClick} className="shrink-0 active:bg-hover">
+    <Button variant="ghost" size="lg" icon aria-label={label} aria-expanded={expanded} onClick={onClick} className={`shrink-0 active:bg-hover ${className}`}>
       <span aria-hidden className="flex [&_svg]:size-5">
         {children}
       </span>

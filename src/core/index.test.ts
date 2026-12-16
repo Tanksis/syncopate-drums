@@ -84,6 +84,19 @@ describe('stored device settings', () => {
     expect(deviceSettingsFrom({ countIn: false })).toEqual({ ...DEFAULT_DEVICE_SETTINGS, countIn: false })
   })
 
+  it("take the one exercise last open, from before the darbuka, as the kit's", () => {
+    expect(deviceSettingsFrom({ lastOpenedId: 'triplets' })).toMatchObject({ lastOpenedId: 'triplets', lastOpenedIds: { 'drum-kit': 'triplets', darbuka: null } })
+  })
+
+  it("keep the exercise last open on each instrument, and drop one that isn't an id", () => {
+    const lastOpenedIds = { 'drum-kit': 'triplets', darbuka: 'rhythm:malfuf' }
+    expect(deviceSettingsFrom({ lastOpenedId: 'rhythm:malfuf', lastOpenedIds }).lastOpenedIds).toEqual(lastOpenedIds)
+    expect(deviceSettingsFrom({ lastOpenedIds: { 'drum-kit': 4, darbuka: 'a', cajon: 'b' } }).lastOpenedIds).toEqual({ 'drum-kit': null, darbuka: 'a' })
+    for (const damaged of [['a'], 'a', 7, null]) {
+      expect(deviceSettingsFrom({ lastOpenedIds: damaged }).lastOpenedIds).toEqual({ 'drum-kit': null, darbuka: null })
+    }
+  })
+
   it('remembers folded Inspector sections per device', () => {
     expect(DEFAULT_DEVICE_SETTINGS.inspectorCollapsedSections).toEqual([])
     expect(deviceSettingsFrom({ inspectorCollapsedSections: ['Time', 'Playback'] }).inspectorCollapsedSections).toEqual(['Time', 'Playback'])

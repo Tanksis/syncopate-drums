@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { EditorState, GrooveHit, ScheduledEvent, TimeSignature } from './index'
+import type { KitEditorState, GrooveHit, ScheduledEvent, TimeSignature } from './index'
 import { DEFAULT_DEVICE_SETTINGS, applyEdit, beatCountAt, editorBeatViews, grooveHitsByTick, meter, hihatFootOptions, migrateExercise, newEditorState, newExercise, parseImport, restBar, rowBeats, schedule, setBeat, staffParts, sticking, SCHEMA_VERSION } from './index'
 
 const fresh = () => newEditorState(newExercise({ id: 'e1', now: 0 }))
 
 /** Each bar's beats as the editor shows them, one hits string per beat, joined by spaces. */
-const grid = (state: EditorState, row: 'snare' | 'kick' = 'snare') =>
+const grid = (state: KitEditorState, row: 'snare' | 'kick' = 'snare') =>
   editorBeatViews(state).map((bar) => bar.map((beat) => beat[row].hits).join(' '))
 
 describe('the time signature', () => {

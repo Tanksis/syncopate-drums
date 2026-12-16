@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useAppStore } from '@/app/store'
+import { kitEditor, useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
 import { Segmented } from '@/components/Segmented'
 import { TrashIcon } from '@/components/icons'
@@ -20,7 +20,7 @@ const fingerSized = '[&>button]:h-10 [&>button]:text-[15px]'
  * Dynamic and Grace (the snare's). A swipe down, or Done, deselects the note and puts the row back.
  */
 export function NoteSheet() {
-  const editor = useAppStore((s) => s.editor)
+  const editor = useAppStore(kitEditor)
   const dispatch = useAppStore((s) => s.dispatch)
   const deselect = () => dispatch({ type: 'selectNote', at: null })
   const swipe = useSwipe({ down: deselect })

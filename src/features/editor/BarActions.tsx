@@ -5,7 +5,7 @@ import { Button, buttonClass } from '@/components/Button'
 import { Menu } from '@/components/Menu'
 import { PatternDialog } from '@/components/PatternDialog'
 import { RedoIcon, TrashIcon, UndoIcon } from '@/components/icons'
-import { barRange, isBuiltIn } from '@/core'
+import { barRange, isBuiltIn, isKitEditor, selectedBars } from '@/core'
 
 /**
  * Undo, redo and the bar menu, for editing without the keyboard. The menu's items are the bar keys'
@@ -21,7 +21,8 @@ export function BarActions({ large = false, noUndo = false, dots }: { large?: bo
   // The bar "Fill with pattern…" fills, kept from when the dialog opened; null while it's closed.
   const [filling, setFilling] = useState<number | null>(null)
   if (isBuiltIn(editor.exercise.id)) return dots ?? null
-  const { first, last } = editor.selection ?? { first: editor.cursor.bar, last: editor.cursor.bar }
+  const { first, last } = selectedBars(editor)
+  const kit = isKitEditor(editor)
   const { bar } = editor.cursor
   const cursorBar = `bar ${bar + 1}`
   const bars = barRange(first, last)
@@ -55,13 +56,15 @@ export function BarActions({ large = false, noUndo = false, dots }: { large?: bo
           { label: `Duplicate ${cursorBar}`, onSelect: () => dispatch({ type: 'duplicateBar' }) },
           { label: `Copy ${bars}`, onSelect: () => dispatch({ type: 'copyBars' }) },
           // On the desktop the bar editor's toolbar fills the bar and puts kicks in its gaps.
-          ...(large
+          ...(large && kit
             ? [
                 { label: `Fill ${cursorBar} with pattern…`, onSelect: () => setFilling(bar) },
                 { label: `Kicks in the gaps: ${cursorBar}`, onSelect: () => dispatch({ type: 'kicksInGaps', bar }) },
               ]
             : []),
-          { label: 'Kicks in the gaps: every bar', onSelect: () => dispatch({ type: 'kicksInGaps', bar: 'all' }) },
+          ...(kit
+            ? [{ label: 'Kicks in the gaps: every bar', onSelect: () => dispatch({ type: 'kicksInGaps', bar: 'all' }) }]
+            : [{ label: `Clear ${cursorBar}`, disabled: editor.exercise.bars[bar].attacks.length === 0, onSelect: () => dispatch({ type: 'clearBar' }) }]),
           {
             label: `Paste over ${pasted}`,
             disabled: editor.clipboard === null,

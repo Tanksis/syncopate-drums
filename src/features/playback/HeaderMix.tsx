@@ -3,13 +3,16 @@ import { useRef } from 'react'
 import { useAppStore } from '@/app/store'
 import { keepFocus } from '@/components/keepFocus'
 import type { Layer, VolumeSetting } from '@/core'
-import { MAX_VOLUME } from '@/core'
+import { MAX_VOLUME, isKitExercise } from '@/core'
 
-/** The layers in the header's Mix row, by the names it shows them under. */
+/**
+ * The layers in the header's Mix row, by the names it shows them under. Groove, which only the kit
+ * has, is first: the row ends at the header's right, so Click and Line keep their places without it.
+ */
 const LAYERS: { layer: Layer; name: string; title: string }[] = [
+  { layer: 'groove', name: 'Groove', title: 'The pattern and the feet' },
   { layer: 'click', name: 'Click', title: 'The click' },
   { layer: 'exercise', name: 'Line', title: "The exercise's own notes" },
-  { layer: 'groove', name: 'Groove', title: 'The pattern and the feet' },
 ]
 
 /** How far, in px, the pointer moves sideways for 1%, and before a press counts as a drag. */
@@ -17,18 +20,19 @@ const DRAG_PX_PER_PERCENT = 2
 const DRAG_START_PX = 4
 
 /**
- * The header's Mix row: a toggle per layer (Click, Line, Groove), its dot lit while the layer
+ * The header's Mix row: a toggle per layer (Groove, Click, Line, the darbuka's without Groove), its dot lit while the layer
  * plays and its volume as a percentage, or Off when muted. A click mutes or unmutes it; dragging
  * sideways on it, or the arrow keys, set its volume. The mutes and volumes are the device's, as
  * before. Under 1400 px wide the percentages and the row's label go, to leave the header room.
  */
 export function HeaderMix({ className = '' }: { className?: string }) {
+  const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
   return (
     <div role="group" aria-label="Mix" className={`items-center gap-1.5 ${className}`}>
       <span aria-hidden className="mr-1 hidden text-[10px] tracking-wider text-mute uppercase min-[1400px]:inline">
         Mix
       </span>
-      {LAYERS.map((layer) => (
+      {LAYERS.filter(({ layer }) => kit || layer !== 'groove').map((layer) => (
         <MixToggle key={layer.layer} {...layer} />
       ))}
     </div>

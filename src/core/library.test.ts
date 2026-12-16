@@ -1,64 +1,99 @@
 import { describe, expect, it } from 'vitest'
 import type { CardFilters } from './library'
 import { filterCards } from './library'
-import type { TimeSignature } from './model'
+import type { DarbukaExercise, DarbukaTimeSignature, TimeSignature } from './model'
 import {
   applyEdit,
   copyExample,
+  countByInstrument,
   duplicateExercise,
   exampleExercises,
-  exerciseToOpenAfterDelete,
-  exerciseToOpenAtLaunch,
+  exerciseToOpenOn,
   filterByName,
+  instrumentAtLaunch,
   launchListOrder,
+  leftoverExamples,
   addedOnTop,
   updatedInPlace,
   isUnchangedNew,
+  newDarbukaExercise,
   newEditorState,
   newExercise,
   newExerciseBeside,
+  rhythmExercises,
   withBpm,
+  withLoopRange,
+  withNormalBpm,
 } from './index'
 
-const paradiddles = { id: 'paradiddles', lastOpened: 300 }
-const syncopation = { id: 'syncopation-p38', lastOpened: 900 }
-const triplets = { id: 'triplets', lastOpened: 500 }
-const library = [paradiddles, syncopation, triplets]
+const kit = (id: string, now: number) => newExercise({ id, now })
+const darbuka = (id: string, now: number) => newDarbukaExercise({ id, now, timeSignature: '4/4' })
+const paradiddles = kit('paradiddles', 300)
+const syncopation = kit('syncopation-p38', 900)
+const triplets = kit('triplets', 500)
+const ayyoub = darbuka('ayyoub', 950)
+const wahda = darbuka('wahda', 400)
+const kits = [paradiddles, syncopation, triplets]
+const library = [ayyoub, ...kits, wahda]
 
-describe('the exercise opened at launch', () => {
-  it('is the one open when the app was last closed', () => {
-    expect(exerciseToOpenAtLaunch(library, 'triplets')).toBe(triplets)
+describe('the exercise opened on the kit', () => {
+  it('is the one last open on it', () => {
+    expect(exerciseToOpenOn('drum-kit', library, 'triplets')).toBe(triplets)
   })
 
-  it('is the most recently opened one when the last-opened exercise is gone', () => {
-    expect(exerciseToOpenAtLaunch(library, 'deleted')).toBe(syncopation)
-    expect(exerciseToOpenAtLaunch(library, null)).toBe(syncopation)
+  it("is the kit's most recently opened one when that one is gone, or none was", () => {
+    expect(exerciseToOpenOn('drum-kit', library, 'deleted')).toBe(syncopation)
+    expect(exerciseToOpenOn('drum-kit', library, null)).toBe(syncopation)
   })
 
   it('is the example that was open, under its fixed id', () => {
     const [, comping] = exampleExercises()
-    expect(exerciseToOpenAtLaunch(library, 'example:jazz-comping')).toEqual(comping)
-    expect(exerciseToOpenAtLaunch([], 'example:jazz-comping')).toEqual(comping)
+    expect(exerciseToOpenOn('drum-kit', library, 'example:jazz-comping')).toEqual(comping)
+    expect(exerciseToOpenOn('drum-kit', [], 'example:jazz-comping')).toEqual(comping)
   })
 
-  it('is none with an empty library, a fresh device included, so a new Untitled exercise opens', () => {
-    expect(exerciseToOpenAtLaunch([], null)).toBeNull()
-    expect(exerciseToOpenAtLaunch([], 'deleted')).toBeNull()
+  it('is none without a kit exercise, a fresh device included, so a new Untitled exercise opens', () => {
+    expect(exerciseToOpenOn('drum-kit', [], null)).toBeNull()
+    expect(exerciseToOpenOn('drum-kit', [ayyoub], 'deleted')).toBeNull()
+  })
+
+  it('is never a darbuka one, even by its id', () => {
+    expect(exerciseToOpenOn('drum-kit', library, 'ayyoub')).toBe(syncopation)
+    expect(exerciseToOpenOn('drum-kit', library, 'rhythm:maqsum')).toBe(syncopation)
   })
 })
 
-describe('the exercise opened after a delete', () => {
-  it('stays the open one when the open exercise is kept', () => {
-    expect(exerciseToOpenAfterDelete(library, 'triplets', ['syncopation-p38'])).toBe(triplets)
+describe('the exercise opened on the darbuka', () => {
+  const [maqsum, , , malfuf] = rhythmExercises()
+
+  it('is the one last open on it, a rhythm among them', () => {
+    expect(exerciseToOpenOn('darbuka', library, 'wahda')).toBe(wahda)
+    expect(exerciseToOpenOn('darbuka', library, malfuf.id)).toEqual(malfuf)
   })
 
-  it('is the most recently opened one left when the open exercise is deleted', () => {
-    expect(exerciseToOpenAfterDelete(library, 'triplets', ['triplets'])).toBe(syncopation)
-    expect(exerciseToOpenAfterDelete(library, 'syncopation-p38', ['syncopation-p38', 'triplets'])).toBe(paradiddles)
+  it('is Maqsum the first time, whatever is in the Library', () => {
+    expect(exerciseToOpenOn('darbuka', library, null)).toEqual(maqsum)
   })
 
-  it('is none when every exercise is deleted, so a new Untitled exercise opens', () => {
-    expect(exerciseToOpenAfterDelete(library, 'triplets', ['paradiddles', 'syncopation-p38', 'triplets'])).toBeNull()
+  it('is the most recently opened darbuka one when the last is gone, or else Maqsum', () => {
+    expect(exerciseToOpenOn('darbuka', library, 'deleted')).toBe(ayyoub)
+    expect(exerciseToOpenOn('darbuka', kits, 'deleted')).toEqual(maqsum)
+  })
+})
+
+describe('the instrument launched on', () => {
+  it('is the one open last of all, even if its exercise is gone, and the kit on a fresh device', () => {
+    const lastOpenedIds = { 'drum-kit': 'triplets', darbuka: 'wahda' }
+    expect(instrumentAtLaunch({ lastOpenedId: 'wahda', lastOpenedIds })).toBe('darbuka')
+    expect(instrumentAtLaunch({ lastOpenedId: 'triplets', lastOpenedIds })).toBe('drum-kit')
+    expect(instrumentAtLaunch({ lastOpenedId: null, lastOpenedIds: { 'drum-kit': null, darbuka: null } })).toBe('drum-kit')
+  })
+})
+
+describe('the count for each instrument', () => {
+  it('names both, with none of either as 0', () => {
+    expect(countByInstrument(library)).toEqual({ 'drum-kit': 3, darbuka: 2 })
+    expect(countByInstrument([])).toEqual({ 'drum-kit': 0, darbuka: 0 })
   })
 })
 
@@ -91,6 +126,35 @@ describe('an unchanged new exercise', () => {
 
   it('stops being unchanged once it is renamed', () => {
     expect(isUnchangedNew({ ...untitled, name: 'p.37 #4' })).toBe(false)
+  })
+})
+
+describe('an unchanged new darbuka exercise', () => {
+  const made = (timeSignature: DarbukaTimeSignature) => newDarbukaExercise({ id: 'new', now: 1000, timeSignature, folderId: 'f1' })
+
+  it.each(['4/4', '2/4'] as const)('is one silent bar of %s at 90 BPM with a right lead, whenever it was last opened', (timeSignature) => {
+    expect(made(timeSignature)).toMatchObject({ name: 'Untitled', instrument: 'darbuka', timeSignature, bars: [{ attacks: [] }], leadHand: 'R', practice: { bpm: 90, loopRange: null } })
+    expect(isUnchangedNew({ ...made(timeSignature), lastOpened: 5000 })).toBe(true)
+  })
+
+  it('stops being unchanged once a stroke, a bar, a name or a setting changes', () => {
+    const untitled = made('4/4')
+    expect(isUnchangedNew({ ...untitled, bars: [{ attacks: [{ stroke: 'D', position: 0, length: 1 }] }] })).toBe(false)
+    expect(isUnchangedNew({ ...untitled, bars: [{ attacks: [] }, { attacks: [] }] })).toBe(false)
+    expect(isUnchangedNew({ ...untitled, name: 'Maqsum' })).toBe(false)
+    expect(isUnchangedNew({ ...untitled, leadHand: 'L' })).toBe(false)
+    expect(isUnchangedNew(withBpm(untitled, 91))).toBe(false)
+    expect(isUnchangedNew(withNormalBpm(untitled, 100))).toBe(false)
+    expect(isUnchangedNew(withLoopRange(untitled, { first: 0, last: 0 }))).toBe(false)
+  })
+})
+
+describe('the leftover examples', () => {
+  it('are the kit exercises still just as an example was stored, never a darbuka one', () => {
+    const [example] = exampleExercises()
+    const leftover = { ...example, id: 'leftover', lastOpened: 5 }
+    const darbuka = { ...newDarbukaExercise({ id: 'darbuka', now: 5, timeSignature: '4/4' }), name: example.name }
+    expect(leftoverExamples([leftover, darbuka, { ...leftover, id: 'changed', name: 'Mine' }])).toEqual(['leftover'])
   })
 })
 
@@ -136,6 +200,19 @@ describe('duplicating an exercise', () => {
     expect(copy.folderId).toBeNull()
   })
 
+  it('copies a darbuka exercise with its strokes and settings, its clean runs afresh', () => {
+    const maqsum: DarbukaExercise = {
+      ...newDarbukaExercise({ id: 'maqsum', now: 100, timeSignature: '2/4', folderId: 'f1' }),
+      name: 'Maqsum',
+      bars: [{ attacks: [{ stroke: 'K', position: 4, length: 2 }] }],
+      leadHand: 'L',
+      practice: { bpm: 72, normalBpm: 90, loopRange: { first: 0, last: 0 } },
+    }
+    const practised = { ...maqsum, cleanRuns: [{ bpm: 72, at: 50 }] }
+    expect(duplicateExercise(practised, { id: 'copy', now: 900 })).toEqual({ ...maqsum, id: 'copy', name: 'Maqsum (copy)', lastOpened: 900 })
+    expect(practised.cleanRuns).toHaveLength(1)
+  })
+
   it('copies an example to the library, as Copy to Library does', () => {
     const [eighths] = exampleExercises()
     const duplicate = duplicateExercise(eighths, { id: 'mine', now: 900 })
@@ -160,7 +237,7 @@ describe('the name filter', () => {
 })
 
 describe('the library list order during a session', () => {
-  const launched = launchListOrder(library)
+  const launched: { id: string; lastOpened: number }[] = launchListOrder(kits)
 
   it('starts as most recently opened first, as of launch', () => {
     expect(launched.map((e) => e.id)).toEqual(['syncopation-p38', 'triplets', 'paradiddles'])
@@ -197,6 +274,13 @@ describe('the phone library’s filters', () => {
 
   it('keep a time signature, with the name filter too', () => {
     expect(names({ timeSignature: '4/4', name: '2' })).toEqual(['Stick Control 2'])
+  })
+
+  it('keep both instruments’ exercises, whichever match', () => {
+    const maqsum = { ...newDarbukaExercise({ id: 'm', now: 5, timeSignature: '4/4' }), name: 'Maqsum' }
+    const malfuf = { ...newDarbukaExercise({ id: 'n', now: 6, timeSignature: '2/4' }), name: 'Malfuf' }
+    const kit = { ...newExercise({ id: 'k', now: 7 }), name: 'Mambo' }
+    expect(filterCards([maqsum, malfuf, kit], { ...all, name: 'ma', timeSignature: '4/4', recent: true })).toEqual([kit, maqsum])
   })
 
   it('put the most recently opened first', () => {

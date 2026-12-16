@@ -1,14 +1,16 @@
 // The example exercises, built into the app and never stored (ADR 0008): originals in the style of
 // a syncopation method book (never copied from one), each showing one part of the app.
 
+import type { StepCommand } from './darbukaEditor'
 import type { EditCommand } from './editor'
-import type { Bar, Dynamic, Exercise, LibraryTab, PracticeSettings, Row, TimeSignature } from './model'
+import type { Bar, Dynamic, Exercise, KitExercise, LibraryTab, PracticeSettings, Row, TimeSignature } from './model'
 import { MIN_SWING, TRIPLET_SWING, meter, newExercise, restBar } from './model'
+import { isRhythm, rhythmExercises } from './rhythms'
 import { isRudiment, rudimentExercises } from './rudiments'
 import { markStruckSnare, setBeat } from './speller'
 
 /** One example as written here; everything else is a new exercise's default, the lead hand R among it. */
-type Example = Pick<Exercise, 'id' | 'name' | 'sticking'> &
+type Example = Pick<KitExercise, 'id' | 'name' | 'sticking'> &
   Pick<PracticeSettings, 'bpm' | 'pattern' | 'swing'> &
   Partial<Pick<PracticeSettings, 'hihatFoot'>> & {
     /** 4/4 unless given. */
@@ -111,7 +113,7 @@ const EXAMPLES: readonly Example[] = [
 ]
 
 /** The example exercises, in order, under their fixed ids and never opened; every call gives an equal set. */
-export function exampleExercises(): Exercise[] {
+export function exampleExercises(): KitExercise[] {
   return EXAMPLES.map(({ id, name, bpm, pattern, hihatFoot = 'off', swing, sticking, timeSignature = '4/4', rows }) => {
     const base = newExercise({ id, now: 0 })
     return {
@@ -135,10 +137,10 @@ export function isExample(id: string): boolean {
  * prefix, with the example's notes, sticking and practice settings as they are now (a slowed tempo
  * carries over), in the folder given.
  */
-export function copyExample(
-  example: Exercise,
+export function copyExample<E extends Exercise>(
+  example: E,
   { id, now, folderId }: { id: string; now: number; folderId: string | null },
-): Exercise {
+): E {
   return { ...example, id, name: exampleTitle(example), lastOpened: now, folderId }
 }
 
@@ -148,19 +150,19 @@ export function exampleTitle(example: Exercise): string {
   return name.startsWith(EXAMPLE_NAME_PREFIX) ? name.slice(EXAMPLE_NAME_PREFIX.length) : name
 }
 
-/** Whether an id is a built-in exercise's, an example's or a rudiment's: read-only and never stored. */
+/** Whether an id is a built-in exercise's, an example's, a rudiment's or a rhythm's: read-only and never stored. */
 export function isBuiltIn(id: string): boolean {
-  return isExample(id) || isRudiment(id)
+  return isExample(id) || isRudiment(id) || isRhythm(id)
 }
 
-/** The built-in exercises: the examples, then the rudiments. */
+/** The built-in exercises of both instruments: the examples, the rudiments, then the darbuka's rhythms. */
 export function builtInExercises(): Exercise[] {
-  return [...exampleExercises(), ...rudimentExercises()]
+  return [...exampleExercises(), ...rudimentExercises(), ...rhythmExercises()]
 }
 
-/** The sidebar tab that lists an exercise: Examples for an example, Rudiments for a rudiment, otherwise Library. */
+/** The sidebar tab that lists an exercise: Examples for an example, Rudiments for a rudiment, Rhythms for a rhythm, otherwise Library. */
 export function tabListing(id: string): LibraryTab {
-  return isExample(id) ? 'examples' : isRudiment(id) ? 'rudiments' : 'library'
+  return isExample(id) ? 'examples' : isRudiment(id) ? 'rudiments' : isRhythm(id) ? 'rhythms' : 'library'
 }
 
 /**
@@ -169,7 +171,7 @@ export function tabListing(id: string): LibraryTab {
  * and redo, since it has no changes to go back over. A new command must be listed here, so it can't
  * slip past the read-only rule. (Practice settings aren't edit commands.)
  */
-const EXAMPLE_ACCEPTS: Record<EditCommand['type'], boolean> = {
+const EXAMPLE_ACCEPTS: Record<(EditCommand | StepCommand)['type'], boolean> = {
   move: true,
   moveTo: true,
   moveRow: true,
@@ -200,20 +202,26 @@ const EXAMPLE_ACCEPTS: Record<EditCommand['type'], boolean> = {
   resetOverrides: false,
   undo: false,
   redo: false,
+  chooseStroke: true,
+  moveStep: true,
+  tapStep: false,
+  holdThrough: false,
+  clearStep: false,
+  clearBar: false,
 }
 
 /** Whether an open example takes this edit command; a refused one leaves it as it is. */
-export function exampleAccepts(command: EditCommand): boolean {
+export function exampleAccepts(command: EditCommand | StepCommand): boolean {
   return EXAMPLE_ACCEPTS[command.type]
 }
 
 /**
- * Whether an open built-in exercise takes this edit command: an example's rule, and a rudiment's,
- * which also takes a change of Lead hand alone, since it is practised leading with either hand
- * (ADR 0018). Its sticking mode stays put: the hands are the rudiment.
+ * Whether an open built-in exercise takes this edit command: an example's rule, and a rudiment's or
+ * a rhythm's, which also takes a change of Lead hand alone, since it is practised leading with
+ * either hand (ADR 0018). A rudiment's sticking mode stays put: the hands are the rudiment.
  */
-export function builtInAccepts(id: string, command: EditCommand): boolean {
-  if (isRudiment(id) && command.type === 'setExerciseSettings') return Object.keys(command.settings).every((key) => key === 'leadHand')
+export function builtInAccepts(id: string, command: EditCommand | StepCommand): boolean {
+  if ((isRudiment(id) || isRhythm(id)) && command.type === 'setExerciseSettings') return Object.keys(command.settings).every((key) => key === 'leadHand')
   return exampleAccepts(command)
 }
 

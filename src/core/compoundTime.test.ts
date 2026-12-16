@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { Duration, EditorState, TimeSignature } from './index'
+import type { Duration, KitEditorState, TimeSignature } from './index'
 import {
   DEFAULT_DEVICE_SETTINGS,
   TRIPLET_SWING,
   applyEdit,
   compoundValue,
   editorBeatViews,
+  isKitExercise,
   patternsFor,
   hihatFootOptions,
   newEditorState,
@@ -23,11 +24,11 @@ const fresh = () => newEditorState(newExercise({ id: 'e1', now: 0 }))
 const inTime = (timeSignature: TimeSignature, state = fresh()) => applyEdit(state, { type: 'setTimeSignature', timeSignature })
 
 /** Each bar's beats as the editor shows them, one hits string per beat, joined by spaces. */
-const grid = (state: EditorState, row: 'snare' | 'kick' = 'snare') =>
+const grid = (state: KitEditorState, row: 'snare' | 'kick' = 'snare') =>
   editorBeatViews(state).map((bar) => bar.map((beat) => beat[row].hits).join(' '))
 
 /** The ticks the snare row's notes are struck at, as stored. */
-const struckAt = (state: EditorState) =>
+const struckAt = (state: KitEditorState) =>
   placeItems(state.exercise.bars, 'snare')
     .filter((p) => p.item.kind === 'note' && !p.continuation)
     .map((p) => p.start)
@@ -134,13 +135,13 @@ describe('sticking in compound time', () => {
 
 describe('importing compound time', () => {
   /** An export file of one exercise in 6/8, changed. */
-  const file = (change: (exercise: EditorState['exercise']) => object) =>
+  const file = (change: (exercise: KitEditorState['exercise']) => object) =>
     JSON.stringify({ format: 'drum-app-exercises', version: 5, folders: [], exercises: [change(inTime('6/8').exercise)] })
 
   it('keeps only the downbeat of a straight beat in a 6/8 bar', () => {
     const parsed = parseImport(file((e) => ({ ...e, bars: setBeat(e.bars, 'snare', 0, 0, 'xxxx') })))
     if (!parsed.ok) throw new Error(parsed.reason)
-    expect(struckAt(newEditorState(parsed.exercises[0]))).toEqual([0])
+    expect(struckAt(newEditorState(parsed.exercises.filter(isKitExercise)[0]))).toEqual([0])
   })
 
   it('turns off a pattern and a hi-hat foot that 6/8 has no place for', () => {

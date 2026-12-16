@@ -3,9 +3,11 @@
 import { inKnownFolder } from './folders'
 import { PATTERN_IDS, fittedPractice } from './groove'
 import { migrateExercise } from './migrate'
-import type { Duration, Dynamic, Exercise, Folder, Grace, Hand, Item, Roll, Row, StickingMode, TimeSignature } from './model'
+import type { DarbukaTimeSignature, Duration, Dynamic, Exercise, Folder, Grace, Hand, Item, PracticeSettings, Roll, Row, StickingMode, TimeSignature } from './model'
 import {
   BASS_DRUM_SETTINGS,
+  DARBUKA_STROKES,
+  DARBUKA_TIME_SIGNATURES,
   HIHAT_FOOT_SETTINGS,
   MAX_BPM,
   MAX_SWING,
@@ -15,6 +17,8 @@ import {
   SCHEMA_VERSION,
   TIME_SIGNATURES,
   barTicks,
+  darbukaBarLength,
+  isKitExercise,
   itemTicks,
   meter,
 } from './model'
@@ -33,7 +37,8 @@ export interface ExportFile {
 }
 
 /**
- * The export file for some exercises, each in its stored shape, with the folders they're in.
+ * The export file for some exercises, of either instrument, each in its stored shape, with the
+ * folders they're in.
  * Device settings (the tab, collapsed folders) are never in it.
  */
 export function exportFile(exercises: Exercise[], folders: readonly Folder[]): ExportFile {
@@ -68,7 +73,7 @@ export type ParsedImport = { ok: true; exercises: Exercise[]; folders: Folder[] 
  * chain as the database, and the folders they're in. One whose folder the file doesn't list is in
  * no folder; a file from before folders has none. A file from a newer version of the app, a
  * malformed one, or one that isn't an exercise export is refused whole, with a reason to show the
- * drummer. Each exercise is fitted to its time signature.
+ * drummer. A drum kit exercise is fitted to its time signature; a darbuka one is taken as it is.
  */
 export function parseImport(json: string, appVersion: number = SCHEMA_VERSION): ParsedImport {
   const file = parseJson(json)
@@ -108,34 +113,67 @@ export function parseImport(json: string, appVersion: number = SCHEMA_VERSION): 
  * as a change to that time signature does. A hand-edited file is fitted rather than refused.
  */
 function fitted(exercise: Exercise): Exercise {
+  if (!isKitExercise(exercise)) return exercise
   const { bars, timeSignature, practice } = exercise
   return { ...exercise, bars: fittedBars(bars, timeSignature, timeSignature), practice: fittedPractice(practice, timeSignature) }
 }
 
-/** How many of the imported exercises the library already holds, matched by id only. */
-export function importConflicts(incoming: Pick<Exercise, 'id'>[], existingIds: readonly string[]): number {
-  const existing = new Set(existingIds)
-  return incoming.filter((e) => existing.has(e.id)).length
+/**
+ * What an import has to know of each exercise in storage: every one, those from a newer version of
+ * the app among them, which the Library hides. Such a row may hold an instrument this version
+ * doesn't know, so it's read as whatever it is.
+ */
+export interface StoredExercise {
+  id: string
+  schemaVersion: number
+  instrument?: unknown
 }
 
-/** What to do with every imported exercise the library already holds. */
+/** How the import stands with what's stored under an exercise's id: nothing, one it can replace, or one it can't. */
+type Held = 'none' | 'replaceable' | 'fixed'
+
+/**
+ * Only an exercise of the same instrument, in a version this app reads, can be replaced. Should an
+ * id be given twice (say, from the Library and from storage), both have to allow it.
+ */
+function held({ id, instrument }: Pick<Exercise, 'id' | 'instrument'>, stored: readonly StoredExercise[]): Held {
+  const rows = stored.filter((row) => row.id === id)
+  if (rows.length === 0) return 'none'
+  return rows.every((row) => row.schemaVersion <= SCHEMA_VERSION && row.instrument === instrument) ? 'replaceable' : 'fixed'
+}
+
+/** The imported exercises whose ids are already stored, counted for the choice the drummer is given. */
+export interface ImportConflicts {
+  total: number
+  /** Those Replace replaces; it keeps the rest as copies. With none, Replace isn't worth offering. */
+  replaceable: number
+}
+
+/** How many of the imported exercises are already stored, matched by id only, and how many of them can be replaced. */
+export function importConflicts(incoming: readonly Pick<Exercise, 'id' | 'instrument'>[], stored: readonly StoredExercise[]): ImportConflicts {
+  const conflicts = incoming.map((e) => held(e, stored)).filter((h) => h !== 'none')
+  return { total: conflicts.length, replaceable: conflicts.filter((h) => h === 'replaceable').length }
+}
+
+/** What to do with every imported exercise that's already stored. */
 export type ImportChoice = 'replace' | 'keepBoth' | 'skip'
 
 /**
- * The exercises to store for an import: those new to the library as they are, and the ones it
- * already holds replaced, kept as copies under new ids with the same names, or skipped. An import
- * only ever adds and replaces; it never deletes.
+ * The exercises to store for an import: those whose ids are new as they are, and the rest replacing
+ * what's stored, kept as copies under new ids with the same names, or skipped. With Replace, one
+ * that can't replace what's stored (see `held`) is kept as a copy. An import only ever adds and
+ * replaces; it never deletes.
  */
 export function planImport(
-  incoming: Exercise[],
-  existingIds: readonly string[],
+  incoming: readonly Exercise[],
+  stored: readonly StoredExercise[],
   choice: ImportChoice,
   { newId }: { newId: () => string },
 ): Exercise[] {
-  const existing = new Set(existingIds)
   return incoming.flatMap((exercise) => {
-    if (!existing.has(exercise.id) || choice === 'replace') return [exercise]
-    return choice === 'keepBoth' ? [{ ...exercise, id: newId() }] : []
+    const conflict = held(exercise, stored)
+    if (conflict === 'none' || (choice === 'replace' && conflict === 'replaceable')) return [exercise]
+    return choice === 'skip' ? [] : [{ ...exercise, id: newId() }]
   })
 }
 
@@ -169,26 +207,69 @@ function exerciseProblem(exercise: Exercise): string | null {
   const e = exercise as unknown as Record<string, unknown>
   if (typeof e.id !== 'string' || e.id === '') return 'has no id'
   if (typeof e.name !== 'string') return 'has no name'
+  if (e.instrument === undefined) return 'has no instrument'
+  if (e.instrument !== 'drum-kit' && e.instrument !== 'darbuka') return 'has an unknown instrument'
   if (!Array.isArray(e.bars) || e.bars.length === 0) return 'has no bars'
-  if (!oneOf(e.timeSignature, TIME_SIGNATURES)) return 'has an unknown time signature'
-  const { beats } = meter(e.timeSignature as TimeSignature)
-  if (!e.bars.every((bar) => isBar(bar, beats))) return `has a bar that isn't ${e.timeSignature} of notes and rests in each row`
-  if (!oneOf(e.sticking, STICKING_MODES)) return 'has an unknown sticking mode'
   if (!oneOf(e.leadHand, HANDS)) return 'has an unknown lead hand'
   if (!isFiniteNumber(e.lastOpened)) return 'has no last-opened time'
   if (e.folderId !== null && typeof e.folderId !== 'string') return 'has an unknown folder'
   if (e.cleanRuns !== undefined && !(Array.isArray(e.cleanRuns) && e.cleanRuns.every(isCleanRun))) return 'has a clean run without its BPM or time'
-  return practiceProblem(e.practice, e.bars.length)
+  if (!isRecord(e.practice)) return 'has no practice settings'
+  const problem = e.instrument === 'darbuka' ? darbukaProblem(e, e.bars, e.practice) : kitProblem(e, e.bars, e.practice)
+  return problem ?? sharedPracticeProblem(e.practice, e.bars.length)
 }
 
-function practiceProblem(practice: unknown, barCount: number): string | null {
-  if (!isRecord(practice)) return 'has no practice settings'
-  const { bpm, swing, pattern, bassDrum, hihatFoot, loopRange } = practice
-  if (!isFiniteNumber(bpm) || bpm < MIN_BPM || bpm > MAX_BPM) return 'has a BPM out of range'
+/** What is wrong with the parts only a drum kit exercise has. */
+function kitProblem(e: Record<string, unknown>, bars: unknown[], { swing, pattern, bassDrum, hihatFoot }: Record<string, unknown>): string | null {
+  if (!oneOf(e.timeSignature, TIME_SIGNATURES)) return 'has an unknown time signature'
+  const { beats } = meter(e.timeSignature as TimeSignature)
+  if (!bars.every((bar) => isBar(bar, beats))) return `has a bar that isn't ${e.timeSignature} of notes and rests in each row`
+  if (!oneOf(e.sticking, STICKING_MODES)) return 'has an unknown sticking mode'
   if (!isFiniteNumber(swing) || swing < MIN_SWING || swing > MAX_SWING) return 'has a swing amount out of range'
   if (!oneOf(pattern, PATTERN_IDS)) return 'has an unknown pattern'
   if (!oneOf(bassDrum, BASS_DRUM_SETTINGS)) return 'has an unknown bass drum setting'
   if (!oneOf(hihatFoot, HIHAT_FOOT_SETTINGS)) return 'has an unknown hi-hat foot setting'
+  return null
+}
+
+/**
+ * What is wrong with the parts only a darbuka exercise has. One with any of the kit's settings or
+ * rows is refused too: the app never writes one, and its instrument or its content must be wrong.
+ */
+function darbukaProblem(e: Record<string, unknown>, bars: unknown[], practice: Record<string, unknown>): string | null {
+  const timeSignature = DARBUKA_TIME_SIGNATURES.find((known) => known === e.timeSignature)
+  if (!timeSignature) return "has a time signature the darbuka doesn't offer"
+  if ('sticking' in e || KIT_PRACTICE.some((setting) => setting in practice)) return 'is a darbuka exercise with drum kit settings'
+  for (const [index, bar] of bars.entries()) {
+    const problem = darbukaBarProblem(bar, timeSignature)
+    if (problem) return `has ${problem} in bar ${index + 1}`
+  }
+  return null
+}
+
+/** What is wrong with a darbuka bar: its attacks must be in the order they're played, each ending by the next. */
+function darbukaBarProblem(bar: unknown, timeSignature: DarbukaTimeSignature): string | null {
+  if (!isRecord(bar) || !Array.isArray(bar.attacks)) return 'no list of strokes'
+  if (ROWS.some((row) => row in bar)) return 'a drum kit row'
+  const barEnd = darbukaBarLength(timeSignature)
+  let last = { position: 0, end: 0 }
+  for (const attack of bar.attacks) {
+    if (!isRecord(attack) || !oneOf(attack.stroke, DARBUKA_STROKES)) return "a stroke that isn't D, T or K"
+    const { position, length } = attack
+    if (!isWholeNumber(position) || position >= barEnd) return `a stroke off the ${barEnd} sixteenths`
+    if (!isWholeNumber(length) || length === 0) return "a stroke that doesn't last a whole number of sixteenths"
+    if (position < last.position) return 'strokes out of order'
+    if (position < last.end) return 'strokes that overlap'
+    if (position + length > barEnd) return 'a stroke held past the barline'
+    last = { position, end: position + length }
+  }
+  return null
+}
+
+/** What is wrong with the practice settings every instrument has. */
+function sharedPracticeProblem({ bpm, normalBpm, loopRange }: Record<string, unknown>, barCount: number): string | null {
+  if (!isBpm(bpm)) return 'has a BPM out of range'
+  if (normalBpm !== undefined && !isBpm(normalBpm)) return 'has a Normal tempo out of range'
   if (loopRange === null) return null
   if (
     !isRecord(loopRange) ||
@@ -201,6 +282,8 @@ function practiceProblem(practice: unknown, barCount: number): string | null {
   }
   return null
 }
+
+const isBpm = (value: unknown) => isFiniteNumber(value) && value >= MIN_BPM && value <= MAX_BPM
 
 const isCleanRun = (run: unknown) => isRecord(run) && isFiniteNumber(run.bpm) && isFiniteNumber(run.at)
 
@@ -226,6 +309,8 @@ function isItem(item: unknown, row: Row): item is Item {
   return kind === 'note' && typeof item.tiedToNext === 'boolean' && (item.override === undefined || oneOf(item.override, HANDS)) && dynamic && grace && roll
 }
 
+/** The practice settings only the drum kit has. */
+const KIT_PRACTICE = ['swing', 'pattern', 'bassDrum', 'hihatFoot'] as const satisfies readonly (keyof PracticeSettings)[]
 const STICKING_MODES: StickingMode[] = ['natural', 'alternate', 'off']
 const HANDS: Hand[] = ['R', 'L']
 const DYNAMICS: Dynamic[] = ['accent', 'ghost']

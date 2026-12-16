@@ -204,3 +204,28 @@ export const BulbIcon = () => (
     <path d="M6 12.25h4M6.5 14.5h3M8 1.5a4.5 4.5 0 0 0-2.5 8.25V10.5h5V9.75A4.5 4.5 0 0 0 8 1.5z" />
   </Icon>
 )
+
+/** An instrument's icon, on a finer grid than the others' for its detail. */
+function InstrumentIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+      {children}
+    </svg>
+  )
+}
+
+/** A bass drum on its legs, with two toms and two cymbals. */
+export const DrumKitIcon = () => (
+  <InstrumentIcon>
+    <circle cx="12" cy="15.5" r="5.7" />
+    <path d="M4.3 7.5h6v3M19.7 7.5h-6v3M1.5 5.7l6-2m-3 1v8.7m12-9.7 6 2m-3-1v8.7M2 14h4.4m11.2 0H22M4 14v5l-2 2m18-7v5l2 2M8 20l-1 1.5M16 20l1 1.5" />
+  </InstrumentIcon>
+)
+
+/** A goblet drum: the Darbuka, and its Rhythms. */
+export const DarbukaIcon = () => (
+  <InstrumentIcon>
+    <ellipse cx="12" cy="5" rx="6.8" ry="2.5" />
+    <path d="M5.2 5c0 4.2 1.6 6.1 3.8 8.1 1.3 1.3.5 4.6-1.2 7.4 2.5 1.4 5.9 1.4 8.4 0-1.7-2.8-2.5-6.1-1.2-7.4C17.2 11.1 18.8 9.2 18.8 5M6.1 9.3c3.2 1.7 8.6 1.7 11.8 0M9 18.3q3 1.2 6 0" />
+  </InstrumentIcon>
+)

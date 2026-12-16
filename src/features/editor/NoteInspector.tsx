@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
-import { useAppStore } from '@/app/store'
+import { kitEditor, useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
 import { Segmented } from '@/components/Segmented'
 import { MinusIcon, PlusIcon } from '@/components/icons'
 import type { HandChoice, Mark } from '@/core'
-import { ROWS, barRange, canTieOverBarline, editorBeatViews, marksAt, meter, selectedNoteInfo } from '@/core'
+import { ROWS, canTieOverBarline, editorBeatViews, marksAt, meter, selectedNoteInfo } from '@/core'
+import { BarButtons } from './BarButtons'
 
 /** The marks that share a field, each field's options in order: the first, None or Normal, is no mark. */
 export const MARK_FIELDS: readonly { name: string; none: string; marks: readonly { mark: Mark; label: string }[] }[] = [
@@ -29,7 +30,7 @@ export function NoteInspector() {
 }
 
 function SelectedNote() {
-  const editor = useAppStore((s) => s.editor)
+  const editor = useAppStore(kitEditor)
   const dispatch = useAppStore((s) => s.dispatch)
   const info = selectedNoteInfo(editor)
   const selection = editor.noteSelection
@@ -101,13 +102,12 @@ function SelectedNote() {
 
 /** The bar being edited: each beat's grid, the ties over the barline into it, and its actions. */
 function BarSection() {
-  const editor = useAppStore((s) => s.editor)
+  const editor = useAppStore(kitEditor)
   const dispatch = useAppStore((s) => s.dispatch)
   const bar = editor.cursor.bar
   const beats = editorBeatViews(editor)[bar] ?? []
   const { compound } = meter(editor.exercise.timeSignature)
   const ties = ROWS.filter((row) => canTieOverBarline(editor, bar, row))
-  const { first, last } = editor.selection ?? { first: bar, last: bar }
   return (
     <section aria-label={`Bar ${bar + 1}`} className="flex flex-col gap-2 px-1 py-2">
       <h2 className="m-0 text-[13px] font-semibold text-ink">Bar {bar + 1}</h2>
@@ -145,26 +145,7 @@ function BarSection() {
           />
         </label>
       ))}
-      <div className="flex flex-wrap gap-1.5">
-        <Button size="sm" onClick={() => dispatch({ type: 'duplicateBar' })} title="Duplicate the bar (Ctrl+D)">
-          Duplicate
-        </Button>
-        <Button size="sm" onClick={() => dispatch({ type: 'copyBars' })} title={`Copy ${barRange(first, last)} (Ctrl+C)`}>
-          Copy
-        </Button>
-        <Button size="sm" disabled={editor.clipboard === null} onClick={() => dispatch({ type: 'pasteBars' })} title="Paste over from this bar (Ctrl+V)">
-          Paste over
-        </Button>
-        <Button
-          size="sm"
-          variant="danger"
-          disabled={editor.exercise.bars.length === 1}
-          onClick={() => dispatch({ type: 'deleteBar' })}
-          title={`Delete ${barRange(first, last)} (Ctrl+Backspace)`}
-        >
-          Delete
-        </Button>
-      </div>
+      <BarButtons />
     </section>
   )
 }

@@ -35,6 +35,8 @@ const CHROME_PAIRS = [
   ['ink', [...chrome, 'display', 'hover', 'select', 'selection-tint', 'loop-band'], TEXT, 'text'],
   ['mute', [...chrome, 'display', 'hover', 'selection-tint'], TEXT, 'secondary text'],
   ['on-selection', ['selection', 'danger'], TEXT, 'text on Play and a danger button'],
+  ['paper', ['kick'], TEXT, 'the Dum’s letter on its button'],
+  ['on-selection', ['snare', 'hihat'], TEXT, 'the Tek’s and the Ka’s letters on their buttons'],
   ['danger', chrome, TEXT, 'danger text'],
   ['loop-ink', ['loop-band', ...chrome], TEXT, 'the loop’s bar numbers'],
   ['selection', ['card', 'panel'], TEXT, 'text in the selection blue'],
@@ -42,7 +44,7 @@ const CHROME_PAIRS = [
   ['selection', [...chrome, 'display', 'select', 'hover'], MARK, 'the selection ring, focus ring and playhead'],
   ['edge', chrome, MARK, 'a control’s border'],
   ['loop', [...chrome, 'loop-band'], MARK, 'the loop’s brace'],
-  ...['kick', 'snare', 'ride', 'hihat'].map((stroke) => [stroke, chrome, MARK, `the ${stroke} stroke`]),
+  ...['kick', 'snare', 'ride', 'hihat'].map((stroke) => [stroke, [...chrome, 'hover'], MARK, `the ${stroke} stroke`]),
 ]
 /** Text the dark chrome draws only where the light can't: the light selection blue and hihat don't reach 4.5:1 on the ground. */
 const DARK_ONLY = [

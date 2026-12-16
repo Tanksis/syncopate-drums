@@ -1,7 +1,7 @@
 // The 40 PAS rudiments, built into the app and never stored, read-only like the examples (ADR 0018).
 // Our own notation of the standard patterns, each written in a compact text form of hands and marks.
 
-import type { Bar, Exercise, Grace, Hand, Note, Roll, TimeSignature } from './model'
+import type { Bar, KitExercise, Grace, Hand, Note, Roll, TimeSignature } from './model'
 import { GRACE_NOTES, meter, newExercise, restBar } from './model'
 import { markStruckSnare, setBeat } from './speller'
 import { opposite } from './sticking'
@@ -113,7 +113,7 @@ export function rudimentList(): RudimentEntry[] {
  * gives an equal set. Each note's hand is stored as an override, so it is always printed and the
  * Lead hand mirrors it.
  */
-export function rudimentExercises(): Exercise[] {
+export function rudimentExercises(): KitExercise[] {
   return RUDIMENTS.map((rudiment) => {
     const { timeSignature = '4/4', bpm, bars } = rudiment.written
     const base = newExercise({ id: idOf(rudiment), now: 0 })

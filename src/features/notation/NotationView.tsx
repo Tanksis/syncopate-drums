@@ -4,13 +4,15 @@ import { useAppStore } from '@/app/store'
 import { useResolvedTheme } from '@/app/theme'
 import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Segmented } from '@/components/Segmented'
-import { limbLanes, meter, playedAsWritten } from '@/core'
+import type { Exercise } from '@/core'
+import { isKitEditor, isKitExercise, limbLanes, meter, playedAsWritten } from '@/core'
 import { useTurn } from '@/features/playback/useTurn'
 import { BeatCount, useBeatCount } from './BeatCount'
 import { LimbsReadout } from './LimbsReadout'
 import { followPlayback, scrollLineIntoView } from './followPlayback'
 import type { Drawing, NotationArea } from './staff'
 import { drawExercise, notationFontsReady } from './staff'
+import { StrokesReadout } from './StrokesReadout'
 import { TurnLabel } from './TurnLabel'
 
 const WRITTEN = { value: 'written', label: 'Written', title: 'The line as written: straight, with no pattern or feet' } as const
@@ -29,6 +31,7 @@ const LIMBS = { value: 'limbs', label: 'Limbs', title: 'The line as written, and
  * staff neither covers them nor moves (or is laid out again) when Play starts or the switch changes.
  * When the exercise isn't played as written, a Written | Played switch sits at the top left, in the
  * same padding, and switching moves nothing: each line is laid out for both versions (ADR 0016).
+ * A darbuka exercise is always played as written, so it has no switch and no Limbs view.
  */
 export function NotationView({ corner, coveredBottom, grow = false, standPage }: {
   corner?: ReactNode
@@ -37,8 +40,11 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
   /** Landscape phone playback supplies bar slots and owns the beat display and controls. */
   standPage?: (number | null)[]
 }) {
-  const exercise = useAppStore((s) => s.editor.exercise)
-  const cursor = useAppStore((s) => s.editor.cursor)
+  const exercise = useAppStore((s): Exercise => s.editor.exercise)
+  const kit = isKitExercise(exercise) ? exercise : null
+  // The beat the cursor is in: a darbuka's step or a kit's beat.
+  const cursorBar = useAppStore((s) => s.editor.cursor.bar)
+  const cursorBeat = useAppStore((s) => (isKitEditor(s.editor) ? s.editor.cursor.beat : Math.floor(s.editor.cursor.position / 4)))
   const dispatch = useAppStore((s) => s.dispatch)
   const loopBar = useAppStore((s) => s.loopBar)
   const playing = useAppStore((s) => s.playing)
@@ -51,15 +57,15 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
   const turn = useTurn()
   const notationShows = useAppStore((s) => s.device.notationShows)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
-  const asWritten = playedAsWritten(exercise.practice, exercise.timeSignature)
+  const asWritten = !kit || playedAsWritten(kit.practice, kit.timeSignature)
   // The Limbs view is the desktop's: the line as written, the limbs under every line of it. A phone shows it as played.
-  const limbs = !phone && notationShows === 'limbs'
+  const limbs = kit !== null && !phone && notationShows === 'limbs'
   const shows = limbs ? 'written' : notationShows === 'limbs' ? 'played' : notationShows
   // Played as written, the switch offers the line and the Limbs view; otherwise all three (two on a phone).
   const showsOptions = phone ? [WRITTEN, PLAYED] : asWritten ? [WRITTEN, LIMBS] : [WRITTEN, PLAYED, LIMBS]
   const showsValue = phone ? shows : asWritten && !limbs ? 'written' : notationShows
   // Worked out whatever shows, as the desktop's lines always have room for the limbs' rows.
-  const limbBars = useMemo(() => (phone ? undefined : exercise.bars.map((_, bar) => limbLanes(exercise, bar))), [exercise, phone])
+  const limbBars = useMemo(() => (phone || !kit ? undefined : kit.bars.map((_, bar) => limbLanes(kit, bar))), [kit, phone])
   const scrollerRef = useRef<HTMLElement>(null)
   const staffRef = useRef<HTMLDivElement>(null)
   const coverRef = useRef<HTMLDivElement>(null)
@@ -110,7 +116,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
     const drawing = (drawingRef.current = drawExercise(
       staffRef.current!,
       exercise,
-      playing ? null : cursor,
+      playing ? null : { bar: cursorBar, beat: cursorBeat },
       { ...area, grow, standPage },
       shows,
       paged ? page : undefined,
@@ -119,8 +125,8 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
     // A page is drawn to fit the view, from its top.
     if (paged) scrollerRef.current!.scrollTop = 0
     // Keep the cursor's line in view as typing runs past the bottom.
-    if (!playing) scrollLineIntoView(scrollerRef.current!, staffRef.current!, drawing.line(cursor.bar), coverRef.current?.offsetHeight)
-  }, [exercise, cursor, area, grow, fontsReady, fontsLoaded, playing, theme, shows, limbs, limbBars, paged, page, standPage])
+    if (!playing) scrollLineIntoView(scrollerRef.current!, staffRef.current!, drawing.line(cursorBar), coverRef.current?.offsetHeight)
+  }, [exercise, cursorBar, cursorBeat, area, grow, fontsReady, fontsLoaded, playing, theme, shows, limbs, limbBars, paged, page, standPage])
 
   useEffect(() => {
     if (!playing) return setPage(null)
@@ -175,7 +181,8 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
         </>
       )}
       {limbs && limbBars && <LimbsReadout bars={limbBars} compound={meter(exercise.timeSignature).compound} />}
-      {!standPage && (!asWritten || !phone) && (
+      {!isKitExercise(exercise) && <StrokesReadout bars={exercise.bars} />}
+      {kit && !standPage && (!asWritten || !phone) && (
         <Segmented
           label="Show the line"
           options={showsOptions}

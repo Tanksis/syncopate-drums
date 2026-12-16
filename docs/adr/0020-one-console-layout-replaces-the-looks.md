@@ -36,6 +36,6 @@ The marks themselves (ADR 0017's model, scheduling and notation) don't change. O
 - The Warm and Studio fonts (Fraunces, DM Sans) go. Console uses Geist and Geist Mono, which the app already ships.
 - `practiceView` and `editorCollapsed` are replaced by an `editing` flag, which isn't remembered: the app always opens practising.
 - The tool palette and its long-press hand flip are removed. Sticking overrides are set from the inspector's Hand field (and H).
-- The header's Mix panel becomes a Mix row of three labelled toggles (Click, Line, Groove) with their volumes.
+- The header's Mix panel becomes a Mix row of three labelled toggles (Click, Line, Groove) with their volumes. Changed on 2026-12-15 (the user): the row's order is Groove, Click, Line. The darbuka has no groove, and the row ends at the header's right, so with Groove first Click and Line keep their places on both instruments. In the lists under the speaker and in the phone's settings Groove stays last, where leaving it out moves nothing.
 - CONTEXT.md gains **Browser**, **Inspector**, **Bar ruler**, **Selected note**, **Editing** and **Stand view**, and loses **Theme** (as a look), **Tool palette** and **Practice view**.
 - ADR 0014's shared desktop layout is kept: the header, with the screen switch, is the same on both screens.

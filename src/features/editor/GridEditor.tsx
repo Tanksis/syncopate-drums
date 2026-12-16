@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useAppStore } from '@/app/store'
+import { darbukaEditor, useAppStore } from '@/app/store'
 import type { PhoneOrientation } from '@/app/useMediaQuery'
 import { useCoarsePointer } from '@/app/useMediaQuery'
 import { Button } from '@/components/Button'
@@ -8,11 +8,13 @@ import { keepFocus } from '@/components/keepFocus'
 import { usePullDown } from '@/components/usePullDown'
 import { SLIDE_MS, slideTransition } from '@/components/useSlide'
 import { useSwipe } from '@/components/useSwipe'
+import { isKitEditor } from '@/core'
 import { BarActions } from './BarActions'
 import { BarDots, BarTabs } from './BarTabs'
 import { BarEditor } from './BarEditor'
 import { BeatStrip } from './BeatStrip'
 import { CheatSheet } from './CheatSheet'
+import { DarbukaBarEditor, DarbukaSteps, StrokeChoices } from './DarbukaBar'
 import { EditorHint } from './EditorHint'
 import { NoteSheet } from './NoteSheet'
 import { useEditorKeys } from './useEditorKeys'
@@ -32,6 +34,9 @@ import { useEditorKeys } from './useEditorKeys'
  * short, so the sheet takes more of it, leaving a strip of the notation over it.
  */
 export const EDITOR_SHEET_HEIGHT: Record<PhoneOrientation, string> = { portrait: '62dvh', landscape: '76dvh' }
+
+/** The kit's bar editor's height (`BarEditor`: its toolbar, the gap and the grid in its border), for the darbuka's. */
+const BAR_EDITOR_HEIGHT = 'h-[calc(13.5rem+2px)]'
 
 /** The gap, in px, between one bar's cards and the next's as they slide past each other. */
 const SLIDE_GAP = 32
@@ -59,14 +64,15 @@ function EditorSheet({
   const drag = swipe.offset.y || cardsPull
   const slide = useBarSlide()
   const portrait = orientation === 'portrait'
-  const noteSelected = useAppStore((s) => portrait && s.editor.noteSelection !== null)
+  const kit = useAppStore((s) => isKitEditor(s.editor))
+  const noteSelection = useAppStore((s) => (portrait && isKitEditor(s.editor) ? s.editor.noteSelection : null))
   // A note selected below the fold is brought into view over the sheet that opens for it.
-  const selectedKey = useAppStore((s) => (portrait && s.editor.noteSelection ? JSON.stringify(s.editor.noteSelection) : null))
+  const selectedKey = noteSelection && JSON.stringify(noteSelection)
   useEffect(() => {
     if (selectedKey) cards.current?.querySelector('[data-selected]')?.scrollIntoView({ block: 'nearest' })
   }, [selectedKey])
   // Made once, so following a finger moves the sheet without drawing its contents again.
-  const strip = useMemo(() => <BeatStrip phone={orientation} />, [orientation])
+  const strip = useMemo(() => (kit ? <BeatStrip phone={orientation} /> : <DarbukaSteps phone={orientation} />), [kit, orientation])
   const row = useMemo(
     () => (
       // Most of the home indicator's room is left out, so the cards fit: on the iPhone in Chrome the browser's bar sits under the sheet anyway.
@@ -96,26 +102,29 @@ function EditorSheet({
         {/* The beat cards, centred between the ‹ and ›. While going to another bar, the bar left
             behind is drawn beside them, and the two slide across together. */}
         <div ref={cards} className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pb-2 ${portrait ? 'px-2.5' : 'px-6'}`}>
-          <div className="mb-2 empty:hidden">
-            <EditorHint tap />
-          </div>
-          <div
-            className={`flex items-start ${slide && slide.running ? slideTransition : ''} ${slide?.forward ? 'flex-row-reverse' : ''}`}
-            style={{ gap: SLIDE_GAP, transform: slide ? `translateX(${slide.offset})` : undefined }}
-          >
-            <div className="w-full shrink-0">{strip}</div>
-            {slide && (
-              <div aria-hidden className="pointer-events-none w-full shrink-0">
-                <BeatStrip phone={orientation} bar={slide.from} />
+          <div className={kit || portrait ? '' : 'flex gap-3'}>
+            <div className="mb-2 empty:hidden">{kit ? <EditorHint tap /> : <StrokeChoices phone={orientation} />}</div>
+            {/* Sideways, the bars slide beside the darbuka's strokes, not over them. */}
+            <div className={kit || portrait ? '' : 'min-w-0 flex-1 overflow-x-clip px-1'}>
+              <div
+                className={`flex items-start ${slide && slide.running ? slideTransition : ''} ${slide?.forward ? 'flex-row-reverse' : ''}`}
+                style={{ gap: SLIDE_GAP, transform: slide ? `translateX(${slide.offset})` : undefined }}
+              >
+                <div className="w-full shrink-0">{strip}</div>
+                {slide && (
+                  <div aria-hidden className="pointer-events-none w-full shrink-0">
+                    {kit ? <BeatStrip phone={orientation} bar={slide.from} /> : <DarbukaSteps phone={orientation} bar={slide.from} />}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
         {/* Held upright the blocks take the width; the ruler over the notation and the dots move between bars. */}
         {!portrait && <BarStep side="left" />}
         {!portrait && <BarStep side="right" />}
       </div>
-      {noteSelected ? <NoteSheet /> : row}
+      {noteSelection ? <NoteSheet /> : row}
     </section>
   )
 }
@@ -190,6 +199,17 @@ function useBarSlide() {
   return { ...slide, offset: slide.running ? '0px' : over }
 }
 
+/** The darbuka's, beside the keys: the phone has it in the bar menu. */
+function ClearBar() {
+  const { exercise, cursor } = useAppStore(darbukaEditor)
+  const dispatch = useAppStore((s) => s.dispatch)
+  return (
+    <Button disabled={exercise.bars[cursor.bar].attacks.length === 0} title={`Clear every stroke in bar ${cursor.bar + 1}`} onClick={() => dispatch({ type: 'clearBar' })} className="text-xs">
+      Clear bar
+    </Button>
+  )
+}
+
 export function GridEditor({
   onDone,
   orientation = 'portrait',
@@ -206,6 +226,7 @@ export function GridEditor({
   useEditorKeys(toggleHelp)
   // A touch screen shows no keyboard hints.
   const touch = useCoarsePointer()
+  const kit = useAppStore((s) => isKitEditor(s.editor))
   if (onDone) return <EditorSheet orientation={orientation} open={open} pull={pull} onDone={onDone} />
   return (
     <section
@@ -216,6 +237,7 @@ export function GridEditor({
         <BarTabs />
         <BarActions />
         <div className="ml-auto flex items-center gap-2">
+          {!kit && <ClearBar />}
           {!touch && (
             <Button aria-pressed={helpOpen} title="Keys (?)" onClick={toggleHelp} className="text-xs aria-pressed:bg-select aria-pressed:text-ink">
               ? keys
@@ -224,8 +246,16 @@ export function GridEditor({
         </div>
       </div>
       {helpOpen && !touch && <CheatSheet onClose={toggleHelp} />}
-      <EditorHint tap={touch} />
-      <BarEditor />
+      {/* The darbuka's editor fills the kit's room, its hint's too, so the notation stays put when the instrument changes. */}
+      <div className="relative flex shrink-0 flex-col gap-3">
+        <EditorHint tap={touch} />
+        {kit ? <BarEditor /> : <div className={BAR_EDITOR_HEIGHT} />}
+        {!kit && (
+          <div className="absolute inset-0">
+            <DarbukaBarEditor />
+          </div>
+        )}
+      </div>
     </section>
   )
 }

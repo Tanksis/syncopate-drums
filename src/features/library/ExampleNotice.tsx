@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
-import { isBuiltIn, isRudiment } from '@/core'
+import { isBuiltIn, isRhythm, isRudiment } from '@/core'
 
 /** How long the notice stays highlighted after a built-in exercise refuses an edit. */
 const HIGHLIGHT_MS = 700
 
 /**
- * With an example or a rudiment open, says that it's read-only (ADR 0008, 0018) and offers Copy to
+ * With an example, a rudiment or a rhythm open, says that it's read-only (ADR 0008, 0018) and offers Copy to
  * Library. Each edit it refuses (a click on a cell, Backspace) highlights the notice briefly, so the
  * drummer can see why nothing changed.
  */
@@ -27,7 +27,7 @@ export function ExampleNotice() {
   }, [refusedEdits])
 
   if (!isBuiltIn(id)) return null
-  const kind = isRudiment(id) ? 'rudiment' : 'example'
+  const kind = isRudiment(id) ? 'Rudiment' : isRhythm(id) ? 'Rhythm' : 'Example'
   return (
     <div
       className={`flex items-center gap-3 border-b px-4 py-1.5 transition-colors duration-300 ${
@@ -35,9 +35,9 @@ export function ExampleNotice() {
       }`}
     >
       <p role="status" className="m-0 flex-1">
-        <span className="font-semibold text-ink">{kind === 'rudiment' ? 'Rudiment' : 'Example'}: read-only.</span> To change it, make your own copy.
+        <span className="font-semibold text-ink">{kind}: read-only.</span> To change it, make your own copy.
       </p>
-      <Button title={`Make an editable copy of this ${kind}`} onClick={copyToLibrary}>
+      <Button title={`Make an editable copy of this ${kind.toLowerCase()}`} onClick={copyToLibrary}>
         Copy to Library
       </Button>
     </div>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
+import { DARBUKA_ENABLED } from '@/app/darbuka'
 import { APP_BUILD, feedbackUrl } from '@/app/feedback'
 import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Button } from '@/components/Button'
@@ -14,7 +15,7 @@ import { KeyGroups } from '@/features/editor/CheatSheet'
 import { METRONOME_KEY_HELP } from '@/features/metronome/useMetronomeKeys'
 import { GUIDE, GUIDE_SCREENS } from './guide'
 
-/** Every key, the editor's and the Metronome page's. */
+/** The drum kit editor and Metronome keys. */
 const KEYS: KeyHelpGroup[] = [...KEY_HELP, METRONOME_KEY_HELP]
 
 /** The steps to a first exercise and the way to practise it, on a phone and on the desktop. */
@@ -51,7 +52,7 @@ const PROSE = 'max-w-[32em] text-pretty'
 /** The app's words, worded from `CONTEXT.md`. */
 const WORDS: [word: string, meaning: string][] = [
   ['Exercise', 'A run of bars practised as one unit, such as one numbered line from a method book.'],
-  ['Bar', 'One measure of an exercise. Exercises are in 4/4.'],
+  ['Bar', 'One measure of an exercise. In 4/4 a bar has four quarter-note beats. In 2/4 it has two.'],
   ['Snare row', 'The notes played on the snare with the hands: the bar editor’s top row.'],
   ['Kick row', 'The notes played on the bass drum with the feet: the bottom row. Each beat is on sixteenths or triplets, for both rows.'],
   [
@@ -67,7 +68,7 @@ const WORDS: [word: string, meaning: string][] = [
   ['Gap', 'On the Metronome, alternate bars of click and silence to check your timing. Choose the lengths in More under Trainer.'],
   ['Ramp', 'On the Metronome, raise the tempo every few bars and hold at a target. Set Add, Every and Target under Trainer in More.'],
   ['Count-in', 'One bar of click before the exercise starts, turned on and off with the Count-in chip.'],
-  ['Editing', 'Edit opens the bar editor under the notation. Done editing or Esc closes it. Built-in examples and rudiments are read-only; Copy to Library makes an editable exercise.'],
+  ['Editing', 'Edit opens the bar editor under the notation. Done editing or Esc closes it. For a built-in exercise, choose Copy to Library to edit your own copy.'],
 ]
 
 const TABS = [
@@ -127,6 +128,9 @@ function Overview({ phone }: { phone: boolean }) {
   return (
     <>
       <Section title="Quick start">
+        {DARBUKA_ENABLED && (
+          <p className={`m-0 ${PROSE}`}>These steps are for Drum kit. For a first lesson on Darbuka, open Guide → Practice.</p>
+        )}
         <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
           {QUICK_START.map((step, i) => (
             <li key={step.title} className="flex gap-3">
@@ -143,6 +147,11 @@ function Overview({ phone }: { phone: boolean }) {
 
       {!phone && (
         <Section title="Keys">
+          {DARBUKA_ENABLED && (
+            <p className={`m-0 ${PROSE}`}>
+              On Darbuka, press D, T, K or - to choose Dum, Tek, Ka or Hold. Move with the arrows and press Enter to write. Press ? in either editor for its keys. The list below covers Drum kit and Metronome.
+            </p>
+          )}
           <div className="text-xs">
             <KeyGroups groups={KEYS} level={4} />
           </div>
@@ -174,6 +183,19 @@ function Overview({ phone }: { phone: boolean }) {
           </a>
           <span className="text-mute">: a short form, opened in a new tab with this version filled in.</span>
         </p>
+        {DARBUKA_ENABLED && (
+          <p className={`m-0 text-mute ${PROSE}`}>
+            Darbuka sounds from FreePats World Percussion, recorded by Xavimart, Gonzalo and Roberto (CC0 1.0). The two rim sounds cue Tek and Ka. The recordings don’t identify the hands.{' '}
+            <a
+              href={`${import.meta.env.BASE_URL}darbuka/CREDITS.txt`}
+              target="_blank"
+              rel="noopener"
+              className="rounded-sm font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+            >
+              Audio credits
+            </a>
+          </p>
+        )}
         <p className="m-0 text-xs text-mute tabular-nums">Version {APP_BUILD}</p>
       </Section>
     </>
@@ -192,7 +214,7 @@ function Guide() {
             <p className="m-0">{item.what}</p>
             <p className="m-0 text-mute">{item.why}</p>
             <p className="m-0 text-mute"><strong className="font-semibold text-ink">How to use it. </strong>{item.how}</p>
-            <p className="m-0 text-mute"><strong className="font-semibold text-ink">Try it at the kit. </strong>{item.tryIt}</p>
+            <p className="m-0 text-mute"><strong className="font-semibold text-ink">{item.tryLabel ?? 'Try it at the kit.'} </strong>{item.tryIt}</p>
           </article>
         ))}
     </Section>

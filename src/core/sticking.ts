@@ -2,7 +2,7 @@
 // plays with. Computed once over the whole exercise from bar 1, so it never depends on the loop
 // range or which pass is playing.
 
-import type { Bar, Exercise, Hand, Note } from './model'
+import type { Bar, DarbukaStroke, KitExercise, Hand, Note } from './model'
 import { GRACE_NOTES, TICKS_PER_BEAT, itemTicks, meter, noteId } from './model'
 import type { PlacedItem } from './speller'
 import { placeItems } from './speller'
@@ -53,10 +53,16 @@ export const opposite = (hand: Hand): Hand => (hand === 'R' ? 'L' : 'R')
 export const mirrored = (hand: Hand, lead: Hand): Hand => (lead === 'L' ? opposite(hand) : hand)
 
 /**
+ * The hand that plays a darbuka stroke: the lead hand for a Dum and a Tek, the other for a Ka. A cue
+ * only: changing the lead changes no stroke and no sound.
+ */
+export const strokeHand = (stroke: DarbukaStroke, lead: Hand): Hand => (stroke === 'K' ? opposite(lead) : lead)
+
+/**
  * A hand for each struck note of the snare row, and K for each struck kick with no struck snare
  * note at its tick (none with sticking off), in order. Rests and tied continuations get none.
  */
-export function sticking(exercise: Exercise): NoteSticking[] {
+export function sticking(exercise: KitExercise): NoteSticking[] {
   const { leadHand, sticking: mode } = exercise
   const placed = placeItems(exercise.bars, 'snare')
   const hands = mode === 'alternate' ? alternate(placed, leadHand) : natural(placed, leadHand, meter(exercise.timeSignature))
@@ -98,7 +104,7 @@ export function withoutOverride<N extends { override?: Hand }>({ override: _, ..
 }
 
 /** How many notes carry a sticking override, shown or hidden. */
-export function overrideCount(exercise: Exercise): number {
+export function overrideCount(exercise: KitExercise): number {
   return sticking(exercise).filter((n) => n.override).length
 }
 

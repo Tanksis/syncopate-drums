@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Bar, Exercise, NoteSelection, Row } from './index'
+import type { Bar, KitExercise, NoteSelection, Row } from './index'
 import {
   applyEdit,
   clearBeatToDownbeat,
@@ -19,7 +19,7 @@ import {
 } from './index'
 
 /** An exercise of the given bars, each a list of beats in GRID figure form per row. */
-function exerciseOf(bars: { snare?: string[]; kick?: string[] }[], settings: Partial<Exercise> = {}): Exercise {
+function exerciseOf(bars: { snare?: string[]; kick?: string[] }[], settings: Partial<KitExercise> = {}): KitExercise {
   let written: Bar[] = bars.map(() => restBar())
   bars.forEach((bar, b) => {
     for (const row of ['snare', 'kick'] as Row[]) {
@@ -159,7 +159,7 @@ describe('selectionAfterEdit', () => {
 
 describe('withMark', () => {
   const exercise = exerciseOf([{ snare: ['x.x.'], kick: ['x...'] }])
-  const marks = (e: Exercise, position: number) =>
+  const marks = (e: KitExercise, position: number) =>
     marksAt(newEditorState(e), { row: 'snare', bar: 0, beat: 0, position })
 
   it('toggles a mark on the selected snare note, replacing one in the same field', () => {
@@ -184,7 +184,7 @@ describe('withMark', () => {
 
 describe('withHand', () => {
   const exercise = exerciseOf([{ snare: ['x.x.'], kick: ['....', 'x...'] }], { sticking: 'natural' })
-  const shown = (e: Exercise) => sticking(e).filter((n) => n.row === 'snare').map((n) => n.shown)
+  const shown = (e: KitExercise) => sticking(e).filter((n) => n.row === 'snare').map((n) => n.shown)
 
   it('sets an override with the other hand, and Auto clears it', () => {
     expect(shown(exercise)).toEqual(['R', 'L'])

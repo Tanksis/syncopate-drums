@@ -1,69 +1,68 @@
 // Library rules: which exercise opens (at launch or after a delete), leftover examples, list order, filter, duplicate and discard.
 
-import type { Exercise, TimeSignature } from './model'
-import { newExercise } from './model'
+import type { DeviceSettings, Exercise, ExerciseInstrument, KitExercise, TimeSignature } from './model'
+import { isKitExercise, newDarbukaExercise, newExercise } from './model'
 import { builtInExercises, copyExample, exampleExercises, isBuiltIn } from './examples'
+import { rhythmExercises } from './rhythms'
 
 /**
- * The exercise to open at launch: the one last open if it still exists, a built-in one among them,
- * otherwise the most recently opened. Null for an empty library, a fresh device's included, where
- * a new Untitled exercise opens instead: a first visit starts on an empty sheet that teaches
- * (ADR 0020).
+ * The exercise to open on an instrument: at launch, on switching to it, and once the open one is
+ * deleted. It's the one last open on it (`lastOpenedId`) if it still exists, a built-in one among
+ * them, otherwise the most recently opened.
+ *
+ * With none of those, and the first time it's opened, the darbuka starts on Maqsum. The kit gives
+ * null, a fresh device's included, where a new Untitled exercise opens instead: a first visit starts
+ * on an empty sheet that teaches (ADR 0020).
  */
-export function exerciseToOpenAtLaunch<E extends Pick<Exercise, 'id' | 'lastOpened'>>(
-  library: E[],
-  lastOpenedId: string | null,
-): E | Exercise | null {
-  const builtIn = builtInExercises().find((e) => e.id === lastOpenedId)
-  if (builtIn) return builtIn
-  return lastOpenOrLatest(library, lastOpenedId)
+export function exerciseToOpenOn(instrument: ExerciseInstrument, library: readonly Exercise[], lastOpenedId: string | null): Exercise | null {
+  const onInstrument = (e: Exercise) => e.instrument === instrument
+  const own = library.filter(onInstrument)
+  const last = [...builtInExercises().filter(onInstrument), ...own].find((e) => e.id === lastOpenedId)
+  if (last) return last
+  const latest = own.reduce<Exercise | null>((latest, e) => (latest === null || e.lastOpened > latest.lastOpened ? e : latest), null)
+  if (instrument === 'drum-kit') return latest
+  const [maqsum] = rhythmExercises()
+  return (lastOpenedId === null ? null : latest) ?? maqsum
 }
 
-/** The exercise with that id, otherwise the most recently opened one; null for an empty list. */
-function lastOpenOrLatest<E extends Pick<Exercise, 'id' | 'lastOpened'>>(library: E[], id: string | null): E | null {
-  return (
-    library.find((e) => e.id === id) ??
-    library.reduce<E | null>((latest, e) => (latest === null || e.lastOpened > latest.lastOpened ? e : latest), null)
-  )
+export type InstrumentCounts = Record<ExerciseInstrument, number>
+
+/** How many of these exercises are for each instrument. */
+export function countByInstrument(exercises: readonly Pick<Exercise, 'instrument'>[]): InstrumentCounts {
+  const on = (instrument: ExerciseInstrument) => exercises.filter((e) => e.instrument === instrument).length
+  return { 'drum-kit': on('drum-kit'), darbuka: on('darbuka') }
 }
 
-/**
- * The exercise to have open after deleting some: the open one if it is kept, otherwise the most
- * recently opened one left. Null when none are left, where a new Untitled exercise opens instead,
- * so the screen is never empty.
- */
-export function exerciseToOpenAfterDelete<E extends Pick<Exercise, 'id' | 'lastOpened'>>(
-  library: E[],
-  openId: string,
-  deletedIds: string[],
-): E | null {
-  const deleted = new Set(deletedIds)
-  return lastOpenOrLatest(library.filter((e) => !deleted.has(e.id)), openId)
+/** The instrument to launch on: the one the exercise last open of all was for, even if it's gone since. */
+export function instrumentAtLaunch({ lastOpenedId, lastOpenedIds }: Pick<DeviceSettings, 'lastOpenedId' | 'lastOpenedIds'>): ExerciseInstrument {
+  return lastOpenedId !== null && lastOpenedId === lastOpenedIds.darbuka ? 'darbuka' : 'drum-kit'
 }
 
-/** New's exercise: a new Untitled one in the open exercise's folder, so the drummer stays on the same page. */
-export function newExerciseBeside(open: Exercise, { id, now }: { id: string; now: number }): Exercise {
+/** New's exercise on the kit: a new Untitled one in the open exercise's folder, so the drummer stays on the same page. */
+export function newExerciseBeside(open: Exercise, { id, now }: { id: string; now: number }): KitExercise {
   return newExercise({ id, now, folderId: open.folderId })
 }
 
 /**
- * Whether an exercise is still exactly as New made it, in whichever folder: one bar of rests, the
- * default name and the default settings. Such an exercise is discarded when the drummer leaves it.
+ * Whether an exercise is still exactly as New made it, in whichever folder: one bar of rests (a
+ * darbuka's in either time signature), the default name and the default settings. Such an exercise is
+ * discarded when the drummer leaves it.
  */
 export function isUnchangedNew(exercise: Exercise): boolean {
-  return sameValue(exercise, newExercise({ id: exercise.id, now: exercise.lastOpened, folderId: exercise.folderId }))
+  const { id, lastOpened: now, folderId } = exercise
+  return sameValue(exercise, isKitExercise(exercise) ? newExercise({ id, now, folderId }) : newDarbukaExercise({ id, now, folderId, timeSignature: exercise.timeSignature }))
 }
 
 /**
  * The stored exercises that are still exactly an example as the first-run-examples build added it
  * to the library (same name, bars, sticking, lead hand and practice settings, under any id), in
  * list order. The built-in examples replace them, so launch deletes them; one the drummer changed
- * is theirs and stays (ADR 0008).
+ * is theirs and stays (ADR 0008). Those examples were all the kit's, so a darbuka exercise never is one.
  */
 export function leftoverExamples(stored: readonly Exercise[]): string[] {
-  const content = ({ name, bars, sticking, leadHand, practice }: Exercise) => ({ name, bars, sticking, leadHand, practice })
+  const content = ({ name, bars, sticking, leadHand, practice }: KitExercise) => ({ name, bars, sticking, leadHand, practice })
   const examples = exampleExercises().map(content)
-  return stored.filter((e) => examples.some((example) => sameValue(content(e), example))).map((e) => e.id)
+  return stored.filter((e) => isKitExercise(e) && examples.some((example) => sameValue(content(e), example))).map((e) => e.id)
 }
 
 /** Deep equality of plain data, whatever order its keys were written in. */
@@ -84,11 +83,12 @@ function sameValue(a: unknown, b: unknown): boolean {
  * original's folder. A built-in exercise's copy is Copy to Library's, an ordinary exercise without
  * the "Example: " prefix, in no folder.
  */
-export function duplicateExercise(exercise: Exercise, { id, now }: { id: string; now: number }): Exercise {
+export function duplicateExercise<E extends Exercise>(exercise: E, { id, now }: { id: string; now: number }): E {
   if (isBuiltIn(exercise.id)) return copyExample(exercise, { id, now, folderId: null })
   // A copy is practised afresh.
-  const { cleanRuns: _, ...content } = exercise
-  return { ...content, id, name: `${content.name} (copy)`, lastOpened: now }
+  const copy = { ...exercise, id, name: `${exercise.name} (copy)`, lastOpened: now }
+  delete copy.cleanRuns
+  return copy
 }
 
 /** The exercises whose name contains the filter text anywhere, ignoring case, in list order. */

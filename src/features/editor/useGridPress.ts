@@ -1,7 +1,7 @@
 import type { PointerEvent } from 'react'
 import { useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
-import type { EditorState, GridPoint, PositionState, Row } from '@/core'
+import type { KitEditorState, GridPoint, PositionState, Row } from '@/core'
 import { applyEdit } from '@/core'
 
 /** Each mark's glyph, in small print on a marked position. */
@@ -46,7 +46,7 @@ export const samePoint = (a: GridPoint | null, b: GridPoint | null) =>
  * where the note's hold ends, shown live in `shown` (the editor as it would be) and written on
  * release, after which `onHold` is told where the note is.
  */
-export function useGridPress(editor: EditorState, onClick: (point: GridPoint) => void, onHold?: (from: GridPoint) => void) {
+export function useGridPress(editor: KitEditorState, onClick: (point: GridPoint) => void, onHold?: (from: GridPoint) => void) {
   const dispatch = useAppStore((s) => s.dispatch)
   const [press, setPress] = useState<Press | null>(null)
   // The press as the handlers last left it, which the next event sees even before it has rendered.

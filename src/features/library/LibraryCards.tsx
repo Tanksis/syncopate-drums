@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Menu } from '@/components/Menu'
 import { SelectButtonFace, selectButtonClass } from '@/components/SelectMenu'
 import type { CardFilters, CleanRun, Exercise, Folder, TimeSignature } from '@/core'
-import { TIME_SIGNATURES, bestCleanBpm, foldersByName } from '@/core'
+import { bestCleanBpm, foldersByName } from '@/core'
 import { PatternStripView } from './PatternStripView'
 
 /** A card's pattern strip, in px (ticket 16). */
@@ -50,15 +50,16 @@ export function ExerciseCard({
         type="button"
         aria-current={open}
         onClick={onOpen}
-        className={`flex h-full w-full cursor-pointer touch-manipulation flex-col gap-1.5 rounded-xl border p-2.5 text-left ${
+        className={`flex h-full w-full cursor-pointer touch-manipulation flex-col gap-1.5 rounded-xl border p-2.5 text-left [&>svg]:order-first ${
           open ? 'border-selection bg-select' : 'border-line bg-card active:bg-hover'
         }`}
       >
-        <PatternStripView exercise={exercise} width={STRIP_WIDTH} height={STRIP_HEIGHT} open={open} />
         <span className="line-clamp-2 text-[15px]/snug font-semibold text-ink">{name}</span>
         <span className={`mt-auto text-xs text-mute tabular-nums ${onToggleSelected ? 'pr-7' : ''}`}>
           {[meta, exercise.timeSignature, best === undefined ? undefined : `best ${best}`].filter(Boolean).join(' · ')}
         </span>
+        {/* Drawn on top, but after the name, so a screen reader says the name before a darbuka's strokes. */}
+        <PatternStripView exercise={exercise} width={STRIP_WIDTH} height={STRIP_HEIGHT} open={open} />
       </button>
       {onToggleSelected && (
         <input
@@ -78,15 +79,16 @@ const chip = (on: boolean) => `${selectButtonClass()} h-9! shrink-0 ${on ? 'bord
 
 /**
  * The phone library's filters along the top (ticket 16): Book (a folder, or none), Recent (most
- * recently opened first) and Time sig. The drum kit is the only instrument, so there's no
- * Instrument filter yet.
+ * recently opened first) and Time sig, with the `timeSignatures` the open instrument has.
  */
 export function CardFilterRow({
   folders,
+  timeSignatures,
   filters,
   onChange,
 }: {
   folders: readonly Folder[]
+  timeSignatures: readonly TimeSignature[]
   filters: Omit<CardFilters, 'name'>
   onChange: (filters: Omit<CardFilters, 'name'>) => void
 }) {
@@ -117,7 +119,7 @@ export function CardFilterRow({
         buttonClassName={chip(filters.timeSignature !== 'all')}
         items={[
           { label: 'Any time signature', checked: filters.timeSignature === 'all', onSelect: () => set({ timeSignature: 'all' }) },
-          ...TIME_SIGNATURES.map((ts: TimeSignature) => ({ label: ts, checked: filters.timeSignature === ts, onSelect: () => set({ timeSignature: ts }) })),
+          ...timeSignatures.map((ts) => ({ label: ts, checked: filters.timeSignature === ts, onSelect: () => set({ timeSignature: ts }) })),
         ]}
       />
     </div>
