@@ -17,6 +17,7 @@ import { Browser } from '@/features/library/Browser'
 import { MetronomePage } from '@/features/metronome/MetronomePage'
 import { MetronomeScreen } from '@/features/metronome/MetronomeScreen'
 import { ScreenTabs } from '@/features/metronome/ScreenTabs'
+import { SoundSheet } from '@/features/metronome/SoundSheet'
 import { ExampleLinks, FirstRunSheet, useFirstRun } from '@/features/library/FirstRun'
 import { BarRuler } from '@/features/notation/BarRuler'
 import { NotationView } from '@/features/notation/NotationView'
@@ -317,7 +318,7 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
       </div>
       {sheet.present && <GridEditor orientation={orientation} open={sheet.atOpen} pull={pull} onDone={closeEditor} />}
 
-      {/* A swipe on the screen pulls in the exercises from the left, or the settings from the right. */}
+      {/* Swipe right for exercises or left for the current screen's settings. */}
       <SidebarFullScreen side="left" open={library.state === 'overlay'} pull={Math.max(0, screenSwipe.offset.x)} onClose={library.onCollapse}>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1">
@@ -327,9 +328,13 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
           <SaveFailed className="shrink-0 border-t border-line bg-card px-3 py-1.5" />
         </div>
       </SidebarFullScreen>
-      <SidebarFullScreen side="right" open={settings.state === 'overlay'} pull={Math.min(0, screenSwipe.offset.x)} onClose={settings.onCollapse}>
-        <PhoneSettings onDone={settings.onCollapse} />
-      </SidebarFullScreen>
+      {onMetronome ? (
+        settings.state === 'overlay' && <SoundSheet onDone={settings.onCollapse} />
+      ) : (
+        <SidebarFullScreen side="right" open={settings.state === 'overlay'} pull={Math.min(0, screenSwipe.offset.x)} onClose={settings.onCollapse}>
+          <PhoneSettings onDone={settings.onCollapse} />
+        </SidebarFullScreen>
+      )}
     </div>
   )
 }

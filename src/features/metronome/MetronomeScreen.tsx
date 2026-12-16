@@ -9,7 +9,6 @@ import { setManualMetronomeBpm, toggleMetronome } from '@/features/playback/tran
 import { BeatBlocks } from './BeatBlocks'
 import { DIAL_SIZE, Dial } from './Dial'
 import { RhythmSheet } from './RhythmSheet'
-import { SoundSheet } from './SoundSheet'
 import { MiniClicks } from './Clicks'
 import { GapButton } from './Trainer'
 import { Flash } from './BeatVisuals'
@@ -21,18 +20,16 @@ const stepClass = 'size-13 short:size-11 rounded-md border-edge bg-card text-2xl
 /**
  * The phone's Metronome screen (ADR 0020), three things on it: the beat blocks with the bounce at
  * the top; the tempo wheel in the middle, − and + beside it; Play in thumb reach, with Tap and Gap beside
- * it. Between the blocks and the wheel, three round buttons open sheets: Meter (the time
- * signature), Clicks (the clicks per beat, shown as a tiny line and dots) and More (sound, volume,
- * visual and trainer). It fits the screen without scrolling: the wheel takes the room the rest leaves, and on a
+ * it. Meter and Clicks open the rhythm sheet. The phone's settings sheet holds the click sound,
+ * volume, visual and trainer. The wheel takes the room the rest leaves, and on a
  * short screen the rest is drawn smaller. Turned sideways (`landscape`), the wheel is on the left,
  * as tall as the screen allows, and the rest is stacked beside it.
  */
 export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) {
   const { beat, phase, bpm } = useMetronomeBeat()
   const tap = useTapTempo()
-  const [soundOpen, setSoundOpen] = useState(false)
   const [rhythmOpen, setRhythmOpen] = useState(false)
-  const buttons = <RoundButtons onRhythm={() => setRhythmOpen(true)} onMore={() => setSoundOpen(true)} />
+  const buttons = <RoundButtons onRhythm={() => setRhythmOpen(true)} />
   const blocks = <BeatBlocks beat={beat} tall={landscape} />
   const steps = (dial: ReactNode) => (
     <div className="flex h-full min-h-0 w-full items-center justify-center gap-1">
@@ -54,15 +51,10 @@ export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) 
       <GapButton phase={phase} />
     </div>
   )
-  const sheets = (
-    <>
-      {soundOpen && <SoundSheet onDone={() => setSoundOpen(false)} />}
-      {rhythmOpen && <RhythmSheet onDone={() => setRhythmOpen(false)} />}
-    </>
-  )
+  const sheet = rhythmOpen && <RhythmSheet onDone={() => setRhythmOpen(false)} />
   if (landscape)
     return (
-      <main aria-label="Metronome" className="relative flex min-h-0 flex-1 items-center gap-2 overflow-auto bg-bg pr-[max(0.5rem,env(safe-area-inset-right))] pl-2 min-[760px]:gap-6 min-[760px]:pl-6">
+      <main aria-label="Metronome" className="relative flex min-h-0 flex-1 items-center gap-2 touch-pan-y overflow-auto bg-bg pr-[max(0.5rem,env(safe-area-inset-right))] pl-2 min-[760px]:gap-6 min-[760px]:pl-6">
         <Flash />
         <FitDial beat={beat} bpm={bpm} className="h-full w-[42%] min-w-0 max-w-80" />
         <div className="flex min-w-80 flex-1 flex-col gap-2.5 py-2 [@media(max-height:335px)]:gap-1 [@media(max-height:335px)]:py-1">
@@ -78,27 +70,23 @@ export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) 
             </BpmStep>
           </div>
         </div>
-        {sheets}
+        {sheet}
       </main>
     )
   return (
-    <main aria-label="Metronome" className="relative flex min-h-0 flex-1 flex-col overflow-auto bg-bg">
+    <main aria-label="Metronome" className="relative flex min-h-0 flex-1 flex-col touch-pan-y overflow-auto bg-bg">
       <Flash />
       <div className="px-4 pt-1">{blocks}</div>
       <div className="px-4 pt-3 short:pt-2">{buttons}</div>
       <div className="flex min-h-0 flex-[1_1_0] items-center justify-center px-2">{steps(<FitDial beat={beat} bpm={bpm} className="h-full min-w-0 flex-1 py-3 short:py-2" />)}</div>
       {play}
-      {sheets}
+      {sheet}
     </main>
   )
 }
 
-/**
- * Meter, Clicks and More: three round buttons, each showing its value (the time signature, the
- * clicks as a tiny line and dots, a ⋯), under its name. Meter and Clicks open the rhythm's sheet or
- * panel, More the sound, volume and visual.
- */
-export function RoundButtons({ onRhythm, onMore, large = false }: { onRhythm: () => void; onMore: () => void; large?: boolean }) {
+/** Meter and Clicks open the rhythm controls. On the desktop, More opens the trainer. */
+export function RoundButtons({ onRhythm, onMore, large = false }: { onRhythm: () => void; onMore?: () => void; large?: boolean }) {
   const { beats, noteValue, clicks, clickLevels } = useAppStore((s) => s.device.metronome)
   return (
     <div className={`flex justify-center ${large ? 'gap-10' : 'gap-6'}`}>
@@ -110,11 +98,13 @@ export function RoundButtons({ onRhythm, onMore, large = false }: { onRhythm: ()
       <RoundButton label="Clicks" large={large} onClick={onRhythm}>
         <span className="short:scale-75"><MiniClicks clicks={clicks} clickLevels={clickLevels} /></span>
       </RoundButton>
-      <RoundButton label="More" large={large} onClick={onMore}>
-        <span aria-hidden className="text-lg/none font-bold">
-          ⋯
-        </span>
-      </RoundButton>
+      {onMore && (
+        <RoundButton label="More" large={large} onClick={onMore}>
+          <span aria-hidden className="text-lg/none font-bold">
+            ⋯
+          </span>
+        </RoundButton>
+      )}
     </div>
   )
 }
