@@ -72,7 +72,7 @@ const WORDS: [word: string, meaning: string][] = [
 ]
 
 const PHONE_WORDS: [word: string, meaning: string][] = [
-  ['Home', 'Tap Home, or swipe right from Practice or Metronome. Swipe back to return. An exercise stops once Home is fully open, and the Metronome keeps going. Choose an exercise to open it on Practice. Carry on shows the last exercise on this instrument, its book, tempo and loop. Tap anywhere on it to practice. On your first visit, tap Write bar 1 or try one of the Examples.'],
+  ['Home', 'Tap Home, or swipe right from Practice or Metronome. Swipe back to return. An exercise stops once Home is fully open, and the Metronome keeps going. Choose an exercise to open it on Practice. At the top is the last exercise on this instrument, with its first bars, book, tempo and loop. Tap it, or pull the list down, to practice it. On your first visit, tap Write bar 1 or try one of the Examples.'],
   ['Instrument switch', 'Tap the Drum kit or Darbuka icon at the top of Home to reopen that instrument’s last exercise. If an edit can’t be saved, you stay on the current instrument.'],
   ['Appearance', 'Tap the half-shaded circle beside Help on Home. Choose Light or Dark, or choose Auto to follow your phone. The choice applies to all three screens.'],
   ['Display', 'In Practice settings, tap Display to choose whether to show the beat count and whether Stand view flashes on beat 1.'],

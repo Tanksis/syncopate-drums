@@ -20,6 +20,7 @@ import { MetronomeScreen } from '@/features/metronome/MetronomeScreen'
 import { ScreenTabs } from '@/features/metronome/ScreenTabs'
 import { PhoneMetronomeSettings } from '@/features/metronome/PhoneMetronomeSettings'
 import { ExampleLinks, FirstRunSheet, useFirstRun } from '@/features/library/FirstRun'
+import { homeTopClass, useHomeDrop } from '@/features/library/useHomeDrop'
 import { BarRuler } from '@/features/notation/BarRuler'
 import { NotationView } from '@/features/notation/NotationView'
 import { TurnAnnouncer } from '@/features/notation/TurnLabel'
@@ -171,7 +172,8 @@ const ABOVE_TAB_BAR = 'bottom-[calc(3.75rem+env(safe-area-inset-bottom))] [clip-
  * drawn behind the header and the tabs (ADR 0023). Home shows the exercises,
  * with Help beside the instrument switch. It slides in from the left, from its tab or under the finger on a
  * swipe right, and leaves the tab bar clear; another tab, or a swipe back, returns to the screen under it.
- * The exercise plays on until Home is all the way in. Practice's header holds the name over its book, time signature and
+ * The exercise plays on until Home is all the way in. Pulling Home's list down, or the arrow by its last line,
+ * takes it down off Practice instead. Practice's header holds the name over its book, time signature and
  * best clean tempo (which opens the clean runs), Edit and settings; then the notation;
  * then Click, Play and Loop, and the tempo presets. The screen's settings slide in from the right over the whole
  * screen, from their button or on a swipe left, and a swipe back closes them. Edit slides the grid editor up as a
@@ -187,12 +189,18 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
   const builtIn = useAppStore((s) => isBuiltIn(s.editor.exercise.id))
   const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
   const copyToLibrary = useAppStore((s) => s.duplicateOpenExercise)
-  const onMetronome = useAppStore((s) => s.device.screen === 'metronome')
+  const metronomeChosen = useAppStore((s) => s.device.screen === 'metronome')
   const landscape = orientation === 'landscape'
   const editing = useAppStore((s) => s.editing)
   const setEditing = useAppStore((s) => s.setEditing)
   const browsing = useAppStore((s) => s.browsing)
   const setBrowsing = useAppStore((s) => s.setBrowsing)
+  const screenSwipe = useSwipe({ left: settings.onOpen, right: () => setBrowsing(true) })
+  const [selecting, setSelecting] = useState(false)
+  const homeScroller = useRef<HTMLDivElement>(null)
+  const homeDrop = useHomeDrop(homeScroller, { open: browsing, enabled: !selecting, swipingIn: screenSwipe.offset.x > 0 })
+  // Home comes down into Practice, whichever screen it was over.
+  const onMetronome = metronomeChosen && !homeDrop.pulled
   const practicing = !onMetronome
   // Built-ins are read-only; changing screens also leaves the editing mode.
   useEffect(() => {
@@ -205,10 +213,12 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
   const pull = Math.min(0, footerSwipe.offset.y)
   const sheet = useSlide(editing, pull !== 0)
   const [footer, footerHeight] = useHeight()
-  const screenSwipe = useSwipe({ left: settings.onOpen, right: () => setBrowsing(true) })
   // Made once, so following a finger doesn't draw the cards again.
-  const [selecting, setSelecting] = useState(false)
-  const home = useMemo(() => <Browser fullScreen onHelp={onHelp} selecting={selecting} onSelecting={setSelecting} />, [onHelp, selecting])
+  const { practice } = homeDrop
+  const home = useMemo(
+    () => <Browser fullScreen onHelp={onHelp} selecting={selecting} onSelecting={setSelecting} scroller={homeScroller} onPractice={practice} />,
+    [onHelp, selecting, practice],
+  )
   // Sideways the rail's tabs still leave Home.
   if (selecting && !browsing) setSelecting(false)
   const [sheetHeight, setSheetHeight] = useState(0)
@@ -332,12 +342,13 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
           // Selecting exercises, a stray swipe would lose the ticks; Cancel is the way out.
           onClose={selecting ? undefined : () => setBrowsing(false)}
           onOpened={stopExercise}
-          className={`absolute inset-x-0 top-0 z-25 pt-[env(safe-area-inset-top)] ${landscape ? 'bottom-0 pr-[env(safe-area-inset-right)]' : selecting ? 'bottom-0' : ABOVE_TAB_BAR}`}
+          staysPut={homeDrop.dropped}
+          className={`absolute inset-x-0 top-0 z-25 pt-[env(safe-area-inset-top)] ${landscape ? 'bottom-0 pr-[env(safe-area-inset-right)]' : selecting ? 'bottom-0' : ABOVE_TAB_BAR} ${homeDrop.uncovered ? 'bg-transparent! shadow-none!' : ''}`}
         >
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
+          <div {...homeDrop.props} className="group/home flex min-h-0 min-w-0 flex-1 flex-col">
+            <NotSaving className={`border-b border-line bg-card px-3 py-1 text-xs ${homeTopClass}`} />
             {/* The screen's own is under this one, and a failed save is why a change of instrument stays where it is. */}
-            <SaveFailed className="shrink-0 border-b border-line bg-card px-3 py-1.5" />
+            <SaveFailed className={`shrink-0 border-b border-line bg-card px-3 py-1.5 ${homeTopClass}`} />
             <div className="flex min-h-0 flex-1">{home}</div>
           </div>
         </SidebarFullScreen>

@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react'
 import { useAppStore } from '@/app/store'
+import { ChevronIcon } from '@/components/icons'
 import { loopBars } from '@/core'
 import { useFirstRun, WriteBarOne } from '@/features/library/FirstRun'
 import { LinePeek } from '@/features/library/LinePeek'
@@ -8,8 +9,8 @@ import { useBook } from '@/features/library/useBook'
 /** Whether Home has chosen Examples for a first visit, which it does once, so coming back keeps the drummer's own choice. */
 let examplesChosen = false
 
-/** The top of Home, above the open instrument's collections. With the phone sideways it's flatter, to leave the list room. */
-export function HomeStart() {
+/** The top of Home, above the open instrument's collections. `onPractice` drops Home to show the open exercise under it. With the phone sideways it's flatter, to leave the list room. */
+export function HomeStart({ onPractice }: { onPractice?: () => void }) {
   const firstRun = useFirstRun()
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   useLayoutEffect(() => {
@@ -18,7 +19,7 @@ export function HomeStart() {
     setDeviceSettings({ libraryTab: 'examples' })
   }, [firstRun, setDeviceSettings])
 
-  if (!firstRun) return <CarryOn />
+  if (!firstRun) return <LastLine onPractice={onPractice} />
   return (
     <>
       <div className="flex flex-col gap-3 rounded-xl bg-soft p-4 min-[540px]:flex-row min-[540px]:items-center min-[540px]:px-3.5 min-[540px]:py-2.5">
@@ -33,17 +34,19 @@ export function HomeStart() {
   )
 }
 
-/** The exercise already open: its first bars, then its name, with its tempo and loop as they are now. All of it is one button. */
-function CarryOn() {
+/**
+ * The exercise already open: its first bars, then its name, with its tempo and loop as they are now.
+ * All of it is one button, whose arrow points the way Home goes, down.
+ */
+function LastLine({ onPractice }: { onPractice?: () => void }) {
   const { name, practice, bars } = useAppStore((s) => s.editor.exercise)
   const book = useBook()
-  const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   const { first, last } = loopBars(practice.loopRange, bars.length)
   const loop = first === last ? first + 1 : `${first + 1}–${last + 1}`
   return (
     <button
       type="button"
-      onClick={() => setDeviceSettings({ screen: 'practice' })}
+      onClick={onPractice}
       className="group flex shrink-0 cursor-pointer touch-manipulation flex-col gap-3 border-0 bg-transparent px-1.5 pb-2 text-left min-[540px]:flex-row min-[540px]:items-center min-[540px]:pb-0"
     >
       <LinePeek className="h-26 w-full min-[540px]:h-16 min-[540px]:w-auto min-[540px]:flex-1" />
@@ -54,7 +57,10 @@ function CarryOn() {
             {book} · <span className="whitespace-nowrap">{practice.bpm} BPM</span> · <span className="whitespace-nowrap">loop {loop}</span>
           </span>
         </span>
-        <span className="flex h-11 shrink-0 items-center rounded-md bg-accent px-4 font-semibold text-on-accent group-active:opacity-90">Carry on</span>
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-soft text-ink group-active:bg-select [&>svg]:size-5">
+          <span className="sr-only">Practice</span>
+          <ChevronIcon />
+        </span>
       </span>
     </button>
   )

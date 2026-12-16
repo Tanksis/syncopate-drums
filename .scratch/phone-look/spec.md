@@ -23,8 +23,8 @@ And of the screens in look.png: "This looks great. Only one concern, the black s
 - **Edges fade.** The notation and the lists fade out where they run under something.
 - **Full screen from the Home Screen,** with the app's icon and no browser bars. An app for the App Store comes after that ([ticket 09](issues/09-app-store.md)).
 - **The word Done goes.** A screen that slid in has a back arrow at the top left. A sheet from the foot has a cross at the top right.
-- **One blue button on a screen:** Carry on, Play, or Play bar. Blue otherwise marks what is chosen, playing or on.
-- **Home:** the wordmark, then the first bars of the line last open, its name and Carry on. The exercises are a list of rows with the rhythm strip and time signature at the right, not cards.
+- **One blue button on a screen:** Play, or Play bar. Home has none, but for Write bar 1 on a first visit. Blue otherwise marks what is chosen, playing or on.
+- **Home:** the wordmark, then the first bars of the line last open, its name and an arrow down. Tapping it, or pulling the list down, drags Home down into Practice ([ticket 10](issues/10-home-pull-down.md)). look.png still shows the Carry on button that the arrow replaced. The exercises are a list of rows with the rhythm strip and time signature at the right, not cards.
 - **Practice:** Play, then the position and tempo in the desktop's dark display, over one strip with Slow, Normal, Goal, Click and Loop, all in one panel.
 - **Settings:** one scrolling list of groups. A row has its name at the left and its value at the right, and opens in place.
 - **Metronome:** the same foot as Practice, Play at the left, with Tap beside it and Meter, Clicks and Gap in the strip.
