@@ -2,7 +2,7 @@
 
 **What to build:** Compact the [Home browser](../mockups/recommended.png).
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #231, 2026-12-16)
 
 **Depends on:** 06
 

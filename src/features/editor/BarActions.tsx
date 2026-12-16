@@ -13,9 +13,10 @@ import { barRange, isBuiltIn, isKitEditor, selectedBars } from '@/core'
  * can't be changed, has none of them. `large` buttons, quiet ones without a border, are big enough
  * for a finger: the phone's row at the foot of the editor sheet, where `dots` (the bar dots) sit
  * between redo and a bin that deletes the bars, as the menu's last item does. A built-in exercise keeps only `dots`.
- * `noUndo` when Undo is elsewhere: the phone's header holds it while the phone is held upright.
+ * `noHistory` when Undo and Redo are elsewhere: the phone's header holds them while the phone is held upright. The kit's
+ * editor then has no `dots` either, as the bar numbers are over the notation.
  */
-export function BarActions({ large = false, noUndo = false, dots }: { large?: boolean; noUndo?: boolean; dots?: ReactNode }) {
+export function BarActions({ large = false, noHistory = false, dots }: { large?: boolean; noHistory?: boolean; dots?: ReactNode }) {
   const editor = useAppStore((s) => s.editor)
   const dispatch = useAppStore((s) => s.dispatch)
   // The bar "Fill with pattern…" fills, kept from when the dialog opened; null while it's closed.
@@ -30,15 +31,17 @@ export function BarActions({ large = false, noUndo = false, dots }: { large?: bo
   const pasted = barRange(bar, Math.min(bar + (editor.clipboard?.bars.length ?? 1), editor.exercise.bars.length) - 1)
   const deleteBars = { label: `Delete ${bars}`, disabled: editor.exercise.bars.length === 1, onSelect: () => dispatch({ type: 'deleteBar' }) }
   return (
-    <div className={`flex items-center ${large ? 'min-w-0 flex-1' : 'gap-1'}`}>
-      {!noUndo && (
-        <HistoryButton large={large} label="Undo (Ctrl+Z)" disabled={editor.history.undo.length === 0} onClick={() => dispatch({ type: 'undo' })}>
-          <UndoIcon />
-        </HistoryButton>
+    <div className={`flex items-center ${!large ? 'gap-1' : dots ? 'min-w-0 flex-1' : ''}`}>
+      {!noHistory && (
+        <>
+          <HistoryButton large={large} label="Undo (Ctrl+Z)" disabled={editor.history.undo.length === 0} onClick={() => dispatch({ type: 'undo' })}>
+            <UndoIcon />
+          </HistoryButton>
+          <HistoryButton large={large} label="Redo (Ctrl+Shift+Z)" disabled={editor.history.redo.length === 0} onClick={() => dispatch({ type: 'redo' })}>
+            <RedoIcon />
+          </HistoryButton>
+        </>
       )}
-      <HistoryButton large={large} label="Redo (Ctrl+Shift+Z)" disabled={editor.history.redo.length === 0} onClick={() => dispatch({ type: 'redo' })}>
-        <RedoIcon />
-      </HistoryButton>
       {dots}
       {large && (
         <Button variant="ghost" size="lg" icon aria-label={deleteBars.label} title={deleteBars.label} disabled={deleteBars.disabled} onClick={deleteBars.onSelect} className={NARROW}>

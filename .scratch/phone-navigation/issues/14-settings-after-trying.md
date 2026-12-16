@@ -2,7 +2,7 @@
 
 **What to build:** Three small changes to the phone, from the owner on 16 December 2026.
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #230, 2026-12-16)
 
 **Depends on:** 01, 06
 

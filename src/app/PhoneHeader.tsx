@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { cleanRunsOf, useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
-import { PencilIcon, SettingsIcon, UndoIcon } from '@/components/icons'
+import { PencilIcon, RedoIcon, SettingsIcon, UndoIcon } from '@/components/icons'
 import { bestCleanBpm, isBuiltIn } from '@/core'
 import { useBook } from '@/features/library/useBook'
 import { CleanRunsSheet } from '@/features/playback/CleanRuns'
@@ -11,7 +11,7 @@ const headerClass = 'flex h-[calc(3.25rem+env(safe-area-inset-top))] shrink-0 it
 
 /**
  * The name opens for renaming. The line under it shows the book, time signature and best clean
- * tempo, and opens the clean runs. Copy takes the pencil's place on a built-in exercise.
+ * tempo, and opens the clean runs. Copy takes Edit's place on a built-in exercise.
  */
 export function PhonePracticeHeader({
   name,
@@ -56,13 +56,14 @@ export function PhonePracticeHeader({
         </CleanRunsSheet>
       </div>
       {isBuiltIn(id) ? (
-        <Button size="md" aria-label="Copy to Library" title="Copy to Library: make an editable copy" onClick={onCopy} className="mr-1">
+        <Button size="md" aria-label="Copy to Library" title="Copy to Library: make an editable copy" onClick={onCopy} className="mr-1 h-10 touch-manipulation text-[15px]">
           Copy
         </Button>
       ) : (
-        <HeaderButton label="Edit" onClick={onEdit}>
+        <Button size="md" onClick={onEdit} className="mr-1 h-10 touch-manipulation border-accent! text-[15px] text-accent!">
           <PencilIcon />
-        </HeaderButton>
+          Edit
+        </Button>
       )}
       <HeaderButton label="Open settings" expanded={settingsOpen} onClick={onSettings}>
         <SettingsIcon />
@@ -75,18 +76,18 @@ export function PhonePracticeHeader({
 function HeaderButton({
   label,
   expanded,
+  disabled,
   onClick,
-  className = '',
   children,
 }: {
   label: string
   expanded?: boolean
+  disabled?: boolean
   onClick: () => void
-  className?: string
   children: ReactNode
 }) {
   return (
-    <Button variant="ghost" size="lg" icon aria-label={label} aria-expanded={expanded} onClick={onClick} className={`shrink-0 active:bg-hover ${className}`}>
+    <Button variant="ghost" size="lg" icon aria-label={label} aria-expanded={expanded} disabled={disabled} onClick={onClick} className="shrink-0 enabled:active:bg-hover">
       <span aria-hidden className="flex [&_svg]:size-5">
         {children}
       </span>
@@ -95,19 +96,21 @@ function HeaderButton({
 }
 
 /**
- * The phone's header while editing, held upright: Undo, the exercise's name (`name`), and Done,
+ * The phone's header while editing, held upright: Undo and Redo, the exercise's name (`name`), and Done,
  * which closes the editor.
  */
 export function PhoneEditingHeader({ name, onDone }: { name: ReactNode; onDone: () => void }) {
   const canUndo = useAppStore((s) => s.editor.history.undo.length > 0)
+  const canRedo = useAppStore((s) => s.editor.history.redo.length > 0)
   const dispatch = useAppStore((s) => s.dispatch)
   return (
     <header className={headerClass}>
-      <Button variant="ghost" size="lg" icon aria-label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={() => dispatch({ type: 'undo' })} className="shrink-0 active:bg-hover">
-        <span aria-hidden className="flex [&_svg]:size-5">
-          <UndoIcon />
-        </span>
-      </Button>
+      <HeaderButton label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={() => dispatch({ type: 'undo' })}>
+        <UndoIcon />
+      </HeaderButton>
+      <HeaderButton label="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={() => dispatch({ type: 'redo' })}>
+        <RedoIcon />
+      </HeaderButton>
       <div className="flex min-w-0 flex-1 justify-center text-base font-semibold text-ink [&_button]:text-ink">{name}</div>
       <Button variant="primary" size="lg" aria-label="Done editing" onClick={onDone} className="mr-1 shrink-0">
         Done
