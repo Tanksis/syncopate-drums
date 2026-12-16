@@ -34,7 +34,7 @@ interface Anchor {
 
 /**
  * A ⋯ button (or `icon`) that opens a small popover of items under it, or over it where there's no
- * room below, or, with room for it on neither side, on the roomier side, scrolling; the popover lines up with the button's right edge, or its left with `align="left"`.
+ * room below, or, with room for it on neither side, on the roomier side, scrolling; the popover lines up with the button's right edge, or its left with `align="left"`, as far as the window's edges allow.
  * It closes on a choice, `Esc`, a click or tap outside it, or a scroll.
  *
  * Tab reaches the button; Enter, Space or ↓ opens the menu with focus on the ticked item (or the
@@ -80,7 +80,8 @@ export function Menu({
   useLayoutEffect(() => {
     const menu = popover.current
     if (!anchor || !menu) return
-    const { height } = menu.getBoundingClientRect()
+    const { height, width } = menu.getBoundingClientRect()
+    menu.style[align] = `${Math.max(4, Math.min(anchor[align], window.innerWidth - 4 - width))}px`
     const below = window.innerHeight - 4 - (anchor.bottom + 4)
     const above = anchor.top - 4 - 4
     const under = height <= below || (height > above && below >= above)
@@ -89,7 +90,7 @@ export function Menu({
     if (!anchor.byKeyboard) return
     const enabled = enabledItems()
     ;(enabled.find((item) => item.getAttribute('aria-checked') === 'true') ?? enabled[0])?.focus({ preventScroll: true })
-  }, [anchor])
+  }, [anchor, align])
 
   useEffect(() => {
     if (!anchor) return

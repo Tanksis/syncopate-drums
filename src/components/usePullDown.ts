@@ -10,6 +10,7 @@ const FLICK_MIN = 24
  * A drag down on a scroller already at its top, as on a phone's sheet: rather than bounce the page,
  * it pulls what holds the scroller down, and past a little way or on a flick calls `onPull`. A drag
  * that starts any other way scrolls as usual, and one on a `[data-no-pull]` is that element's own.
+ * A press the finger began on something in the scroller is let go, so the pull doesn't end in a tap there.
  * Touch only: a mouse drags the sheet by its header.
  * `offset` is how far the finger has pulled, for the sheet to follow.
  */
@@ -24,6 +25,18 @@ export function usePullDown(scroller: RefObject<HTMLElement | null>, onPull: () 
     let start: { x: number; y: number; time: number; atTop: boolean } | undefined
     let pulling = false
     let moved = 0
+    let pointerId: number | undefined
+
+    const pointerDown = (e: PointerEvent) => {
+      if (e.isPrimary) pointerId = e.pointerId
+    }
+    /** Takes the pointer from whatever captured it as it was pressed. */
+    const letGo = (target: EventTarget | null) => {
+      if (pointerId === undefined) return
+      for (let at = target instanceof Element ? target : null; at && at !== el; at = at.parentElement) {
+        if (at.hasPointerCapture(pointerId)) at.releasePointerCapture(pointerId)
+      }
+    }
 
     const touchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1 || (e.target instanceof Element && e.target.closest('[data-no-pull]'))) return (start = undefined)
@@ -39,6 +52,7 @@ export function usePullDown(scroller: RefObject<HTMLElement | null>, onPull: () 
       if (!pulling) {
         if (dy <= 0 || Math.abs(t.clientX - start.x) > dy) return (start = undefined)
         pulling = true
+        letGo(e.target)
       }
       if (e.cancelable) e.preventDefault()
       moved = Math.max(0, dy)
@@ -54,12 +68,14 @@ export function usePullDown(scroller: RefObject<HTMLElement | null>, onPull: () 
       if (moved >= PULL_DISTANCE || (speed >= FLICK_SPEED && moved >= FLICK_MIN)) onPullRef.current()
     }
 
+    el.addEventListener('pointerdown', pointerDown)
     el.addEventListener('touchstart', touchStart, { passive: true })
     // Not passive, so a pull can keep the page from bouncing.
     el.addEventListener('touchmove', touchMove, { passive: false })
     el.addEventListener('touchend', touchEnd)
     el.addEventListener('touchcancel', touchEnd)
     return () => {
+      el.removeEventListener('pointerdown', pointerDown)
       el.removeEventListener('touchstart', touchStart)
       el.removeEventListener('touchmove', touchMove)
       el.removeEventListener('touchend', touchEnd)

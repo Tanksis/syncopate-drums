@@ -8,7 +8,8 @@
 
 import type { ReactNode, RefObject } from 'react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { EDITOR_SHEET_HEIGHT, GridEditor } from '@/features/editor/GridEditor'
+import { BarNumbers } from '@/features/editor/BarNumbers'
+import { GridEditor } from '@/features/editor/GridEditor'
 import { useExitEditing, useUndoKeys } from '@/features/editor/useEditorKeys'
 import { HelpPage } from '@/features/help/HelpPage'
 import { ExampleNotice } from '@/features/library/ExampleNotice'
@@ -164,12 +165,11 @@ function PhoneLayout(props: PhoneProps) {
 /**
  * The phone layout (ADR 0022): Home, Practice and the Metronome. Home shows the exercises,
  * with Help at the foot. Practice's header holds the name over its book, time signature and
- * best clean tempo (which opens the clean runs), the Edit pencil and settings; then the notation;
+ * best clean tempo (which opens the clean runs), Edit and settings; then the notation;
  * then Click, Play and Loop, and the tempo presets. Settings open over the whole screen, sliding in;
  * so do the exercises and settings on a swipe right and left on the screen, which pulls them in
  * under the finger, and a swipe back the other way closes them. Edit slides the grid editor up as a
- * sheet over the transport and tab bars, which its Done or a drag down closes; while it's up, a
- * play button floats over the notation above it. A built-in exercise, which can't be changed, has
+ * sheet over the transport and tab bars, which Done or a drag down closes. A built-in exercise, which can't be changed, has
  * no read-only notice; Copy takes Edit's place instead, and opens an editable copy.
  *
  * Turned sideways, the screen is short, so the header and tab bar go: a rail down the left holds
@@ -200,16 +200,17 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
   const sheet = useSlide(editing, pull !== 0)
   const [footer, footerHeight] = useHeight()
   const screenSwipe = useSwipe({ left: settings.onOpen, right: browsing ? undefined : library.onOpen })
+  const [sheetHeight, setSheetHeight] = useState(0)
   // The sheet floats over the screen and moves nothing under it (but the kit's sliding line, below); the
   // notation only gains room at its end, so its last lines can still scroll up clear of the sheet.
-  const underSheet = `max(0px, calc(${EDITOR_SHEET_HEIGHT[orientation]} - ${footerHeight}px))`
+  const underSheet = `${Math.max(0, sheetHeight - footerHeight)}px`
   // So does the failed-save message, held upright. Once made, its room stays, as taking it away could scroll the notation.
   const saveFailed = useAppStore((s) => s.failedSaves.length > 0)
   const [messageRoom, setMessageRoom] = useState(false)
   if (saveFailed && !messageRoom) setMessageRoom(true)
-  // Editing the kit held upright, the notation is one sliding line under the bar ruler, in what room the sheet leaves.
+  // Editing the kit held upright, the notation is one sliding line under the bar numbers, in what room the sheet leaves.
   const sliding = editing && !landscape && kit
-  const covered = [editing && !sliding && underSheet, messageRoom && !landscape && SAVE_FAILED_HEIGHT].filter(Boolean).join(' + ')
+  const room = [editing && underSheet, messageRoom && !landscape && SAVE_FAILED_HEIGHT].filter(Boolean).join(' + ')
   return (
     <div className="relative flex h-dvh overflow-hidden">
       {landscape && (
@@ -272,15 +273,17 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
             <MetronomeScreen landscape={landscape} />
           ) : (
             <>
-              {/* While editing, the ruler picks the bar the sheet edits. Over the darbuka's notation it lies
-                  across its top margin, so the staff doesn't move. */}
-              {editing && !landscape && (
-                <div className={`border-b border-line bg-card px-2 py-1.5 ${sliding ? 'shrink-0' : 'absolute inset-x-0 top-0 z-10'}`}>
+              {sliding && <BarNumbers />}
+              {/* The ruler picks the bar of the darbuka's the sheet edits. It lies across the notation's top
+                  margin, so the staff doesn't move. */}
+              {editing && !landscape && !kit && (
+                <div className="absolute inset-x-0 top-0 z-10 border-b border-line bg-card px-2 py-1.5">
                   <BarRuler />
                 </div>
               )}
-              <NotationView sliding={sliding} coveredBottom={covered ? `calc(${covered})` : undefined} />
-              {sliding && <div data-sheet aria-hidden className="shrink-0 bg-paper" style={{ height: underSheet }} />}
+              <NotationView sliding={sliding} coveredBottom={room && !sliding ? `calc(${room})` : undefined} />
+              {/* The sliding line is drawn to fit over them, so nothing on it is covered. */}
+              {sliding && <div data-sheet aria-hidden className="shrink-0 bg-paper" style={{ height: `calc(${room})` }} />}
               {/* Over the notation's foot, above the transport bar or the editor sheet. */}
               {!landscape && (
                 <div className="absolute inset-x-0 z-10" style={{ bottom: editing ? underSheet : 0, height: saveFailed ? SAVE_FAILED_HEIGHT : 0 }}>
@@ -309,7 +312,7 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
           {!landscape && <ScreenTabs />}
         </div>
       </div>
-      {sheet.present && <GridEditor orientation={orientation} open={sheet.atOpen} pull={pull} onDone={closeEditor} />}
+      {sheet.present && <GridEditor orientation={orientation} open={sheet.atOpen} pull={pull} onDone={closeEditor} onHeight={setSheetHeight} />}
 
       {/* Swipe right for exercises or left for the current screen's settings. */}
       <SidebarFullScreen side="left" open={library.state === 'overlay'} pull={browsing ? 0 : Math.max(0, screenSwipe.offset.x)} onClose={library.onCollapse}>
