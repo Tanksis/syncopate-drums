@@ -2,7 +2,7 @@
 
 **What to build:** Adapt Home and the rail in landscape.
 
-**Status:** done
+**Status:** done (merged in PR #238, 2026-12-16)
 
 **Depends on:** 08, 09, 10
 
