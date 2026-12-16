@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DarbukaCommand, DarbukaExercise, Exercise } from '@/core'
-import { DEFAULT_DEVICE_SETTINGS, darbukaParts, isKitExercise, newDarbukaExercise, schedule } from '@/core'
+import { DEFAULT_DEVICE_SETTINGS, darbukaParts, exampleExercises, isKitExercise, newDarbukaExercise, schedule } from '@/core'
 import { kitExercise, storedRows } from './testStorage'
 
 type App = typeof import('./store')['useAppStore']
@@ -142,7 +142,7 @@ describe('what opens in editing', () => {
     const app = await openWith(kitExercise('kit'))
     app.getState().createExercise()
     expect(app.getState().editing).toBe(false)
-    app.getState().openExercise('example:rlrk')
+    app.getState().openExercise(exampleExercises()[0].id)
     app.getState().duplicateOpenExercise()
     expect(app.getState().editing).toBe(false)
   })
@@ -168,15 +168,14 @@ describe('switching instrument while editing', () => {
     expect(app.getState().editing).toBe(false)
   })
 
-  it('practises a rhythm, and stays practising if it was', async () => {
+  it('practises a rhythm, then resumes editing on returning to the kit', async () => {
     const app = await openWith(kitExercise('kit'), darbuka('mine'))
     app.getState().setEditing(true)
     await app.getState().switchInstrument('darbuka', { keepEditing: true })
     expect(open(app).id).toBe('rhythm:maqsum')
     expect(app.getState().editing).toBe(false)
-    app.getState().openExercise('mine')
     await app.getState().switchInstrument('drum-kit', { keepEditing: true })
-    expect(app.getState().editing).toBe(false)
+    expect(app.getState().editing).toBe(true)
   })
 
   it('stays in editing, with the clipboard and the history, when a save fails', async () => {

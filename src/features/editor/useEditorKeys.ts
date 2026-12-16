@@ -4,27 +4,34 @@ import { onControl } from '@/components/focus'
 import { commandForKey, darbukaKeyCommand, isKitEditor, noteKeyCommand } from '@/core'
 import { chooseStroke } from './chooseStroke'
 
+/** Esc leaves editing even when a built-in has temporarily hidden the grid. */
+export function useExitEditing() {
+  const active = useAppStore((s) => s.keepEditing)
+  const setEditing = useAppStore((s) => s.setEditing)
+  useEffect(() => {
+    if (!active) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open], [role=menu]')) return
+      e.preventDefault()
+      if (onControl(e.target)) e.target.blur()
+      setEditing(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [active, setEditing])
+}
+
 /**
  * Turns key presses into editor commands, via the open instrument's key map in the core, while the focus is on the page
  * rather than a control (which Shift+Tab moves into); none while a dialog is open. `?` calls
- * `onHelp` instead, L loops the cursor bar or the selection (`loopCursorBars`), and Esc leaves editing.
+ * `onHelp` instead, L loops the cursor bar or the selection (`loopCursorBars`).
  */
 export function useEditorKeys(onHelp: () => void) {
   const dispatch = useAppStore((s) => s.dispatch)
   const loopCursorBars = useAppStore((s) => s.loopCursorBars)
-  const setEditing = useAppStore((s) => s.setEditing)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (document.querySelector('dialog[open]')) return
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        if (onControl(e.target) && e.target instanceof HTMLElement) e.target.blur()
-        setEditing(false)
-        return
-      }
-      if (onControl(e.target)) {
-        return
-      }
+      if (document.querySelector('dialog[open]') || onControl(e.target)) return
       if (e.key === '?' && !e.ctrlKey && !e.altKey && !e.metaKey) {
         e.preventDefault()
         onHelp()
@@ -60,7 +67,7 @@ export function useEditorKeys(onHelp: () => void) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [dispatch, loopCursorBars, onHelp, setEditing])
+  }, [dispatch, loopCursorBars, onHelp])
 }
 
 /**

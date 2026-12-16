@@ -81,6 +81,8 @@ interface AppState {
   device: DeviceSettings
   /** Editing is a transient app mode: it is never saved with device settings. */
   editing: boolean
+  /** Remember Edit while a read-only exercise hides the editor. */
+  keepEditing: boolean
   /**
    * On the phone, the Library or Rudiments tab is showing the exercises in place of Practice. Never
    * saved: the phone opens on Practice or the Metronome. Opening or making an exercise ends it.
@@ -372,6 +374,8 @@ const importable = (incoming: Exercise[]) => incoming.filter((e) => !isBuiltIn(e
 const untitledExercise = () => newExercise({ id: crypto.randomUUID(), now: Date.now() })
 const initialExercise = untitledExercise()
 
+const practising = { editing: false, keepEditing: false }
+
 export const useAppStore = create<AppState>()((set, get) => {
   /** Saves a change to the open exercise and keeps its list entry in step, in place. `editor` is how an edit leaves the rest of the editor. */
   function change(exercise: Exercise, { debounced, editor = withExercise(get().editor, exercise) }: { debounced?: boolean; editor?: EditorState } = {}) {
@@ -433,7 +437,7 @@ export const useAppStore = create<AppState>()((set, get) => {
   }
 
   /** Leaves the open exercise and opens another, now, remembering it as the last one open. */
-  function switchTo(next: Exercise, place: (library: Exercise[], next: Exercise) => Exercise[], { remaining, editing = false }: SwitchOptions = {}) {
+  function switchTo(next: Exercise, place: (library: Exercise[], next: Exercise) => Exercise[], { remaining, editing = get().keepEditing }: SwitchOptions = {}) {
     forgetSwitch()
     const { editor, library, device } = get()
     const opened = { ...next, lastOpened: Date.now() }
@@ -442,6 +446,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     set({
       editor: newEditorState(opened),
       editing: edits,
+      keepEditing: editing,
       ...(edits && { browsing: false }),
       library: place(remaining ?? leave(editor.exercise, library), opened),
       device: deviceNow,
@@ -500,7 +505,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     library: [initialExercise],
     folders: [],
     device: DEFAULT_DEVICE_SETTINGS,
-    editing: false,
+    ...practising,
     browsing: false,
     saving: false,
     failedSaves: [],
@@ -560,11 +565,14 @@ export const useAppStore = create<AppState>()((set, get) => {
     setMetronomePlaying: (metronomePlaying) => set({ metronomePlaying }),
     setPaused: (paused) => set({ paused }),
     setDarbukaSounds: (darbukaSounds) => set({ darbukaSounds }),
-    setEditing: (editing) => set({ editing: editing && !isBuiltIn(get().editor.exercise.id) }),
-    setBrowsing: (browsing) => set({ browsing }),
+    setEditing: (editing) => {
+      if (editing && isBuiltIn(get().editor.exercise.id)) return
+      set({ editing, keepEditing: editing })
+    },
+    setBrowsing: (browsing) => set({ browsing, ...(browsing && practising) }),
     setDeviceSettings: (settings, { dragging = false } = {}) => {
       const device = { ...get().device, ...settings }
-      set({ device })
+      set({ device, ...(settings.screen === 'metronome' && practising) })
       saveDevice(device, { debounced: dragging })
     },
     setMetronome: (settings, options) => {
@@ -604,7 +612,7 @@ export const useAppStore = create<AppState>()((set, get) => {
         return true
       }
       if (!DARBUKA_ENABLED) return false
-      return switchOver(() => openLastOn(instrument, get().device.lastOpenedIds[instrument], { editing: keepEditing && get().editing }))
+      return switchOver(() => openLastOn(instrument, get().device.lastOpenedIds[instrument], keepEditing ? undefined : { editing: false }))
     },
     createExercise: () => {
       const { exercise } = get().editor
@@ -653,7 +661,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     },
     duplicateOpenExercise: () => {
       const { exercise } = get().editor
-      switchTo(duplicateExercise(exercise, { id: crypto.randomUUID(), now: Date.now() }), addedOnTop, { editing: isRhythm(exercise.id) })
+      switchTo(duplicateExercise(exercise, { id: crypto.randomUUID(), now: Date.now() }), addedOnTop, isRhythm(exercise.id) ? { editing: true } : undefined)
     },
     renameExercise: (id, name) => {
       const trimmed = name.trim()
@@ -757,7 +765,7 @@ export async function launchApp() {
 
     // Only now does autosave start, so it never stores a placeholder from a launch that failed halfway.
     storage = opened
-    useAppStore.setState({ editor: newEditorState(exercise), library, folders, device: deviceNow, builtInCleanRuns, editing: false, saving: true })
+    useAppStore.setState({ editor: newEditorState(exercise), library, folders, device: deviceNow, builtInCleanRuns, ...practising, saving: true })
   } catch (error) {
     console.error('Could not open saved exercises', error)
   }

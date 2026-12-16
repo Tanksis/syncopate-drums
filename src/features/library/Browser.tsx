@@ -196,6 +196,8 @@ function Collections({
   // An exercise opened from the Metronome screen shows on Practice, where it can be seen.
   // On the phone it leaves the Library or Rudiments tab for Practice too.
   const openExercise = (id: string) => {
+    // The phone can also open Collections over the editor without visiting the Library tab.
+    if (fullScreen) useAppStore.getState().setEditing(false)
     openInStore(id)
     setDeviceSettings({ screen: 'practice' })
     useAppStore.getState().setBrowsing(false)
