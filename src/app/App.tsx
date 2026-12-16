@@ -77,7 +77,7 @@ export function App() {
     <div className="flex h-dvh flex-col">
       {/* One header on both screens: the name and the switch first, so they never move when the screen does. On
           Practice, Play, the transport display and the Mix row follow. */}
-      <header className={`${headerClass} flex`}>
+      <header className="flex shrink-0 items-center gap-1.5 border-b border-line bg-card px-2 min-[900px]:gap-3 min-[900px]:px-4">
         <Wordmark />
         <ScreenTabs place="header" />
         {!onMetronome && (
@@ -86,8 +86,7 @@ export function App() {
             <TransportDisplay />
           </>
         )}
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
-          <NotSaving />
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 min-[900px]:gap-3">
           {/* Under 1200 px the Mix row folds into the speaker's panel. */}
           {!onMetronome && <HeaderMix className="hidden min-[1200px]:flex" />}
           <div className={onMetronome ? 'contents' : 'contents min-[1200px]:hidden'}>
@@ -100,6 +99,7 @@ export function App() {
           <SettingsToggle {...sidebars.settings} />
         </div>
       </header>
+      <NotSaving className="border-b border-line bg-card px-4 py-1" />
       <TurnAnnouncer />
       {help}
 
@@ -147,9 +147,6 @@ export function App() {
     </div>
   )
 }
-
-/** The desktop header, on either screen. */
-const headerClass = 'items-center gap-3 border-b border-line bg-card px-4 py-2'
 
 /** How tall the failed-save message is on a phone held upright, where it lies over the notation's foot. */
 const SAVE_FAILED_HEIGHT = '3rem'

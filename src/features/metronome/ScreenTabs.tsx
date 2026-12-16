@@ -47,7 +47,8 @@ type ScreenTabsPlace = 'foot' | 'rail' | 'header'
  * Practice stops the exercise. The arrow keys, Home and End move between them, as in any tab list.
  * At the phone's foot they're the tab bar (`FootTabs`), with Library and Rudiments (or Rhythms) too. On the `rail`, with the phone turned
  * sideways, they're icons only, one over the other; the current one is in the ink on a neutral
- * square. In the desktop `header` they're a switch of two names, the current one filled.
+ * square. In the desktop `header` they underline the active screen and keep the row as tall
+ * as Practice's transport plus its padding, even on the Metronome.
  */
 export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
   const rail = place === 'rail'
@@ -80,7 +81,7 @@ export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
         role="tablist"
         aria-label="Screen"
         onKeyDown={onKeyDown}
-        className="grid shrink-0 grid-cols-2 rounded-md border border-edge bg-card p-0.5"
+        className="flex h-15 shrink-0"
       >
         {SCREENS.map((s) => (
           <button
@@ -89,17 +90,18 @@ export function ScreenTabs({ place = 'foot' }: { place?: ScreenTabsPlace }) {
             role="tab"
             aria-selected={s === screen}
             tabIndex={s === screen ? 0 : -1}
-            onMouseDown={keepFocus}
+            onMouseDown={(e) => {
+              // A click after arrow-key navigation mustn't leave focus on the other tab.
+              keepFocus(e)
+              if (document.activeElement instanceof HTMLElement && list.current?.contains(document.activeElement)) document.activeElement.blur()
+            }}
             onClick={() => choose(s)}
-            className="flex h-7 cursor-pointer items-center justify-center rounded-xs border-0 bg-transparent text-sm whitespace-nowrap text-mute not-aria-selected:hover:bg-hover not-aria-selected:hover:text-ink aria-selected:bg-select aria-selected:font-semibold aria-selected:text-ink px-3.5"
+            className="group flex min-w-14 cursor-pointer touch-manipulation flex-col items-center justify-center gap-0.5 border-0 border-b-2 border-transparent bg-transparent px-1.5 pt-0.5 text-xs font-semibold text-mute hover:bg-hover hover:text-ink focus-visible:-outline-offset-2 aria-selected:border-accent aria-selected:text-ink min-[900px]:flex-row min-[900px]:gap-1.5 min-[900px]:px-3 min-[900px]:text-sm"
           >
-            {/* Each as wide as its name in bold, so the switch keeps its size and place whichever is chosen. */}
-            <span className="grid">
-              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">
-                {SCREEN_TABS[s].name}
-              </span>
-              <span className="col-start-1 row-start-1">{SCREEN_TABS[s].name}</span>
+            <span aria-hidden className="flex group-aria-selected:text-accent [&>svg]:size-5">
+              {SCREEN_TABS[s].icon}
             </span>
+            {SCREEN_TABS[s].name}
           </button>
         ))}
       </div>

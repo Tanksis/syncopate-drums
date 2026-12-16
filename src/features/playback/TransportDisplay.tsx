@@ -23,9 +23,9 @@ export function TransportDisplay({ compact = false }: { compact?: boolean }) {
     <div
       role="group"
       aria-label="Transport"
-      className={`flex h-11 shrink-0 items-center rounded-md border border-line bg-display font-mono tabular-nums ${compact ? 'gap-3 px-2.5' : 'gap-5 px-4'}`}
+      className={`flex h-11 shrink-0 items-center rounded-md border border-line bg-display font-mono tabular-nums ${compact ? 'gap-3 px-2.5' : 'gap-2 px-1.5 min-[760px]:gap-5 min-[760px]:px-4'}`}
     >
-      <Figure label="Position" className={compact ? 'w-[7.5rem] max-[680px]:w-24' : 'w-24'}>
+      <Figure label="Position" className={compact ? 'w-[7.5rem] max-[680px]:w-24' : 'w-24 [word-spacing:-0.4em]'}>
         <Position />
       </Figure>
       <Figure label="Tempo" className="w-16">

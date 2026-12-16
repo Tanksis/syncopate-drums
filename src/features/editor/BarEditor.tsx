@@ -177,7 +177,7 @@ function BarToolbar({ bar, compound }: { bar: number; compound: boolean }) {
         spellCheck={false}
         onChange={(e) => setText(e.currentTarget.value)}
         onKeyDown={(e) => e.key === 'Enter' && fill()}
-        className="h-8 w-36 rounded-md border border-edge bg-bg px-2 font-mono text-sm tracking-widest uppercase outline-none focus:border-accent aria-invalid:border-danger"
+        className="h-8 min-w-0 max-w-36 grow basis-24 rounded-md border border-edge bg-bg px-2 font-mono text-sm tracking-widest uppercase outline-none focus:border-accent aria-invalid:border-danger"
       />
       {!compound && <Segmented label="Pattern grid" small options={GRIDS} value={grid} onChange={setGrid} />}
       <Button size="sm" disabled={!('steps' in parsed)} onClick={fill} title={`Fill bar ${bar + 1} with the pattern`}>
