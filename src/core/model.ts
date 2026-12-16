@@ -335,7 +335,7 @@ export interface DeviceSettings {
   inspectorCollapsedSections: string[]
   /** Light or dark, or `auto` to follow the device's own setting: the mode. Dark is the default (ADR 0020). */
   theme: Theme
-  /** The screen showing, reopened at launch: Practice or the Metronome (ADR 0014). */
+  /** Practice or the Metronome, reopened on the desktop (ADR 0022). */
   screen: Screen
   /** The metronome's own settings, its BPM included: an exercise's tempo is never touched. */
   metronome: MetronomeSettings
@@ -358,7 +358,7 @@ export type NotationShows = 'played' | 'written' | 'limbs'
 
 export const NOTATION_SHOWS: readonly NotationShows[] = ['played', 'written', 'limbs']
 
-/** The app's screens, switched in the header. */
+/** The screens shared by the desktop and phone. Home is on the phone alone. */
 export type Screen = 'practice' | 'metronome'
 
 export const SCREENS: readonly Screen[] = ['practice', 'metronome']

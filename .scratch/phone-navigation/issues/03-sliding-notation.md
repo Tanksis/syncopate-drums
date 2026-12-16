@@ -6,8 +6,8 @@
 
 **Depends on:** None
 
-- [ ] Centre the current bar with its neighbours showing. Keep Written or Played and never cover the bar strip
-- [ ] Swipe on empty squares to change bars. Follow the finger and settle on one bar. Dragging a note still sets its hold
-- [ ] Tap notation, a bar number or + to move there without selecting intervening bars. Edits and Play leave the line still
-- [ ] Check long lines with touch at 360 px wide and 390 × 664, and 390 × 780. Keep sticking letters and both tuplet brackets visible on short screens
-- [ ] Update Editing in CONTEXT.md and Help
+- [x] Centre the current bar with its neighbours showing. Keep Written or Played and never cover the bar strip
+- [x] Swipe on empty squares to change bars. Follow the finger and settle on one bar. Dragging a note still sets its hold
+- [x] Tap notation, a bar number or + to move there without selecting intervening bars. Edits and Play leave the line still
+- [x] Check long lines with touch at 360 px wide and 390 × 664, and 390 × 780. Keep sticking letters and both tuplet brackets visible on short screens
+- [x] Update Editing in CONTEXT.md and Help

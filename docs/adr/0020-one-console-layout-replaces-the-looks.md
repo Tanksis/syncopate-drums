@@ -4,6 +4,8 @@ Date: 2026-12-11
 
 Status: accepted (the user chose Console on 2026-12-11; docs landed 2026-12-14)
 
+Amended by [ADR 0022](0022-the-phone-opens-on-home.md) for the phone's tabs and the screen it opens on.
+
 The user found that the app "still feels like a website" and that it is hard to open it and know what to do. They compared it with Discord and Superior Drummer, apps that feel like software. A review of the live app found three causes: everything shows at once (about 30 controls before a note is played), the accent colour marks every selected option so Play doesn't stand out, and the Warm look (cream, a terracotta accent, a serif display face, rounded pill chips) is now widely recognised as the look of AI-generated sites.
 
 Three directions were mocked up on the design canvas (https://claude.ai/artifact/2fKPUXaPYrG7Z36rKgcRSw): **A. Paper** (after Soundslice and MuseScore: the score is the page, one dark transport strip), **B. Console** (after DAWs and drum software: dark chrome, the score as a white sheet, a transport display, a bar ruler, an inspector) and **C. Hardware** (a drum-machine faceplate). Each was drawn for the desktop, the phone, the stand view and editing. The user chose **B** on 2026-12-11.

@@ -23,12 +23,12 @@ const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   {
     title: 'Make an exercise',
     desktop: 'Under Collections on the left, choose Library, press + and choose New.',
-    phone: 'Open ☰, choose Library, press + and choose New.',
+    phone: 'On Home, tap Write bar 1 on your first visit. For a new exercise, choose Library, press + and choose New.',
   },
   {
     title: 'Enter the hits',
     desktop: 'Press Edit under the notation, then click the squares in the bar editor under the notation: the top row is the snare, the bottom row the kick. A click adds a hit, inside a held note too. Clicking a hit selects it, so you can change it in the settings on the right; clicking it again, or Delete, removes it. Drag a note along to change how long it’s written. Type a sticking such as RLRK and press Fill bar to write the whole bar. Done editing closes it.',
-    phone: 'Press Edit and tap the squares: the top row is the snare, the bottom row the kick. Held upright, tap a hit to change it and tap it again to remove it. Swipe across the squares for the next bar, or tap a bar in the notation or its number above. Drag a note along to hold it longer. Done closes the editor.',
+    phone: 'On Practice, press Edit if the editor is closed. Tap the squares in the top row for the snare and the bottom row for the kick. Held upright, tap a hit to change it and tap it again to remove it. Swipe across the squares for the next bar, or tap a bar in the notation or its number above. Drag a note along to hold it longer. Done closes the editor.',
   },
   {
     title: 'Press play',
@@ -38,7 +38,7 @@ const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   {
     title: 'Loop a hard bar',
     desktop: 'Click the bar on the bar ruler over the sheet, or drag across several (a double-click loops all bars again). Raise the BPM as it comes clean, and log it with Played it clean under the sheet.',
-    phone: 'Open the settings (the sliders), press the Loop chip and choose the bar. Raise the BPM as it comes clean, and log it under the trophy.',
+    phone: 'Press Loop beside Play and choose the bar. Raise the BPM as it comes clean. Tap the line under the exercise’s name to log a clean run.',
   },
 ]
 
@@ -69,6 +69,13 @@ const WORDS: [word: string, meaning: string][] = [
   ['Ramp', 'On the Metronome, raise the tempo every few bars and hold at a target. Set Add, Every and Target under Trainer in Metronome settings (More on desktop).'],
   ['Count-in', 'One bar of click before the exercise starts, turned on and off with the Count-in chip.'],
   ['Editing', 'Edit opens the bar editor under the notation. On a phone held upright, the drum kit’s notation is one long line that follows you from bar to bar. On the desktop it stays open across exercises. Built-ins hide it until you open one of your own or choose Copy to edit. Done editing, Esc or switching to the Metronome ends editing.'],
+]
+
+const PHONE_WORDS: [word: string, meaning: string][] = [
+  ['Home', 'Choose an exercise to open it on Practice. Carry on shows the last exercise on this instrument, its book, tempo and loop. Tap anywhere on the card to practise. On your first visit, tap Write bar 1 or try one of the Examples.'],
+  ['Tab bar', 'Home, Practice and Metronome at the foot of the phone. Turn it sideways for the exercises button, Practice and Metronome on the left.'],
+  ['Browser', 'The collections on Home. Choose Library for your own exercises, Rudiments or Examples on Drum kit, or Rhythms on Darbuka. You can also swipe right from Practice or Metronome to open the exercises panel.'],
+  ['Screen', 'A fresh tab opens on Home. If your phone reloads this tab, you return to the screen you were on. If the browser blocks session storage, you start on Home.'],
 ]
 
 const TABS = [
@@ -160,7 +167,7 @@ function Overview({ phone }: { phone: boolean }) {
 
       <Section title="Words">
         <dl className="m-0 flex flex-col gap-2">
-          {WORDS.map(([word, meaning]) => (
+          {(phone ? [...PHONE_WORDS, ...WORDS] : WORDS).map(([word, meaning]) => (
             <div key={word}>
               <dt className="font-semibold">{word}</dt>
               <dd className={`m-0 text-mute ${PROSE}`}>{meaning}</dd>

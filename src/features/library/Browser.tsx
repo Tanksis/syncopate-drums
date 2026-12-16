@@ -8,6 +8,7 @@ import { NameInput } from '@/components/NameInput'
 import { PatternDialog } from '@/components/PatternDialog'
 import { SelectButtonFace, selectButtonClass } from '@/components/SelectMenu'
 import { SidebarHeading } from '@/components/Sidebar'
+import { HomeStart } from '@/features/library/HomeStart'
 import { BestCleanBpm } from '@/features/playback/CleanRuns'
 import { keepFocus } from '@/components/keepFocus'
 import type { CardFilters, Exercise, ExerciseInstrument, Folder, InstrumentCounts, LibraryTab, TimeSignature } from '@/core'
@@ -106,23 +107,22 @@ function FoldChevron({ open }: { open: boolean }) {
 const dropTargetClass = (over: boolean) => `rounded-md ${over ? 'outline-2 -outline-offset-2 outline-accent' : ''}`
 
 /**
- * The browser, the left sidebar (ADR 0020), headed Collections, or Exercises on the phone: the open
- * instrument's collections, and the instrument switch at its foot, or on the phone over them. The import is out here, so switching or changing collection can't lose its question or
- * its message. Given `onHelp` (the phone's, which has no header button for it), Help at its foot opens
- * the Help page.
+ * Collections on the desktop, Home or the exercises panel on a phone. Home has no collapse
+ * button. Import lives here so changing collection or instrument keeps its question and message.
  */
-export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse: () => void; fullScreen?: boolean; onHelp?: () => void }) {
+export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse?: () => void; fullScreen?: boolean; onHelp?: () => void }) {
   const instrument = useAppStore((s) => s.editor.exercise.instrument)
   /** How many exercises the last import stored for each instrument, shown until it's dismissed. */
   const [imported, setImported] = useState<InstrumentCounts | null>(null)
-  const name = fullScreen ? 'Exercises' : 'Collections'
+  const name = !onCollapse ? 'Home' : fullScreen ? 'Exercises' : 'Collections'
   return (
     <aside
       aria-label={name}
       className={`flex min-h-0 flex-col gap-2 overflow-y-auto bg-panel px-2.5 py-3 ${fullScreen ? 'w-full' : 'w-[240px] border-r border-line'}`}
     >
-      <SidebarHeading name={name} side="left" fullScreen={fullScreen} onCollapse={onCollapse} />
+      {onCollapse && <SidebarHeading name={name} side="left" fullScreen={fullScreen} onCollapse={onCollapse} />}
       {fullScreen && <InstrumentSwitch />}
+      {!onCollapse && <HomeStart />}
       <ImportFile onImported={setImported}>
         {(pick) => (
           // Each instrument's own, so what's ticked, filtered or being renamed is never left over from the other.
@@ -176,7 +176,7 @@ function Collections({
 }: {
   instrument: ExerciseInstrument
   fullScreen: boolean
-  onCollapse: () => void
+  onCollapse?: () => void
   onImport: () => void
   imported: InstrumentCounts | null
   onDismissImported: () => void
@@ -193,16 +193,12 @@ function Collections({
   const builtInCleanRuns = useAppStore((s) => s.builtInCleanRuns)
   const builtInOpen = isBuiltIn(openId)
   const openInStore = useAppStore((s) => s.openExercise)
-  // An exercise opened from the Metronome screen shows on Practice, where it can be seen.
-  // On the phone it leaves the Library or Rudiments tab for Practice too.
+  // The exercises panel can open over the phone editor. Picking an exercise leaves it.
   const openExercise = (id: string) => {
-    // The phone can also open Collections over the editor without visiting the Library tab.
     if (fullScreen) useAppStore.getState().setEditing(false)
     openInStore(id)
     setDeviceSettings({ screen: 'practice' })
-    useAppStore.getState().setBrowsing(false)
-    // The phone's closes on the exercise that's open already too, as a switch has just opened one.
-    if (fullScreen) onCollapse()
+    if (fullScreen) onCollapse?.()
   }
   const createExercise = useAppStore((s) => s.createExercise)
   const createDarbukaExercise = useAppStore((s) => s.createDarbukaExercise)
@@ -237,8 +233,8 @@ function Collections({
   const bookGone = !['all', 'none'].includes(chosenFilters.book) && !folders.some((f) => f.id === chosenFilters.book)
   const cardFilters = bookGone ? { ...chosenFilters, book: 'all' } : chosenFilters
   const cards = fullScreen ? filterCards(library, { ...cardFilters, name: filter }) : []
-  // A book chosen on the phone can be renamed or deleted there, as a folder's row can on the desktop.
-  const bookShown = fullScreen ? folders.find((f) => f.id === cardFilters.book) : undefined
+  // With cards in place of the tree, name a new folder where the chosen book is renamed.
+  const bookShown = fullScreen && library.length > 0 ? folders.find((f) => f.id === (renamingId ?? cardFilters.book)) : undefined
   // Exercises discarded or deleted since they were ticked drop out here.
   const selected = library.filter((e) => selectedIds.has(e.id))
   const moveMenu = useRef<HTMLDivElement>(null)
@@ -355,7 +351,7 @@ function Collections({
       </div>
       {/* Parts the collections from the showing one's tree. */}
       <span aria-hidden className="h-px shrink-0 bg-line" />
-      <div key={tab} role="tabpanel" id={panelId} aria-labelledby={`${panelId}-${tab}`} className="flex min-h-28 flex-1 flex-col gap-2 overflow-y-auto">
+      <div key={tab} role="tabpanel" id={panelId} aria-labelledby={`${panelId}-${tab}`} className={`flex flex-col gap-2 ${onCollapse ? 'min-h-28 flex-1 overflow-y-auto' : 'shrink-0'}`}>
         {tab === 'examples' && fullScreen && (
           <CardGrid label="Examples">
             {EXAMPLES.map((example) => (

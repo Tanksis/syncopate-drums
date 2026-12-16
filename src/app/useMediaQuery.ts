@@ -11,7 +11,7 @@ const SETTINGS_DRAWER = `(width <= ${SETTINGS_DRAWER_WIDTH}px)`
  * The phone layout: a window under 640 px wide, or a touch screen under 500 px tall, which is a phone
  * turned sideways (about 750 × 340). A desktop window that's merely short keeps the desktop layout.
  */
-const PHONE = '(width < 640px), (height < 500px) and (pointer: coarse)'
+export const PHONE = '(width < 640px), (height < 500px) and (pointer: coarse)'
 
 /** The phone layout turned sideways: the screen tabs move to a rail down its side. */
 const LANDSCAPE = '(orientation: landscape)'
