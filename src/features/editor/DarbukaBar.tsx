@@ -186,7 +186,7 @@ function Step({
       aria-label={label}
       aria-current={selected || undefined}
       data-step={position}
-      // A drag down from a stroke goes to the next row, where one from a rest pulls the phone's sheet down.
+      // A drag down from a stroke goes to the next row, where one from a rest pulls the phone's sheet down; and one across holds it, where a rest's goes to another bar.
       data-no-pull={stroke !== null || undefined}
       tabIndex={-1}
       // Keep focus off the step, and take it from any control that had it, so the editor's keys go to the editor.

@@ -2,7 +2,7 @@
 
 **What to build:** Make Home the phone’s exercise picker.
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #228, 2026-12-16)
 
 **Depends on:** None
 

@@ -69,7 +69,8 @@ export function useGridPress(editor: KitEditorState, onClick: (point: GridPoint)
 
   const handlers = (from: GridPoint, position: PositionState) => ({
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
-      if (e.button !== 0) return
+      // A second finger would start a press of its own while the first swipes the bar away.
+      if (e.button !== 0 || !e.isPrimary) return
       e.currentTarget.setPointerCapture(e.pointerId)
       track({ pointerId: e.pointerId, from, onNote: position !== 'empty', moved: false, to: null })
     },
@@ -91,6 +92,8 @@ export function useGridPress(editor: KitEditorState, onClick: (point: GridPoint)
       }
     },
     onPointerCancel: () => track(null),
+    // Taken by a swipe to another bar.
+    onLostPointerCapture: () => track(null),
   })
 
   return { shown, handlers }

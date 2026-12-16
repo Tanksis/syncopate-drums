@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { useResolvedTheme } from '@/app/theme'
@@ -10,6 +10,7 @@ import { useTurn } from '@/features/playback/useTurn'
 import { BeatCount, useBeatCount } from './BeatCount'
 import { LimbsReadout } from './LimbsReadout'
 import { followPlayback, scrollLineIntoView } from './followPlayback'
+import { linePosition, onLinePosition } from './linePosition'
 import type { Drawing, NotationArea } from './staff'
 import { drawExercise, notationFontsReady } from './staff'
 import { StrokesReadout } from './StrokesReadout'
@@ -32,13 +33,17 @@ const LIMBS = { value: 'limbs', label: 'Limbs', title: 'The line as written, and
  * When the exercise isn't played as written, a Written | Played switch sits at the top left, in the
  * same padding, and switching moves nothing: each line is laid out for both versions (ADR 0016).
  * A darbuka exercise is always played as written, so it has no switch and no Limbs view.
+ * `sliding` (editing the kit on a phone held upright) draws every bar on one line, the bar being edited in the middle, which follows
+ * a swipe on the grid under it (`linePosition`). It keeps the view chosen, without the switch, and a tap on
+ * another bar goes there.
  */
-export function NotationView({ corner, coveredBottom, grow = false, standPage }: {
+export function NotationView({ corner, coveredBottom, grow = false, standPage, sliding = false }: {
   corner?: ReactNode
   coveredBottom?: string
   grow?: boolean
   /** Landscape phone playback supplies bar slots and owns the beat display and controls. */
   standPage?: (number | null)[]
+  sliding?: boolean
 }) {
   const exercise = useAppStore((s): Exercise => s.editor.exercise)
   const kit = isKitExercise(exercise) ? exercise : null
@@ -110,23 +115,37 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
   }, [])
 
   useLayoutEffect(() => {
-    if (!fontsReady || area.width === 0 || (standPage && area.height <= 0)) return
+    if (!fontsReady || area.width === 0 || ((standPage || sliding) && area.height <= 0)) return
     // While playing, the cursor isn't drawn, so only the playhead line marks the music, and the view
     // follows the playback rather than the cursor.
     const drawing = (drawingRef.current = drawExercise(
       staffRef.current!,
       exercise,
       playing ? null : { bar: cursorBar, beat: cursorBeat },
-      { ...area, grow, standPage },
+      { ...area, grow, standPage, editLine: sliding },
       shows,
       paged ? page : undefined,
       limbBars && !standPage ? { bars: limbBars, shown: limbs } : undefined,
     ))
+    if (sliding) return placeLine(scrollerRef.current!, drawing, linePosition())
     // A page is drawn to fit the view, from its top.
     if (paged) scrollerRef.current!.scrollTop = 0
     // Keep the cursor's line in view as typing runs past the bottom.
     if (!playing) scrollLineIntoView(scrollerRef.current!, staffRef.current!, drawing.line(cursorBar), coverRef.current?.offsetHeight)
-  }, [exercise, cursorBar, cursorBeat, area, grow, fontsReady, fontsLoaded, playing, theme, shows, limbs, limbBars, paged, page, standPage])
+  }, [exercise, cursorBar, cursorBeat, area, grow, fontsReady, fontsLoaded, playing, theme, shows, limbs, limbBars, paged, page, standPage, sliding])
+
+  useEffect(() => {
+    if (!sliding) return
+    return onLinePosition((position) => drawingRef.current && placeLine(scrollerRef.current!, drawingRef.current, position))
+  }, [sliding])
+
+  /** The bar of the sliding line under a tap, or the one whose number was tapped, which reaches over the barline. */
+  const tappedBar = ({ target, clientX }: MouseEvent) => {
+    const number = (target as Element).closest<SVGElement>('[data-loop-bar]')
+    if (number) return Number(number.dataset.loopBar)
+    const { svg, barAt } = drawingRef.current ?? {}
+    return svg && barAt ? barAt(clientX - svg.getBoundingClientRect().left) : cursorBar
+  }
 
   useEffect(() => {
     if (!playing) return setPage(null)
@@ -139,22 +158,26 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
       <section
         ref={scrollerRef}
         aria-label="Notation view"
-        className={standPage ? 'flex min-h-0 flex-1 flex-col overflow-hidden bg-paper' : `relative min-h-0 flex-1 overflow-auto bg-paper pr-4 pb-2.5 ${phone ? 'pt-10' : 'pt-14'} ${corner ? 'pl-14' : 'pl-4'} ${grow ? 'flex flex-col' : ''}`}
+        onClick={(e) => {
+          const bar = sliding ? tappedBar(e) : cursorBar
+          if (bar !== cursorBar) dispatch({ type: 'moveTo', bar, beat: 0 })
+        }}
+        className={standPage ? 'flex min-h-0 flex-1 flex-col overflow-hidden bg-paper' : sliding ? 'relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto bg-paper px-4' : `relative min-h-0 flex-1 overflow-auto bg-paper pr-4 pb-2.5 ${phone ? 'pt-10' : 'pt-14'} ${corner ? 'pl-14' : 'pl-4'} ${grow ? 'flex flex-col' : ''}`}
       >
         {/* Grown, the staff is centred in what height is left; a staff taller than the view starts at its top. */}
         {/* A page starts at the top, where the whole exercise it's part of started. */}
-        <div className={`relative ${standPage || (grow && !paged) ? 'my-auto' : ''}`}>
+        <div className={`relative ${standPage || sliding || (grow && !paged) ? 'my-auto' : ''}`}>
           <div
             ref={staffRef}
             // Shift+click on a bar number would otherwise select text.
             className={standPage ? 'pointer-events-none select-none' : 'select-none'}
             onClick={(e) => {
-              if (standPage) return
+              if (standPage || (sliding && tappedBar(e) !== cursorBar)) return
               // A click on a bar number loops that bar (Shift extends the loop), on a hand flips its
               // sticking (while editing, so practising never changes the exercise), and on a note
               // moves the cursor to its beat.
               const barNumber = (e.target as Element).closest<SVGElement>('[data-loop-bar]')
-              if (barNumber) return loopBar(Number(barNumber.dataset.loopBar), { extend: e.shiftKey })
+              if (barNumber) return sliding ? undefined : loopBar(Number(barNumber.dataset.loopBar), { extend: e.shiftKey })
               const handGroup = (e.target as Element).closest<SVGElement>('[data-note-id]')
               if (handGroup && editing) return dispatch({ type: 'flipOverride', note: { id: handGroup.dataset.noteId! } })
               const note = (e.target as Element).closest<SVGElement>('[data-bar]')
@@ -162,10 +185,10 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
             }}
           />
         </div>
-        {coveredBottom && <div ref={coverRef} aria-hidden style={{ height: coveredBottom }} />}
+        {coveredBottom && <div ref={coverRef} aria-hidden className="shrink-0" style={{ height: coveredBottom }} />}
       </section>
       {corner && <div className="absolute top-2.5 left-2.5 z-10">{corner}</div>}
-      {!standPage && (
+      {!standPage && !sliding && (
         <>
           {turn && (
             <TurnLabel
@@ -182,7 +205,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
       )}
       {limbs && limbBars && <LimbsReadout bars={limbBars} compound={meter(exercise.timeSignature).compound} />}
       {!isKitExercise(exercise) && <StrokesReadout bars={exercise.bars} />}
-      {kit && !standPage && (!asWritten || !phone) && (
+      {kit && !standPage && !sliding && (!asWritten || !phone) && (
         <Segmented
           label="Show the line"
           options={showsOptions}
@@ -195,4 +218,16 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage }:
       )}
     </div>
   )
+}
+
+/**
+ * Scrolls the sliding line to a position in bars. A bar rests in the middle of the view, or as near as the
+ * line's ends allow, and between two bars the line is as far between where they rest.
+ */
+function placeLine(scroller: HTMLElement, drawing: Drawing, position: number) {
+  const end = scroller.scrollWidth - scroller.clientWidth
+  const inset = parseFloat(getComputedStyle(scroller).paddingLeft)
+  const rest = (bar: number) => Math.max(0, Math.min(end, inset + drawing.barCentre(bar) - scroller.clientWidth / 2))
+  const from = Math.floor(position)
+  scroller.scrollLeft = rest(from) + (rest(from + 1) - rest(from)) * (position - from)
 }

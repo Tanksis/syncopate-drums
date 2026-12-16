@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Bar, PatternId } from './index'
-import { NOTATION_LAYOUT, minBarWidthFor, notationFit, standFit, restBar, setBeat, staffParts, toggleMark } from './index'
+import { NOTATION_LAYOUT, editLineFit, minBarWidthFor, notationFit, standFit, restBar, setBeat, staffParts, toggleMark } from './index'
 
 /** One line of staff at scale 1, about what the renderer draws with both parts. */
 const LINE = 150
@@ -199,5 +199,36 @@ describe('notationFit growing a short exercise to fill a tall area', () => {
     expect(view).toEqual({ scale: 1.65, barsPerLine: 2, barWidth: 216 })
     const viewLines = Math.ceil(4 / view.barsPerLine)
     expect((viewLines * LINE + NOTATION_LAYOUT.staveTop) * view.scale).toBeLessThanOrEqual(520)
+  })
+})
+
+describe('editLineFit', () => {
+  const fit = (over: Partial<Parameters<typeof editLineFit>[0]> = {}) => editLineFit({ bars: 8, width: 358, height: 200, lineHeight: 200, minBarWidth: 190, ...over })
+
+  it('puts every bar on one line, with part of the bars either side in view', () => {
+    const { scale, barsPerLine, barWidth } = fit()
+    expect(barsPerLine).toBe(8)
+    expect(barWidth * scale).toBeGreaterThan(358 * 0.6)
+    expect(barWidth * scale).toBeLessThan(358 * 0.8)
+  })
+
+  it('is drawn smaller to fit a short view, however short', () => {
+    for (const height of [150, 80]) expect(fit({ height }).scale * (200 + NOTATION_LAYOUT.staveTop)).toBeLessThanOrEqual(height)
+  })
+
+  it('keeps its size as an edit makes the music busier', () => {
+    const { tripletBarWidth, sixteenthBarWidth, graceRoom } = NOTATION_LAYOUT
+    for (const minBarWidth of [tripletBarWidth, sixteenthBarWidth, sixteenthBarWidth + graceRoom.drag]) expect(fit({ minBarWidth })).toEqual(fit())
+    expect(fit({ minBarWidth: sixteenthBarWidth + 4 * graceRoom.drag }).barWidth).toBeGreaterThan(fit().barWidth)
+  })
+
+  it('keeps a bar full of drags within the view', () => {
+    const { scale, barWidth } = fit({ minBarWidth: NOTATION_LAYOUT.sixteenthBarWidth + 8 * NOTATION_LAYOUT.graceRoom.drag })
+    expect(barWidth * scale).toBeLessThanOrEqual(358)
+  })
+
+  it('fills the view with a single bar', () => {
+    const { scale, barWidth } = fit({ bars: 1 })
+    expect((barWidth + NOTATION_LAYOUT.clefWidth + 2 * NOTATION_LAYOUT.margin) * scale).toBeCloseTo(358)
   })
 })
