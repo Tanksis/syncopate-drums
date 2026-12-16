@@ -4,7 +4,7 @@
 
 16 December 2026 · Phone only, below 640 px, apart from [ticket 02](issues/02-desktop-editing-stays-on.md), which is the desktop's · Mockups: [recommended](mockups/recommended.png), [editing, first mockup](mockups/editing.png), [editing, agreed prototype](mockups/editing-prototype.png), [the switch and Select](mockups/questions.png), [A](mockups/a-home-and-drawer.png), [B and C](mockups/b-c-alternatives.png)
 
-A drummer opens the app on Home, sees the line from yesterday and taps Practise. From anywhere, Home is one tap away at the foot, and it is the only place to pick an exercise.
+A drummer opens the app on Home, sees the line from yesterday and taps Practice. From anywhere, Home is one tap away at the foot, and it is the only place to pick an exercise.
 
 ## The problems (the owner, 16 December)
 
@@ -17,15 +17,18 @@ A drummer opens the app on Home, sees the line from yesterday and taps Practise.
 ## Decided
 
 - **Home is the exercises page.** The tab bar is Home, Practice and Metronome. Library and Rudiments (Rhythms) leave it.
-- **The app opens on Home** (the owner). At its top is **Carry on**: the last exercise's name, its book, its tempo and its loop, and Practise. The whole card is tappable.
+- **The app opens on Home** (the owner). At its top is **Carry on**: the last exercise's name, its book, its tempo and its loop, and Practice. The whole card is tappable.
 - **On a first visit** Home has today's invitation in Carry on's place (Write a line from your book, Write bar 1), with Examples chosen under it.
 - **The collections are one row** of segments with counts: Library, Rudiments and Examples on the drum kit, Library and Rhythms on the darbuka. Under it, for the Library, one row of tools: search, Filter (book, recent, time signature), a labelled New, and ⋯.
 - **Done goes.** So do Practice's back arrow and the Metronome's ☰ (the owner). The names move to the left and get the room.
 - **Home slides in** from the left over Practice or the Metronome, from its tab or on a swipe right, which it follows. A swipe back returns. The tab bar stays in place.
-- **The top right button opens the settings of the screen showing.** On the Metronome they are what More holds (click, volume, visual, trainer), headed Metronome settings, and the More circle goes. [Ticket 01](issues/01-metronome-settings-button.md).
+- **The top right button opens the settings of the screen showing.** On the Metronome they are what More holds (click, volume, visual, trainer), headed Metronome settings, and the More circle goes. [Ticket 01](issues/01-metronome-settings-button.md). They slide in from the right over the whole screen as Practice's do, and a swipe back closes them (the owner, after trying the bottom sheet). [Ticket 14](issues/14-settings-after-trying.md).
 - **The instrument switch is two icons** in Home's header, as in the mockup (the owner, over a named one, a menu and a row of its own). Each still has its name for a screen reader.
 - **The boxes on the cards are hidden until Select**, in ⋯ (the owner). Then taps tick cards, Move to, Duplicate, Export and Delete sit at the foot, and Cancel puts it back.
 - **Opening Home stops a playing exercise**, from the tab or a swipe, once Home is fully open, so a half swipe doesn't end a take (the owner). The Metronome keeps going.
+- **Count-in and Call and response share the tempo's row** in Practice's settings (the owner wanted them smaller). [Ticket 14](issues/14-settings-after-trying.md).
+- **Help shows on Home without scrolling** (the owner).
+- **It is always spelled Practice**, the verb too (the owner). The mockups still say Practise.
 - **The whole app's own controls are on Home:** the instrument switch, Help and Appearance (light or dark). Beat count and the Stand view flash stay in Practice's settings.
 
 ## Assumed, unless the owner says otherwise

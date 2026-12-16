@@ -59,7 +59,7 @@ export function Inspector() {
   const exercise = useAppStore((s) => s.editor.exercise)
   const editing = useAppStore((s) => s.editing)
   // While editing, the practice sections fold under the note and the bar; one opened then stays
-  // open until editing ends, and the folds kept for practising are left as they were.
+  // open until editing ends, and the folds kept for practicing are left as they were.
   const [openedWhileEditing, setOpenedWhileEditing] = useState<readonly SectionName[]>([])
   if (!editing && openedWhileEditing.length > 0) setOpenedWhileEditing([])
   const rows = practiceInspectorRows(exercise)

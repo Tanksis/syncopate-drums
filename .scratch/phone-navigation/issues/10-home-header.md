@@ -6,7 +6,9 @@
 
 **Depends on:** 01, 07
 
+Help moves into a header that stays put in 07, as the owner wants it on screen without scrolling.
+
 - [ ] Give both instrument icons screen reader names. Check each remembers its exercise
-- [ ] Move Help and Appearance here. Keep beat count and Stand view flash in Practice settings
+- [ ] Keep Help here and add Appearance. Keep beat count and Stand view flash in Practice settings
 - [ ] Test light and dark on all screens
 - [ ] Update Instrument switch and Home in CONTEXT.md and revise Help

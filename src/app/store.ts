@@ -371,7 +371,7 @@ const importable = (incoming: Exercise[]) => incoming.filter((e) => !isBuiltIn(e
 const untitledExercise = () => newExercise({ id: crypto.randomUUID(), now: Date.now() })
 const initialExercise = untitledExercise()
 
-const practising = { editing: false, keepEditing: false }
+const practicing = { editing: false, keepEditing: false }
 
 export const useAppStore = create<AppState>()((set, get) => {
   /** Saves a change to the open exercise and keeps its list entry in step, in place. `editor` is how an edit leaves the rest of the editor. */
@@ -502,7 +502,7 @@ export const useAppStore = create<AppState>()((set, get) => {
     library: [initialExercise],
     folders: [],
     device: DEFAULT_DEVICE_SETTINGS,
-    ...practising,
+    ...practicing,
     browsing: false,
     saving: false,
     failedSaves: [],
@@ -566,10 +566,10 @@ export const useAppStore = create<AppState>()((set, get) => {
       if (editing && isBuiltIn(get().editor.exercise.id)) return
       set({ editing, keepEditing: editing })
     },
-    setBrowsing: (browsing) => set({ browsing, ...(browsing && practising) }),
+    setBrowsing: (browsing) => set({ browsing, ...(browsing && practicing) }),
     setDeviceSettings: (settings, { dragging = false } = {}) => {
       const device = { ...get().device, ...settings }
-      set({ device, ...(settings.screen && { browsing: false }), ...(settings.screen === 'metronome' && practising) })
+      set({ device, ...(settings.screen && { browsing: false }), ...(settings.screen === 'metronome' && practicing) })
       saveDevice(device, { debounced: dragging })
     },
     setMetronome: (settings, options) => {
@@ -762,7 +762,7 @@ export async function launchApp() {
 
     // Only now does autosave start, so it never stores a placeholder from a launch that failed halfway.
     storage = opened
-    useAppStore.setState({ editor: newEditorState(exercise), library, folders, device: deviceNow, builtInCleanRuns, ...practising, saving: true })
+    useAppStore.setState({ editor: newEditorState(exercise), library, folders, device: deviceNow, builtInCleanRuns, ...practicing, saving: true })
   } catch (error) {
     console.error('Could not open saved exercises', error)
   }

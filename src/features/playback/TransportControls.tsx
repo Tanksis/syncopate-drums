@@ -65,8 +65,8 @@ export function BpmInput({ className, title, selectOnFocus = false }: { classNam
 const toggleOn = 'border-solid border-edge bg-select font-semibold text-ink'
 const toggleOff = 'border-dashed border-edge bg-card text-mute hover:text-ink'
 
-/** A toggle, as tall as the loop chip, with an icon and a word on it. */
-function ToggleChip({ on, label, title, onToggle, children }: { on: boolean; label: string; title: string; onToggle: () => void; children: ReactNode }) {
+/** A toggle in the phone's settings, finger-sized, with its name in small print and a tick when it's on. */
+function ToggleTile({ on, label, title, onToggle, children }: { on: boolean; label: string; title: string; onToggle: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
@@ -75,9 +75,15 @@ function ToggleChip({ on, label, title, onToggle, children }: { on: boolean; lab
       title={title}
       onMouseDown={keepFocus}
       onClick={onToggle}
-      className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-3 whitespace-nowrap ${on ? toggleOn : toggleOff}`}
+      className={`relative flex h-11 w-19 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-md border text-center text-[11px]/tight font-semibold select-none ${on ? toggleOn : toggleOff}`}
     >
       {children}
+      {/* In the corner, so the name keeps its place. */}
+      {on && (
+        <span aria-hidden className="absolute top-0.5 right-0.5 [&>svg]:size-2.5">
+          <CheckIcon />
+        </span>
+      )}
     </button>
   )
 }
@@ -87,15 +93,14 @@ export function CountInToggle() {
   const countIn = useAppStore((s) => s.device.countIn)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   return (
-    <ToggleChip
+    <ToggleTile
       on={countIn}
       label="Count-in"
       title={countIn ? 'Start without a count-in' : 'Play a one-bar count-in before the exercise'}
       onToggle={() => setDeviceSettings({ countIn: !countIn })}
     >
-      {countIn && <CheckIcon />}
-      <span>Count-in</span>
-    </ToggleChip>
+      Count-in
+    </ToggleTile>
   )
 }
 
@@ -104,15 +109,14 @@ export function CallAndResponseToggle() {
   const on = useAppStore((s) => s.device.callAndResponse)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   return (
-    <ToggleChip
+    <ToggleTile
       on={on}
       label="Call and response"
       title={on ? 'Play the bars without a silent turn after them' : 'After the bars play, leave as many silent for you to play them back'}
       onToggle={() => setDeviceSettings({ callAndResponse: !on })}
     >
-      {on && <CheckIcon />}
-      <span>Call and response</span>
-    </ToggleChip>
+      Call and response
+    </ToggleTile>
   )
 }
 

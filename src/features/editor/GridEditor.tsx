@@ -27,7 +27,7 @@ import { useEditorKeys } from './useEditorKeys'
  * bar dots and +, the bin, the bar menu and Done. A swipe on the cards goes to another bar (`BarPager`);
  * Done, or a drag down on the handle or the cards, closes the sheet (`onDone`). It is drawn in place
  * while `open`, and below the screen, to slide in and out, while not. Otherwise it's docked under
- * the notation. It is absent while practising and appears below the notation while editing.
+ * the notation. It is absent while practicing and appears below the notation while editing.
  */
 /**
  * How tall the phone's editor sheet is, from the bottom of the screen. Turned sideways the screen is

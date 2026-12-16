@@ -20,7 +20,7 @@ const stepClass = 'size-13 short:size-11 rounded-md border-edge bg-card text-2xl
 /**
  * The phone's Metronome screen (ADR 0020), three things on it: the beat blocks with the bounce at
  * the top; the tempo wheel in the middle, − and + beside it; Play in thumb reach, with Tap and Gap beside
- * it. Meter and Clicks open the rhythm sheet. The phone's settings sheet holds the click sound,
+ * it. Meter and Clicks open the rhythm sheet. The phone's Metronome settings hold the click sound,
  * volume, visual and trainer. The wheel takes the room the rest leaves, and on a
  * short screen the rest is drawn smaller. Turned sideways (`landscape`), the wheel is on the left,
  * as tall as the screen allows, and the rest is stacked beside it.

@@ -17,7 +17,7 @@ import { Browser } from '@/features/library/Browser'
 import { MetronomePage } from '@/features/metronome/MetronomePage'
 import { MetronomeScreen } from '@/features/metronome/MetronomeScreen'
 import { ScreenTabs } from '@/features/metronome/ScreenTabs'
-import { SoundSheet } from '@/features/metronome/SoundSheet'
+import { PhoneMetronomeSettings } from '@/features/metronome/PhoneMetronomeSettings'
 import { ExampleLinks, FirstRunSheet, useFirstRun } from '@/features/library/FirstRun'
 import { BarRuler } from '@/features/notation/BarRuler'
 import { NotationView } from '@/features/notation/NotationView'
@@ -187,15 +187,15 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
   const editing = useAppStore((s) => s.editing)
   const setEditing = useAppStore((s) => s.setEditing)
   const browsing = useAppStore((s) => s.browsing)
-  const practising = !onMetronome && !browsing
+  const practicing = !onMetronome && !browsing
   // Built-ins are read-only; changing screens also leaves the editing mode.
   useEffect(() => {
-    if (builtIn || !practising) setEditing(false)
-  }, [builtIn, practising, setEditing])
+    if (builtIn || !practicing) setEditing(false)
+  }, [builtIn, practicing, setEditing])
   const openEditor = useCallback(() => setEditing(true), [setEditing])
   const closeEditor = useCallback(() => setEditing(false), [setEditing])
   // A swipe up on the transport or tab bar pulls the sheet up, as Edit opens it.
-  const footerSwipe = useSwipe({ up: builtIn || !practising ? undefined : openEditor })
+  const footerSwipe = useSwipe({ up: builtIn || !practicing ? undefined : openEditor })
   const pull = Math.min(0, footerSwipe.offset.y)
   const sheet = useSlide(editing, pull !== 0)
   const [footer, footerHeight] = useHeight()
@@ -234,8 +234,8 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
         </nav>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        {!landscape && practising && editing && <PhoneEditingHeader name={<ExerciseName plain className="w-full text-center" />} onDone={closeEditor} />}
-        {!landscape && practising && !editing && (
+        {!landscape && practicing && editing && <PhoneEditingHeader name={<ExerciseName plain className="w-full text-center" />} onDone={closeEditor} />}
+        {!landscape && practicing && !editing && (
           <PhonePracticeHeader
             name={<ExerciseName plain className="w-full justify-start! text-left" />}
             onEdit={openEditor}
@@ -253,9 +253,9 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
           </header>
         )}
         <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
-        {!practising && <SaveFailed className="border-b border-line bg-card py-1.5 pr-[max(0.75rem,env(safe-area-inset-right))] pl-3" />}
+        {!practicing && <SaveFailed className="border-b border-line bg-card py-1.5 pr-[max(0.75rem,env(safe-area-inset-right))] pl-3" />}
         {/* Sideways there's no header: the name sits over the notation, and the rail's lit icon names the Metronome. */}
-        {landscape && practising && (
+        {landscape && practicing && (
           <div data-sheet className="flex shrink-0 gap-3 bg-paper pt-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-3 text-sm text-ink">
             <ExerciseName className="max-w-full" />
             {/* Shorter than the name, so the row keeps its height; its buttons stand out over the notation's top margin. */}
@@ -295,10 +295,10 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
         </div>
         {/* Under the sheet while it is up, so out of reach. */}
         <div ref={footer} {...footerSwipe.props} inert={editing} className="flex shrink-0 touch-pan-x flex-col">
-          {practising && landscape && (
+          {practicing && landscape && (
             <TransportBar slim onEdit={builtIn || editing ? undefined : openEditor} onCopy={builtIn ? copyToLibrary : undefined} />
           )}
-          {practising && !landscape && (
+          {practicing && !landscape && (
             <>
               <PracticeTransport />
               <div className="bg-card px-3 pb-2">
@@ -322,13 +322,9 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
           <SaveFailed className="shrink-0 border-t border-line bg-card px-3 py-1.5" />
         </div>
       </SidebarFullScreen>
-      {onMetronome ? (
-        settings.state === 'overlay' && <SoundSheet onDone={settings.onCollapse} />
-      ) : (
-        <SidebarFullScreen side="right" open={settings.state === 'overlay'} pull={Math.min(0, screenSwipe.offset.x)} onClose={settings.onCollapse}>
-          <PhoneSettings onDone={settings.onCollapse} />
-        </SidebarFullScreen>
-      )}
+      <SidebarFullScreen side="right" open={settings.state === 'overlay'} pull={Math.min(0, screenSwipe.offset.x)} onClose={settings.onCollapse}>
+        {onMetronome ? <PhoneMetronomeSettings onDone={settings.onCollapse} /> : <PhoneSettings onDone={settings.onCollapse} />}
+      </SidebarFullScreen>
     </div>
   )
 }
