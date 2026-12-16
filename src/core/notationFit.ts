@@ -100,6 +100,34 @@ export function standFit({ bars, width, height, lineHeight, minBarWidth }: {
   return { scale, barsPerLine, barWidth: availableAt(width, scale) / barsPerLine }
 }
 
+/** The scale of the phone's editing line, where the height allows it. */
+const EDIT_LINE_SCALE = 0.85
+/** The share of the view its bars take at least, leaving part of the bars either side showing. */
+const EDIT_LINE_BAR_SHARE = 0.6
+
+/**
+ * The phone's editing line: every bar on one line, as tall as fits `height` (no limit to how small, so
+ * nothing on it is ever cut off). Its bars have room for sixteenths and a drag whatever is in them, so an edit
+ * doesn't change their width and move the line; only a bar with more grace notes than that widens them. A line shorter than
+ * the view fills it.
+ */
+export function editLineFit({ bars, width, height, lineHeight, minBarWidth }: {
+  bars: number
+  width: number
+  height: number
+  lineHeight: number
+  minBarWidth: number
+}) {
+  const { sixteenthBarWidth, graceRoom, staveTop } = NOTATION_LAYOUT
+  const scale = Math.min(EDIT_LINE_SCALE, height / (lineHeight + staveTop))
+  const barWidth = Math.max(
+    Math.max(sixteenthBarWidth + graceRoom.drag, minBarWidth) * SCALE_UP_SQUEEZE,
+    (width / scale) * EDIT_LINE_BAR_SHARE,
+    availableAt(width, scale) / bars,
+  )
+  return { scale, barsPerLine: bars, barWidth }
+}
+
 /**
  * The scale (0.8 to 1.6, in steps of 0.05) and bars a line to draw an exercise of `bars` bars at,
  * in an area `width` by `height`, given one line's height at scale 1 and the narrowest a bar may be

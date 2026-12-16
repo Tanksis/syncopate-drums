@@ -208,7 +208,9 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
   const saveFailed = useAppStore((s) => s.failedSaves.length > 0)
   const [messageRoom, setMessageRoom] = useState(false)
   if (saveFailed && !messageRoom) setMessageRoom(true)
-  const covered = [editing && underSheet, messageRoom && !landscape && SAVE_FAILED_HEIGHT].filter(Boolean).join(' + ')
+  // Editing the kit held upright, the notation is one sliding line under the bar ruler, in what room the sheet leaves.
+  const sliding = editing && !landscape && kit
+  const covered = [editing && !sliding && underSheet, messageRoom && !landscape && SAVE_FAILED_HEIGHT].filter(Boolean).join(' + ')
   return (
     <div className="relative flex h-dvh overflow-hidden">
       {landscape && (
@@ -267,8 +269,8 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
             <SaveFailed className="relative z-10 ml-auto h-5 max-w-3/4 min-w-0" />
           </div>
         )}
-        {/* A swipe left on the screen opens the settings, and right the exercises, as their buttons do. */}
-        <div {...screenSwipe.props} className="relative flex min-h-0 flex-1 touch-pan-y flex-col">
+        {/* A swipe left on the screen opens the settings, and right the exercises, as their buttons do. Not over the sliding line, which a swipe on the grid moves. */}
+        <div {...(sliding ? {} : screenSwipe.props)} className="relative flex min-h-0 flex-1 touch-pan-y flex-col">
           {browsing ? (
             <div className="flex min-h-0 flex-1 bg-panel [&>*]:flex-1">
               <Browser fullScreen onCollapse={() => setBrowsing(false)} onHelp={onHelp} />
@@ -277,14 +279,15 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
             <MetronomeScreen landscape={landscape} />
           ) : (
             <>
-              {/* While editing, the ruler picks the bar the sheet edits. It lies over the top of the
-                  notation, where the Written | Played pills sit, so the staff doesn't move. */}
+              {/* While editing, the ruler picks the bar the sheet edits. Over the darbuka's notation it lies
+                  across its top margin, so the staff doesn't move. */}
               {editing && !landscape && (
-                <div className="absolute inset-x-0 top-0 z-10 border-b border-line bg-card px-2 py-1.5">
+                <div className={`border-b border-line bg-card px-2 py-1.5 ${sliding ? 'shrink-0' : 'absolute inset-x-0 top-0 z-10'}`}>
                   <BarRuler />
                 </div>
               )}
-              <NotationView coveredBottom={covered ? `calc(${covered})` : undefined} />
+              <NotationView sliding={sliding} coveredBottom={covered ? `calc(${covered})` : undefined} />
+              {sliding && <div data-sheet aria-hidden className="shrink-0 bg-paper" style={{ height: underSheet }} />}
               {/* Over the notation's foot, above the transport bar or the editor sheet. */}
               {!landscape && (
                 <div className="absolute inset-x-0 z-10" style={{ bottom: editing ? underSheet : 0, height: saveFailed ? SAVE_FAILED_HEIGHT : 0 }}>

@@ -30,7 +30,7 @@ const ROW_LOOK: Record<Row, { name: string; disc: string; hold: string }> = {
  * Held upright (`portrait`, ADR 0020) the bar is two blocks, beats 1–2 and 3–4, packed tight so
  * every position is at least 38 × 38 px on a 360 px phone; tapping an empty or held cell adds a hit
  * and selects it, tapping a hit selects it (the selected-note sheet then opens), and tapping the
- * selected note, which is ringed, removes it. `bar` draws another bar than the cursor's, for the slide from one bar to the next.
+ * selected note, which is ringed, removes it. `bar` draws another bar than the cursor's, for the swipe from one bar to the next (`BarPager`).
  */
 export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: number }) {
   const editor = useAppStore(kitEditor)
@@ -289,6 +289,7 @@ function Cell({
   onPointerMove: (e: PointerEvent<HTMLElement>) => void
   onPointerUp: (e: PointerEvent<HTMLElement>) => void
   onPointerCancel: () => void
+  onLostPointerCapture: () => void
 }) {
   const sounding = position !== 'empty'
   // To the middle of the 4px gap between cells, or across the card's padding and border to the middle of the gap between cards.
@@ -301,6 +302,8 @@ function Cell({
       data-position
       data-row={row}
       data-selected={selected || undefined}
+      // A drag from a note sets its hold, where one from an empty square moves the phone's bar or sheet.
+      data-no-pull={sounding || undefined}
       tabIndex={-1}
       // Keep focus off the cell, so Space and Enter go to the editor rather than clicking it.
       onMouseDown={keepFocus}

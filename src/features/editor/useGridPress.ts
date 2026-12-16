@@ -91,6 +91,8 @@ export function useGridPress(editor: KitEditorState, onClick: (point: GridPoint)
       }
     },
     onPointerCancel: () => track(null),
+    // Taken by a swipe to another bar.
+    onLostPointerCapture: () => track(null),
   })
 
   return { shown, handlers }

@@ -30,6 +30,7 @@ import {
   playheadX,
   staffParts,
   standFit,
+  editLineFit,
   sticking,
   swingOn,
 } from '@/core'
@@ -375,6 +376,9 @@ export interface Drawing {
   linesFitting: (room: number) => number
   line: (bar: number) => DrawnLine
   lineIndex: (bar: number) => number
+  /** On the editing line, the middle of a bar (the last, past the end), in page pixels from the drawing's left; and the bar at such an x. */
+  barCentre: (bar: number) => number
+  barAt: (x: number) => number
   /** The bar's box, to shade while it plays; none in the Limbs view, kept clear for the rows. */
   barBox: (bar: number) => BarBox | undefined
   playheadMark: (position: PlayPosition) => PlayheadMark | undefined
@@ -452,6 +456,8 @@ export interface NotationArea {
   grow?: boolean
   /** On a phone stand, bar indexes from left to right across a single line. */
   standPage?: (number | null)[]
+  /** While editing on a phone, every bar on one line, wider than the area (`editLineFit`). */
+  editLine?: boolean
 }
 
 /** The Limbs view's bars (`limbLanes` of each), and whether its rows are shown or only given room. */
@@ -490,28 +496,30 @@ export function drawExercise(
   const { played, written } = staffVersions(exercise)
   const versions = [played, written]
   const { parts, drawnLimbs, handRow } = shows === 'written' ? written : played
-  const spaceAbove = Math.max(...versions.map((v) => v.spaceAbove))
+  const { standPage, editLine } = area
+  // The editing line always has room for everything that can be on it, so an edit doesn't move it.
+  const spaceAbove = editLine ? SPACE_ABOVE_STAVE + STEMS_UP_SPACE : Math.max(...versions.map((v) => v.spaceAbove))
   /** The bar number's line above the stave, clear of the hands part's stems. */
   const barNumberLine = spaceAbove - SPACE_ABOVE_STAVE
   const rows = limbRows(limbs?.bars ?? [])
   /** Where the limbs' count starts, below the stave's top line. */
   const limbsTop = (written.handRow - (written.drawnLimbs.includes('feet') ? LIMBS_OVER_FEET_HAND_ROW : LIMBS_OVER_HAND_ROW)) * STAVE_LINE_GAP
   const height = Math.max(
-    (spaceAbove + Math.max(...versions.map((v) => v.handRow)) + 1) * STAVE_LINE_GAP,
+    (spaceAbove + (editLine ? HAND_ROW_FEET_TRIPLETS : Math.max(...versions.map((v) => v.handRow))) + 1) * STAVE_LINE_GAP,
     rows.length ? spaceAbove * STAVE_LINE_GAP + limbsTop + limbsHeight(rows.length) - LIMBS_OVERRUN : 0,
   )
   // A darbuka line has more flags and rests, which crowd its beamed strokes together in a narrow 4/4 bar.
   const least = !kit && barMeter.beats === 4 ? NOTATION_LAYOUT.tripletBarWidth : 0
   const minBarWidth = Math.max(least, ...versions.map((v) => minBarWidthFor(v.parts)))
-  const { standPage } = area
-  const fit = standPage ? standFit : notationFit
+  const fit = standPage ? standFit : editLine ? editLineFit : notationFit
   const { scale, barsPerLine, barWidth } = fit({ bars: bars.length, ...area, lineHeight: height, minBarWidth })
   const lines = standPage ? 1 : Math.ceil(bars.length / barsPerLine)
   /** The slot a line is drawn in from the top, or -1 if it isn't on the page. */
   const slotOf = (line: number) => standPage ? 0 : page ? page.indexOf(line) : line
 
   const renderer = new Renderer(el as HTMLDivElement, Renderer.Backends.SVG)
-  renderer.resize(area.width, Math.ceil(((page ? page.length : lines) * height + STAVE_TOP) * scale))
+  const width = editLine ? Math.ceil((2 * MARGIN + CLEF_WIDTH + bars.length * barWidth) * scale) : area.width
+  renderer.resize(width, Math.ceil(((page ? page.length : lines) * height + STAVE_TOP) * scale))
   const ctx = renderer.getContext()
   ctx.scale(scale, scale)
   const token = tokenIn(el)
@@ -681,6 +689,14 @@ export function drawExercise(
     linesFitting: (room: number) => Math.max(1, Math.floor((room / scale - STAVE_TOP) / height)),
     line,
     lineIndex: (bar: number) => standPage ? 0 : Math.floor(bar / barsPerLine),
+    barCentre: (bar: number) => {
+      const { x, width } = barBoxes[Math.min(bar, barBoxes.length - 1)]
+      return (x + width / 2) * scale
+    },
+    barAt: (x: number) => {
+      const bar = barBoxes.findIndex((box) => x < (box.x + box.width) * scale)
+      return bar < 0 ? barBoxes.length - 1 : bar
+    },
     barBox: (bar: number) => (limbGroups ? undefined : barBoxes[bar]),
     playheadMark,
     limbMarks: limbGroups?.marks ?? null,
