@@ -13,6 +13,27 @@ export function useFirstRun(): boolean {
   )
 }
 
+/** Start at the first beat, from Home or the sheet. */
+export function WriteBarOne({ home = false }: { home?: boolean }) {
+  const setEditing = useAppStore((s) => s.setEditing)
+  const dispatch = useAppStore((s) => s.dispatch)
+  const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
+  return (
+    <Button
+      variant="primary"
+      size="lg"
+      className={home ? 'w-full border-accent! bg-accent! text-on-accent!' : ''}
+      onClick={() => {
+        if (home) setDeviceSettings({ screen: 'practice' })
+        dispatch({ type: 'moveTo', bar: 0, beat: 0 })
+        setEditing(true)
+      }}
+    >
+      Write bar 1
+    </Button>
+  )
+}
+
 /**
  * The first visit's sheet (ADR 0020): four empty bars, faded, under "Write a line from your book",
  * a line of help, and Write bar 1, which starts editing on bar 1. It covers the sheet it sits on
@@ -21,24 +42,13 @@ export function useFirstRun(): boolean {
  */
 export function FirstRunSheet({ examples = false }: { examples?: boolean }) {
   const firstRun = useFirstRun()
-  const setEditing = useAppStore((s) => s.setEditing)
-  const dispatch = useAppStore((s) => s.dispatch)
   if (!firstRun) return null
   return (
     <div data-sheet className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-paper px-6 text-center text-ink">
       <EmptyBars />
       <h2 className="m-0 text-xl font-bold">Write a line from your book</h2>
       <p className="m-0 max-w-md text-mute">Click a square in the grid to add a hit. The notation writes itself as you go, with the sticking underneath.</p>
-      <Button
-        variant="primary"
-        size="lg"
-        onClick={() => {
-          dispatch({ type: 'moveTo', bar: 0, beat: 0 })
-          setEditing(true)
-        }}
-      >
-        Write bar 1
-      </Button>
+      <WriteBarOne />
       {examples && <ExampleLinks className="flex-wrap justify-center" />}
     </div>
   )

@@ -160,6 +160,13 @@ export const TrophyIcon = () => (
   </Icon>
 )
 
+/** The phone's Home tab. */
+export const HomeIcon = () => (
+  <Icon>
+    <path d="M2 7 8 2l6 5v7h-4v-4H6v4H2z" />
+  </Icon>
+)
+
 /** A note on a staff: the Practice screen. */
 export const PracticeIcon = () => (
   <Icon>

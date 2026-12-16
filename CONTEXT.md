@@ -42,12 +42,15 @@ _Avoid_: Onboarding, welcome, tutorial
 An **Example** or **Rudiment** on the drum kit, or a **Rhythm** on the darbuka. The app supplies the read-only exercise. Practice changes last while it is open and **Clean runs** stay on the device. Copy to Library takes the current practice settings and gives the copy a new identity and empty history.
 _Avoid_: Preset, template
 
+**Home**:
+The phone's exercises page. **Carry on** shows the open instrument's last exercise, its book (the **Folder**, or Library if it has none), tempo and loop range. A built-in shows Example, its PAS number or Rhythm in the book's place. Tap anywhere on the card to practise. On a **First run**, "Write a line from your book" takes its place, with Write bar 1 to open the editor and Examples chosen below. The invitation is on the Practice sheet too.
+
 **Browser**:
-The left sidebar on the desktop, named Collections on screen both open and collapsed (on a phone, the Exercises panel): the open instrument's **collections**, Library (the **Exercise library**), Rudiments and Examples on the drum kit, Library and Rhythms on the darbuka, each with its count, and under them the chosen collection's tree: its folders (a Rudiment's family is one), which fold, with their exercises indented, the open one in the selection fill. The Library's tree is where exercises are made, filtered, renamed, duplicated, dragged into folders, imported and exported (ADR 0020). The **Instrument switch** is at its foot, or on a phone at its top.
+Where the drummer chooses an exercise. On the desktop it's the left sidebar, named Collections both open and collapsed. A phone shows it on **Home** and in the exercises panel opened by swiping right. Each collection has a count. The drum kit has Library (the **Exercise library**), Rudiments and Examples. The darbuka has Library and Rhythms. The chosen collection shows cards on a phone. On the desktop it shows a tree of folding folders or rudiment families, with exercises indented and the open one in the selection fill. In the Library the drummer can make, filter, duplicate, import and export exercises. On the desktop they can also rename exercises here and drag them into folders. The **Instrument switch** is at the foot on the desktop and at the top on a phone (ADR 0020, 0022).
 _Avoid_: Library sidebar, file tree, tabs
 
 **Instrument switch**:
-Drum kit | Darbuka, at the foot of the **Browser** on the desktop and at the top of the phone's Exercises panel. It stops the exercise, saves every edit and opens the exercise last open on the other instrument: the first time on the darbuka, Maqsum. If an edit can't be saved it stays, with the edits and undo history as they were. An exercise is for one instrument and is never converted; only the open instrument's are listed.
+Drum kit | Darbuka, at the foot of the **Browser** on the desktop and above the exercises on the phone. It stops the exercise, saves every edit and opens the exercise last open on the other instrument: the first time on the darbuka, Maqsum. If an edit can't be saved it stays, with the edits and undo history as they were. An exercise is for one instrument and is never converted; only the open instrument's are listed.
 _Avoid_: Mode, instrument filter
 
 **Bar**:
@@ -83,7 +86,7 @@ _Avoid_: Speed levels, tempo steps
 A tempo an exercise was played cleanly at, and the day: logged with "Played it clean at 72" at the end of the strip of chips under the sheet ("64 · 5 Dec", oldest first, the best in the selection blue), kept one a day at each BPM, and removable from its chip's menu. The **Browser** shows a small trophy and the best one beside an exercise. A stored exercise keeps its own, which go with it on export and start afresh on a copy; a **Built-in exercise**'s are kept on the device beside it (ADR 0019).
 
 **Device settings**:
-How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, **Call and response**, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open on each instrument and which of them was open last of all, which collection the **Browser** shows (Library, Rudiments, Examples or Rhythms), which folders are collapsed and which rudiment families open, which **Inspector** sections are folded, which screen is showing, and the metronome's settings. Kept per device and never exported. Editing is temporary app state, not a device setting.
+How the app is set up on this computer rather than how an exercise is practiced: volumes and mutes (the Mix), the count-in toggle, **Call and response**, the mode, the notation's fit, the beat count and the version of the line it shows (as written or as played), which exercise was last open on each instrument and which of them was open last of all, which collection the **Browser** shows (Library, Rudiments, Examples or Rhythms), which folders are collapsed and which rudiment families open, which **Inspector** sections are folded, which of Practice and the Metronome was last shown, and the metronome's settings. Kept per device and never exported. Editing is temporary app state, not a device setting.
 
 **Mix**:
 How loud each playback layer (click, exercise, groove) plays on this device, and which are muted, set on the desktop in the header's **Mix row** on the Practice screen: a toggle per layer (Groove, Click, Line) showing its volume or Off, clicked to mute and dragged sideways for the volume. The darbuka has no groove layer, so it has no Groove here; with Groove first in the row and last in the lists under the speaker and on a phone, nothing moves without it. Under 1200 px wide the row folds into the header speaker's panel; on the Metronome screen the speaker opens the metronome's sound and volume; on a phone, the settings' Mix tab. A muted layer plays nothing, so the drummer can practise against any combination; a muted click still plays the count-in. The click's mute is also in the Practice screen's transport.
@@ -115,7 +118,7 @@ _Avoid_: Score, sheet
 Turn a phone sideways while playing on Practice to read two large bars at a time. As bar 2 starts, bar 3 takes bar 1’s place so the bar being played stays put. One or two bars fill the width without turning. The header shows position, tempo, exercise name, bar numbers and four beat squares, and whose turn it is with **Call and response** on. Stop is the only control. A band flashes on beat 1 by default, with a switch in Appearance. Stopping or turning the phone upright returns to the usual Practice layout. Turning it upright keeps playback going.
 
 **Editing**:
-The temporary app mode entered with Edit and left with Done editing, Esc or a switch to the Metronome. On the desktop it stays on across exercises and instruments. A built-in hides the editor until the drummer opens an exercise of their own or makes a copy. On a phone, choosing an exercise from the Browser opens it for practice. On the desktop the button is at the right end of the row under the sheet, over where the bar editor opens. The app opens ready to practise, with the Browser, desk and Inspector visible and no bar editor. On desktop the editor appears below the notation and uses the remaining height; on a phone it opens as a sheet. The notation stays in place. Hands on the staff are swapped only while editing. Practising on the desktop, an exercise too long for the sheet turns half a page at a time while it plays, like a music stand: when one half of the page starts playing, the other half takes the lines after it, so the line being read never moves. Built-in exercises remain read-only and offer Copy to Library to make an editable exercise.
+The temporary app mode entered with Edit and left with Done editing, Esc or a switch to the Metronome. On the desktop it stays on across exercises and instruments. A built-in hides the editor until the drummer opens an exercise of their own or makes a copy. On a phone, choosing an exercise from the Browser opens it for practice. On the desktop the button is at the right end of the row under the sheet, over where the bar editor opens. The desktop opens Practice with the Browser, desk and Inspector visible and no bar editor. On desktop the editor appears below the notation and uses the remaining height; on a phone it opens as a sheet. The notation stays in place. Hands on the staff are swapped only while editing. Practising on the desktop, an exercise too long for the sheet turns half a page at a time while it plays, like a music stand: when one half of the page starts playing, the other half takes the lines after it, so the line being read never moves. Built-in exercises remain read-only and offer Copy to Library to make an editable exercise.
 _Avoid_: Practice view, focus mode, full screen, stage mode
 
 **As written**:
@@ -212,7 +215,7 @@ The large count of the bar's beats (1 2 3 4 in 4/4) in the notation view's top-r
 ### Metronome
 
 **Screen**:
-What the app shows: **Practice** (the exercise, its notation and editor) or **Metronome**, switched in the header (ADR 0014). The screen last shown is remembered.
+What the app shows. The desktop switches between **Practice** (the exercise, its notation and editor) and **Metronome** in the header and reopens on the last one shown. A phone opens on **Home**. A reload in the same tab returns to Home, Practice or Metronome, whichever was showing. With session storage blocked it opens on Home (ADR 0014, 0022).
 _Avoid_: Mode (that is light or dark)
 
 **Pattern strip**:
@@ -220,7 +223,7 @@ An exercise's rhythm at a glance in the library: a mark per struck snare note on
 _Avoid_: Thumbnail, preview
 
 **Tab bar**:
-The phone's foot: Practice, Library, Rudiments (Rhythms on the darbuka) and the Metronome. Library and Rudiments show the exercises in that collection where Practice was; opening one goes back to Practice. Sideways, a rail down the left holds Practice and the Metronome.
+At the foot of a phone held upright, **Home**, **Practice** and **Metronome**. Opening an exercise from Home goes to Practice. Sideways, a rail down the left holds the exercises button, Practice and the Metronome.
 _Avoid_: Bottom nav
 
 **Metronome**:

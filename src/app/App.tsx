@@ -57,9 +57,10 @@ export function App() {
   const onMetronome = useAppStore((s) => s.device.screen === 'metronome')
   const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
   const editing = useAppStore((s) => s.editing)
+  const home = useAppStore((s) => phone && s.browsing)
   useExitEditing()
-  useUndoKeys(!editing && !onMetronome)
-  usePlaybackKeys(!onMetronome)
+  useUndoKeys(!editing && !onMetronome && !home)
+  usePlaybackKeys(!onMetronome && !home)
   // The Help page, over the rest; app state, like the sheets, so no route.
   const [helpOpen, setHelpOpen] = useState(false)
   const help = helpOpen && <HelpPage onClose={() => setHelpOpen(false)} />
@@ -161,9 +162,8 @@ function PhoneLayout(props: PhoneProps) {
 }
 
 /**
- * The phone layout (ADR 0020): the screen chosen, and the tab bar at the foot, Practice, Library,
- * Rudiments and the Metronome; Help is at the foot of the exercises, and `onHelp` opens it. Practice
- * has one job: its header holds back (to the exercises), the name over its book, time signature and
+ * The phone layout (ADR 0022): Home, Practice and the Metronome. Home shows the exercises,
+ * with Help at the foot. Practice's header holds the name over its book, time signature and
  * best clean tempo (which opens the clean runs), the Edit pencil and settings; then the notation;
  * then Click, Play and Loop, and the tempo presets. Settings open over the whole screen, sliding in;
  * so do the exercises and settings on a swipe right and left on the screen, which pulls them in
@@ -187,7 +187,6 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
   const editing = useAppStore((s) => s.editing)
   const setEditing = useAppStore((s) => s.setEditing)
   const browsing = useAppStore((s) => s.browsing)
-  const setBrowsing = useAppStore((s) => s.setBrowsing)
   const practising = !onMetronome && !browsing
   // Built-ins are read-only; changing screens also leaves the editing mode.
   useEffect(() => {
@@ -196,11 +195,11 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
   const openEditor = useCallback(() => setEditing(true), [setEditing])
   const closeEditor = useCallback(() => setEditing(false), [setEditing])
   // A swipe up on the transport or tab bar pulls the sheet up, as Edit opens it.
-  const footerSwipe = useSwipe({ up: builtIn || onMetronome ? undefined : openEditor })
+  const footerSwipe = useSwipe({ up: builtIn || !practising ? undefined : openEditor })
   const pull = Math.min(0, footerSwipe.offset.y)
   const sheet = useSlide(editing, pull !== 0)
   const [footer, footerHeight] = useHeight()
-  const screenSwipe = useSwipe({ left: settings.onOpen, right: library.onOpen })
+  const screenSwipe = useSwipe({ left: settings.onOpen, right: browsing ? undefined : library.onOpen })
   // The sheet floats over the screen and moves nothing under it; the notation only gains room at its
   // end, so its last lines can still scroll up clear of the sheet.
   const underSheet = `max(0px, calc(${EDITOR_SHEET_HEIGHT[orientation]} - ${footerHeight}px))`
@@ -236,22 +235,16 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
         {!landscape && practising && editing && <PhoneEditingHeader name={<ExerciseName plain className="w-full text-center" />} onDone={closeEditor} />}
         {!landscape && practising && !editing && (
           <PhonePracticeHeader
-            name={<ExerciseName plain className="w-full text-center" />}
-            onBack={() => setBrowsing(true)}
+            name={<ExerciseName plain className="w-full justify-start! text-left" />}
             onEdit={openEditor}
             onCopy={copyToLibrary}
             onSettings={settings.onOpen}
             settingsOpen={settings.state === 'overlay'}
           />
         )}
-        {!landscape && onMetronome && (
+        {!landscape && !browsing && onMetronome && (
           <header className="flex shrink-0 items-center gap-1 border-b border-line bg-card px-1 pt-[env(safe-area-inset-top)]">
-            <PhoneHeaderButton label="Open exercises" expanded={library.state === 'overlay'} onClick={library.onOpen}>
-              <MenuIcon />
-            </PhoneHeaderButton>
-            <div className="flex min-w-0 flex-1 justify-center text-base">
-              <h1 className="m-0 text-lg font-semibold">Metronome</h1>
-            </div>
+            <h1 className="m-0 min-w-0 flex-1 pl-3 text-lg font-semibold">Metronome</h1>
             <PhoneHeaderButton label="Open settings" expanded={settings.state === 'overlay'} onClick={settings.onOpen}>
               <SettingsIcon />
             </PhoneHeaderButton>
@@ -267,11 +260,11 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
             <SaveFailed className="relative z-10 ml-auto h-5 max-w-3/4 min-w-0" />
           </div>
         )}
-        {/* A swipe left on the screen opens the settings, and right the exercises, as their buttons do. */}
+        {/* Swipe left for settings or right for the exercises panel. */}
         <div {...screenSwipe.props} className="relative flex min-h-0 flex-1 touch-pan-y flex-col">
           {browsing ? (
-            <div className="flex min-h-0 flex-1 bg-panel [&>*]:flex-1">
-              <Browser fullScreen onCollapse={() => setBrowsing(false)} onHelp={onHelp} />
+            <div className="flex min-h-0 flex-1 bg-panel pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)]">
+              <Browser fullScreen onHelp={onHelp} />
             </div>
           ) : onMetronome ? (
             <MetronomeScreen landscape={landscape} />
@@ -316,8 +309,9 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
       {sheet.present && <GridEditor orientation={orientation} open={sheet.atOpen} pull={pull} onDone={closeEditor} />}
 
       {/* Swipe right for exercises or left for the current screen's settings. */}
-      <SidebarFullScreen side="left" open={library.state === 'overlay'} pull={Math.max(0, screenSwipe.offset.x)} onClose={library.onCollapse}>
+      <SidebarFullScreen side="left" open={library.state === 'overlay'} pull={browsing ? 0 : Math.max(0, screenSwipe.offset.x)} onClose={library.onCollapse}>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
           <div className="flex min-h-0 flex-1">
             <Browser fullScreen onCollapse={library.onCollapse} onHelp={onHelp} />
           </div>
