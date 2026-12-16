@@ -43,10 +43,10 @@ An **Example** or **Rudiment** on the drum kit, or a **Rhythm** on the darbuka. 
 _Avoid_: Preset, template
 
 **Home**:
-The phone's exercises page. The Home heading, **Instrument switch**, Appearance and Help stay in view as the list scrolls, upright or sideways. Appearance sets the **Mode** for all three screens. **Carry on** shows the open instrument's last exercise, its book (the **Folder**, or Library if it has none), tempo and loop range. A built-in shows Example, its PAS number or Rhythm in the book's place. Tap anywhere on the card to practice. On a **First run**, "Write a line from your book" takes its place, with Write bar 1 to open the editor and Examples chosen below. The invitation is on the Practice sheet too.
+The phone's exercises page. It slides in from the left over Practice or the Metronome, from its tab or on a swipe right, and the **Tab bar** stays where it is. A swipe back or another tab returns. An exercise plays on until Home is all the way in, so a swipe that turns back doesn't end a take. The Metronome keeps going. The Home heading, **Instrument switch**, Appearance and Help stay in view as the list scrolls, upright or sideways. Appearance sets the **Mode** for all three screens. **Carry on** shows the open instrument's last exercise, its book (the **Folder**, or Library if it has none), tempo and loop range. A built-in shows Example, its PAS number or Rhythm in the book's place. Tap anywhere on the card to practice. On a **First run**, "Write a line from your book" takes its place, with Write bar 1 to open the editor and Examples chosen below. The invitation is on the Practice sheet too.
 
 **Browser**:
-Where the drummer chooses an exercise. On the desktop it's the left sidebar, named Collections both open and collapsed. A phone shows it on **Home** and in the exercises panel opened by swiping right. Each collection has a count. The drum kit has Library (the **Exercise library**), Rudiments and Examples. The darbuka has Library and Rhythms. On a phone the collections sit in one row above the cards. A dot marks the open exercise's collection when another is showing. Home remembers each instrument's collection, search, filters, open families and scroll position until the app reloads, but comes back on the Library once that has gained an exercise.
+Where the drummer chooses an exercise. On the desktop it's the left sidebar, named Collections both open and collapsed. A phone shows it on **Home**. Each collection has a count. The drum kit has Library (the **Exercise library**), Rudiments and Examples. The darbuka has Library and Rhythms. On a phone the collections sit in one row above the cards. A dot marks the open exercise's collection when another is showing. Home remembers each instrument's collection, search, filters, open families and scroll position until the app reloads, but comes back on the Library once that has gained an exercise.
 
 The phone's Library has Search, Filter, + New and ⋯ in one row. Filter offers a book (a **Folder**), recent first and time signature. Choosing a book also offers Rename folder and Delete folder. + New makes an exercise or folder, with New from pattern on the kit and a choice of time signature on the darbuka. ⋯ has Import and Export all. Ticking cards brings up Move to and Clear, and puts Duplicate, Export and Delete for the selection in ⋯.
 
@@ -54,7 +54,7 @@ The desktop has a tree of folding folders or rudiment families, with exercises i
 _Avoid_: Library sidebar, file tree, tabs
 
 **Instrument switch**:
-Drum kit | Darbuka, named at the foot of the **Browser** on the desktop. On a phone the switch shows two icons in the header of **Home** and the exercises panel. Screen readers announce each by name. Switching stops the exercise, saves every edit and opens the other instrument's last exercise. The first time on the darbuka, that's Maqsum. If a save fails, the current instrument stays open with its edits and undo history intact. Only exercises for the open instrument are listed. Switching never converts them.
+Drum kit | Darbuka, named at the foot of the **Browser** on the desktop. On a phone the switch shows two icons in the header of **Home**. Screen readers announce each by name. Switching stops the exercise, saves every edit and opens the other instrument's last exercise. The first time on the darbuka, that's Maqsum. If a save fails, the current instrument stays open with its edits and undo history intact. Only exercises for the open instrument are listed. Switching never converts them.
 _Avoid_: Mode, instrument filter
 
 **Bar**:
@@ -227,7 +227,7 @@ An exercise's rhythm at a glance in the library: a mark per struck snare note on
 _Avoid_: Thumbnail, preview
 
 **Tab bar**:
-At the foot of a phone held upright, **Home**, **Practice** and **Metronome**. Opening an exercise from Home goes to Practice. Sideways, a rail down the left holds the exercises button, Practice and the Metronome.
+At the foot of a phone held upright, **Home**, **Practice** and **Metronome**. Opening an exercise from Home goes to Practice. Sideways, a rail down the left holds the same three as icons, with the clean runs and the screen's settings at its foot except on Home.
 _Avoid_: Bottom nav
 
 **Metronome**:

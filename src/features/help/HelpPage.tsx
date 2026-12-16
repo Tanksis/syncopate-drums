@@ -72,12 +72,12 @@ const WORDS: [word: string, meaning: string][] = [
 ]
 
 const PHONE_WORDS: [word: string, meaning: string][] = [
-  ['Home', 'Choose an exercise to open it on Practice. Carry on shows the last exercise on this instrument, its book, tempo and loop. Tap anywhere on the card to practice. On your first visit, tap Write bar 1 or try one of the Examples.'],
+  ['Home', 'Tap Home, or swipe right from Practice or Metronome. Swipe back to return. An exercise stops once Home is fully open, and the Metronome keeps going. Choose an exercise to open it on Practice. Carry on shows the last exercise on this instrument, its book, tempo and loop. Tap anywhere on the card to practice. On your first visit, tap Write bar 1 or try one of the Examples.'],
   ['Instrument switch', 'Tap the Drum kit or Darbuka icon at the top of Home to reopen that instrument’s last exercise. If an edit can’t be saved, you stay on the current instrument.'],
   ['Appearance', 'Tap the half-shaded circle beside Help on Home. Choose Light or Dark, or choose Auto to follow your phone. The choice applies to all three screens.'],
   ['Display', 'In Practice settings, tap Display to choose whether to show the beat count and whether Stand view flashes on beat 1.'],
-  ['Tab bar', 'Home, Practice and Metronome at the foot of the phone. Turn it sideways for the exercises button, Practice and Metronome on the left.'],
-  ['Browser', 'On Home, choose Library for your own exercises, Rudiments or Examples on Drum kit, or Rhythms on Darbuka. A dot marks the collection with the open exercise. Swipe right from Practice or Metronome for the same collections. The instrument switch, Appearance and Help stay in view as you scroll on Home. Home keeps your place on each instrument until the app reloads.'],
+  ['Tab bar', 'Home, Practice and Metronome at the foot of the phone. Turn it sideways and they’re on the left.'],
+  ['Browser', 'On Home, choose Library for your own exercises, Rudiments or Examples on Drum kit, or Rhythms on Darbuka. A dot marks the collection with the open exercise. The instrument switch, Appearance and Help stay in view as you scroll on Home. Home keeps your place on each instrument until the app reloads.'],
   ['Library', 'Search by name. Tap Filter to choose a book or time signature, put recent exercises first or clear the filters. To rename or delete a folder, choose it under Book. Deleting a folder keeps its exercises.'],
   ['+ New', 'Start an exercise or make a folder. On Drum kit you can also start from a sticking pattern. On Darbuka choose the time signature for the new exercise.'],
   ['⋯', 'Import a file or export all your exercises. To work on a few, tick their boxes. Choose Move to for a folder, or open ⋯ to duplicate, export or delete the ticked exercises. Clear unticks them.'],

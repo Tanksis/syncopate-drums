@@ -7,7 +7,7 @@
 // Turned sideways, the header and tab bar give way to a rail of icons down the left.
 
 import type { ReactNode, RefObject } from 'react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BarNumbers } from '@/features/editor/BarNumbers'
 import { GridEditor } from '@/features/editor/GridEditor'
 import { useExitEditing, useUndoKeys } from '@/features/editor/useEditorKeys'
@@ -24,6 +24,7 @@ import { BarRuler } from '@/features/notation/BarRuler'
 import { NotationView } from '@/features/notation/NotationView'
 import { TurnAnnouncer } from '@/features/notation/TurnLabel'
 import { StandView } from '@/features/notation/StandView'
+import { stopExercise } from '@/features/playback/transport'
 import { PlayButton } from '@/features/playback/PlayButton'
 import { PracticeTransport, TransportBar } from '@/features/playback/TransportBar'
 import { PhoneEditingHeader, PhonePracticeHeader } from '@/app/PhoneHeader'
@@ -48,7 +49,7 @@ import { Button } from '@/components/Button'
 import { keepFocus } from '@/components/keepFocus'
 import { useSlide } from '@/components/useSlide'
 import { useSwipe } from '@/components/useSwipe'
-import { HelpIcon, MenuIcon, PencilIcon, SettingsIcon } from '@/components/icons'
+import { HelpIcon, PencilIcon, SettingsIcon } from '@/components/icons'
 import { isBuiltIn, isKitExercise } from '@/core'
 
 export function App() {
@@ -64,11 +65,12 @@ export function App() {
   usePlaybackKeys(!onMetronome && !home)
   // The Help page, over the rest; app state, like the sheets, so no route.
   const [helpOpen, setHelpOpen] = useState(false)
+  const openHelp = useCallback(() => setHelpOpen(true), [])
   const help = helpOpen && <HelpPage onClose={() => setHelpOpen(false)} />
   if (phone)
     return (
       <>
-        <PhoneLayout sidebars={sidebars} onHelp={() => setHelpOpen(true)} />
+        <PhoneLayout sidebars={sidebars} onHelp={openHelp} />
         <TurnAnnouncer />
         {help}
       </>
@@ -92,7 +94,7 @@ export function App() {
           <div className={onMetronome ? 'contents' : 'contents min-[1200px]:hidden'}>
             <SoundButton />
           </div>
-          <Button size="md" icon aria-label="Help" title="Help and about" onClick={() => setHelpOpen(true)}>
+          <Button size="md" icon aria-label="Help" title="Help and about" onClick={openHelp}>
             <HelpIcon />
           </Button>
           <AppearanceButton />
@@ -157,28 +159,31 @@ type PhoneProps = { sidebars: Record<SidebarId, SidebarControl>; onHelp: () => v
 function PhoneLayout(props: PhoneProps) {
   const orientation = usePhoneOrientation()
   const playingPractice = useAppStore((s) => s.playing && s.device.screen === 'practice' && !s.browsing && !s.editing)
-  const { library, settings } = props.sidebars
-  if (playingPractice && orientation === 'landscape' && library.state !== 'overlay' && settings.state !== 'overlay') return <StandView />
+  if (playingPractice && orientation === 'landscape' && props.sidebars.settings.state !== 'overlay') return <StandView />
   return <PhoneDesk {...props} orientation={orientation} />
 }
 
+/** Home's foot, at the top of the upright phone's tab bar (`ScreenTabs`). */
+const ABOVE_TAB_BAR = 'bottom-[calc(3.75rem+1px+env(safe-area-inset-bottom))]'
+
 /**
- * The phone layout (ADR 0022): Home, Practice and the Metronome. Home shows the exercises,
- * with Help beside the instrument switch. Practice's header holds the name over its book, time signature and
+ * The phone layout (ADR 0022): Practice or the Metronome, with Home over it. Home shows the exercises,
+ * with Help beside the instrument switch. It slides in from the left, from its tab or under the finger on a
+ * swipe right, and leaves the tab bar clear; another tab, or a swipe back, returns to the screen under it.
+ * The exercise plays on until Home is all the way in. Practice's header holds the name over its book, time signature and
  * best clean tempo (which opens the clean runs), Edit and settings; then the notation;
- * then Click, Play and Loop, and the tempo presets. Settings open over the whole screen, sliding in;
- * so do the exercises and settings on a swipe right and left on the screen, which pulls them in
- * under the finger, and a swipe back the other way closes them. Edit slides the grid editor up as a
+ * then Click, Play and Loop, and the tempo presets. The screen's settings slide in from the right over the whole
+ * screen, from their button or on a swipe left, and a swipe back closes them. Edit slides the grid editor up as a
  * sheet over the transport and tab bars, which Done or a drag down closes. A built-in exercise, which can't be changed, has
  * no read-only notice; Copy takes Edit's place instead, and opens an editable copy.
  *
  * Turned sideways, the screen is short, so the header and tab bar go: a rail down the left holds
- * the exercises button, the screen tabs and settings, the exercise's name sits over the notation,
+ * the tabs and the screen's clean runs and settings, the exercise's name sits over the notation,
  * and the transport bar is drawn slimmer. Turning the phone keeps the screen, the open sheet and the
  * cursor bar, since it is this same layout either way.
  */
 function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation: PhoneOrientation }) {
-  const { library, settings } = sidebars
+  const { settings } = sidebars
   const builtIn = useAppStore((s) => isBuiltIn(s.editor.exercise.id))
   const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
   const copyToLibrary = useAppStore((s) => s.duplicateOpenExercise)
@@ -187,7 +192,8 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
   const editing = useAppStore((s) => s.editing)
   const setEditing = useAppStore((s) => s.setEditing)
   const browsing = useAppStore((s) => s.browsing)
-  const practicing = !onMetronome && !browsing
+  const setBrowsing = useAppStore((s) => s.setBrowsing)
+  const practicing = !onMetronome
   // Built-ins are read-only; changing screens also leaves the editing mode.
   useEffect(() => {
     if (builtIn || !practicing) setEditing(false)
@@ -195,11 +201,13 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
   const openEditor = useCallback(() => setEditing(true), [setEditing])
   const closeEditor = useCallback(() => setEditing(false), [setEditing])
   // A swipe up on the transport or tab bar pulls the sheet up, as Edit opens it.
-  const footerSwipe = useSwipe({ up: builtIn || !practicing ? undefined : openEditor })
+  const footerSwipe = useSwipe({ up: builtIn || !practicing || browsing ? undefined : openEditor })
   const pull = Math.min(0, footerSwipe.offset.y)
   const sheet = useSlide(editing, pull !== 0)
   const [footer, footerHeight] = useHeight()
-  const screenSwipe = useSwipe({ left: settings.onOpen, right: browsing ? undefined : library.onOpen })
+  const screenSwipe = useSwipe({ left: settings.onOpen, right: () => setBrowsing(true) })
+  // Made once, so following a finger doesn't draw the cards again.
+  const home = useMemo(() => <Browser fullScreen onHelp={onHelp} />, [onHelp])
   const [sheetHeight, setSheetHeight] = useState(0)
   // The sheet floats over the screen and moves nothing under it (but the kit's sliding line, below); the
   // notation only gains room at its end, so its last lines can still scroll up clear of the sheet.
@@ -215,12 +223,9 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
     <div className="relative flex h-dvh overflow-hidden">
       {landscape && (
         <nav aria-label="Screens" className="flex w-[calc(3rem+env(safe-area-inset-left))] shrink-0 flex-col items-center gap-1 border-r border-line bg-panel pt-1 pb-1.5 pl-[env(safe-area-inset-left)]">
-          <PhoneHeaderButton label="Open exercises" expanded={library.state === 'overlay'} onClick={library.onOpen} rail>
-            <MenuIcon />
-          </PhoneHeaderButton>
-          <span aria-hidden className="my-0.5 h-px w-6 bg-line" />
           <ScreenTabs place="rail" />
-          {!onMetronome && (
+          {/* These are the screen's own, so not over Home. */}
+          {practicing && !browsing && (
             <CleanRunsSheet>
               {(open, tick) => (
                 <PhoneHeaderButton label="Clean runs" expanded={false} onClick={open} rail className="mt-auto">
@@ -229,102 +234,109 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
               )}
             </CleanRunsSheet>
           )}
-          <PhoneHeaderButton label="Open settings" expanded={settings.state === 'overlay'} onClick={settings.onOpen} rail className={onMetronome ? 'mt-auto' : ''}>
-            <SettingsIcon />
-          </PhoneHeaderButton>
-        </nav>
-      )}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {!landscape && practicing && editing && <PhoneEditingHeader name={<ExerciseName plain className="w-full text-center" />} onDone={closeEditor} />}
-        {!landscape && practicing && !editing && (
-          <PhonePracticeHeader
-            name={<ExerciseName plain className="w-full justify-start! text-left" />}
-            onEdit={openEditor}
-            onCopy={copyToLibrary}
-            onSettings={settings.onOpen}
-            settingsOpen={settings.state === 'overlay'}
-          />
-        )}
-        {!landscape && !browsing && onMetronome && (
-          <header className="flex shrink-0 items-center gap-1 border-b border-line bg-card px-1 pt-[env(safe-area-inset-top)]">
-            <h1 className="m-0 min-w-0 flex-1 pl-3 text-lg font-semibold">Metronome</h1>
-            <PhoneHeaderButton label="Open settings" expanded={settings.state === 'overlay'} onClick={settings.onOpen}>
+          {!browsing && (
+            <PhoneHeaderButton label="Open settings" expanded={settings.state === 'overlay'} onClick={settings.onOpen} rail className={onMetronome ? 'mt-auto' : ''}>
               <SettingsIcon />
             </PhoneHeaderButton>
-          </header>
-        )}
-        <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
-        {!practicing && <SaveFailed className="border-b border-line bg-card py-1.5 pr-[max(0.75rem,env(safe-area-inset-right))] pl-3" />}
-        {/* Sideways there's no header: the name sits over the notation, and the rail's lit icon names the Metronome. */}
-        {landscape && practicing && (
-          <div data-sheet className="flex shrink-0 gap-3 bg-paper pt-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-3 text-sm text-ink">
-            <ExerciseName className="max-w-full" />
-            {/* Shorter than the name, so the row keeps its height; its buttons stand out over the notation's top margin. */}
-            <SaveFailed className="relative z-10 ml-auto h-5 max-w-3/4 min-w-0" />
-          </div>
-        )}
-        {/* Swipe left for settings or right for the exercises panel, but not over the sliding line, which a swipe on the grid moves. */}
-        <div {...(sliding ? {} : screenSwipe.props)} className="relative flex min-h-0 flex-1 touch-pan-y flex-col">
-          {browsing ? (
-            <div className="flex min-h-0 flex-1 bg-panel pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)]">
-              <Browser fullScreen onHelp={onHelp} />
-            </div>
-          ) : onMetronome ? (
-            <MetronomeScreen landscape={landscape} />
-          ) : (
-            <>
-              {sliding && <BarNumbers />}
-              {/* The ruler picks the bar of the darbuka's the sheet edits. It lies across the notation's top
-                  margin, so the staff doesn't move. */}
-              {editing && !landscape && !kit && (
-                <div className="absolute inset-x-0 top-0 z-10 border-b border-line bg-card px-2 py-1.5">
-                  <BarRuler />
-                </div>
-              )}
-              <NotationView sliding={sliding} coveredBottom={room && !sliding ? `calc(${room})` : undefined} />
-              {/* The sliding line is drawn to fit over them, so nothing on it is covered. */}
-              {sliding && <div data-sheet aria-hidden className="shrink-0 bg-paper" style={{ height: `calc(${room})` }} />}
-              {/* Over the notation's foot, above the transport bar or the editor sheet. */}
-              {!landscape && (
-                <div className="absolute inset-x-0 z-10" style={{ bottom: editing ? underSheet : 0, height: saveFailed ? SAVE_FAILED_HEIGHT : 0 }}>
-                  <SaveFailed className="h-full border-t border-line bg-card px-3" />
-                </div>
-              )}
-              <FirstRunSheet examples />
-              {/* Over the failed-save message, when that's there too. */}
-              {!kit && <DarbukaSoundsMessage className={saveFailed && !landscape ? 'bottom-15' : 'bottom-3'} />}
-            </>
           )}
+        </nav>
+      )}
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div inert={browsing} className="contents">
+          {!landscape && practicing && editing && <PhoneEditingHeader name={<ExerciseName plain className="w-full text-center" />} onDone={closeEditor} />}
+          {!landscape && practicing && !editing && (
+            <PhonePracticeHeader
+              name={<ExerciseName plain className="w-full justify-start! text-left" />}
+              onEdit={openEditor}
+              onCopy={copyToLibrary}
+              onSettings={settings.onOpen}
+              settingsOpen={settings.state === 'overlay'}
+            />
+          )}
+          {!landscape && onMetronome && (
+            <header className="flex shrink-0 items-center gap-1 border-b border-line bg-card px-1 pt-[env(safe-area-inset-top)]">
+              <h1 className="m-0 min-w-0 flex-1 pl-3 text-lg font-semibold">Metronome</h1>
+              <PhoneHeaderButton label="Open settings" expanded={settings.state === 'overlay'} onClick={settings.onOpen}>
+                <SettingsIcon />
+              </PhoneHeaderButton>
+            </header>
+          )}
+          <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
+          {!practicing && <SaveFailed className="border-b border-line bg-card py-1.5 pr-[max(0.75rem,env(safe-area-inset-right))] pl-3" />}
+          {/* Sideways there's no header: the name sits over the notation, and the rail's lit icon names the Metronome. */}
+          {landscape && practicing && (
+            <div data-sheet className="flex shrink-0 gap-3 bg-paper pt-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-3 text-sm text-ink">
+              <ExerciseName className="max-w-full" />
+              {/* Shorter than the name, so the row keeps its height; its buttons stand out over the notation's top margin. */}
+              <SaveFailed className="relative z-10 ml-auto h-5 max-w-3/4 min-w-0" />
+            </div>
+          )}
+          {/* Swipe left for settings or right for Home, but not over the sliding line, which a swipe on the grid moves. */}
+          <div {...(sliding ? {} : screenSwipe.props)} className="relative flex min-h-0 flex-1 touch-pan-y flex-col">
+            {onMetronome ? (
+              <MetronomeScreen landscape={landscape} />
+            ) : (
+              <>
+                {sliding && <BarNumbers />}
+                {/* The ruler picks the bar of the darbuka's the sheet edits. It lies across the notation's top
+                    margin, so the staff doesn't move. */}
+                {editing && !landscape && !kit && (
+                  <div className="absolute inset-x-0 top-0 z-10 border-b border-line bg-card px-2 py-1.5">
+                    <BarRuler />
+                  </div>
+                )}
+                <NotationView sliding={sliding} coveredBottom={room && !sliding ? `calc(${room})` : undefined} />
+                {/* The sliding line is drawn to fit over them, so nothing on it is covered. */}
+                {sliding && <div data-sheet aria-hidden className="shrink-0 bg-paper" style={{ height: `calc(${room})` }} />}
+                {/* Over the notation's foot, above the transport bar or the editor sheet. */}
+                {!landscape && (
+                  <div className="absolute inset-x-0 z-10" style={{ bottom: editing ? underSheet : 0, height: saveFailed ? SAVE_FAILED_HEIGHT : 0 }}>
+                    <SaveFailed className="h-full border-t border-line bg-card px-3" />
+                  </div>
+                )}
+                <FirstRunSheet examples />
+                {/* Over the failed-save message, when that's there too. */}
+                {!kit && <DarbukaSoundsMessage className={saveFailed && !landscape ? 'bottom-15' : 'bottom-3'} />}
+              </>
+            )}
+          </div>
         </div>
         {/* Under the sheet while it is up, so out of reach. */}
         <div ref={footer} {...footerSwipe.props} inert={editing} className="flex shrink-0 touch-pan-x flex-col">
-          {practicing && landscape && (
-            <TransportBar slim onEdit={builtIn || editing ? undefined : openEditor} onCopy={builtIn ? copyToLibrary : undefined} />
-          )}
-          {practicing && !landscape && (
-            <>
-              <PracticeTransport />
-              <div className="bg-card px-3 pb-2">
-                <TempoPresetPills />
-              </div>
-            </>
-          )}
+          <div inert={browsing} className="contents">
+            {practicing && landscape && (
+              <TransportBar slim onEdit={builtIn || editing ? undefined : openEditor} onCopy={builtIn ? copyToLibrary : undefined} />
+            )}
+            {practicing && !landscape && (
+              <>
+                <PracticeTransport />
+                <div className="bg-card px-3 pb-2">
+                  <TempoPresetPills />
+                </div>
+              </>
+            )}
+          </div>
           {!landscape && <ScreenTabs />}
         </div>
+        <SidebarFullScreen
+          side="left"
+          open={browsing}
+          pull={Math.max(0, screenSwipe.offset.x)}
+          onClose={() => setBrowsing(false)}
+          onOpened={stopExercise}
+          className={`absolute inset-x-0 top-0 z-20 pt-[env(safe-area-inset-top)] ${landscape ? 'bottom-0 pr-[env(safe-area-inset-right)]' : ABOVE_TAB_BAR}`}
+        >
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
+            {/* The screen's own is under this one, and a failed save is why a change of instrument stays where it is. */}
+            <SaveFailed className="shrink-0 border-b border-line bg-card px-3 py-1.5" />
+            <div className="flex min-h-0 flex-1">{home}</div>
+          </div>
+        </SidebarFullScreen>
       </div>
       {sheet.present && <GridEditor orientation={orientation} open={sheet.atOpen} pull={pull} onDone={closeEditor} onHeight={setSheetHeight} />}
 
-      {/* Swipe right for exercises or left for the current screen's settings. */}
-      <SidebarFullScreen side="left" open={library.state === 'overlay'} pull={browsing ? 0 : Math.max(0, screenSwipe.offset.x)} onClose={library.onCollapse}>
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
-          <div className="flex min-h-0 flex-1">
-            <Browser fullScreen onCollapse={library.onCollapse} onHelp={onHelp} />
-          </div>
-          {/* The screen's own is under this one, and a failed save is why a change of instrument stays where it is. */}
-          <SaveFailed className="shrink-0 border-t border-line bg-card px-3 py-1.5" />
-        </div>
-      </SidebarFullScreen>
+      {/* The current screen's settings, on a swipe left too. */}
       <SidebarFullScreen side="right" open={settings.state === 'overlay'} pull={Math.min(0, screenSwipe.offset.x)} onClose={settings.onCollapse}>
         {onMetronome ? <PhoneMetronomeSettings onDone={settings.onCollapse} /> : <PhoneSettings onDone={settings.onCollapse} />}
       </SidebarFullScreen>

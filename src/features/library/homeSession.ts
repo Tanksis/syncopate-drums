@@ -8,24 +8,20 @@ interface HomeView {
   count: number
   filters: CardFilters
   families: RudimentFamily[]
-  homeScroll: number
-  panelScroll: number
+  scroll: number
 }
 
-const freshView = (): HomeView => ({ count: Infinity, filters: ALL_CARDS, families: [], homeScroll: 0, panelScroll: 0 })
+const freshView = (): HomeView => ({ count: Infinity, filters: ALL_CARDS, families: [], scroll: 0 })
 
-/** Home and the exercises panel share a choice but scroll different distances. A reload starts fresh. */
+/** Where each instrument's Home was left. A reload starts fresh. */
 export const homeSession: Record<ExerciseInstrument, HomeView> = { 'drum-kit': freshView(), darbuka: freshView() }
 
 /** The collection to come back to: the one left, or the Library if it has gained an exercise since, such as a copy of an example. */
 export const tabOnReturn = (view: HomeView, count: number) => (count > view.count ? 'library' : view.tab)
 
-/** A different collection chosen in the panel shouldn't open halfway down Home, or vice versa. */
+/** Another collection starts at the top. */
 export function rememberCollection(view: HomeView, tab: LibraryTab, count: number, filters: CardFilters, families: RudimentFamily[]) {
-  if (view.tab !== tab) {
-    view.homeScroll = 0
-    view.panelScroll = 0
-  }
+  if (view.tab !== tab) view.scroll = 0
   view.tab = tab
   view.count = count
   view.filters = filters

@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
+import { useEffect } from 'react'
 import { DoneButton } from './DoneButton'
 import { PanelHeading } from './PanelHeading'
 import { keepFocus } from './keepFocus'
-import { slideTransition, useSlide } from './useSlide'
+import { SLIDE_MS, slideTransition, useSlide } from './useSlide'
 import { useSwipe } from './useSwipe'
 
 /** Which side of the app a sidebar is on, which way its chevrons point. */
@@ -19,8 +20,7 @@ export const chevronButtonClass =
   'flex size-5 shrink-0 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-base/none text-mute hover:bg-hover hover:text-ink'
 
 /**
- * A sidebar's heading, with the chevron that collapses the sidebar to its rail, or, shown
- * `fullScreen` on a phone, the Done that closes it. `sidebarName` names the sidebar in the
+ * A sidebar's heading, with the chevron that collapses the sidebar to its rail. `sidebarName` names the sidebar in the
  * chevron's label where the heading names only what's under it. `title` takes the heading's place
  * (a switch between what the sidebar lists), `name` still naming the sidebar.
  */
@@ -28,19 +28,15 @@ export function SidebarHeading({
   name,
   sidebarName = name,
   side,
-  fullScreen = false,
   title,
   onCollapse,
 }: {
   name: string
   sidebarName?: string
   side: Side
-  fullScreen?: boolean
   title?: ReactNode
   onCollapse: () => void
 }) {
-  // Its panel's padding is 10 px across and 12 down, so this lines the title up with Settings'.
-  if (fullScreen) return <FullScreenHeading name={name} title={title} onClose={onCollapse} className="px-1.5 pt-0.5 pb-0.5" />
   return (
     <div className={`flex gap-2 ${title ? 'items-center' : 'items-start justify-between'}`}>
       {title ?? <PanelHeading>{name}</PanelHeading>}
@@ -106,23 +102,34 @@ export function SidebarOverlay({ side, children }: { side: Side; children: React
  * A sidebar over the whole screen, on a phone, that slides in from its side while `open` and back
  * out when it closes. A swipe back towards its side follows the finger and closes it (`onClose`).
  * `pull` is how far, in px, a swipe on the screen under it has pulled it in so far: it follows that
- * finger too, before it opens.
+ * finger too, before it opens. `onOpened` hears that it is all the way in, with no finger holding it.
+ * `className` places it, over the whole screen unless given.
  */
 export function SidebarFullScreen({
   side,
   open,
   pull,
   onClose,
+  onOpened,
+  className = 'fixed inset-0 z-30 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]',
   children,
 }: {
   side: Side
   open: boolean
   pull: number
   onClose: () => void
+  onOpened?: () => void
+  className?: string
   children: ReactNode
 }) {
   const swipe = useSwipe(side === 'left' ? { left: onClose } : { right: onClose })
   const slide = useSlide(open, pull !== 0)
+  const arriving = slide.atOpen && !swipe.swiping
+  useEffect(() => {
+    if (!arriving || !onOpened) return
+    const timer = window.setTimeout(onOpened, SLIDE_MS)
+    return () => window.clearTimeout(timer)
+  }, [arriving, onOpened])
   if (!slide.present) return null
   // Off the screen past its side, or in place; a finger moves it from there, but never past either.
   const closed = side === 'left' ? '-100%' : '100%'
@@ -136,7 +143,7 @@ export function SidebarFullScreen({
       {...swipe.props}
       aria-hidden={!open || undefined}
       style={{ transform }}
-      className={`fixed inset-0 z-30 flex touch-pan-y bg-panel pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-xl shadow-shade/15 ${
+      className={`${className} flex touch-pan-y bg-panel shadow-xl shadow-shade/15 ${
         swipe.swiping || pull !== 0 ? '' : slideTransition
       } ${open ? '' : 'pointer-events-none'}`}
     >
