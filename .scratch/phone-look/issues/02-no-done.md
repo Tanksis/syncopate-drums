@@ -2,7 +2,7 @@
 
 **What to build:** A back arrow on the screens that slide in and the editor, a cross on sheets, and the headers as drawn.
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #240, 2026-12-16)
 
 **Depends on:** 01
 
