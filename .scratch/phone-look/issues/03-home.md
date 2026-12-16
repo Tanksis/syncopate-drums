@@ -6,8 +6,8 @@
 
 **Depends on:** 01
 
-- [ ] The first bars drawn from the exercise, fading at the right, still and not a second player. The whole block is tappable
-- [ ] Collections as text tabs, the tools in one row with a filled search
-- [ ] Rows at least 44 px with the name, best clean tempo, rhythm strip and time signature. The open one is tinted
-- [ ] Rudiments, Rhythms, Examples, Select, filters and scroll position work as they do now
-- [ ] The first visit keeps its invitation in Carry on’s place
+- [x] The first bars drawn from the exercise, fading at the right, still and not a second player. The whole block is tappable
+- [x] Collections as text tabs, the tools in one row with a filled search
+- [x] Rows at least 44 px with the name, best clean tempo, rhythm strip and time signature. The open one is tinted
+- [x] Rudiments, Rhythms, Examples, Select, filters and scroll position work as they do now
+- [x] The first visit keeps its invitation in Carry on’s place

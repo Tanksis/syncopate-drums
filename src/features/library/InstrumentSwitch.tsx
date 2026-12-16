@@ -12,7 +12,7 @@ const ICONS: Record<ExerciseInstrument, ReactNode> = { 'drum-kit': <DrumKitIcon 
 
 /** Two icons on a phone, each with a 44 px target. */
 const PHONE = {
-  group: 'grid shrink-0 grid-cols-2 rounded-lg border border-edge bg-card',
+  group: 'grid shrink-0 grid-cols-2 rounded-lg bg-soft',
   option: 'group size-11 cursor-pointer touch-manipulation rounded-md p-0.5 text-mute hover:text-ink aria-checked:text-ink',
   icon: 'flex size-full items-center justify-center rounded-md group-hover:bg-hover group-aria-checked:bg-select [&>svg]:size-5.5',
 }

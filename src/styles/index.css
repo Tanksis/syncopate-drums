@@ -41,6 +41,8 @@
   --color-display: var(--display);
   /* A tray in a panel that groups a few controls, such as a beat of the phone's editor. */
   --color-well: var(--well);
+  /* A control or a group of them on a phone's ground, filled in place of an outline. */
+  --color-soft: var(--soft);
   /* What the notation is printed on: the desktop's sheet, white in both modes, or a phone's ground. */
   --color-paper: var(--paper);
   --color-ink: var(--ink);
@@ -89,6 +91,7 @@
   --panel: #ffffff;
   --display: #f4f5f7;
   --well: #eceef1;
+  --soft: #f1f2f5;
   --paper: #ffffff;
   --ink: #16181c;
   --mute: #5d636d;
@@ -130,6 +133,7 @@
   --panel: #1f2024;
   --display: #0d0e10;
   --well: #17181b;
+  --soft: #222327;
   --ink: #e8e9eb;
   --mute: #8d929b;
   --line: #2e3035;

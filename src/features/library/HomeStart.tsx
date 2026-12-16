@@ -2,12 +2,13 @@ import { useLayoutEffect } from 'react'
 import { useAppStore } from '@/app/store'
 import { loopBars } from '@/core'
 import { useFirstRun, WriteBarOne } from '@/features/library/FirstRun'
+import { LinePeek } from '@/features/library/LinePeek'
 import { useBook } from '@/features/library/useBook'
 
 /** Whether Home has chosen Examples for a first visit, which it does once, so coming back keeps the drummer's own choice. */
 let examplesChosen = false
 
-/** The top of Home, above the open instrument's collections. With the phone sideways it's flatter, to leave the cards room. */
+/** The top of Home, above the open instrument's collections. With the phone sideways it's flatter, to leave the list room. */
 export function HomeStart() {
   const firstRun = useFirstRun()
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
@@ -20,19 +21,19 @@ export function HomeStart() {
   if (!firstRun) return <CarryOn />
   return (
     <>
-      <div className="flex flex-col gap-3 rounded-xl border border-edge bg-card p-4 min-[540px]:flex-row min-[540px]:items-center min-[540px]:px-3.5 min-[540px]:py-2.5">
+      <div className="flex flex-col gap-3 rounded-xl bg-soft p-4 min-[540px]:flex-row min-[540px]:items-center min-[540px]:px-3.5 min-[540px]:py-2.5">
         <div className="flex min-w-0 flex-1 flex-col gap-2 min-[540px]:gap-0.5">
           <h2 className="m-0 text-xl font-bold min-[540px]:text-lg">Write a line from your book</h2>
           <p className="m-0 text-sm text-mute">Tap squares in a grid. The notation writes itself, with the sticking underneath.</p>
         </div>
         <WriteBarOne home />
       </div>
-      <p className="m-0 mt-1 font-semibold text-mute">Or hear what it does first</p>
+      <p className="m-0 mt-1 px-1.5 font-semibold text-mute">Or hear what it does first</p>
     </>
   )
 }
 
-/** The exercise already open, with its tempo and loop as they are now. */
+/** The exercise already open: its first bars, then its name, with its tempo and loop as they are now. All of it is one button. */
 function CarryOn() {
   const { name, practice, bars } = useAppStore((s) => s.editor.exercise)
   const book = useBook()
@@ -43,16 +44,18 @@ function CarryOn() {
     <button
       type="button"
       onClick={() => setDeviceSettings({ screen: 'practice' })}
-      className="flex shrink-0 cursor-pointer touch-manipulation items-center gap-3 rounded-xl border border-edge bg-card p-3.5 text-left active:bg-hover min-[540px]:py-2"
+      className="group flex shrink-0 cursor-pointer touch-manipulation flex-col gap-3 border-0 bg-transparent px-1.5 pb-2 text-left min-[540px]:flex-row min-[540px]:items-center min-[540px]:pb-0"
     >
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 min-[540px]:flex-row min-[540px]:flex-wrap min-[540px]:items-baseline min-[540px]:gap-x-2">
-        <span className="text-sm text-mute">Carry on</span>
-        <span className="line-clamp-2 text-lg/snug font-semibold wrap-anywhere text-ink">{name}</span>
-        <span className="text-sm wrap-anywhere text-mute tabular-nums min-[540px]:basis-full">
-          {book} · <span className="whitespace-nowrap">{practice.bpm} BPM</span> · <span className="whitespace-nowrap">loop {loop}</span>
+      <LinePeek className="h-26 w-full min-[540px]:h-16 min-[540px]:w-auto min-[540px]:flex-1" />
+      <span className="flex items-center gap-3 min-[540px]:flex-1">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="line-clamp-2 text-lg/snug font-semibold wrap-anywhere text-ink">{book === 'Example' ? name.replace(/^Example: /, '') : name}</span>
+          <span className="text-sm wrap-anywhere text-mute tabular-nums">
+            {book} · <span className="whitespace-nowrap">{practice.bpm} BPM</span> · <span className="whitespace-nowrap">loop {loop}</span>
+          </span>
         </span>
+        <span className="flex h-11 shrink-0 items-center rounded-md bg-accent px-4 font-semibold text-on-accent group-active:opacity-90">Carry on</span>
       </span>
-      <span className="flex h-11 shrink-0 items-center rounded-lg bg-accent px-5 font-semibold text-on-accent">Practice</span>
     </button>
   )
 }

@@ -1,3 +1,5 @@
+import type { Ref } from 'react'
+
 /**
  * The mark: an exclamation mark whose dot is pushed off the stem, landing just after it, as a
  * syncopated accent does. The stem takes the text's colour and the dot the accent's, so both follow
@@ -10,6 +12,17 @@ export function Mark({ className = '' }: { className?: string }) {
       <rect width="22" height="70" rx="5" fill="currentColor" />
       <circle cx="33" cy="88" r="12" fill="var(--color-accent)" />
     </svg>
+  )
+}
+
+/** The app's name at the top of the phone's Home, as its heading, which `ref` can focus. */
+export function HomeWordmark({ ref }: { ref?: Ref<HTMLHeadingElement> }) {
+  return (
+    <h1 ref={ref} tabIndex={-1} className="m-0 mr-auto text-xl font-bold tracking-[-0.035em] whitespace-nowrap outline-none">
+      <span className="sr-only">Syncopate!</span>
+      <span aria-hidden>Syncopate</span>
+      <Mark className="ml-[0.05em] inline-block h-[0.78em] w-auto align-[-0.06em]" />
+    </h1>
   )
 }
 

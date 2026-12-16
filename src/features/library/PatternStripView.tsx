@@ -17,11 +17,11 @@ const LOOK: Record<StripMark['kind'], { fill: string; height: number }> = {
  * An exercise's rhythm as a small strip (ticket 16): a mark per struck snare note on its grid
  * position, wider where it's held, and a thin line under each bar, over its first four bars. In the
  * muted text colour, or the selection blue on the open exercise (`open`). `width` × `height` px, or
- * narrower in a card that is.
+ * narrower where there is less room.
  *
  * A darbuka exercise has a mark per stroke, in the stroke's colour whether it's open or not: the open
- * one has thick blue lines under its bars, and the card's colour behind it, as the dark Dum is too
- * faint on a selected card or row. It's labelled with its strokes' names, so they don't depend on colour.
+ * one has thick blue lines under its bars, and the plain card colour behind it, as the dark Dum is too
+ * faint on a selected row. It's labelled with its strokes' names, so they don't depend on colour.
  */
 export function PatternStripView({ exercise, width, height, open = false }: { exercise: Exercise; width: number; height: number; open?: boolean }) {
   const strip = useMemo(() => patternStrip(exercise), [exercise])
