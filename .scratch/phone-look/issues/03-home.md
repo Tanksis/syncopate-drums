@@ -2,7 +2,7 @@
 
 **What to build:** Home as drawn: the wordmark, the last line’s first bars with Carry on, and the exercises in rows.
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #241, 2026-12-16)
 
 **Depends on:** 01
 
