@@ -163,7 +163,7 @@ function PhoneLayout(props: PhoneProps) {
 
 /**
  * The phone layout (ADR 0022): Home, Practice and the Metronome. Home shows the exercises,
- * with Help at the foot. Practice's header holds the name over its book, time signature and
+ * with Help beside the instrument switch. Practice's header holds the name over its book, time signature and
  * best clean tempo (which opens the clean runs), the Edit pencil and settings; then the notation;
  * then Click, Play and Loop, and the tempo presets. Settings open over the whole screen, sliding in;
  * so do the exercises and settings on a swipe right and left on the screen, which pulls them in

@@ -154,6 +154,34 @@ describe('Home', () => {
     expect(app.getState()).toMatchObject({ browsing: false, device: { screen: 'practice' } })
   })
 
+  it('duplicates the selection in list order and keeps the open exercise', async () => {
+    const app = await openWith('A', 'B', 'C')
+    const book = app.getState().createFolder()
+    app.getState().moveToFolder(['B'], book)
+    app.getState().duplicateExercises(['C', 'B', 'gone'])
+    const { editor, library } = app.getState()
+    expect(editor.exercise.id).toBe('A')
+    expect(library.map((e) => e.name)).toEqual(['B (copy)', 'C (copy)', 'A', 'B', 'C'])
+    expect(library[0].folderId).toBe(book)
+    expect(new Set(library.map((e) => e.id)).size).toBe(5)
+    await app.getState().saveNow()
+    const reopened = await reload()
+    expect(inLibrary(reopened, library[0].id)).toMatchObject({ name: 'B (copy)', folderId: book })
+    expect(inLibrary(reopened, library[1].id)?.name).toBe('C (copy)')
+  })
+
+  it('can retry saving every copy after a failed batch', async () => {
+    const app = await openWith('A', 'B')
+    const put = failSaves()
+    app.getState().duplicateExercises(['A', 'B'])
+    const ids = app.getState().library.slice(0, 2).map((e) => e.id)
+    expect(await app.getState().saveNow()).toBe(false)
+    expect(app.getState().failedSaves).toEqual(ids)
+    put.mockRestore()
+    expect(await app.getState().saveNow()).toBe(true)
+    expect(app.getState().failedSaves).toEqual([])
+  })
+
   it('opens New on Practice from Home even after the Metronome', async () => {
     const app = await openWith('A')
     app.getState().setDeviceSettings({ screen: 'metronome' })
