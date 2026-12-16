@@ -7,8 +7,12 @@ Syncopate! (repo `syncopate-drums`) is a personal drum practice tool: enter rhyt
 ### Exercises
 
 **Exercise**:
-An ordered run of bars practiced as one unit; typically one numbered line from a method book. Known to the user by a free-text name, which need not be unique.
+An ordered run of bars practised as one unit on one **Instrument**, often one numbered line from a method book. Known to the user by a free-text name, which need not be unique.
 _Avoid_: Line, pattern, piece
+
+**Instrument**:
+The drum an exercise is written for, Drum kit or Darbuka. It determines how to read the bars, which editor opens and which sounds play. It stays with the exercise when copied or exported (ADR 0021).
+_Avoid_: Mode, sound, preset
 
 **Exercise library**:
 All the exercises saved on this device: the **Browser**'s Library.
@@ -27,7 +31,7 @@ One of the 40 PAS rudiments, built into the app and listed by PAS number in the 
 _Avoid_: Sticking pattern, lick
 
 **Rhythm**:
-One of the four darbuka patterns built into the app (Maqsum, Baladi, Saidi and Malfuf), listed in the **Browser**'s Rhythms collection. Read-only like an **Example**: its tempo, loop and **Lead hand** can be changed to try it but aren't kept, and Copy to Library makes an ordinary darbuka exercise from it.
+One of four one-bar **Built-in exercises** in the darbuka's Rhythms collection. Maqsum, Baladi and Saidi are in 4/4 and Malfuf is in 2/4. Each teaches one way to play the rhythm. Copy to Library opens an editable darbuka exercise.
 _Avoid_: Pattern, groove, preset
 
 **First run**:
@@ -35,7 +39,7 @@ A first visit to the drum kit, with no kit exercise in the library: the app open
 _Avoid_: Onboarding, welcome, tutorial
 
 **Built-in exercise**:
-An **Example**, a **Rudiment** or a **Rhythm**: an exercise that comes with the app, read-only and never stored, with Copy to Library to make one's own.
+An **Example** or **Rudiment** on the drum kit, or a **Rhythm** on the darbuka. The app supplies the read-only exercise. Practice changes last while it is open and **Clean runs** stay on the device. Copy to Library takes the current practice settings and gives the copy a new identity and empty history.
 _Avoid_: Preset, template
 
 **Browser**:
@@ -51,8 +55,12 @@ One measure within an exercise.
 _Avoid_: Measure
 
 **Note**:
-A single hit at a rhythmic position within a bar. A tied continuation is not a separate note: it extends the earlier note and is not struck.
+A single attack at a position within a bar, together with its written duration. On the kit it belongs to a snare or kick row. On the darbuka it carries a **Stroke**. A tie extends the same note without another attack.
 _Avoid_: Hit, stroke, event
+
+**Stroke**:
+Which sound and hand a darbuka note calls for. D is Dum in the centre with the **Lead hand**, T is Tek on the rim with the lead hand and K is Ka on the rim with the other hand. Mirroring the hands keeps the letters and sounds. K in drum kit sticking still means kick.
+_Avoid_: Note, sticking, kit row
 
 **Loop range**:
 The span of bars within an exercise that repeats during practice; the whole exercise by default. Set on the **Bar ruler**.
@@ -100,7 +108,7 @@ _Avoid_: Voice, lane, track
 ### Practice
 
 **Notation view**:
-The standard drum-staff rendering of an exercise and its groove layer, with sticking below; what the user reads from while practicing.
+What the drummer reads while practising. On the kit the staff shows the exercise and its groove layer, with sticking below. On the darbuka a single percussion line has stems up and a **Stroke** letter under each attack.
 _Avoid_: Score, sheet
 
 **Stand view**:
@@ -156,7 +164,7 @@ One of the 22 one-beat rhythms the speller knows (e.g. two eighths, or a triplet
 _Avoid_: Cell, pattern
 
 **Hold**:
-How long a note is written to last, in grid positions: by default until the next hit or the end of the beat, or set by dragging, from one grid position up to the next hit, tied on across beats; over a barline only by the bar's first beat's "Tie over the barline". It changes how the note is written, not how it sounds.
+How long a note is written to last. On the kit it defaults to the next hit or the end of the beat. Drag to set it, including across beats, and use “Tie over the barline” on the next bar's first beat to continue into that bar. On the darbuka a new note on an empty **Step** lasts one sixteenth. Choose Hold or drag to lengthen it up to the next stroke or the barline. A hold never stretches or repeats the sound.
 _Avoid_: Length, sustain
 
 **Note mark**:
