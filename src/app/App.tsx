@@ -9,7 +9,7 @@
 import type { ReactNode, RefObject } from 'react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { EDITOR_SHEET_HEIGHT, GridEditor } from '@/features/editor/GridEditor'
-import { useUndoKeys } from '@/features/editor/useEditorKeys'
+import { useExitEditing, useUndoKeys } from '@/features/editor/useEditorKeys'
 import { HelpPage } from '@/features/help/HelpPage'
 import { ExampleNotice } from '@/features/library/ExampleNotice'
 import { SaveFailed } from '@/features/library/SaveFailed'
@@ -56,10 +56,7 @@ export function App() {
   const onMetronome = useAppStore((s) => s.device.screen === 'metronome')
   const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
   const editing = useAppStore((s) => s.editing)
-  const setEditing = useAppStore((s) => s.setEditing)
-  useEffect(() => {
-    if (onMetronome) setEditing(false)
-  }, [onMetronome, setEditing])
+  useExitEditing()
   useUndoKeys(!editing && !onMetronome)
   usePlaybackKeys(!onMetronome)
   // The Help page, over the rest; app state, like the sheets, so no route.

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Exercise } from '@/core'
-import { SCHEMA_VERSION, newExercise } from '@/core'
+import { SCHEMA_VERSION, exampleExercises, newExercise } from '@/core'
 import type { StoredRow } from './testStorage'
 import { kitExercise, newerRow, storedRow, storedRows, v12Row, writeRows } from './testStorage'
 
@@ -24,6 +24,91 @@ async function openWith(...names: string[]) {
   await savesDone()
   return app
 }
+
+describe('desktop editing', () => {
+  it('opens another exercise at bar one with no selection', async () => {
+    const app = await openWith('A', 'B')
+    app.getState().setEditing(true)
+    app.getState().dispatch({ type: 'addBar' })
+    app.getState().dispatch({ type: 'pickNote', row: 'snare', bar: 1, beat: 0, position: 0 })
+    expect(app.getState().editor).toMatchObject({ noteSelection: { bar: 1 } })
+    app.getState().openExercise('B')
+    expect(app.getState()).toMatchObject({
+      editing: true,
+      editor: { exercise: { id: 'B' }, cursor: { bar: 0 }, selection: null, noteSelection: null },
+    })
+  })
+
+  it('keeps editing a duplicate and the exercise left after deleting it', async () => {
+    const app = await openWith('A')
+    app.getState().setEditing(true)
+    app.getState().duplicateOpenExercise()
+    const copy = app.getState().editor.exercise.id
+    expect(copy).not.toBe('A')
+    expect(app.getState().editing).toBe(true)
+    app.getState().deleteExercises([copy])
+    expect(app.getState()).toMatchObject({ editing: true, editor: { exercise: { id: 'A' } } })
+  })
+
+  it('hides the editor on a built-in and resumes on an editable exercise or copy', async () => {
+    const app = await openWith('A')
+    app.getState().setEditing(true)
+    app.getState().openExercise(exampleExercises()[0].id)
+    expect(app.getState().editing).toBe(false)
+    app.getState().openExercise('A')
+    expect(app.getState().editing).toBe(true)
+    app.getState().openExercise(exampleExercises()[0].id)
+    app.getState().duplicateOpenExercise()
+    expect(app.getState().editing).toBe(true)
+  })
+
+  it('can leave editing while a built-in hides the editor', async () => {
+    const app = await openWith('A')
+    app.getState().setEditing(true)
+    app.getState().openExercise(exampleExercises()[0].id)
+    app.getState().setEditing(false)
+    app.getState().openExercise('A')
+    expect(app.getState().editing).toBe(false)
+  })
+
+  it('leaves editing for the Metronome, even while the editor is hidden', async () => {
+    const app = await openWith('A')
+    app.getState().setEditing(true)
+    app.getState().openExercise(exampleExercises()[0].id)
+    app.getState().setDeviceSettings({ screen: 'metronome' })
+    app.getState().openExercise('A')
+    app.getState().setDeviceSettings({ screen: 'practice' })
+    expect(app.getState().editing).toBe(false)
+  })
+
+  it('opens an exercise for practice from the phone library', async () => {
+    const app = await openWith('A', 'B')
+    app.getState().setEditing(true)
+    app.getState().setBrowsing(true)
+    app.getState().openExercise('B')
+    expect(app.getState()).toMatchObject({ editing: false, editor: { exercise: { id: 'B' } } })
+  })
+
+  it('keeps editing a new exercise until Done editing or Esc', async () => {
+    const app = await openWith('A')
+    app.getState().setEditing(true)
+    app.getState().createExercise()
+    expect(app.getState().editor.exercise.id).not.toBe('A')
+    expect(app.getState().editing).toBe(true)
+    app.getState().setEditing(false)
+    app.getState().openExercise('A')
+    expect(app.getState().editing).toBe(false)
+  })
+
+  it('starts practising after a reload, even if editing was on', async () => {
+    const app = await openWith('A', 'B')
+    app.getState().setEditing(true)
+    const restarted = await reload()
+    expect(restarted.getState().editing).toBe(false)
+    restarted.getState().openExercise('B')
+    expect(restarted.getState().editing).toBe(false)
+  })
+})
 
 const actualPut = IDBObjectStore.prototype.put
 
@@ -350,7 +435,7 @@ describe('waiting for saves', () => {
   it('does not wait for a built-in exercise, which is never stored', async () => {
     const app = await openWith('A')
     const put = failSaves()
-    app.getState().openExercise((await import('@/core')).exampleExercises()[0].id)
+    app.getState().openExercise(exampleExercises()[0].id)
     app.getState().setBpm(60)
     expect(await app.getState().saveNow()).toBe(true)
     expect(app.getState().failedSaves).toEqual([])
