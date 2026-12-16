@@ -3,6 +3,7 @@ import { useAppStore } from '@/app/store'
 import { Button, buttonClass } from '@/components/Button'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { CheckIcon, ChevronIcon, CloseIcon, DuplicateIcon, HelpIcon, MoreIcon, PencilIcon, PlusIcon, TrashIcon } from '@/components/icons'
+import { HomeWordmark } from '@/components/Logo'
 import { Menu, type MenuItem } from '@/components/Menu'
 import { NameInput } from '@/components/NameInput'
 import { PatternDialog } from '@/components/PatternDialog'
@@ -36,7 +37,7 @@ import { exerciseCount } from './exerciseCount'
 import { ImportFile } from './ImportFile'
 import { deleteFolderMessage, importedMessage } from './instrumentCounts'
 import { InstrumentSwitch } from './InstrumentSwitch'
-import { CardGrid, ExerciseCard, LibraryFilters } from '@/features/library/LibraryCards'
+import { ExerciseList, ExerciseRow, LibraryFilters } from '@/features/library/LibraryRows'
 import { DeleteExercisesDialog } from './DeleteExercisesDialog'
 import { PatternStripView } from './PatternStripView'
 import { SelectExercises } from './SelectExercises'
@@ -45,7 +46,7 @@ import { useExerciseDrop } from './useExerciseDrop'
 /** The built-in examples, the same every time; never stored (ADR 0008). */
 const EXAMPLES = exampleExercises()
 
-/** The rudiments' exercises by id, for the phone's cards. */
+/** The rudiments' exercises by id, for the phone's rows. */
 const RUDIMENT_EXERCISES = new Map(rudimentExercises().map((exercise) => [exercise.id, exercise]))
 
 /** The 40 rudiments by family; never stored (ADR 0018). */
@@ -74,7 +75,7 @@ const INSTRUMENT_TIME_SIGNATURES: Record<ExerciseInstrument, readonly TimeSignat
   darbuka: DARBUKA_TIME_SIGNATURES,
 }
 
-/** A desktop row's pattern strip, in px. Only the darbuka's rows have one; the phone's cards have their own. */
+/** A desktop row's pattern strip, in px. Only the darbuka's rows have one; the phone's rows have their own. */
 const RHYTHM_STRIP = { width: 64, height: 16 }
 /** In the Library it's narrower, to leave the drummer's own names more room. */
 const ROW_STRIP = { width: 44, height: 16 }
@@ -165,7 +166,7 @@ export function Browser({
     return (
       <aside aria-label={name} className="flex min-h-0 w-full flex-col [&_dialog_button]:min-h-11 [&_dialog_input]:min-h-11">
         <header className="flex h-13 shrink-0 items-center gap-1 pr-1.5 pl-3.5">
-          <h1 ref={heading} tabIndex={-1} className="mr-auto text-xl font-bold outline-none">{name}</h1>
+          <HomeWordmark ref={heading} />
           <InstrumentSwitch />
           <AppearanceButton phone />
           {onHelp && (
@@ -179,7 +180,7 @@ export function Browser({
           onScroll={(e) => {
             view.scroll = e.currentTarget.scrollTop
           }}
-          className="flex min-h-0 flex-1 touch-pan-y flex-col gap-2 overflow-x-hidden overflow-y-auto px-2.5 py-2.5"
+          className="flex min-h-0 flex-1 touch-pan-y flex-col gap-2 overflow-x-hidden overflow-y-auto px-2 pt-1 pb-6 [mask-image:linear-gradient(to_top,transparent,black_1.5rem)]"
         >
           <HomeStart />
           {listing}
@@ -198,7 +199,7 @@ export function Browser({
 
 /**
  * The open instrument's collections, with a dot on the one holding the open exercise while another
- * shows. The desktop has a tree under the collection rows. The phone has cards under a row of tabs.
+ * shows. The desktop has a tree under the collection rows. The phone has a list under a row of tabs.
  * Only this instrument's exercises are listed, counted, filtered and ticked. The folders are shared.
  * On the desktop ticks stay through filtering, a double-click renames and a drag moves exercises
  * into or out of a folder. On the phone Filter offers Rename and Delete for the chosen book.
@@ -271,7 +272,7 @@ function Collections({
   const sharedWith = (folderId: string) => inFolder(folderId).find((e) => e.instrument !== instrument)?.instrument
   const view = fullScreen ? { folders: [], loose: [] } : libraryView({ library, folders, filter, collapsedIds })
   const cardFilters = currentFilters(filters, folders)
-  const cards = fullScreen ? filterCards(library, cardFilters) : []
+  const listed = fullScreen ? filterCards(library, cardFilters) : []
   const renamingFolder = fullScreen && renamingId ? folders.find((f) => f.id === renamingId) : undefined
   useLayoutEffect(() => {
     if (session) rememberCollection(session, tab, library.length, cardFilters, phoneFamilies)
@@ -291,7 +292,7 @@ function Collections({
   const panelId = useId()
   const deleteOpen = () => setToDelete(library.filter((e) => e.id === openId))
   const more: MenuItem[] = [
-    ...(onSelect ? [{ label: 'Select…', disabled: cards.length === 0, onSelect }] : []),
+    ...(onSelect ? [{ label: 'Select…', disabled: listed.length === 0, onSelect }] : []),
     { label: 'Import…', onSelect: onImport },
     { label: 'Export all', onSelect: () => downloadExport(stored, folders) },
   ]
@@ -370,7 +371,7 @@ function Collections({
         role="tablist"
         aria-label="Collections"
         aria-orientation={fullScreen ? 'horizontal' : 'vertical'}
-        className={fullScreen ? 'flex shrink-0 rounded-lg border border-edge bg-card p-0.5' : '-mt-1 flex flex-col'}
+        className={fullScreen ? 'flex shrink-0' : '-mt-1 flex flex-col'}
       >
         {collections.map(({ id, label, count = library.length }, index) => (
           <button
@@ -399,7 +400,7 @@ function Collections({
             onMouseDown={keepFocus}
             onClick={() => chooseTab(id)}
             className={fullScreen
-              ? 'flex h-11 flex-auto cursor-pointer touch-manipulation items-center justify-center gap-1 rounded-md text-mute hover:text-ink aria-selected:bg-select aria-selected:font-semibold aria-selected:text-ink'
+              ? 'flex h-11 cursor-pointer touch-manipulation items-center gap-1.5 border-0 bg-transparent px-1.5 not-first:ml-2.5 text-[15px] text-mute hover:text-ink aria-selected:font-semibold aria-selected:text-ink'
               : `flex min-h-7 cursor-pointer items-center gap-2 rounded-md border-0 px-2 text-left text-ink ${tab === id ? 'bg-select font-semibold' : 'bg-transparent hover:bg-hover'}`}
           >
             <span className={fullScreen ? undefined : 'flex-1'}>{label}</span>
@@ -416,9 +417,9 @@ function Collections({
       {!fullScreen && <span aria-hidden className="h-px shrink-0 bg-line" />}
       <div key={tab} role="tabpanel" id={panelId} aria-labelledby={`${panelId}-${tab}`} className={`flex flex-col gap-2 ${fullScreen ? 'shrink-0' : 'min-h-28 flex-1 overflow-y-auto'}`}>
         {tab === 'examples' && fullScreen && (
-          <CardGrid label="Examples">
+          <ExerciseList label="Examples">
             {EXAMPLES.map((example) => (
-              <ExerciseCard
+              <ExerciseRow
                 key={example.id}
                 exercise={example}
                 name={exampleTitle(example)}
@@ -427,7 +428,7 @@ function Collections({
                 onTap={() => openExercise(example.id)}
               />
             ))}
-          </CardGrid>
+          </ExerciseList>
         )}
         {tab === 'examples' && !fullScreen && (
           <ul aria-label="Examples" className="m-0 flex list-none flex-col p-0">
@@ -472,19 +473,19 @@ function Collections({
                     <span className="text-xs font-normal text-mute tabular-nums">{rudiments.length}</span>
                   </button>
                   {open && fullScreen && (
-                    <CardGrid label={family}>
+                    <ExerciseList label={family}>
                       {rudiments.map(({ number, name, id }) => (
-                        <ExerciseCard
+                        <ExerciseRow
                           key={number}
                           exercise={RUDIMENT_EXERCISES.get(id)!}
                           name={name}
-                          meta={`PAS ${number}`}
+                          number={number}
                           runs={builtInCleanRuns[id]}
                           open={id === openId}
                           onTap={() => openExercise(id)}
                         />
                       ))}
-                    </CardGrid>
+                    </ExerciseList>
                   )}
                   {open && !fullScreen && (
                     <ul className="m-0 flex list-none flex-col p-0 pl-4">
@@ -515,11 +516,11 @@ function Collections({
           </div>
         )}
         {tab === 'rhythms' && fullScreen && (
-          <CardGrid label="Rhythms">
+          <ExerciseList label="Rhythms">
             {RHYTHMS.map((rhythm) => (
-              <ExerciseCard key={rhythm.id} exercise={rhythm} runs={builtInCleanRuns[rhythm.id]} open={rhythm.id === openId} onTap={() => openExercise(rhythm.id)} />
+              <ExerciseRow key={rhythm.id} exercise={rhythm} runs={builtInCleanRuns[rhythm.id]} open={rhythm.id === openId} onTap={() => openExercise(rhythm.id)} />
             ))}
-          </CardGrid>
+          </ExerciseList>
         )}
         {tab === 'rhythms' && !fullScreen && (
           <ul aria-label="Rhythms" className="m-0 flex list-none flex-col p-0">
@@ -543,7 +544,7 @@ function Collections({
         )}
         {tab === 'library' && (
           <>
-            <div role="group" aria-label="Library actions" className="flex gap-1.5">
+            <div role="group" aria-label="Library actions" className={`flex ${fullScreen ? 'gap-0.5 pl-1.5' : 'gap-1.5'}`}>
               {fullScreen && (
                 <LibraryFilters
                   folders={folders}
@@ -559,7 +560,7 @@ function Collections({
                 large={fullScreen}
                 icon={<><PlusIcon />{fullScreen && 'New'}</>}
                 align={fullScreen ? 'right' : 'left'}
-                buttonClassName={fullScreen ? `${buttonClass({ size: 'lg' })} gap-1! px-2.5!` : toolClass(false)}
+                buttonClassName={fullScreen ? `${buttonClass({ variant: 'ghost', size: 'lg' })} gap-1! px-2.5! font-normal! text-ink! max-[360px]:px-2!` : toolClass(false)}
                 items={[
                   ...(kit
                     ? [
@@ -601,7 +602,7 @@ function Collections({
                   <span className="flex-1" />
                 </>
               )}
-              <Menu label="More library actions" large={fullScreen} icon={<MoreIcon />} buttonClassName={toolClass(fullScreen)} items={more} />
+              <Menu label="More library actions" large={fullScreen} icon={<MoreIcon />} buttonClassName={fullScreen ? `${buttonClass({ variant: 'ghost', size: 'lg', icon: true })} text-ink!` : toolClass(false)} items={more} />
             </div>
             {imported !== null && (
               <p role="status" className="m-0 flex items-center gap-1.5 text-xs text-mute">
@@ -674,9 +675,9 @@ function Collections({
               </div>
             )}
             {fullScreen && library.length > 0 && (
-              <CardGrid label="Library">
-                {cards.map((exercise) => (
-                  <ExerciseCard
+              <ExerciseList label="Library">
+                {listed.map((exercise) => (
+                  <ExerciseRow
                     key={exercise.id}
                     exercise={exercise}
                     runs={exercise.cleanRuns}
@@ -684,9 +685,9 @@ function Collections({
                     onTap={() => openExercise(exercise.id)}
                   />
                 ))}
-              </CardGrid>
+              </ExerciseList>
             )}
-            {fullScreen && library.length > 0 && cards.length === 0 && <p className="m-0 px-1 text-mute">No exercises match.</p>}
+            {fullScreen && library.length > 0 && listed.length === 0 && <p className="m-0 px-1 text-mute">No exercises match.</p>}
             <ul aria-label="Library" hidden={fullScreen && library.length > 0} className={`m-0 flex min-h-20 list-none flex-col p-0 ${fullScreen ? '' : 'overflow-y-auto'}`}>
               {view.folders.map(({ folder, count, expanded, exercises }) => (
                 <li key={folder.id} {...dropProps(folder.id)} className={`flex flex-col ${dropTargetClass(dropTarget === folder.id)}`}>

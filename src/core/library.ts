@@ -107,7 +107,7 @@ export interface CardFilters {
 }
 
 /**
- * The exercises the phone library's cards show: those whose name contains the filter text, in the
+ * The exercises the phone's Library lists: those whose name contains the filter text, in the
  * book and time signature chosen, in list order or, `recent`, most recently opened first.
  */
 export function filterCards<E extends Pick<Exercise, 'name' | 'folderId' | 'timeSignature' | 'lastOpened'>>(list: E[], filters: CardFilters): E[] {
