@@ -10,12 +10,11 @@ import { INSTRUMENTS, INSTRUMENT_NAME } from '@/core'
 
 const ICONS: Record<ExerciseInstrument, ReactNode> = { 'drum-kit': <DrumKitIcon />, darbuka: <DarbukaIcon /> }
 
-/** The switch's look on a phone: two tabs, the open instrument's underlined. */
+/** Two icons on a phone, each with a 44 px target. */
 const PHONE = {
-  group: 'grid min-w-0 flex-1 grid-cols-2',
-  option:
-    'group -mb-px flex h-11 cursor-pointer touch-manipulation items-center justify-center gap-1.5 border-0 border-b-2 border-transparent bg-transparent text-[13px] font-semibold text-mute hover:bg-hover hover:text-ink focus-visible:-outline-offset-2 aria-checked:border-accent aria-checked:text-ink',
-  icon: 'flex group-aria-checked:text-accent [&>svg]:size-5.5',
+  group: 'grid shrink-0 grid-cols-2 rounded-lg border border-edge bg-card',
+  option: 'group size-11 cursor-pointer touch-manipulation rounded-md p-0.5 text-mute hover:text-ink aria-checked:text-ink',
+  icon: 'flex size-full items-center justify-center rounded-md group-hover:bg-hover group-aria-checked:bg-select [&>svg]:size-5.5',
 }
 
 /** Its look on the desktop: a box of two, the open instrument's in the selected option's fill. */
@@ -29,11 +28,10 @@ const DESKTOP = {
 /**
  * The instrument switch (Drum kit | Darbuka). On the desktop it's at the foot of the Browser, boxed
  * with a neutral fill as `Segmented` is, so it isn't taken for the header's Practice | Metronome tabs;
- * on a phone it's two tabs above the exercises. Choosing one opens the
- * exercise last open on it, once everything is saved (`switchInstrument`); until then, and if a save
- * fails, the open instrument stays chosen. On the desktop, editing goes on there; a phone opens it
- * practicing. The arrow keys, Home and End choose too, and the focus
- * follows the choice once it's made.
+ * on a phone it's two icons above the exercises. Choosing one opens its last exercise once everything
+ * is saved (`switchInstrument`). Until then, and if a save fails, the open instrument stays chosen.
+ * Editing continues on the desktop and ends on a phone. The arrow keys, Home and End choose too,
+ * and the focus follows the choice once it's made.
  */
 export function InstrumentSwitch() {
   const open = useAppStore((s) => s.editor.exercise.instrument)
@@ -75,6 +73,7 @@ export function InstrumentSwitch() {
           key={instrument}
           type="button"
           role="radio"
+          aria-label={phone ? INSTRUMENT_NAME[instrument] : undefined}
           aria-checked={instrument === open}
           tabIndex={instrument === open ? 0 : -1}
           onMouseDown={keepFocus}
@@ -84,7 +83,7 @@ export function InstrumentSwitch() {
           <span aria-hidden className={look.icon}>
             {ICONS[instrument]}
           </span>
-          {INSTRUMENT_NAME[instrument]}
+          {!phone && INSTRUMENT_NAME[instrument]}
         </button>
       ))}
     </div>

@@ -32,6 +32,8 @@ export function Popover({
   title = label,
   icon,
   buttonClassName = buttonClass({ size: 'md', icon: true }),
+  panelClassName = '',
+  controlSelector = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex="0"]',
   children,
 }: {
   label: string
@@ -39,6 +41,9 @@ export function Popover({
   title?: string
   icon: ReactNode
   buttonClassName?: string
+  panelClassName?: string
+  /** Which controls Tab reaches, for a panel with a single stop such as a radio group. */
+  controlSelector?: string
   children: ReactNode | ((close: () => void) => ReactNode)
 }) {
   const [anchor, setAnchor] = useState<Anchor | null>(null)
@@ -50,7 +55,7 @@ export function Popover({
     setAnchor({ bottom: box.bottom, right: window.innerWidth - box.right, byKeyboard })
   }
   /** The panel's controls the keyboard reaches, in order. */
-  const controls = () => [...(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex="0"]') ?? [])]
+  const controls = () => [...(panel.current?.querySelectorAll<HTMLElement>(controlSelector) ?? [])]
   /** Closes the panel; if the focus was in it, it goes back to the button. */
   const close = () => {
     if (panel.current?.contains(document.activeElement)) button.current?.focus()
@@ -130,7 +135,7 @@ export function Popover({
             aria-label={panelLabel}
             onKeyDown={onPanelKeyDown}
             style={{ top: anchor.bottom + 6, right: anchor.right }}
-            className="fixed left-auto z-30 m-0 flex w-72 flex-col gap-3.5 overflow-y-auto overscroll-contain rounded-lg border border-line bg-card p-3 text-ink shadow-popover"
+            className={`fixed left-auto z-30 m-0 flex w-72 flex-col gap-3.5 overflow-y-auto overscroll-contain rounded-lg border border-line bg-card p-3 text-ink shadow-popover ${panelClassName}`}
           >
             {typeof children === 'function' ? children(close) : children}
           </dialog>,

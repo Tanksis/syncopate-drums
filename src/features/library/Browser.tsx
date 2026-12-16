@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { Button, buttonClass } from '@/components/Button'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { DoneButton } from '@/components/DoneButton'
 import { ChevronIcon, CloseIcon, DuplicateIcon, HelpIcon, MoreIcon, PencilIcon, PlusIcon, TrashIcon } from '@/components/icons'
 import { Menu, type MenuItem } from '@/components/Menu'
 import { NameInput } from '@/components/NameInput'
@@ -10,6 +11,7 @@ import { SelectButtonFace, selectButtonClass } from '@/components/SelectMenu'
 import { SidebarHeading } from '@/components/Sidebar'
 import { HomeStart } from '@/features/library/HomeStart'
 import { BestCleanBpm } from '@/features/playback/CleanRuns'
+import { AppearanceButton } from '@/features/settings/SettingsPopovers'
 import { keepFocus } from '@/components/keepFocus'
 import type { CardFilters, Exercise, ExerciseInstrument, Folder, InstrumentCounts, LibraryTab, TimeSignature } from '@/core'
 import {
@@ -142,14 +144,16 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
   if (fullScreen) {
     return (
       <aside aria-label={name} className="flex min-h-0 w-full flex-col bg-panel [&_dialog_button]:min-h-11 [&_dialog_input]:min-h-11">
-        {onCollapse && <SidebarHeading name={name} side="left" fullScreen onCollapse={onCollapse} />}
-        <header className="flex shrink-0 items-center gap-2 border-b border-line px-2.5 pt-1">
+        <header className="flex h-13 shrink-0 items-center gap-1 border-b border-line pr-1.5 pl-3.5">
+          <h1 className="mr-auto text-xl font-bold">{name}</h1>
           <InstrumentSwitch />
+          {!onCollapse && <AppearanceButton phone />}
           {onHelp && (
-            <Button variant="ghost" size="lg" icon aria-label="Help" title="Help" onClick={onHelp} className="ml-auto [&>svg]:size-5">
+            <Button variant="ghost" size="lg" icon aria-label="Help" title="Help" onClick={onHelp} className="[&>svg]:size-5">
               <HelpIcon />
             </Button>
           )}
+          {onCollapse && <DoneButton label="Close exercises" onClick={onCollapse} />}
         </header>
         <div
           ref={scroll}
@@ -702,7 +706,7 @@ function Collections({
               </CardGrid>
             )}
             {fullScreen && library.length > 0 && cards.length === 0 && <p className="m-0 px-1 text-mute">No exercises match.</p>}
-            <ul aria-label="Library" hidden={fullScreen && library.length > 0} className="m-0 flex min-h-20 list-none flex-col overflow-y-auto p-0">
+            <ul aria-label="Library" hidden={fullScreen && library.length > 0} className={`m-0 flex min-h-20 list-none flex-col p-0 ${fullScreen ? '' : 'overflow-y-auto'}`}>
               {view.folders.map(({ folder, count, expanded, exercises }) => (
                 <li key={folder.id} {...dropProps(folder.id)} className={`flex flex-col ${dropTargetClass(dropTarget === folder.id)}`}>
                   <div className="group flex min-h-7 items-center gap-0.5 rounded-md pl-1 hover:bg-hover">
