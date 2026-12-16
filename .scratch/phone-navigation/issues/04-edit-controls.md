@@ -2,7 +2,7 @@
 
 **What to build:** Use the [agreed layout](../mockups/editing-prototype.png) for upright drum kit editing.
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #232, 2026-12-16)
 
 **Depends on:** 03
 
