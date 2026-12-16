@@ -141,7 +141,7 @@ export function SidebarFullScreen({
   return (
     <div
       {...swipe.props}
-      aria-hidden={!open || undefined}
+      inert={!open}
       style={{ transform }}
       className={`${className} flex touch-pan-y bg-panel shadow-xl shadow-shade/15 ${
         swipe.swiping || pull !== 0 ? '' : slideTransition

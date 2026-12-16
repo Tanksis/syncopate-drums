@@ -70,7 +70,7 @@ export function App() {
   if (phone)
     return (
       <>
-        <PhoneLayout sidebars={sidebars} onHelp={openHelp} />
+        <PhoneLayout settings={sidebars.settings} onHelp={openHelp} />
         <TurnAnnouncer />
         {help}
       </>
@@ -153,18 +153,18 @@ export function App() {
 /** How tall the failed-save message is on a phone held upright, where it lies over the notation's foot. */
 const SAVE_FAILED_HEIGHT = '3rem'
 
-type PhoneProps = { sidebars: Record<SidebarId, SidebarControl>; onHelp: () => void }
+type PhoneProps = { settings: SidebarControl; onHelp: () => void }
 
 /** A landscape performance takes the screen. Keep an editor preview or an open drawer in place. */
 function PhoneLayout(props: PhoneProps) {
   const orientation = usePhoneOrientation()
   const playingPractice = useAppStore((s) => s.playing && s.device.screen === 'practice' && !s.browsing && !s.editing)
-  if (playingPractice && orientation === 'landscape' && props.sidebars.settings.state !== 'overlay') return <StandView />
+  if (playingPractice && orientation === 'landscape' && props.settings.state !== 'overlay') return <StandView />
   return <PhoneDesk {...props} orientation={orientation} />
 }
 
-/** Home's foot, at the top of the upright phone's tab bar (`ScreenTabs`). */
-const ABOVE_TAB_BAR = 'bottom-[calc(3.75rem+1px+env(safe-area-inset-bottom))]'
+/** Home's foot, at the top of the upright phone's tab bar (`ScreenTabs`). Its shadow is clipped there too, so it falls only on the screen beside it. */
+const ABOVE_TAB_BAR = 'bottom-[calc(3.75rem+1px+env(safe-area-inset-bottom))] [clip-path:inset(0_-3rem_0_0)]'
 
 /**
  * The phone layout (ADR 0022): Practice or the Metronome, with Home over it. Home shows the exercises,
@@ -182,8 +182,7 @@ const ABOVE_TAB_BAR = 'bottom-[calc(3.75rem+1px+env(safe-area-inset-bottom))]'
  * and the transport bar is drawn slimmer. Turning the phone keeps the screen, the open sheet and the
  * cursor bar, since it is this same layout either way.
  */
-function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation: PhoneOrientation }) {
-  const { settings } = sidebars
+function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation: PhoneOrientation }) {
   const builtIn = useAppStore((s) => isBuiltIn(s.editor.exercise.id))
   const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
   const copyToLibrary = useAppStore((s) => s.duplicateOpenExercise)
@@ -318,13 +317,14 @@ function PhoneDesk({ sidebars, onHelp, orientation }: PhoneProps & { orientation
           </div>
           {!landscape && <ScreenTabs />}
         </div>
+        {/* Over the editor sheet too, as that slides away. */}
         <SidebarFullScreen
           side="left"
           open={browsing}
           pull={Math.max(0, screenSwipe.offset.x)}
           onClose={() => setBrowsing(false)}
           onOpened={stopExercise}
-          className={`absolute inset-x-0 top-0 z-20 pt-[env(safe-area-inset-top)] ${landscape ? 'bottom-0 pr-[env(safe-area-inset-right)]' : ABOVE_TAB_BAR}`}
+          className={`absolute inset-x-0 top-0 z-25 pt-[env(safe-area-inset-top)] ${landscape ? 'bottom-0 pr-[env(safe-area-inset-right)]' : ABOVE_TAB_BAR}`}
         >
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
@@ -479,7 +479,7 @@ function EditModeButton() {
  * whether it's open is the stored device setting. As a drawer it's a rail, and at most one drawer
  * shows as an overlay, which isn't stored, and which `Esc`, a click outside, opening an exercise or a
  * change of layout closes; a change of instrument leaves it open, to pick an exercise from. On a phone
- * both are drawers, opened over the whole screen.
+ * only the settings open this way, over the whole screen; Home has the exercises.
  */
 function useSidebars(layout: WorkstationLayout): Record<SidebarId, SidebarControl> {
   const device = useAppStore((s) => s.device)

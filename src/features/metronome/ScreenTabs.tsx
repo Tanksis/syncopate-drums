@@ -59,36 +59,36 @@ function HeaderTabs() {
     list.current?.querySelectorAll<HTMLElement>('[role=tab]')[next]?.focus()
   }
   return (
-      <div
-        ref={list}
-        role="tablist"
-        aria-label="Screen"
-        onKeyDown={onKeyDown}
-        className="flex h-15 shrink-0"
-      >
-        {SCREENS.map((s) => (
-          <button
-            key={s}
-            type="button"
-            role="tab"
-            aria-selected={s === screen}
-            tabIndex={s === screen ? 0 : -1}
-            onMouseDown={(e) => {
-              // A click after arrow-key navigation mustn't leave focus on the other tab.
-              keepFocus(e)
-              if (document.activeElement instanceof HTMLElement && list.current?.contains(document.activeElement)) document.activeElement.blur()
-            }}
-            onClick={() => choose(s)}
-            className="group flex min-w-14 cursor-pointer touch-manipulation flex-col items-center justify-center gap-0.5 border-0 border-b-2 border-transparent bg-transparent px-1.5 pt-0.5 text-xs font-semibold text-mute hover:bg-hover hover:text-ink focus-visible:-outline-offset-2 aria-selected:border-accent aria-selected:text-ink min-[900px]:flex-row min-[900px]:gap-1.5 min-[900px]:px-3 min-[900px]:text-sm"
-          >
-            <span aria-hidden className="flex group-aria-selected:text-accent [&>svg]:size-5">
-              {SCREEN_TABS[s].icon}
-            </span>
-            {SCREEN_TABS[s].name}
-          </button>
-        ))}
-      </div>
-    )
+    <div
+      ref={list}
+      role="tablist"
+      aria-label="Screen"
+      onKeyDown={onKeyDown}
+      className="flex h-15 shrink-0"
+    >
+      {SCREENS.map((s) => (
+        <button
+          key={s}
+          type="button"
+          role="tab"
+          aria-selected={s === screen}
+          tabIndex={s === screen ? 0 : -1}
+          onMouseDown={(e) => {
+            // A click after arrow-key navigation mustn't leave focus on the other tab.
+            keepFocus(e)
+            if (document.activeElement instanceof HTMLElement && list.current?.contains(document.activeElement)) document.activeElement.blur()
+          }}
+          onClick={() => choose(s)}
+          className="group flex min-w-14 cursor-pointer touch-manipulation flex-col items-center justify-center gap-0.5 border-0 border-b-2 border-transparent bg-transparent px-1.5 pt-0.5 text-xs font-semibold text-mute hover:bg-hover hover:text-ink focus-visible:-outline-offset-2 aria-selected:border-accent aria-selected:text-ink min-[900px]:flex-row min-[900px]:gap-1.5 min-[900px]:px-3 min-[900px]:text-sm"
+        >
+          <span aria-hidden className="flex group-aria-selected:text-accent [&>svg]:size-5">
+            {SCREEN_TABS[s].icon}
+          </span>
+          {SCREEN_TABS[s].name}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 /** The phone's tabs, icons over names, or icons alone in the rail. Home keeps the chosen collection, and stops the exercise only once it has slid all the way in. */
