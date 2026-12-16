@@ -93,4 +93,6 @@ Still to design: the same for the darbuka (in the prototype, but not checked), a
 
 ## Next
 
-With the first change to the tab bar, add an ADR (it changes ADR 0020's phone tab bar), and update CONTEXT.md: **Editing**, **Tab bar**, **Browser**, **Instrument switch**, **Metronome** and **Gap** (which says the cycle is set in More), and a new **Home**. Check the Help page for the old names.
+[01](issues/01-metronome-settings-button.md) and [02](issues/02-desktop-editing-stays-on.md) shipped in #225 and #226. The Metronome, Gap, Ramp and desktop Editing entries and Help reflect those changes.
+
+Start with [sliding notation](issues/03-sliding-notation.md) or [Home](issues/06-home.md). Record the launch and tab bar decisions in an ADR when the tabs change. Keep CONTEXT.md and Help in step with each ticket.
