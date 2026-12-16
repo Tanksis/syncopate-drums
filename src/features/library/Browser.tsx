@@ -1,4 +1,3 @@
-import type { RefObject } from 'react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { Button, buttonClass } from '@/components/Button'
@@ -11,7 +10,6 @@ import { PatternDialog } from '@/components/PatternDialog'
 import { SelectButtonFace, selectButtonClass } from '@/components/SelectMenu'
 import { SidebarHeading } from '@/components/Sidebar'
 import { HomeStart } from '@/features/library/HomeStart'
-import { homeGroundClass, homeListClass, homeTopClass } from '@/features/library/useHomeDrop'
 import { BestCleanBpm } from '@/features/playback/CleanRuns'
 import { AppearanceButton } from '@/features/settings/SettingsPopovers'
 import { keepFocus } from '@/components/keepFocus'
@@ -115,8 +113,7 @@ const dropTargetClass = (over: boolean) => `rounded-md ${over ? 'outline-2 -outl
 
 /**
  * Collections on the desktop, or Home on a phone (`fullScreen`), which has no collapse button. Import lives here so changing collection or instrument keeps its question and message.
- * On the phone Select… in ⋯ shows `SelectExercises` in its place while `selecting`. `scroller` is Home's, for
- * dragging it down into Practice (`useHomeDrop`), which `onPractice` does without a finger.
+ * On the phone Select… in ⋯ shows `SelectExercises` in its place while `selecting`.
  */
 export function Browser({
   onCollapse,
@@ -124,27 +121,22 @@ export function Browser({
   onHelp,
   selecting = false,
   onSelecting,
-  scroller,
-  onPractice,
 }: {
   onCollapse?: () => void
   fullScreen?: boolean
   onHelp?: () => void
   selecting?: boolean
   onSelecting?: (selecting: boolean) => void
-  scroller?: RefObject<HTMLDivElement | null>
-  onPractice?: () => void
 }) {
   const instrument = useAppStore((s) => s.editor.exercise.instrument)
   /** How many exercises the last import stored for each instrument, shown until it's dismissed. */
   const [imported, setImported] = useState<InstrumentCounts | null>(null)
   const name = fullScreen ? 'Home' : 'Collections'
-  const ownScroll = useRef<HTMLDivElement>(null)
-  const scroll = scroller ?? ownScroll
+  const scroll = useRef<HTMLDivElement>(null)
   const view = homeSession[instrument]
   useLayoutEffect(() => {
     if (scroll.current) scroll.current.scrollTop = view.scroll
-  }, [view, selecting, scroll])
+  }, [view, selecting])
   // Back from selecting, the focus starts again at Home's heading, as what had it has gone.
   const heading = useRef<HTMLHeadingElement>(null)
   const selectedBefore = useRef(selecting)
@@ -172,9 +164,8 @@ export function Browser({
   if (selecting && onSelecting) return <SelectExercises instrument={instrument} onDone={() => onSelecting(false)} />
   if (fullScreen) {
     return (
-      <aside aria-label={name} className="relative isolate flex min-h-0 w-full flex-col [&_dialog_button]:min-h-11 [&_dialog_input]:min-h-11">
-        <div aria-hidden className={`absolute inset-0 -z-10 ${homeGroundClass}`} />
-        <header className={`flex h-13 shrink-0 items-center gap-1 pr-1.5 pl-3.5 ${homeTopClass}`}>
+      <aside aria-label={name} className="flex min-h-0 w-full flex-col [&_dialog_button]:min-h-11 [&_dialog_input]:min-h-11">
+        <header className="flex h-13 shrink-0 items-center gap-1 pr-1.5 pl-3.5">
           <HomeWordmark ref={heading} />
           <InstrumentSwitch />
           <AppearanceButton phone />
@@ -189,16 +180,11 @@ export function Browser({
           onScroll={(e) => {
             view.scroll = e.currentTarget.scrollTop
           }}
-          className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-x-hidden overflow-y-auto"
+          className="flex min-h-0 flex-1 touch-pan-y flex-col gap-2 overflow-x-hidden overflow-y-auto px-2 pt-1 pb-6 [mask-image:linear-gradient(to_top,transparent,black_1.5rem)]"
         >
-          <div className={`flex shrink-0 flex-col gap-2 px-2 pt-1 pb-2 ${homeTopClass}`}>
-            <HomeStart onPractice={onPractice} />
-          </div>
-          {/* On a ground of its own, as it goes down over Practice. */}
-          <div className={`flex shrink-0 grow flex-col gap-2 bg-bg px-2 pb-6 ${homeListClass}`}>{listing}</div>
+          <HomeStart />
+          {listing}
         </div>
-        {/* The list fades out at the foot. */}
-        <div aria-hidden className={`pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-linear-to-t from-bg to-transparent ${homeTopClass}`} />
       </aside>
     )
   }

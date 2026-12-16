@@ -103,8 +103,7 @@ export function SidebarOverlay({ side, children }: { side: Side; children: React
  * out when it closes. A swipe back towards its side follows the finger and closes it (`onClose`).
  * `pull` is how far, in px, a swipe on the screen under it has pulled it in so far: it follows that
  * finger too, before it opens. `onOpened` hears that it is all the way in, with no finger holding it.
- * Without `onClose` a swipe does nothing. `staysPut` closes it where it is, for contents that leave some
- * way of their own in the time it takes to slide. `className` places it, over the whole screen unless given.
+ * Without `onClose` a swipe does nothing. `className` places it, over the whole screen unless given.
  */
 export function SidebarFullScreen({
   side,
@@ -112,7 +111,6 @@ export function SidebarFullScreen({
   pull,
   onClose,
   onOpened,
-  staysPut = false,
   className = 'fixed inset-0 z-30 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]',
   children,
 }: {
@@ -121,7 +119,6 @@ export function SidebarFullScreen({
   pull: number
   onClose?: () => void
   onOpened?: () => void
-  staysPut?: boolean
   className?: string
   children: ReactNode
 }) {
@@ -138,9 +135,7 @@ export function SidebarFullScreen({
   const closed = side === 'left' ? '-100%' : '100%'
   const transform = slide.atOpen
     ? `translateX(${side === 'left' ? Math.min(0, swipe.offset.x) : Math.max(0, swipe.offset.x)}px)`
-    : staysPut
-      ? 'translateX(0px)'
-      : side === 'left'
+    : side === 'left'
       ? `translateX(min(0px, calc(${closed} + ${Math.max(0, pull)}px)))`
       : `translateX(max(0px, calc(${closed} + ${Math.min(0, pull)}px)))`
   return (
