@@ -2,10 +2,10 @@
 
 **What to build:** Adapt Home and the rail in landscape.
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #238, 2026-12-16)
 
 **Depends on:** 08, 09, 10
 
-- [ ] Check Home, Practice, Metronome, clean runs and screen settings on the rail. Leave Stand view unchanged
-- [ ] Test swipes, selecting cards and switching instruments with touch
-- [ ] Update Tab bar in CONTEXT.md and Help
+- [x] Check Home, Practice, Metronome, clean runs and screen settings on the rail. Leave Stand view unchanged
+- [x] Test swipes, selecting cards and switching instruments with touch
+- [x] Update Tab bar in CONTEXT.md and Help
