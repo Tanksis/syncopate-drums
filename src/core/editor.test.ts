@@ -24,6 +24,7 @@ import {
   placeItems,
   restBar,
   setBeat,
+  squareAt,
   sticking,
   stickingNoteAt,
   toggleCutShort,
@@ -1474,5 +1475,32 @@ describe('the tempo presets', () => {
   it('leave an exercise as it was for the tempo it already has', () => {
     const exercise = newExercise({ id: 'e1', now: 0 })
     expect(withBpm(exercise, 80)).toBe(exercise)
+  })
+})
+
+describe('squareAt', () => {
+  const kit = newEditorState({ ...newExercise({ id: 'e', now: 0 }), bars: [restBar(), restBar()] })
+  const squares = (state: KitEditorState, ...ticks: number[]) => ticks.map((tick) => squareAt(state, 0, tick))
+
+  it('finds the sixteenth a tick is on, or the last before it', () => {
+    expect(squares(kit, 0, 3, 8, 12 + 9)).toEqual([
+      { beat: 0, position: 0 },
+      { beat: 0, position: 1 },
+      { beat: 0, position: 2 },
+      { beat: 1, position: 3 },
+    ])
+  })
+
+  it('follows each beat’s own grid, before it has any notes too', () => {
+    const mixed = applyEdit(kit, { type: 'setBeatGrid', bar: 0, beat: 1, triplet: true })
+    expect(squares(mixed, 8, 12 + 4, 12 + 8)).toEqual([
+      { beat: 0, position: 2 },
+      { beat: 1, position: 1 },
+      { beat: 1, position: 2 },
+    ])
+  })
+
+  it('has none past the end of the bar, in the count-in or in a bar that has gone', () => {
+    expect([squareAt(kit, 0, 48), squareAt(kit, -1, 0), squareAt(kit, 2, 0)]).toEqual([null, null, null])
   })
 })

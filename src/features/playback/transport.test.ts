@@ -91,6 +91,38 @@ describe('editing a darbuka exercise', () => {
   })
 })
 
+describe('editing a drum kit exercise', () => {
+  it('repeats the bar being edited, then the saved loop again once editing ends', async () => {
+    const { playhead } = await import('./engine')
+    const loopRange = { first: 0, last: 1 }
+    const bars = [0, 1, 2].map(() => KIT_LINE.bars[0])
+    open({ ...KIT_LINE, id: 'kit', bars, practice: { ...KIT_LINE.practice, loopRange } })
+    const { dispatch, setEditing } = store.getState()
+    const barsHeard = () => {
+      const heard = new Set<number | undefined>()
+      for (let i = 0; i < 120; i++) {
+        audio.advance(0.1)
+        heard.add(playhead()?.position.bar)
+      }
+      return [...heard].filter((bar) => bar !== undefined).sort()
+    }
+    const saved = () => store.getState().editor.exercise.practice.loopRange
+    setEditing(true)
+    dispatch({ type: 'moveTo', bar: 2, beat: 0 })
+    transport.togglePlayback()
+    await settled()
+    expect(barsHeard()).toEqual([2])
+    expect(saved()).toEqual(loopRange)
+
+    transport.togglePlayback()
+    setEditing(false)
+    expect(saved()).toEqual(loopRange)
+    transport.togglePlayback()
+    await settled()
+    expect(barsHeard()).toEqual([0, 1])
+  })
+})
+
 describe('a change of instrument', () => {
   it('stops the exercise as it is asked for, before the saves are done, and leaves the metronome playing', async () => {
     transport.togglePlayback()
