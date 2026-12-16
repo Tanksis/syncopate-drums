@@ -106,8 +106,8 @@ function FoldChevron({ open }: { open: boolean }) {
 const dropTargetClass = (over: boolean) => `rounded-md ${over ? 'outline-2 -outline-offset-2 outline-accent' : ''}`
 
 /**
- * The browser, the left sidebar (ADR 0020): the instrument switch, then the open instrument's
- * collections. The import is out here, so switching or changing collection can't lose its question or
+ * The browser, the left sidebar (ADR 0020), headed Collections, or Exercises on the phone: the open
+ * instrument's collections, and the instrument switch at its foot, or on the phone over them. The import is out here, so switching or changing collection can't lose its question or
  * its message. Given `onHelp` (the phone's, which has no header button for it), Help at its foot opens
  * the Help page.
  */
@@ -115,13 +115,13 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
   const instrument = useAppStore((s) => s.editor.exercise.instrument)
   /** How many exercises the last import stored for each instrument, shown until it's dismissed. */
   const [imported, setImported] = useState<InstrumentCounts | null>(null)
+  const name = fullScreen ? 'Exercises' : 'Collections'
   return (
     <aside
-      aria-label="Browser"
+      aria-label={name}
       className={`flex min-h-0 flex-col gap-2 overflow-y-auto bg-panel px-2.5 py-3 ${fullScreen ? 'w-full' : 'w-[240px] border-r border-line'}`}
     >
-      {!fullScreen && <InstrumentSwitch />}
-      <SidebarHeading name={fullScreen ? 'Exercises' : 'Collections'} sidebarName="Browser" side="left" fullScreen={fullScreen} onCollapse={onCollapse} />
+      <SidebarHeading name={name} side="left" fullScreen={fullScreen} onCollapse={onCollapse} />
       {fullScreen && <InstrumentSwitch />}
       <ImportFile onImported={setImported}>
         {(pick) => (
@@ -143,6 +143,7 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
           Help
         </Button>
       )}
+      {!fullScreen && <InstrumentSwitch />}
     </aside>
   )
 }

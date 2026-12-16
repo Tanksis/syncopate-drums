@@ -22,7 +22,7 @@ const KEYS: KeyHelpGroup[] = [...KEY_HELP, METRONOME_KEY_HELP]
 const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   {
     title: 'Make an exercise',
-    desktop: 'In the browser on the left, choose Library under Collections, press + and choose New.',
+    desktop: 'Under Collections on the left, choose Library, press + and choose New.',
     phone: 'Open ☰, choose Library, press + and choose New.',
   },
   {
@@ -32,7 +32,7 @@ const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   },
   {
     title: 'Press play',
-    desktop: 'Press ▶ in the header, or Ctrl+Space, and play along. The panel beside it shows where you are, the tempo and the meter (or the loop). Mix turns the click, your line and the groove on and off; drag one sideways to set its volume. Space pauses and resumes. The app opens ready to practise; press Edit under the notation when you want to change your exercise.',
+    desktop: 'Press ▶ in the header, or Ctrl+Space, and play along. The panel beside it shows where you are, the tempo and the meter (or the loop). Press − or + beside the tempo, or click it and type, to change it. Mix turns the click, your line and the groove on and off; drag one sideways to set its volume. Space pauses and resumes. The app opens ready to practise; press Edit under the notation when you want to change your exercise.',
     phone: 'Press ▶ in the bar at the foot of the screen, and play along.',
   },
   {
