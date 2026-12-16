@@ -2,7 +2,7 @@
 
 **What to build:** On the desktop, the tempo can be changed with the settings closed, each sidebar has one name open and collapsed, and the instrument switch sits at the bottom left, where it isn't taken for the Practice | Metronome tabs. The phone stays as it is.
 
-**Status:** in progress
+**Status:** done (merged in PR #224, 2026-12-16)
 
 - [x] TEMPO in the header's transport display has − and + (1 BPM, repeating while held) and a number to click and type into. Enter applies it, Escape puts the old tempo back
 - [x] The left sidebar is Collections and the right one Settings, open and collapsed
