@@ -7,17 +7,17 @@ describe('Home', () => {
     const kit = homeSession['drum-kit']
     const filters = { ...ALL_CARDS, name: 'line', recent: true }
     rememberCollection(kit, 'rudiments', 3, filters, ['Rolls'])
-    kit.homeScroll = 230
+    kit.scroll = 230
     rememberCollection(homeSession.darbuka, 'rhythms', 3, ALL_CARDS, [])
     expect(homeSession.darbuka.filters).toEqual(ALL_CARDS)
-    expect(homeSession['drum-kit']).toMatchObject({ tab: 'rudiments', filters, families: ['Rolls'], homeScroll: 230, panelScroll: 0 })
+    expect(homeSession['drum-kit']).toMatchObject({ tab: 'rudiments', filters, families: ['Rolls'], scroll: 230 })
     rememberCollection(kit, 'rudiments', 3, filters, ['Rolls', 'Drags'])
-    expect(kit.homeScroll).toBe(230)
+    expect(kit.scroll).toBe(230)
     rememberCollection(kit, 'library', 3, filters, kit.families)
-    expect(kit.homeScroll).toBe(0)
+    expect(kit.scroll).toBe(0)
     vi.resetModules()
     const fresh = (await import('@/features/library/homeSession')).homeSession
-    expect(fresh['drum-kit']).toEqual({ count: Infinity, filters: ALL_CARDS, families: [], homeScroll: 0, panelScroll: 0 })
+    expect(fresh['drum-kit']).toEqual({ count: Infinity, filters: ALL_CARDS, families: [], scroll: 0 })
   })
 
   it('comes back to the Library once it has gained an exercise', async () => {

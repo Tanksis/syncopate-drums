@@ -2,7 +2,6 @@ import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { Button, buttonClass } from '@/components/Button'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { DoneButton } from '@/components/DoneButton'
 import { ChevronIcon, CloseIcon, DuplicateIcon, HelpIcon, MoreIcon, PencilIcon, PlusIcon, TrashIcon } from '@/components/icons'
 import { Menu, type MenuItem } from '@/components/Menu'
 import { NameInput } from '@/components/NameInput'
@@ -110,20 +109,18 @@ function FoldChevron({ open }: { open: boolean }) {
 const dropTargetClass = (over: boolean) => `rounded-md ${over ? 'outline-2 -outline-offset-2 outline-accent' : ''}`
 
 /**
- * Collections on the desktop, Home or the exercises panel on a phone. Home has no collapse
- * button. Import lives here so changing collection or instrument keeps its question and message.
+ * Collections on the desktop, or Home on a phone (`fullScreen`), which has no collapse button. Import lives here so changing collection or instrument keeps its question and message.
  */
 export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse?: () => void; fullScreen?: boolean; onHelp?: () => void }) {
   const instrument = useAppStore((s) => s.editor.exercise.instrument)
   /** How many exercises the last import stored for each instrument, shown until it's dismissed. */
   const [imported, setImported] = useState<InstrumentCounts | null>(null)
-  const name = !onCollapse ? 'Home' : fullScreen ? 'Exercises' : 'Collections'
+  const name = fullScreen ? 'Home' : 'Collections'
   const scroll = useRef<HTMLDivElement>(null)
   const view = homeSession[instrument]
-  const position = onCollapse ? 'panelScroll' : 'homeScroll'
   useLayoutEffect(() => {
-    if (scroll.current) scroll.current.scrollTop = view[position]
-  }, [view, position])
+    if (scroll.current) scroll.current.scrollTop = view.scroll
+  }, [view])
 
   const listing = (
     <ImportFile onImported={setImported}>
@@ -133,7 +130,6 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
           key={instrument}
           instrument={instrument}
           fullScreen={fullScreen}
-          onCollapse={onCollapse}
           onImport={pick}
           imported={imported}
           onDismissImported={() => setImported(null)}
@@ -147,22 +143,21 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
         <header className="flex h-13 shrink-0 items-center gap-1 border-b border-line pr-1.5 pl-3.5">
           <h1 className="mr-auto text-xl font-bold">{name}</h1>
           <InstrumentSwitch />
-          {!onCollapse && <AppearanceButton phone />}
+          <AppearanceButton phone />
           {onHelp && (
             <Button variant="ghost" size="lg" icon aria-label="Help" title="Help" onClick={onHelp} className="[&>svg]:size-5">
               <HelpIcon />
             </Button>
           )}
-          {onCollapse && <DoneButton label="Close exercises" onClick={onCollapse} />}
         </header>
         <div
           ref={scroll}
           onScroll={(e) => {
-            view[position] = e.currentTarget.scrollTop
+            view.scroll = e.currentTarget.scrollTop
           }}
           className="flex min-h-0 flex-1 touch-pan-y flex-col gap-2 overflow-x-hidden overflow-y-auto px-2.5 py-2.5"
         >
-          {!onCollapse && <HomeStart />}
+          <HomeStart />
           {listing}
         </div>
       </aside>
@@ -187,14 +182,12 @@ export function Browser({ onCollapse, fullScreen = false, onHelp }: { onCollapse
 function Collections({
   instrument,
   fullScreen,
-  onCollapse,
   onImport,
   imported,
   onDismissImported,
 }: {
   instrument: ExerciseInstrument
   fullScreen: boolean
-  onCollapse?: () => void
   onImport: () => void
   imported: InstrumentCounts | null
   onDismissImported: () => void
@@ -220,21 +213,13 @@ function Collections({
   const builtInCleanRuns = useAppStore((s) => s.builtInCleanRuns)
   const builtInOpen = isBuiltIn(openId)
   const openInStore = useAppStore((s) => s.openExercise)
-  // The exercises panel can open over the phone editor. Picking an exercise leaves it.
   const openExercise = (id: string) => {
-    if (fullScreen) useAppStore.getState().setEditing(false)
     openInStore(id)
     setDeviceSettings({ screen: 'practice' })
-    if (fullScreen) onCollapse?.()
   }
   const createExercise = useAppStore((s) => s.createExercise)
   const createDarbukaExercise = useAppStore((s) => s.createDarbukaExercise)
   const createFromPattern = useAppStore((s) => s.createFromPattern)
-  // The panel can be over the Metronome. A new exercise belongs on Practice there too.
-  const startExercise = (create: () => void) => {
-    create()
-    if (fullScreen && onCollapse) setDeviceSettings({ screen: 'practice' })
-  }
   const duplicateOpenExercise = useAppStore((s) => s.duplicateOpenExercise)
   const duplicateExercises = useAppStore((s) => s.duplicateExercises)
   const renameExercise = useAppStore((s) => s.renameExercise)
@@ -301,7 +286,7 @@ function Collections({
     )
   } else if (fullScreen) {
     more.push(
-      { label: builtInOpen ? 'Copy to Library' : 'Duplicate', group: 'Open exercise', onSelect: () => startExercise(duplicateOpenExercise) },
+      { label: builtInOpen ? 'Copy to Library' : 'Duplicate', group: 'Open exercise', onSelect: () => duplicateOpenExercise() },
       { label: 'Delete', group: 'Open exercise', disabled: builtInOpen, onSelect: deleteOpen },
     )
   }
@@ -567,7 +552,7 @@ function Collections({
                 items={[
                   ...(kit
                     ? [
-                        { label: 'New', onSelect: () => startExercise(createExercise) },
+                        { label: 'New', onSelect: () => createExercise() },
                         { label: 'New from pattern…', onSelect: () => setNewFromPatternOpen(true) },
                       ]
                     : DARBUKA_TIME_SIGNATURES.map((time) => ({ label: `New in ${time}`, onSelect: () => createDarbukaExercise(time) }))),
@@ -779,7 +764,7 @@ function Collections({
                     {!kit && <span className="text-mute">Copy a rhythm to make one of your own, or start from an empty bar.</span>}
                     <div className="flex flex-col gap-1.5">
                       {kit ? (
-                        <Button size={toolSize(fullScreen)} onClick={() => startExercise(createExercise)}>
+                        <Button size={toolSize(fullScreen)} onClick={() => createExercise()}>
                           New exercise
                         </Button>
                       ) : (
@@ -822,7 +807,7 @@ function Collections({
           onCancel={() => setNewFromPatternOpen(false)}
           onSubmit={({ text, grid, bars }) => {
             setNewFromPatternOpen(false)
-            startExercise(() => createFromPattern({ pattern: text, grid, bars }))
+            createFromPattern({ pattern: text, grid, bars })
           }}
         />
       )}
