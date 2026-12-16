@@ -28,7 +28,7 @@ const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   {
     title: 'Enter the hits',
     desktop: 'Press Edit under the notation, then click the squares in the bar editor under the notation: the top row is the snare, the bottom row the kick. A click adds a hit, inside a held note too. Clicking a hit selects it, so you can change it in the settings on the right; clicking it again, or Delete, removes it. Drag a note along to change how long it’s written. Type a sticking such as RLRK and press Fill bar to write the whole bar. Done editing closes it.',
-    phone: 'On Practice, press Edit if the editor is closed. Tap the squares in the top row for the snare and the bottom row for the kick. Held upright, tap a hit to see its options under the squares: an accent, a ghost note, a flam, a drag or the other hand. Tap it again to remove it. Each beat’s menu changes it between 16ths and triplets. Swipe across the squares for the next bar, or tap a bar in the notation or its number above. Drag a note along to hold it longer. Done closes the editor.',
+    phone: 'On Practice, press Edit if the editor is closed. Tap the squares in the top row for the snare and the bottom row for the kick. Held upright, tap a hit to see its options under the squares: an accent, a ghost note, a flam, a drag or the other hand. Tap it again to remove it. Each beat’s menu changes it between 16ths and triplets. Swipe across the squares for the next bar, or tap a bar in the notation or its number above. Drag a note along to hold it longer. On the drum kit, Play bar at the foot repeats the bar you’re editing, with the squares lighting up as they sound. Your loop stays as you set it. Done closes the editor.',
   },
   {
     title: 'Press play',

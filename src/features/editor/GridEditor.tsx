@@ -17,13 +17,14 @@ import { CheatSheet } from './CheatSheet'
 import { DarbukaBarEditor, StrokeChoices } from './DarbukaBar'
 import { EditorHint } from './EditorHint'
 import { NoteStrip } from './NoteStrip'
+import { PlayBar } from './PlayBar'
 import { useEditorKeys } from './useEditorKeys'
 
 /**
  * The bar editor: the bar tabs, undo, redo and the bar menu over the cursor bar's beat cards. Given
  * `onDone`, it's the phone layout's sheet over the lower part of the screen, its transport and tab
  * bars too. Held upright, the kit's is as tall as what it holds: the beat cards two to a row (on most phones they fit;
- * else they scroll), the selected note's options, and the bin and bar menu, with the header and the bar numbers over the
+ * else they scroll), the selected note's options, and Play, the bin and bar menu, with the header and the bar numbers over the
  * notation. The darbuka's, and either turned sideways (`orientation`), has a grab handle and a fixed height, the cards
  * in one row with a small ‹ and › either side when sideways, and a row at its foot of the bar dots and +, the bin and the
  * bar menu, with undo, redo and Done there too when sideways. A swipe on the cards goes to another bar (`BarPager`);
@@ -92,7 +93,11 @@ function EditorSheet({
     () => (
       // Most of the home indicator's room is left out, so the cards fit: on the iPhone in Chrome the browser's bar sits under the sheet anyway.
       <div className="flex shrink-0 items-center border-t border-line px-2 pt-0.5 pb-[max(0.25rem,calc(env(safe-area-inset-bottom)-1.375rem))]">
-        {kitUpright && <span className="flex-1" />}
+        {kitUpright && (
+          <div className="flex-1">
+            <PlayBar />
+          </div>
+        )}
         {/* One, whichever way the phone is held, so turning it keeps a pattern being typed. */}
         <BarActions large noHistory={portrait} dots={kitUpright ? undefined : <BarDots />} />
         {/* Held upright, Done is in the header, with Undo and Redo. */}

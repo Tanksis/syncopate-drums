@@ -297,6 +297,17 @@ export function editorBeatViews(state: KitEditorState): BeatView[][] {
 }
 
 /**
+ * The square of a bar's grid being heard at a tick, as the editor shows its beats: the one on the tick, or
+ * the last before it for a groove hit between squares. Null past the bar's end, or for a bar that isn't there.
+ */
+export function squareAt(state: KitEditorState, bar: number, tick: number): { beat: number; position: number } | null {
+  const beat = Math.floor(tick / TICKS_PER_BEAT)
+  const view = editorBeatViews(state)[bar]?.[beat]
+  if (!view) return null
+  return { beat, position: slotTicks(view.triplet).filter((slot) => slot <= tick % TICKS_PER_BEAT).length - 1 }
+}
+
+/**
  * Applies a command. Every change to the bars can be undone; moves and copying can't. The loop
  * range moves with its bars as bars are added and deleted, and is kept inside the bars left.
  */

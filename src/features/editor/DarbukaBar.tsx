@@ -1,5 +1,5 @@
 import type { PointerEvent } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { darbukaEditor, useAppStore } from '@/app/store'
 import type { PhoneOrientation } from '@/app/useMediaQuery'
 import { useCoarsePointer } from '@/app/useMediaQuery'
@@ -7,7 +7,7 @@ import { keepFocus } from '@/components/keepFocus'
 import { STROKE_FILL } from '@/components/strokeFill'
 import type { StepView, StrokeChoice } from '@/core'
 import { STROKE_CHOICES, STROKE_NAME, TICKS_PER_SIXTEENTH, countLabels, darbukaSteps, meter, stepLabel } from '@/core'
-import { playhead } from '@/features/playback/engine'
+import { useHeardTick } from '@/features/playback/useHeardTick'
 import { chooseStroke } from './chooseStroke'
 import { useStepPress } from './useStepPress'
 
@@ -79,7 +79,8 @@ export function DarbukaSteps({ phone, bar: drawn }: { phone?: PhoneOrientation; 
   const { shown, handlers } = useStepPress(editor)
   const { exercise, cursor } = shown
   const bar = drawn ?? cursor.bar
-  const heard = useHeardStep(bar)
+  const heardTick = useHeardTick(bar)
+  const heard = heardTick === null ? null : Math.floor(heardTick / TICKS_PER_SIXTEENTH)
   // A bar sliding away can be deleted before it's gone.
   if (!exercise.bars[bar]) return null
   const steps = darbukaSteps(exercise.bars[bar], exercise.timeSignature)
@@ -135,25 +136,6 @@ function StepHint({ phone }: { phone: boolean }) {
         : `${tap} a step to add a ${STROKE_NAME[choice]}. ${tap} it again to clear it. Drag a stroke to hold it.`}
     </p>
   )
-}
-
-/** The step of a bar being heard while the exercise plays; null otherwise. */
-function useHeardStep(bar: number): number | null {
-  const playing = useAppStore((s) => s.playing)
-  const [step, setStep] = useState<number | null>(null)
-  useEffect(() => {
-    if (!playing) {
-      setStep(null)
-      return
-    }
-    let frame = requestAnimationFrame(function read() {
-      const position = playhead()?.position
-      setStep(position?.bar === bar ? Math.floor(position.tick / TICKS_PER_SIXTEENTH) : null)
-      frame = requestAnimationFrame(read)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [playing, bar])
-  return step
 }
 
 function Step({

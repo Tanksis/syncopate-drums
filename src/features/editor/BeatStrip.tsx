@@ -8,7 +8,8 @@ import { Menu } from '@/components/Menu'
 import { Segmented } from '@/components/Segmented'
 import { ChevronIcon, TrashIcon } from '@/components/icons'
 import type { BeatView, EditCommand, KitEditorState, Mark, PositionState, Row, RowView } from '@/core'
-import { countLabels, ROWS, canTieOverBarline, editorBeatViews, inLoopRange, isBuiltIn, marksAt, meter } from '@/core'
+import { countLabels, ROWS, canTieOverBarline, editorBeatViews, inLoopRange, isBuiltIn, marksAt, meter, squareAt } from '@/core'
+import { useHeardTick } from '@/features/playback/useHeardTick'
 import { MARK_GLYPH, useGridPress } from './useGridPress'
 
 /** How each row is named and coloured: the kick row in its own colour, apart from the snare row's ink. */
@@ -31,7 +32,7 @@ const ROW_LOOK: Record<Row, { name: string; disc: string; hold: string }> = {
  * every position is at least 38 px across on a 360 px phone. A card has one control, its grid, whose menu
  * has the rest of the ⋯ menu too. Tapping an empty or held cell adds a hit and selects it, tapping a hit
  * selects it (its options are in the `NoteStrip`), tapping the selected note, which is ringed, removes it, and
- * tapping elsewhere on a card lets it go. `bar` draws another bar than the cursor's, for the swipe from one bar to the next (`BarPager`).
+ * tapping elsewhere on a card lets it go. While the bar plays, the squares being heard light up in both rows. `bar` draws another bar than the cursor's, for the swipe from one bar to the next (`BarPager`).
  */
 export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: number }) {
   const editor = useAppStore(kitEditor)
@@ -48,6 +49,9 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
   )
   const views = editorBeatViews(shown)
   const picked = portrait ? editor.noteSelection : null
+  const b = bar ?? cursor.bar
+  const heardTick = useHeardTick(b)
+  const heard = heardTick === null ? null : squareAt(shown, b, heardTick)
 
   /** The beat after this one, if any, to run a hold bar on into it. */
   const nextBeat = (b: number, beat: number): BeatView | undefined =>
@@ -82,6 +86,7 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
             tall={phone !== undefined}
             tight={portrait}
             selected={picked !== null && picked.row === row && picked.bar === b && picked.beat === beat && picked.position === i}
+            heard={heard !== null && heard.beat === beat && heard.position === i}
             marks={marksAt(shown, { row, bar: b, beat, position: i })}
           />
         ))}
@@ -89,7 +94,6 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
     )
   }
 
-  const b = bar ?? cursor.bar
   const beats = views[b]
   // A bar sliding away can be deleted before it's gone.
   if (!beats) return null
@@ -306,6 +310,7 @@ function Cell({
   tall,
   tight = false,
   selected = false,
+  heard = false,
   marks,
   ...pointer
 }: {
@@ -324,6 +329,8 @@ function Cell({
   tight?: boolean
   /** The selected note, ringed. */
   selected?: boolean
+  /** Being heard as the bar plays. */
+  heard?: boolean
   /** The marks on the note struck here, shown in small print. */
   marks: Mark[]
   /** A press here is a click on release, or a drag of the note's hold once it moves. */
@@ -355,7 +362,8 @@ function Cell({
       // A press is the strip's own: no context menu, callout or text selection on top of it.
       onContextMenu={(e) => e.preventDefault()}
       className={`group/cell relative flex min-w-0 flex-1 cursor-pointer touch-none items-center justify-center rounded border select-none [-webkit-touch-callout:none] hover:border-accent ${
-        selected ? 'border-selection bg-select ring-2 ring-selection' : 'border-edge bg-card'
+        selected ? 'border-selection ring-2 ring-selection' : heard ? 'border-accent' : 'border-edge'
+      } ${heard ? 'bg-accent-tint' : selected ? 'bg-select' : 'bg-card'
       } ${!tall ? 'h-10' : tight ? 'h-11 [@media(max-height:700px)]:h-10' : 'h-11'}`}
     >
       {position === 'hold' && <span className={`${holdLine} right-1/2 ${first ? (tight ? '-left-[9px]' : '-left-[14px]') : tight ? '-left-[2px]' : '-left-[3px]'}`} />}
