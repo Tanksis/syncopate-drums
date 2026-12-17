@@ -128,13 +128,14 @@ export function SwitchRow({ name, checked, onChange }: { name: string; checked: 
   return <Switch row="phone" label={name} checked={checked} onChange={onChange} />
 }
 
-/** A number with a − and a + at its sides, set in the row itself. The + reaches past the row's end, so its sign lines up there. */
+/** A number with a − and a + at its sides, set in the row itself. The + reaches past the row's end, so its sign lines up there. `htmlFor` is the number's id, where it has one. */
 export function StepperRow({ name, htmlFor, children }: { name: string; htmlFor?: string; children: ReactNode }) {
+  const Name = htmlFor ? 'label' : 'span'
   return (
     <div className={rowClass}>
-      <label htmlFor={htmlFor} className="text-mute">
+      <Name htmlFor={htmlFor} className="text-mute">
         {name}
-      </label>
+      </Name>
       <div className="-mr-3.5 flex items-center">{children}</div>
     </div>
   )
