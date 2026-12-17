@@ -8,39 +8,33 @@ import { BpmStep } from './BpmStep'
 import { LoopPicker } from './LoopPicker'
 import { PlayPauseButton } from './TransportBar'
 import { BpmInput, useClick } from './TransportControls'
-import { Figure, Position } from './TransportDisplay'
 import { PRESETS, usePresetPress, useTempoPresets } from './TempoPresets'
 
 /**
- * The phone's transport on Practice, standing up: one panel (ADR 0023). Play, beside the desktop's
- * display with the position and the tempo, over a strip of five cells: the tempo presets, Click and
- * Loop, each its name over its value. Figures have fixed widths, so nothing shifts as they change.
+ * The phone's transport on Practice, standing up: one panel (ADR 0023). Play, beside the
+ * tempo in a display like the desktop's, over a strip of five cells: the tempo presets, Click and Loop,
+ * each its name over its value. The desktop's position is left out, as it was too busy here.
  */
 export function PracticePanel() {
   return (
     <div aria-label="Transport" role="toolbar" className="mx-2 mb-1 shrink-0 overflow-hidden rounded-xl bg-soft">
       <div className="flex gap-2 p-2">
-        <PlayPauseButton className="h-13 w-19 max-[359px]:w-15" />
-        <div className="flex h-13 min-w-0 flex-1 items-center justify-between rounded-md bg-display pl-3 font-mono tabular-nums max-[359px]:pl-2">
-          <Figure label="Position" className="min-w-0 [word-spacing:-0.4em] max-[359px]:[&>span+span]:text-base/7">
-            <Position />
-          </Figure>
-          <div role="group" aria-label="Tempo" className="flex shrink-0 items-center">
-            <BpmStep step={-1} className={stepClass}>
-              <MinusIcon />
-            </BpmStep>
-            {/* All of it is the number's, to tap. */}
-            <label className="flex h-13 w-11 cursor-text flex-col items-center justify-center leading-tight">
-              <span className="text-[10px] tracking-wider text-mute uppercase">Tempo</span>
-              <BpmInput
-                selectOnFocus
-                className="my-[3px] block h-5.5 w-full [appearance:textfield] rounded-none border-0 bg-transparent p-0 text-center text-lg text-ink focus-visible:outline-offset-0 [&::-webkit-inner-spin-button]:appearance-none"
-              />
-            </label>
-            <BpmStep step={1} className={stepClass}>
-              <PlusIcon />
-            </BpmStep>
-          </div>
+        <PlayPauseButton className="h-13 w-19" />
+        <div role="group" aria-label="Tempo" className="flex h-13 min-w-0 flex-1 items-center rounded-md bg-display font-mono tabular-nums">
+          <BpmStep step={-1} className={stepClass}>
+            <MinusIcon />
+          </BpmStep>
+          {/* All of it is the number's, to tap. */}
+          <label className="flex h-13 min-w-0 flex-1 cursor-text flex-col items-center justify-center leading-tight">
+            <span className="text-[10px] tracking-wider text-mute uppercase">Tempo</span>
+            <BpmInput
+              selectOnFocus
+              className="block h-7 w-full [appearance:textfield] rounded-none border-0 bg-transparent p-0 text-center text-2xl text-ink focus-visible:outline-offset-0 [&::-webkit-inner-spin-button]:appearance-none"
+            />
+          </label>
+          <BpmStep step={1} className={stepClass}>
+            <PlusIcon />
+          </BpmStep>
         </div>
       </div>
       <div className="grid grid-cols-5 border-t border-line">
@@ -52,7 +46,7 @@ export function PracticePanel() {
   )
 }
 
-const stepClass = 'h-13 w-11 rounded-md border-transparent bg-transparent text-ink active:text-accent [&>svg]:size-4'
+const stepClass = 'h-13 w-16 rounded-md border-transparent bg-transparent text-ink active:text-accent [&>svg]:size-4'
 
 const cellClass = 'flex h-12 min-w-0 cursor-pointer overflow-hidden touch-manipulation select-none flex-col justify-center border-0 border-l border-solid border-line pl-2.5 first:border-l-0 text-left font-mono tabular-nums [-webkit-touch-callout:none]'
 
