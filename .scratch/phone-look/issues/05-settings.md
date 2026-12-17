@@ -10,4 +10,4 @@
 - [x] A rudiment and the darbuka show only their own rows
 - [x] One row open at a time. Opening one moves nothing above it
 
-Loop and Click stay out of Playback, as they're in Practice's panel. A control that would open below the foot is scrolled into view, which is the one time the rows above it move.
+Loop and Click stay out of Playback, as they're in Practice's panel. A control that would open below the foot is scrolled into view, and when another row above shuts, the list scrolls to keep the tapped row in place. Those are the only times the rows above move.
