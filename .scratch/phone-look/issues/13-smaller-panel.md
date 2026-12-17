@@ -2,7 +2,7 @@
 
 **What to build:** Make Practice's panel on a phone smaller, to leave the notation more room.
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #246, 2026-12-16)
 
 **Depends on:** 12
 
