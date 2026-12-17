@@ -97,11 +97,11 @@ How loud each playback layer (click, exercise, groove) plays on this device, and
 _Avoid_: Volume (for the section)
 
 **Transport display**:
-The recessed panel in the desktop header, beside Play, of figures in the mono face: POSITION (bar . beat . sixteenth, or eighth in compound time; the count-in is bar 0), TEMPO, a number to type into, with − and + from 960 px wide, and METER, or LOOP while a loop range is set. The phone's **Practice panel** has one with POSITION and TEMPO.
+The recessed panel in the desktop header, beside Play, of figures in the mono face: POSITION (bar . beat . sixteenth, or eighth in compound time; the count-in is bar 0), TEMPO, a number to type into, with − and + from 960 px wide, and METER, or LOOP while a loop range is set. The phone's **Practice panel** has one with only TEMPO.
 _Avoid_: Counter, LCD
 
 **Practice panel**:
-The transport on a phone held upright, one panel above the **Tab bar**: Play beside the **Transport display**, over a strip of five cells, the **Tempo presets** Slow, Normal and Goal, then Click and Loop. Loop shows All or the bars that loop, and opens the bar picker over it. A swipe up on the panel opens the editor. Sideways there's a slim bar instead.
+The transport on a phone held upright, one panel above the **Tab bar**: Play beside the tempo, with − and +, over a strip of five cells, the **Tempo presets** Slow, Normal and Goal, then Click and Loop. Loop shows All or the bars that loop, and opens the bar picker over it. A swipe up on the panel opens the editor. Sideways there's a slim bar instead.
 _Avoid_: Toolbar, controls
 
 **Mode**:

@@ -77,8 +77,7 @@ function TempoFigure() {
   )
 }
 
-/** A figure under its small label. */
-export function Figure({ label, className, children }: { label: string; className: string; children: ReactNode }) {
+function Figure({ label, className, children }: { label: string; className: string; children: ReactNode }) {
   return (
     <div className={`flex flex-col leading-tight ${className}`}>
       <span className="text-[10px] tracking-wider text-mute uppercase">{label}</span>
@@ -88,7 +87,7 @@ export function Figure({ label, className, children }: { label: string; classNam
 }
 
 /** The playback position, read from the playhead on every frame while playing. */
-export function Position() {
+function Position() {
   const playing = useAppStore((s) => s.playing)
   const paused = useAppStore((s) => (s.paused?.exerciseId === s.editor.exercise.id ? s.paused.position : undefined))
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
