@@ -30,7 +30,7 @@ export const GUIDE: Record<string, GuideEntry> = {
     screen: 'Practice',
     what: 'On LISTEN, the app plays the loop. On PLAY, the app goes silent for just as many bars while you play it back.',
     why: 'Practice remembering a phrase and keeping time without a click. Can you land on beat 1 when the loop comes back?',
-    how: 'Start with a loop of one or two bars. Turn on Call and response in Settings, under Playback. On a phone, it’s beside Count-in. Press Play.',
+    how: 'Start with a loop of one or two bars. Turn on Call and response in Settings, under Playback. Press Play.',
     tryIt: 'In Examples, open jazz comping. Loop bar 1 in 4/4 at 120 BPM with Ride and Hi-hat foot on 2\u00a0&\u00a04. Mute Click and leave Line and Groove on. After any count-in, listen for two seconds, then play it back for two seconds.',
   },
   ...(DARBUKA_ENABLED && { darbuka }),

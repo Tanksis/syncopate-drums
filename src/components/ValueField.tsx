@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react'
 import { parsePercent } from '@/core'
 
+/** In a phone's settings, added to a field: the ground's colour in place of its outline. */
+export const phoneFieldClass = 'h-11 border-transparent! bg-bg! pr-2! text-base!'
+
 /** A text field's look: the value field's, and the BPM box's. */
 export const fieldClass = 'rounded-md border border-edge bg-card tabular-nums'
 

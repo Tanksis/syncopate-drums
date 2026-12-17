@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
-import { kitEditor, useAppStore } from '@/app/store'
+import { useAppStore } from '@/app/store'
 import { BpmStep } from '@/features/playback/BpmStep'
 import { Switch } from '@/components/Switch'
 import { NoteInspector } from '@/features/editor/NoteInspector'
@@ -7,47 +7,20 @@ import { StepInspector } from '@/features/editor/StepInspector'
 import { TempoPresetRows } from '@/features/playback/TempoPresets'
 import { Button } from '@/components/Button'
 import { ChevronIcon, MinusIcon, PlusIcon } from '@/components/icons'
-import { Segmented } from '@/components/Segmented'
 import { keepFocus } from '@/components/keepFocus'
-import type { Exercise } from '@/core'
-import { isKitExercise, isRudiment, loopLabel, patternById, rhythmTip, swingLabel, tapTempo } from '@/core'
+import { isKitExercise, rhythmTip, tapTempo } from '@/core'
 import {
-  BASS_DRUM_OPTIONS,
-  HIHAT_FOOT_OPTIONS,
+  BassDrumChoice,
   HihatFootChoice,
-  LEAD_HANDS,
   LeadHandChoice,
   PatternPicker,
   ResetOverrides,
-  STICKING_MODES,
   StickingModeChoice,
   Swing,
   TimeSignatureChoice,
 } from './SettingsSidebar'
+import { SECTIONS, SWITCH_ROWS, isSwitchRow, practiceRows, settingValue, type RowName, type SectionName, type ValueRowName } from './practiceRows'
 import { StrokeButtons } from './StrokeButtons'
-
-const SECTIONS = ['Time', 'Groove', 'Sticking', 'Strokes', 'Playback', 'Practice tip', 'Tempo presets'] as const
-type SectionName = (typeof SECTIONS)[number]
-type RowName = 'Meter' | 'Swing' | 'Pattern' | 'Bass drum' | 'Hi-hat foot' | 'Mode' | 'Lead' | 'Tempo' | 'Count-in' | 'Loop' | 'Call and response' | 'Click'
-
-/**
- * The sections shown for this exercise, each with its rows. A rudiment keeps its written pattern and
- * sticking mode. The darbuka has no swing, feet or sticking mode; it has its strokes, and a rhythm its tip.
- */
-export function practiceInspectorRows(exercise: Exercise): Partial<Record<SectionName, RowName[]>> {
-  // The presets' rows are their own (`TempoPresetRows`), as are the strokes' buttons and the tip.
-  const playing = { Playback: ['Tempo', 'Count-in', 'Loop', 'Call and response', 'Click'] satisfies RowName[], 'Tempo presets': [] }
-  if (!isKitExercise(exercise)) {
-    return { Time: ['Meter'], Strokes: ['Lead'], ...playing, ...(rhythmTip(exercise.id) && { 'Practice tip': [] }) }
-  }
-  const rudiment = isRudiment(exercise.id)
-  return {
-    Time: ['Meter', 'Swing'],
-    Groove: [...(rudiment ? [] : ['Pattern' as const]), 'Bass drum', 'Hi-hat foot'],
-    Sticking: [...(rudiment ? [] : ['Mode' as const]), 'Lead'],
-    ...playing,
-  }
-}
 
 /**
  * The practice settings as label-and-value rows in sections that fold (remembered on the device).
@@ -62,7 +35,7 @@ export function Inspector() {
   // open until editing ends, and the folds kept for practicing are left as they were.
   const [openedWhileEditing, setOpenedWhileEditing] = useState<readonly SectionName[]>([])
   if (!editing && openedWhileEditing.length > 0) setOpenedWhileEditing([])
-  const rows = practiceInspectorRows(exercise)
+  const rows = practiceRows(exercise)
   const collapsed = (section: SectionName) => (editing ? !openedWhileEditing.includes(section) : stored.includes(section))
   const toggleSection = (section: SectionName) => {
     if (editing) {
@@ -117,65 +90,32 @@ function InspectorSection({ name, collapsed, onToggle, children }: { name: Secti
   )
 }
 
+/** What each row opens. */
+const CONTROLS: Record<ValueRowName, ReactNode> = {
+  Meter: <TimeSignatureChoice />,
+  Swing: <Swing />,
+  Pattern: <PatternPicker />,
+  'Bass drum': <BassDrumChoice />,
+  'Hi-hat foot': <HihatFootChoice />,
+  Mode: <StickingModeChoice />,
+  Lead: <LeadHandChoice />,
+  Tempo: <TempoControl />,
+  Loop: <LoopControl />,
+}
+
 /** One setting's row: its value, read from the exercise or the device, and the control it opens. */
 function InspectorRow({ name }: { name: RowName }) {
-  switch (name) {
-    case 'Swing':
-    case 'Pattern':
-    case 'Bass drum':
-    case 'Hi-hat foot':
-    case 'Mode':
-      return <KitRow name={name} />
-    default:
-      return <PracticeRow name={name} />
-  }
-}
-
-type KitRowName = 'Swing' | 'Pattern' | 'Bass drum' | 'Hi-hat foot' | 'Mode'
-
-/** A row only a kit exercise has. */
-function KitRow({ name }: { name: KitRowName }) {
-  const { practice, sticking, timeSignature } = useAppStore((s) => kitEditor(s).exercise)
-  switch (name) {
-    case 'Swing':
-      return <SettingRow name={name} value={swingLabel(practice.swing, timeSignature)} control={<Swing />} />
-    case 'Pattern':
-      return <SettingRow name={name} value={patternById(practice.pattern).name} control={<PatternPicker />} />
-    case 'Bass drum':
-      return <SettingRow name={name} value={labelOf(BASS_DRUM_OPTIONS, practice.bassDrum)} control={<BassDrumControl />} />
-    case 'Hi-hat foot':
-      return <SettingRow name={name} value={HIHAT_FOOT_OPTIONS[practice.hihatFoot].label} control={<HihatFootChoice />} />
-    case 'Mode':
-      return <SettingRow name={name} value={labelOf(STICKING_MODES, sticking)} control={<StickingModeChoice />} />
-  }
-}
-
-/** A row either instrument's exercise has. */
-function PracticeRow({ name }: { name: Exclude<RowName, KitRowName> }) {
   const exercise = useAppStore((s) => s.editor.exercise)
+  const device = useAppStore((s) => s.device)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
-  const countIn = useAppStore((s) => s.device.countIn)
-  const callAndResponse = useAppStore((s) => s.device.callAndResponse)
-  const clickMuted = useAppStore((s) => s.device.clickMuted)
-  const { practice, timeSignature } = exercise
-  switch (name) {
-    case 'Meter':
-      // Set when a darbuka exercise is made, so it has nothing to open.
-      if (!isKitExercise(exercise)) return <FixedRow name={name} value={timeSignature} />
-      return <SettingRow name={name} value={timeSignature} control={<TimeSignatureChoice />} />
-    case 'Lead':
-      return <SettingRow name={name} value={labelOf(LEAD_HANDS, exercise.leadHand)} control={<LeadHandChoice />} />
-    case 'Tempo':
-      return <SettingRow name={name} value={`${practice.bpm} BPM`} control={<TempoControl />} />
-    case 'Count-in':
-      return <Switch row label={name} checked={countIn} onChange={(on) => setDeviceSettings({countIn: on})} />
-    case 'Loop':
-      return <SettingRow name={name} value={loopLabel(practice.loopRange, exercise.bars.length)} control={<LoopControl />} />
-    case 'Call and response':
-      return <Switch row label={name} checked={callAndResponse} onChange={(on) => setDeviceSettings({ callAndResponse: on })} />
-    case 'Click':
-      return <Switch row label={name} checked={!clickMuted} onChange={(on) => setDeviceSettings({clickMuted: !on})} />
+  if (isSwitchRow(name)) {
+    const { isOn, set } = SWITCH_ROWS[name]
+    return <Switch row label={name} checked={isOn(device)} onChange={(on) => setDeviceSettings(set(on))} />
   }
+  const value = settingValue(name, exercise)
+  // Set when a darbuka exercise is made, so it has nothing to open.
+  if (name === 'Meter' && !isKitExercise(exercise)) return <FixedRow name={name} value={value} />
+  return <SettingRow name={name} value={value} control={CONTROLS[name]} />
 }
 
 /** The loop is set on the bar ruler; here it can only go back to all bars. */
@@ -191,9 +131,6 @@ function LoopControl() {
     </div>
   )
 }
-
-/** The label an option table gives a value. */
-const labelOf = <T,>(options: readonly { value: T; label: string }[], value: T) => options.find((option) => option.value === value)?.label ?? String(value)
 
 /** A row that only says its value, placed as `SettingRow` does. */
 function FixedRow({ name, value }: { name: RowName; value: string }) {
@@ -234,12 +171,6 @@ function SettingRow({ name, value, control }: { name: RowName; value: string; co
       )}
     </div>
   )
-}
-
-function BassDrumControl() {
-  const value = useAppStore((s) => kitEditor(s).exercise.practice.bassDrum)
-  const setBassDrum = useAppStore((s) => s.setBassDrum)
-  return <Segmented label="Bass drum" fill options={BASS_DRUM_OPTIONS} value={value} onChange={setBassDrum} />
 }
 
 function TempoControl() {

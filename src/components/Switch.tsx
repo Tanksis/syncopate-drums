@@ -1,9 +1,15 @@
 import { keepFocus } from './keepFocus'
 
+const ROW = {
+  desktop: 'min-h-9 w-full flex-row-reverse justify-between px-1 text-sm text-ink hover:bg-hover',
+  phone: 'min-h-11 w-full touch-manipulation flex-row-reverse justify-between text-[15px] text-mute',
+}
+
 /**
  * An on/off setting: a track and knob, filled in the ink when on (a neutral, not the selection blue), with its label beside it; the
  * whole of it is the button. `labelHidden` leaves the label to screen readers and the `title`, where
- * a row has no room for it. A mouse click keeps focus where it was (`keepFocus`).
+ * a row has no room for it. As a `row` its label is at the left and the track at the right; a `phone`'s row is
+ * big enough for a finger, with its label grey as its settings' names are. A mouse click keeps focus where it was (`keepFocus`).
  */
 export function Switch({
   label,
@@ -18,7 +24,7 @@ export function Switch({
   onChange: (checked: boolean) => void
   title?: string
   labelHidden?: boolean
-  row?: boolean
+  row?: boolean | 'phone'
 }) {
   return (
     <button
@@ -29,7 +35,7 @@ export function Switch({
       title={title}
       onMouseDown={keepFocus}
       onClick={() => onChange(!checked)}
-      className={`group inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md whitespace-nowrap ${row ? 'min-h-9 w-full flex-row-reverse justify-between px-1 text-sm text-ink hover:bg-hover' : ''}`}
+      className={`group inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md whitespace-nowrap ${row ? ROW[row === 'phone' ? 'phone' : 'desktop'] : ''}`}
     >
       <span
         aria-hidden

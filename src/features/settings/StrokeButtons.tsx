@@ -24,7 +24,7 @@ export function StrokeButtons({ large = false }: { large?: boolean }) {
   })
   const hintId = useId()
   return (
-    <div role="group" aria-label="Strokes" aria-describedby={hintId} className={`flex flex-col ${large ? 'gap-2' : 'gap-1'}`}>
+    <div role="group" aria-label="Strokes" aria-describedby={hintId} className={`flex flex-col ${large ? 'gap-1.5 pt-1 pb-2' : 'gap-1'}`}>
       {DARBUKA_STROKES.map((stroke) => (
         <button
           key={stroke}
@@ -32,7 +32,7 @@ export function StrokeButtons({ large = false }: { large?: boolean }) {
           onMouseDown={keepFocus}
           onClick={() => hearStroke(stroke)}
           className={`flex cursor-pointer items-center gap-2 rounded-md text-left text-ink hover:bg-hover ${
-            large ? 'min-h-12 border border-edge bg-card px-3 active:border-accent' : 'min-h-9 border-0 bg-transparent px-1 text-sm'
+            large ? 'min-h-11 border-0 bg-bg px-2.5 text-[15px] active:bg-select' : 'min-h-9 border-0 bg-transparent px-1 text-sm'
           }`}
         >
           <span aria-hidden className={`grid size-6 shrink-0 place-items-center rounded-sm font-mono font-bold ${STROKE_FILL[stroke]}`}>
