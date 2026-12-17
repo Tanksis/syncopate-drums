@@ -2,7 +2,7 @@
 
 **What to build:** Play, the position and tempo display and the strip, in one panel.
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #244, 2026-12-16)
 
 **Depends on:** 01
 
