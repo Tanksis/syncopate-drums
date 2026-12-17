@@ -8,24 +8,19 @@ import { marksAt, selectedNoteInfo } from '@/core'
 /** The marks the phone has room for. The rolls are the desktop's. */
 type PhoneMark = Extract<Mark, 'accent' | 'ghost' | 'flam' | 'drag'>
 
-/** Each pair shares a box, as a note has only one of the two. */
-const PAIRS: { mark: PhoneMark; label: string }[][] = [
-  [
-    { mark: 'accent', label: 'Accent' },
-    { mark: 'ghost', label: 'Ghost' },
-  ],
-  [
-    { mark: 'flam', label: 'Flam' },
-    { mark: 'drag', label: 'Drag' },
-  ],
+/** A note has only one of the first two, and of the last two. */
+const MARKS: { mark: PhoneMark; label: string }[] = [
+  { mark: 'accent', label: 'Accent' },
+  { mark: 'ghost', label: 'Ghost' },
+  { mark: 'flam', label: 'Flam' },
+  { mark: 'drag', label: 'Drag' },
 ]
 
-const box = 'flex min-w-0 rounded-lg border border-line bg-well p-0.5'
 const tile =
-  'flex h-[52px] min-w-0 flex-1 cursor-pointer touch-manipulation flex-col items-center justify-center gap-0.5 rounded-md border-0 bg-transparent px-0 text-[11px]/none text-mute select-none active:bg-hover aria-pressed:bg-select aria-pressed:font-semibold aria-pressed:text-ink'
+  'flex h-full min-w-0 flex-1 cursor-pointer touch-manipulation flex-col items-center justify-center gap-0.5 border-0 border-l border-solid border-line bg-transparent px-0 first-of-type:border-l-0 text-[11px]/none text-mute select-none active:bg-hover aria-pressed:bg-select aria-pressed:font-semibold aria-pressed:text-ink focus-visible:-outline-offset-2'
 
 /**
- * The selected note's options on a phone held upright, between the squares and the bar's actions, drawn as the signs they
+ * The selected note's options on a phone held upright, between the squares and the bar's actions: one panel, its cells drawn as the signs they
  * put on the staff: its marks (the snare's), its hand and Remove. A tap turns a mark on or off, or swaps the
  * hand. With no note selected it says how to add one. It's always there and one height, so selecting a note moves nothing.
  */
@@ -38,7 +33,7 @@ export function NoteStrip() {
   const hand = info?.hand
   const shownHand = hand && (hand.override ?? hand.computed)
   return (
-    <section aria-label="Selected note" className="flex h-[66px] shrink-0 items-center gap-1.5 border-t border-line px-2">
+    <section aria-label="Selected note" className={`mx-2 flex h-13 shrink-0 items-center overflow-hidden rounded-xl ${info ? 'bg-soft' : ''}`}>
       {!info || !selection ? (
         <p className="m-0 flex-1 text-center text-sm text-mute">Tap a square to add a note. Drag a note to hold it.</p>
       ) : (
@@ -46,42 +41,36 @@ export function NoteStrip() {
           {selection.row === 'snare' ? (
             <>
               <h2 className="sr-only">{info.label}</h2>
-              {PAIRS.map((pair) => (
-                <div key={pair[0].mark} className={`${box} flex-[2]`}>
-                  {pair.map(({ mark, label }) => {
-                    const on = marks.includes(mark)
-                    return (
-                      <Tile key={mark} pressed={on} onClick={() => dispatch({ type: 'toggleMark', mark, ...selection })}>
-                        <span className={on ? 'text-selection' : 'text-ink'}>
-                          <NoteFace mark={mark} />
-                        </span>
-                        {label}
-                      </Tile>
-                    )
-                  })}
-                </div>
-              ))}
+              {MARKS.map(({ mark, label }) => {
+                const on = marks.includes(mark)
+                return (
+                  <Tile key={mark} pressed={on} onClick={() => dispatch({ type: 'toggleMark', mark, ...selection })}>
+                    <span className={on ? 'text-selection' : 'text-ink'}>
+                      <NoteFace mark={mark} />
+                    </span>
+                    {label}
+                  </Tile>
+                )
+              })}
             </>
           ) : (
-            <h2 className="m-0 min-w-0 flex-1 truncate pl-1 text-sm font-normal text-mute">{info.label}</h2>
+            <h2 className="m-0 min-w-0 flex-[4] truncate pl-3 text-sm font-normal text-mute">{info.label}</h2>
           )}
           {hand && (
-            <div className={`${box} flex-1`}>
-              <Tile
-                label={`Hand: ${shownHand}. Swap it`}
-                pressed={hand.override !== undefined}
-                onClick={() => {
-                  const other = shownHand === 'R' ? 'L' : 'R'
-                  // Back on the hand the sticking gives, the note follows the sticking again.
-                  dispatch({ type: 'setHand', hand: other === hand.computed ? 'auto' : other })
-                }}
-              >
-                <span className="flex h-7 items-center font-mono text-xl font-bold text-ink">{shownHand}</span>
-                Hand
-              </Tile>
-            </div>
+            <Tile
+              label={`Hand: ${shownHand}. Swap it`}
+              pressed={hand.override !== undefined}
+              onClick={() => {
+                const other = shownHand === 'R' ? 'L' : 'R'
+                // Back on the hand the sticking gives, the note follows the sticking again.
+                dispatch({ type: 'setHand', hand: other === hand.computed ? 'auto' : other })
+              }}
+            >
+              <span className="flex h-7 items-center font-mono text-xl font-bold text-ink">{shownHand}</span>
+              Hand
+            </Tile>
           )}
-          <Tile className="max-w-13" onClick={() => dispatch({ type: 'deleteNote' })}>
+          <Tile onClick={() => dispatch({ type: 'deleteNote' })}>
             <span className="flex h-7 items-center text-ink [&>svg]:size-5">
               <CloseIcon />
             </span>
@@ -93,9 +82,9 @@ export function NoteStrip() {
   )
 }
 
-function Tile({ label, pressed, className = '', onClick, children }: { label?: string; pressed?: boolean; className?: string; onClick: () => void; children: ReactNode }) {
+function Tile({ label, pressed, onClick, children }: { label?: string; pressed?: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" aria-label={label} aria-pressed={pressed} onMouseDown={keepFocus} onClick={onClick} className={`${tile} ${className}`}>
+    <button type="button" aria-label={label} aria-pressed={pressed} onMouseDown={keepFocus} onClick={onClick} className={tile}>
       {children}
     </button>
   )

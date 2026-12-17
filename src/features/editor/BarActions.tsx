@@ -29,6 +29,7 @@ export function BarActions({ large = false, noHistory = false, dots }: { large?:
   const bars = barRange(first, last)
   // A paste writes the whole clipboard from the cursor bar on, up to the end of the exercise.
   const pasted = barRange(bar, Math.min(bar + (editor.clipboard?.bars.length ?? 1), editor.exercise.bars.length) - 1)
+  const wide = dots ? NARROW : 'text-ink!'
   const deleteBars = { label: `Delete ${bars}`, disabled: editor.exercise.bars.length === 1, onSelect: () => dispatch({ type: 'deleteBar' }) }
   return (
     <div className={`flex items-center ${!large ? 'gap-1' : dots ? 'min-w-0 flex-1' : ''}`}>
@@ -44,7 +45,7 @@ export function BarActions({ large = false, noHistory = false, dots }: { large?:
       )}
       {dots}
       {large && (
-        <Button variant="ghost" size="lg" icon aria-label={deleteBars.label} title={deleteBars.label} disabled={deleteBars.disabled} onClick={deleteBars.onSelect} className={NARROW}>
+        <Button variant="ghost" size="lg" icon aria-label={deleteBars.label} title={deleteBars.label} disabled={deleteBars.disabled} onClick={deleteBars.onSelect} className={wide}>
           <span aria-hidden className="flex [&>svg]:size-5">
             <TrashIcon />
           </span>
@@ -53,7 +54,7 @@ export function BarActions({ large = false, noHistory = false, dots }: { large?:
       <Menu
         label="Bar menu"
         large={large}
-        buttonClassName={large ? `${buttonClass({ variant: 'ghost', size: 'lg', icon: true })} ${NARROW}` : undefined}
+        buttonClassName={large ? `${buttonClass({ variant: 'ghost', size: 'lg', icon: true })} ${wide}` : undefined}
         items={[
           { label: `Add a bar after ${cursorBar}`, onSelect: () => dispatch({ type: 'addBar' }) },
           { label: `Duplicate ${cursorBar}`, onSelect: () => dispatch({ type: 'duplicateBar' }) },
@@ -91,7 +92,7 @@ export function BarActions({ large = false, noHistory = false, dots }: { large?:
   )
 }
 
-/** The phone row's buttons are a little narrower than a finger's 44 px, so six bar dots fit beside them. */
+/** The phone row's buttons are a little narrower than a finger's 44 px, so six bar dots fit beside them. With no dots they keep the 44 px. */
 const NARROW = 'w-10!'
 
 /** Undo or redo, greyed out when there's nothing to take back or redo. */
