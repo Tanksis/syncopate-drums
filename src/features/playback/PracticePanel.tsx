@@ -13,23 +13,23 @@ import { PRESETS, usePresetPress, useTempoPresets } from './TempoPresets'
 /**
  * The phone's transport on Practice, standing up: one panel (ADR 0023). Play, beside the
  * tempo in a display like the desktop's, over a strip of five cells: the tempo presets, Click and Loop,
- * each its name over its value. The desktop's position is left out, as it was too busy here.
+ * each its name over its value. All of it is as low as a finger allows, 44 px a row, to leave the notation room. The desktop's position is left out, as it was too busy here.
  */
 export function PracticePanel() {
   return (
     <div aria-label="Transport" role="toolbar" className="mx-2 mb-1 shrink-0 overflow-hidden rounded-xl bg-soft">
-      <div className="flex gap-2 p-2">
-        <PlayPauseButton className="h-13 w-19" />
-        <div role="group" aria-label="Tempo" className="flex h-13 min-w-0 flex-1 items-center rounded-md bg-display font-mono tabular-nums">
+      <div className="flex gap-1.5 p-1.5">
+        <PlayPauseButton className="h-11 w-17" />
+        <div role="group" aria-label="Tempo" className="flex h-11 min-w-0 flex-1 items-center rounded-md bg-display font-mono tabular-nums">
           <BpmStep step={-1} className={stepClass}>
             <MinusIcon />
           </BpmStep>
           {/* All of it is the number's, to tap. */}
-          <label className="flex h-13 min-w-0 flex-1 cursor-text flex-col items-center justify-center leading-tight">
+          <label className="flex h-11 min-w-0 flex-1 cursor-text flex-col items-center justify-center leading-none">
             <span className="text-[10px] tracking-wider text-mute uppercase">Tempo</span>
             <BpmInput
               selectOnFocus
-              className="block h-7 w-full [appearance:textfield] rounded-none border-0 bg-transparent p-0 text-center text-2xl text-ink focus-visible:outline-offset-0 [&::-webkit-inner-spin-button]:appearance-none"
+              className="block h-6 w-full [appearance:textfield] rounded-none border-0 bg-transparent p-0 text-center text-xl text-ink focus-visible:outline-offset-0 [&::-webkit-inner-spin-button]:appearance-none"
             />
           </label>
           <BpmStep step={1} className={stepClass}>
@@ -46,9 +46,9 @@ export function PracticePanel() {
   )
 }
 
-const stepClass = 'h-13 w-16 rounded-md border-transparent bg-transparent text-ink active:text-accent [&>svg]:size-4'
+const stepClass = 'h-11 w-14 rounded-md border-transparent bg-transparent text-ink active:text-accent [&>svg]:size-4'
 
-const cellClass = 'flex h-12 min-w-0 cursor-pointer overflow-hidden touch-manipulation select-none flex-col justify-center border-0 border-l border-solid border-line pl-2.5 first:border-l-0 text-left font-mono tabular-nums [-webkit-touch-callout:none]'
+const cellClass = 'flex h-11 min-w-0 cursor-pointer overflow-hidden touch-manipulation select-none flex-col justify-center border-0 border-l border-solid border-line pl-2.5 first:border-l-0 text-left font-mono tabular-nums [-webkit-touch-callout:none]'
 
 /** A cell's small name over its value. */
 function CellFace({ name, value, lit = false }: { name: string; value: ReactNode; lit?: boolean }) {
