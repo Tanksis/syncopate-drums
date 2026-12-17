@@ -93,13 +93,6 @@ export const MinusIcon = () => (
   </Icon>
 )
 
-/** Two arrows chasing each other round: a loop. */
-export const LoopIcon = () => (
-  <Icon>
-    <path d="M3 9V7a3 3 0 0 1 3-3h7M11 2l2 2-2 2M13 7v2a3 3 0 0 1-3 3H3M5 14l-2-2 2-2" />
-  </Icon>
-)
-
 /** A question mark, drawn thinner than the other icons: help. */
 export const HelpIcon = () => (
   <Icon strokeWidth={1.25}>

@@ -164,6 +164,10 @@
     --bg: #ffffff;
     --paper: var(--bg);
   }
+  /* White in the light panel it's set in, as the desktop's is grey in a white one. */
+  :root:not([data-theme='dark']) {
+    --display: #ffffff;
+  }
 }
 
 /*

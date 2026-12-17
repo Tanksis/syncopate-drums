@@ -1,12 +1,12 @@
-import type { PointerEvent } from 'react'
-import { useRef } from 'react'
+import type { MouseEvent, PointerEvent } from 'react'
+import { useEffect, useRef } from 'react'
 import { cleanRunsOf, useAppStore } from '@/app/store'
 import { keepFocus } from '@/components/keepFocus'
 import { MinusIcon, PlusIcon } from '@/components/icons'
 import type { TempoPreset, TempoPresets } from '@/core'
 import { tempoPresetInUse, tempoPresets } from '@/core'
 
-const PRESETS: readonly { preset: TempoPreset; name: string; rule: string }[] = [
+export const PRESETS: readonly { preset: TempoPreset; name: string; rule: string }[] = [
   { preset: 'slow', name: 'Slow', rule: '80% of Normal' },
   { preset: 'normal', name: 'Normal', rule: "The exercise's own tempo" },
   { preset: 'goal', name: 'Goal', rule: 'Your best clean run plus 4' },
@@ -52,68 +52,59 @@ export function TempoPresetRow() {
 
 /** How far a held pill is dragged for each BPM. */
 const PX_PER_BPM = 4
+/** A press that moves this far, in px, before it's held is no tap: a swipe up to the editor, say. */
+const MOVED = 10
 /** How long a press is held before dragging sets the tempo. */
 const HOLD_MS = 400
 
 /**
- * The phone's presets: three pills under the transport, the one in use lit. A tap sets the tempo;
- * a long press on one, then a drag sideways, sets it from there a BPM at a time.
+ * A press on one of the phone's presets: a tap sets the tempo, and a long press, then a drag
+ * sideways, sets it from there a BPM at a time. Gives each preset's button its handlers.
  */
-export function TempoPresetPills() {
-  const { presets, inUse } = useTempoPresets()
+export function usePresetPress(presets: TempoPresets) {
   const setBpm = useAppStore((s) => s.setBpm)
-  const press = useRef<{ x: number; from: number; held: boolean; timer: number } | null>(null)
-
-  const onPointerDown = (e: PointerEvent<HTMLButtonElement>, preset: TempoPreset) => {
-    e.currentTarget.setPointerCapture?.(e.pointerId)
-    const from = presets[preset]
-    const timer = window.setTimeout(() => {
-      if (!press.current) return
-      press.current.held = true
-      setBpm(from, { dragging: true })
-    }, HOLD_MS)
-    press.current = { x: e.clientX, from, held: false, timer }
-  }
-  const onPointerMove = (e: PointerEvent) => {
-    const current = press.current
-    if (!current?.held) return
-    setBpm(current.from + Math.round((e.clientX - current.x) / PX_PER_BPM), { dragging: true })
-  }
-  const onPointerUp = (e: PointerEvent, preset: TempoPreset) => {
-    const current = press.current
+  const press = useRef<{ x: number; y: number; from: number; held: boolean; timer: number } | null>(null)
+  const drop = () => {
+    if (press.current) window.clearTimeout(press.current.timer)
     press.current = null
-    if (!current) return
-    window.clearTimeout(current.timer)
-    if (current.held) setBpm(current.from + Math.round((e.clientX - current.x) / PX_PER_BPM))
-    else setBpm(presets[preset])
   }
+  // Turning the phone takes the panel away under the finger.
+  useEffect(() => () => window.clearTimeout(press.current?.timer), [])
+  const dragged = (e: PointerEvent, { from, x }: { from: number; x: number }) => from + Math.round((e.clientX - x) / PX_PER_BPM)
 
-  return (
-    <div role="group" aria-label="Tempo presets" className="flex gap-2">
-      {PRESETS.map(({ preset, name, rule }) => (
-        <button
-          key={preset}
-          type="button"
-          aria-pressed={inUse === preset}
-          title={`${rule}. Hold and drag to set the tempo.`}
-          onPointerDown={(e) => onPointerDown(e, preset)}
-          onPointerMove={onPointerMove}
-          onPointerUp={(e) => onPointerUp(e, preset)}
-          onPointerCancel={() => {
-            if (press.current) window.clearTimeout(press.current.timer)
-            press.current = null
-          }}
-          onContextMenu={(e) => e.preventDefault()}
-          className={`flex h-9 flex-1 cursor-pointer touch-none items-center justify-center gap-1.5 rounded-full border text-sm select-none ${
-            inUse === preset ? 'border-selection bg-select text-ink' : 'border-edge bg-card text-mute'
-          }`}
-        >
-          {name}
-          <span className={`font-mono tabular-nums ${inUse === preset ? 'text-selection' : 'text-ink'}`}>{presets[preset]}</span>
-        </button>
-      ))}
-    </div>
-  )
+  return (preset: TempoPreset) => ({
+    onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
+      if (e.button !== 0) return
+      drop()
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+      const from = presets[preset]
+      const timer = window.setTimeout(() => {
+        if (!press.current) return
+        press.current.held = true
+        setBpm(from, { dragging: true })
+      }, HOLD_MS)
+      press.current = { x: e.clientX, y: e.clientY, from, held: false, timer }
+    },
+    onPointerMove: (e: PointerEvent) => {
+      const current = press.current
+      if (!current) return
+      if (current.held) setBpm(dragged(e, current), { dragging: true })
+      else if (Math.hypot(e.clientX - current.x, e.clientY - current.y) > MOVED) drop()
+    },
+    onPointerUp: (e: PointerEvent) => {
+      const current = press.current
+      drop()
+      if (current) setBpm(current.held ? dragged(e, current) : presets[preset])
+    },
+    onPointerCancel: drop,
+    // The swipe up to the editor has taken the finger.
+    onLostPointerCapture: drop,
+    // The keyboard (detail 0) clicks.
+    onClick: (e: MouseEvent) => {
+      if (e.detail === 0) setBpm(presets[preset])
+    },
+    onContextMenu: (e: MouseEvent) => e.preventDefault(),
+  })
 }
 
 /** The inspector's Tempo presets: each preset's rule, and − + on Normal. */

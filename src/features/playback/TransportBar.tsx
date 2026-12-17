@@ -3,7 +3,6 @@ import { Button } from '@/components/Button'
 import { keepFocus } from '@/components/keepFocus'
 import { fieldClass } from '@/components/ValueField'
 import { BpmStep } from './BpmStep'
-import { LoopChip } from './LoopChip'
 import { BpmInput, ClickTile } from './TransportControls'
 import { togglePause } from './transport'
 
@@ -58,22 +57,8 @@ export function TransportBar({ onEdit, onCopy, slim = false }: { onEdit?: () => 
   )
 }
 
-/**
- * The phone's transport on Practice, standing up (ADR 0020): Click, Play and Loop, Play in the
- * middle under the thumb. The tempo is the presets under it, and the settings' Tempo.
- */
-export function PracticeTransport() {
-  return (
-    <div aria-label="Transport" role="toolbar" className="flex shrink-0 items-center justify-center gap-6 px-3 pt-2.5 pb-2">
-      <ClickTile />
-      <PlayPauseButton className="size-14" />
-      <LoopChip tile />
-    </div>
-  )
-}
-
-/** The phone's play/pause: a round button, big enough for a thumb. */
-function PlayPauseButton({ className }: { className: string }) {
+/** The phone's play/pause, big enough for a thumb. */
+export function PlayPauseButton({ className }: { className: string }) {
   const playing = useAppStore((s) => s.playing)
   return (
     <button

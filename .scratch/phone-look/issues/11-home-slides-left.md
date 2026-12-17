@@ -2,7 +2,7 @@
 
 **What to build:** Take out the drag down and the down arrow of [ticket 10](10-home-pull-down.md). A tap on the last line slides Home off to the left, as any other way out of Home does.
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #243, 2026-12-16)
 
 **Depends on:** 10
 

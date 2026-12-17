@@ -38,7 +38,7 @@ const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   {
     title: 'Loop a hard bar',
     desktop: 'Click the bar on the bar ruler over the sheet, or drag across several (a double-click loops all bars again). Raise the BPM as it comes clean, and log it with Played it clean under the sheet.',
-    phone: 'Press Loop beside Play and choose the bar. Raise the BPM as it comes clean. Tap the line under the exercise’s name to log a clean run.',
+    phone: 'Tap Loop under Play and choose the bar. Raise the BPM as it comes clean. Tap the line under the exercise’s name to log a clean run.',
   },
 ]
 
@@ -63,7 +63,7 @@ const WORDS: [word: string, meaning: string][] = [
   ['Bass drum', 'Off, or feathered: played softly on every beat, with any pattern or none.'],
   ['Hi-hat foot', 'The hi-hat pedal played under every bar: on 1, on the beats, 2 & 4 or the &s, with any pattern or none.'],
   ['Swing', 'How long the first eighth of each beat is: Straight (50%), Triplet (66.7%), Dotted (75%), or a Custom amount between. It eases toward straight as the tempo rises, and written triplets never swing.'],
-  ['Loop', 'The bars that repeat as you play, all of them unless you choose: drag across the bar ruler over the sheet, or click one bar on it; a double-click there loops all bars again. A click on a bar number over the staff loops that bar too; Shift+click extends. On a phone, press the Loop chip.'],
+  ['Loop', 'The bars that repeat as you play, all of them unless you choose: drag across the bar ruler over the sheet, or click one bar on it; a double-click there loops all bars again. A click on a bar number over the staff loops that bar too; Shift+click extends. On a phone, tap Loop under Play.'],
   ['Call and response', 'The app plays the looped bars, then stays silent for as many while you play them back. LISTEN means the app is playing. PLAY means you take your turn.'],
   ['Gap', 'On the Metronome, alternate bars of click and silence to check your timing. Choose the lengths under Trainer in Metronome settings (More on desktop).'],
   ['Ramp', 'On the Metronome, raise the tempo every few bars and hold at a target. Set Add, Every and Target under Trainer in Metronome settings (More on desktop).'],
