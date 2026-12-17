@@ -2,7 +2,7 @@
 
 **What to build:** Take the position out of Practice's panel on a phone, and give the tempo its room.
 
-**Status:** ready-for-agent
+**Status:** done (merged in PR #245, 2026-12-16)
 
 **Depends on:** 04
 
