@@ -28,7 +28,7 @@ const STEP: Record<string, (i: number, n: number) => number> = {
  * and the arrow keys, Home and End move the choice, as they do in a radio group. A mouse click keeps
  * focus where it was (`keepFocus`). `fill` stretches the options across the width; a `small` one sits
  * in a beat card or over the notation; `tabbable={false}` leaves the group out of the Tab order where the editor's keys
- * already reach it. A `disabled` group shows its choice dimmed and takes no focus; `describedBy` names
+ * already reach it. A `phone`'s is big enough for a finger, on the ground's colour with no outline. A `disabled` group shows its choice dimmed and takes no focus; `describedBy` names
  * the element that says why.
  */
 export function Segmented<T extends string | number | boolean>({
@@ -38,6 +38,7 @@ export function Segmented<T extends string | number | boolean>({
   onChange,
   fill = false,
   small = false,
+  phone = false,
   tabbable = true,
   disabled = false,
   describedBy,
@@ -49,6 +50,7 @@ export function Segmented<T extends string | number | boolean>({
   onChange: (value: T) => void
   fill?: boolean
   small?: boolean
+  phone?: boolean
   tabbable?: boolean
   disabled?: boolean
   describedBy?: string
@@ -80,7 +82,7 @@ export function Segmented<T extends string | number | boolean>({
       aria-describedby={describedBy}
       onKeyDown={onKeyDown}
       // A filled row has no gaps, so its labels have the room a wider font or border takes.
-      className={`flex rounded-md border border-edge bg-card aria-disabled:opacity-40 ${small ? 'gap-px p-px text-xs/6' : fill ? 'p-0.5' : 'gap-0.5 p-0.5'} ${className}`}
+      className={`flex rounded-md border ${phone ? 'border-transparent bg-bg' : 'border-edge bg-card'} aria-disabled:opacity-40 ${small ? 'gap-px p-px text-xs/6' : fill ? 'p-0.5' : 'gap-0.5 p-0.5'} ${className}`}
     >
       {options.map((option, i) => {
         const on = i === chosen
@@ -101,7 +103,7 @@ export function Segmented<T extends string | number | boolean>({
               e.stopPropagation()
               if (!on) onChange(option.value)
             }}
-            className={`cursor-pointer whitespace-nowrap disabled:cursor-default ${small ? `rounded-[1px] px-1 ${fill ? 'flex-auto' : ''}` : `rounded-xs py-px ${fill ? 'flex-auto px-0.5' : 'px-2'}`} ${
+            className={`cursor-pointer whitespace-nowrap disabled:cursor-default ${phone ? 'h-11 min-w-11 touch-manipulation' : ''} ${small ? `rounded-[1px] px-1 ${fill ? 'flex-auto' : ''}` : `rounded-xs py-px ${fill ? 'flex-auto px-0.5' : 'px-2'}`} ${
               on ? 'bg-select font-semibold text-ink' : 'text-mute enabled:hover:bg-hover enabled:hover:text-ink'
             }`}
           >

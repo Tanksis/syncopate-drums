@@ -26,7 +26,7 @@ And of the screens in look.png: "This looks great. Only one concern, the black s
 - **One blue button on a screen:** Play, or Play bar. Home has none, but for Write bar 1 on a first visit. Blue otherwise marks what is chosen, playing or on.
 - **Home:** the wordmark, then the first bars of the line last open, its name and a small arrow to the right, with no button. A tap on any of it slides Home off to the left, as it came ([ticket 11](issues/11-home-slides-left.md)). look.png still shows the Carry on button. The exercises are a list of rows with the rhythm strip and time signature at the right, not cards.
 - **Practice:** Play, then the tempo in the desktop's dark display, without the position look.png shows ([ticket 12](issues/12-tempo-only.md)), over one strip with Slow, Normal, Goal, Click and Loop, all in one panel. The panel is as low as 44 px targets allow, as the notation comes first ([ticket 13](issues/13-smaller-panel.md)).
-- **Settings:** one scrolling list of groups. A row has its name at the left and its value at the right, and opens in place.
+- **Settings:** one scrolling list of groups. A row has its name at the left and its value at the right, and opens in place, one at a time. Loop and Click aren't in it, as they're in Practice's panel ([ticket 05](issues/05-settings.md)).
 - **Metronome:** the same foot as Practice, Play at the left, with Tap beside it and Meter, Clicks and Gap in the strip.
 
 This changes three things in [phone navigation](../phone-navigation/spec.md): Settings had four tabs, Count-in and Call and response sat beside the tempo, and Home's button said Practice. The rest of that spec's "Decided" and "Must not be lost" lists stand.

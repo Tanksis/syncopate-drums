@@ -2,7 +2,9 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
 import { SettingGroup } from '@/components/SettingGroup'
+import { StepperRow, SwitchRow, stepperClass, stepperNumberClass } from '@/components/SettingsList'
 import { Switch } from '@/components/Switch'
+import { MinusIcon, PlusIcon } from '@/components/icons'
 import { fieldClass } from '@/components/ValueField'
 import { MAX_BPM, MAX_GAP_BARS, MAX_RAMP_ADD, MAX_RAMP_EVERY, MIN_METRONOME_BPM, type gapPhase } from '@/core'
 
@@ -29,22 +31,26 @@ export function GapButton({ phase }: { phase: ReturnType<typeof gapPhase> }) {
   )
 }
 
-/** Keep the lengths editable even with Gap off. */
+/** Keep the lengths editable even with Gap off. `compact` for the desktop's panel, headed as its groups are; otherwise the rows of the phone settings' group. */
 export function Trainer({ compact = false }: { compact?: boolean }) {
   const { gap, barsOn, barsOff, bpm, ramp, rampAdd, rampEvery, rampTarget } = useAppStore((s) => s.device.metronome)
   const setMetronome = useAppStore((s) => s.setMetronome)
   const targetHint = useId()
   const hint = bpm === MAX_BPM ? 'At maximum' : rampTarget < bpm ? `Raise target above ${bpm} BPM` : 'Rises to the target, then holds'
-  const body = (
-    <div id="metronome-trainer" className="flex scroll-mb-3 flex-col gap-2">
+  const toggle = (label: string, checked: boolean, onChange: (on: boolean) => void) =>
+    compact ? (
       <div className="flex [&>button]:min-h-11">
-        <Switch label="Gap" checked={gap} onChange={(gap) => setMetronome({ gap })} />
+        <Switch label={label} checked={checked} onChange={onChange} />
       </div>
+    ) : (
+      <SwitchRow name={label} checked={checked} onChange={onChange} />
+    )
+  const body = (
+    <div id="metronome-trainer" className={`flex scroll-mb-3 flex-col ${compact ? 'gap-2' : ''}`}>
+      {toggle('Gap', gap, (gap) => setMetronome({ gap }))}
       <TrainerField compact={compact} label="Bars on" value={barsOn} min={1} max={MAX_GAP_BARS} onChange={(barsOn) => setMetronome({ barsOn })} />
       <TrainerField compact={compact} label="Bars off" value={barsOff} min={1} max={MAX_GAP_BARS} onChange={(barsOff) => setMetronome({ barsOff })} />
-      <div className="mt-1 flex border-t border-line pt-2 [&>button]:min-h-11">
-        <Switch label="Ramp" checked={ramp} onChange={(ramp) => setMetronome({ ramp })} />
-      </div>
+      <div className={compact ? 'mt-1 border-t border-line pt-2' : ''}>{toggle('Ramp', ramp, (ramp) => setMetronome({ ramp }))}</div>
       {/* Always one line, so a target that's too low never moves the fields or hides below them. */}
       <p className="m-0 text-xs text-mute" id={targetHint} role="status">{hint}</p>
       <TrainerField compact={compact} label="Add" unit="BPM" value={rampAdd} min={1} max={MAX_RAMP_ADD} onChange={(rampAdd) => setMetronome({ rampAdd })} />
@@ -61,13 +67,7 @@ export function Trainer({ compact = false }: { compact?: boolean }) {
       />
     </div>
   )
-  if (compact) return <SettingGroup title="Trainer">{body}</SettingGroup>
-  return (
-    <section className="flex flex-col gap-2">
-      <h3 className="font-semibold">Trainer</h3>
-      {body}
-    </section>
-  )
+  return compact ? <SettingGroup title="Trainer">{body}</SettingGroup> : body
 }
 
 interface TrainerFieldProps {
@@ -109,52 +109,63 @@ export function TrainerField({ label, value, unit = 'bars', min, max, compact, d
   const step = (by: -1 | 1) => (
     <Button
       icon
+      variant={compact ? 'secondary' : 'ghost'}
       size={compact ? 'md' : 'lg'}
+      className={compact ? '' : stepperClass}
       aria-label={`${by === 1 ? 'Increase' : 'Decrease'} ${label.toLowerCase()}`}
       disabled={by === 1 ? next >= max : next <= min}
       onClick={() => apply(clamp(next + by))}
     >
-      <span aria-hidden>{by === 1 ? '+' : '−'}</span>
+      {compact ? <span aria-hidden>{by === 1 ? '+' : '−'}</span> : by === 1 ? <PlusIcon /> : <MinusIcon />}
     </Button>
   )
+  const controls = (
+    <>
+      {step(-1)}
+      <input
+        ref={input}
+        id={id}
+        type="text"
+        role="spinbutton"
+        inputMode="numeric"
+        aria-describedby={describedBy}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={next}
+        aria-valuetext={`${next} ${units}`}
+        value={draft ?? value}
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => apply(next)}
+        onKeyDown={(e) => {
+          e.stopPropagation()
+          if (e.key === 'Enter') e.currentTarget.blur()
+          if (e.key === 'Escape') {
+            e.preventDefault()
+            setDraft(undefined)
+            e.currentTarget.select()
+          }
+          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault()
+            apply(clamp(next + (e.key === 'ArrowUp' ? 1 : -1)))
+          }
+        }}
+        className={`${compact ? `${fieldClass} h-8 w-10 text-center` : `${stepperNumberClass} w-12`}`}
+      />
+      <span aria-hidden className="w-7 text-xs text-mute">{units}</span>
+      {step(1)}
+    </>
+  )
+  if (!compact)
+    return (
+      <StepperRow name={label} htmlFor={id}>
+        {controls}
+      </StepperRow>
+    )
   return (
     <div className="flex items-center justify-between gap-1">
       <label htmlFor={id}>{label}</label>
-      <div className="flex items-center gap-1.5">
-        {step(-1)}
-        <input
-          ref={input}
-          id={id}
-          type="text"
-          role="spinbutton"
-          inputMode="numeric"
-          aria-describedby={describedBy}
-          aria-valuemin={min}
-          aria-valuemax={max}
-          aria-valuenow={next}
-          aria-valuetext={`${next} ${units}`}
-          value={draft ?? value}
-          onFocus={(e) => e.currentTarget.select()}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={() => apply(next)}
-          onKeyDown={(e) => {
-            e.stopPropagation()
-            if (e.key === 'Enter') e.currentTarget.blur()
-            if (e.key === 'Escape') {
-              e.preventDefault()
-              setDraft(undefined)
-              e.currentTarget.select()
-            }
-            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-              e.preventDefault()
-              apply(clamp(next + (e.key === 'ArrowUp' ? 1 : -1)))
-            }
-          }}
-          className={`${fieldClass} text-center ${compact ? 'h-8 w-10' : 'h-11 w-12 text-base'}`}
-        />
-        <span aria-hidden className="w-7 text-xs text-mute">{units}</span>
-        {step(1)}
-      </div>
+      <div className="flex items-center gap-1.5">{controls}</div>
     </div>
   )
 }

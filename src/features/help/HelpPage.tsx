@@ -67,7 +67,7 @@ const WORDS: [word: string, meaning: string][] = [
   ['Call and response', 'The app plays the looped bars, then stays silent for as many while you play them back. LISTEN means the app is playing. PLAY means you take your turn.'],
   ['Gap', 'On the Metronome, alternate bars of click and silence to check your timing. Choose the lengths under Trainer in Metronome settings (More on desktop).'],
   ['Ramp', 'On the Metronome, raise the tempo every few bars and hold at a target. Set Add, Every and Target under Trainer in Metronome settings (More on desktop).'],
-  ['Count-in', 'One bar of click before the exercise starts, turned on and off with the Count-in chip.'],
+  ['Count-in', 'One bar of click before the exercise starts, turned on and off under Playback in Settings.'],
   ['Editing', 'Edit opens the bar editor under the notation. On a phone held upright, the drum kit’s notation is one long line that follows you from bar to bar. On the desktop it stays open across exercises. Built-ins hide it until you open one of your own or choose Copy to edit. Done editing (on a phone, the back arrow), Esc or switching to the Metronome ends editing.'],
 ]
 
@@ -75,7 +75,7 @@ const PHONE_WORDS: [word: string, meaning: string][] = [
   ['Home', 'Tap Home, or swipe right from Practice or Metronome. Swipe back to return. An exercise stops once Home is fully open, and the Metronome keeps going. Choose an exercise to open it on Practice. At the top is the last exercise on this instrument, with its first bars, book, tempo and loop. Tap anywhere on it to practice. On your first visit, tap Write bar 1 or try one of the Examples.'],
   ['Instrument switch', 'Tap the Drum kit or Darbuka icon at the top of Home to reopen that instrument’s last exercise. If an edit can’t be saved, you stay on the current instrument.'],
   ['Appearance', 'Tap the half-shaded circle beside Help on Home. Choose Light or Dark, or choose Auto to follow your phone. The choice applies to all three screens.'],
-  ['Display', 'In Practice settings, tap Display to choose whether to show the beat count and whether Stand view flashes on beat 1.'],
+  ['Display', 'At the foot of Practice’s Settings, choose whether to show the beat count and whether Stand view flashes on beat 1.'],
   ['Tab bar', 'Home, Practice and Metronome at the foot of the phone. Turn it sideways and they’re on the left, with clean runs on Practice and the screen’s settings at the foot. Home then fits more cards to a row.'],
   ['Browser', 'On Home, choose Library for your own exercises, Rudiments or Examples on Drum kit, or Rhythms on Darbuka. A dot marks the collection with the open exercise. The instrument switch, Appearance and Help stay in view as you scroll on Home. Home keeps your place on each instrument until the app reloads.'],
   ['Library', 'Search by name. Tap Filter to choose a book or time signature, put recent exercises first or clear the filters. To rename or delete a folder, choose it under Book. Deleting a folder keeps its exercises.'],

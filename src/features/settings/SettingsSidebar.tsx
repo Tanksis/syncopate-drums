@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { kitEditor, useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
 import { Segmented, type SegmentedOption } from '@/components/Segmented'
@@ -7,18 +7,13 @@ import { Menu } from '@/components/Menu'
 import { SelectButtonFace, SelectMenu, selectButtonClass } from '@/components/SelectMenu'
 import { SettingGroup } from '@/components/SettingGroup'
 import { Switch } from '@/components/Switch'
-import { FullScreenHeading } from '@/components/Sidebar'
 import { Slider } from '@/components/Slider'
 import { CloseIcon, SpeakerIcon, SpeakerMutedIcon } from '@/components/icons'
-import { TabStrip } from '@/components/TabStrip'
-import { ValueField } from '@/components/ValueField'
+import { ValueField, phoneFieldClass } from '@/components/ValueField'
 import { keepFocus } from '@/components/keepFocus'
 import { MetronomeVolume } from '@/features/metronome/MetronomeVolume'
 import { SOUND_OPTIONS, pickSound } from '@/features/metronome/PhoneMetronomeSettings'
-import { BpmStep } from '@/features/playback/BpmStep'
-import { BpmInput, CallAndResponseToggle, CountInToggle } from '@/features/playback/TransportControls'
-import { fieldClass } from '@/components/ValueField'
-import type { BassDrum, ExerciseInstrument, Hand, HihatFoot, Layer, PatternSuggestion, StickingMode, Theme, TimeSignature, VolumeSetting } from '@/core'
+import type { BassDrum, Hand, HihatFoot, Layer, PatternSuggestion, StickingMode, Theme, TimeSignature, VolumeSetting } from '@/core'
 import {
   DEFAULT_DEVICE_SETTINGS,
   MAX_SWING,
@@ -29,46 +24,15 @@ import {
   TIME_SIGNATURES,
   hihatFootOptions,
   isKitExercise,
-  isRudiment,
   meter,
   overrideCount,
   patternById,
   patternsFor,
-  rhythmTip,
   swingPreset,
 } from '@/core'
-import { StrokeButtons } from './StrokeButtons'
-
-/** Whether a rudiment is open: its hands are the rudiment, so only the Lead hand changes them (ADR 0018). */
-const useRudimentOpen = () => useAppStore((s) => isRudiment(s.editor.exercise.id))
 
 /** Whether a kit exercise is open: the darbuka has no groove, so no Groove in the Mix. */
 const useKitOpen = () => useAppStore((s) => isKitExercise(s.editor.exercise))
-
-/**
- * The Practice screen's own settings, in the desktop's settings sidebar: the time (and swing), the
- * groove and the sticking. On a rudiment, Sticking mode, Reset and Pattern are hidden.
- */
-export function PracticeSettings() {
-  const rudiment = useRudimentOpen()
-  return (
-    <>
-      <SettingGroup title="Time">
-        <TimeSignatureChoice />
-        <Swing />
-      </SettingGroup>
-      <SettingGroup title="Groove">
-        <GrooveRows />
-      </SettingGroup>
-      <SettingGroup title="Sticking">
-        {/* Stacked, as its three chips beside the name are wider than the sidebar. */}
-        {!rudiment && <StickingModeChoice stacked />}
-        <LeadHandChoice />
-        {!rudiment && <ResetOverrides />}
-      </SettingGroup>
-    </>
-  )
-}
 
 /** The mix of the exercise's playback, on this device: a row for each layer its instrument has, its volume and its mute. */
 export function MixSettings() {
@@ -87,7 +51,7 @@ export function MetronomeSoundSettings() {
   return (
     <SettingGroup title="Metronome sound">
       <MetronomeSound />
-      <MetronomeVolume row />
+      <MetronomeVolume />
     </SettingGroup>
   )
 }
@@ -107,164 +71,52 @@ export function AppearanceSettings() {
 function MetronomeSound() {
   const sound = useAppStore((s) => s.device.metronome.sound)
   return (
-    <Labelled label="Sound" stacked={false}>
+    <Labelled label="Sound">
       <SelectMenu label="Click sound" options={SOUND_OPTIONS} value={sound} onChange={pickSound} />
     </Labelled>
   )
 }
 
-const PHONE_TABS = {
-  'drum-kit': [
-    { id: 'groove', name: 'Groove' },
-    { id: 'sticking', name: 'Sticking' },
-    { id: 'mix', name: 'Mix' },
-    { id: 'display', name: 'Display' },
-  ],
-  darbuka: [
-    { id: 'strokes', name: 'Strokes' },
-    { id: 'mix', name: 'Mix' },
-    { id: 'display', name: 'Display' },
-  ],
-} as const
-
-type PhoneTab = (typeof PHONE_TABS)[ExerciseInstrument][number]['id']
-
-/**
- * The settings over the whole phone screen: the tempo, Count-in and Call and response in one row pinned at the top, then a tab for each
- * section, so one section shows at a time and nothing needs a long scroll. The back arrow closes them.
- */
-export function PhoneSettings({ onDone }: { onDone: () => void }) {
-  const exercise = useAppStore((s) => s.editor.exercise)
-  const tabs: readonly { id: PhoneTab; name: string }[] = PHONE_TABS[exercise.instrument]
-  const [tab, setTab] = useState<PhoneTab>(tabs[0].id)
-  const rudiment = useRudimentOpen()
-  const tip = rhythmTip(exercise.id)
-  const id = useId()
+/** A setting's name and its control, side by side. */
+function Labelled({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <aside aria-label="Settings" className="flex w-full flex-col">
-      <FullScreenHeading name="Settings" back="Practice" onBack={onDone} />
-      <div className="flex items-start justify-between gap-2 px-4 pt-1 pb-3">
-        <PhoneTempo />
-        <div className="flex gap-1.5">
-          <CountInToggle />
-          <CallAndResponseToggle />
-        </div>
-      </div>
-      <TabStrip id={id} label="Settings sections" tabs={tabs} tab={tab} onChange={setTab} className="mx-4" />
-      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`} className="flex min-h-0 flex-1 touch-pan-y flex-col gap-5 overflow-auto px-4 py-5">
-        {tab === 'groove' && (
-          <>
-            <TimeSignatureChoice large />
-            <Swing large />
-            <hr className="w-full border-0 border-t border-line" />
-            <GrooveRows large />
-          </>
-        )}
-        {tab === 'sticking' && (
-          <>
-            {!rudiment && <StickingModeChoice stacked large />}
-            <LeadHandChoice stacked large />
-            {!rudiment && <ResetOverrides />}
-          </>
-        )}
-        {tab === 'strokes' && (
-          <>
-            <LeadHandChoice stacked large />
-            <StrokeButtons large />
-            {tip && (
-              <Stacked label="Practice tip" large>
-                <p className="m-0 text-mute">{tip}</p>
-              </Stacked>
-            )}
-          </>
-        )}
-        {tab === 'mix' && (
-          <>
-            <MixRow layer="click" large />
-            <MixRow layer="exercise" large />
-            {isKitExercise(exercise) && <MixRow layer="groove" large />}
-          </>
-        )}
-        {tab === 'display' && (
-          <>
-            <BeatCountSwitch large />
-            <StandFlashSwitch />
-          </>
-        )}
-      </div>
-    </aside>
-  )
-}
-
-/** The tempo, to type or step: on the phone the transport has the presets, and this, its exact BPM. */
-function PhoneTempo() {
-  const step = 'size-11 rounded-md border-edge bg-card text-xl/none font-semibold active:border-accent active:text-accent'
-  return (
-    <div className="flex items-start gap-1.5">
-      <BpmStep step={-1} className={step}>
-        <span aria-hidden>−</span>
-      </BpmStep>
-      <label className="flex flex-col items-center">
-        {/* 16 px or more, so iOS doesn't zoom in when it's focused. */}
-        <BpmInput className={`${fieldClass} w-14 [appearance:textfield] px-1 py-1 text-center text-base font-semibold [&::-webkit-inner-spin-button]:appearance-none`} />
-        <span className="text-[11px] text-mute">BPM</span>
-      </label>
-      <BpmStep step={1} className={step}>
-        <span aria-hidden>+</span>
-      </BpmStep>
-    </div>
-  )
-}
-
-/** A setting's name and its control: side by side, or `stacked` with the name above a full-width control. */
-function Labelled({
-  label,
-  title,
-  stacked,
-  children,
-}: {
-  label: string
-  /** A tooltip on the whole row, saying what the setting does. */
-  title?: string
-  stacked: boolean
-  children: ReactNode
-}) {
-  if (stacked)
-    return (
-      <div className="flex flex-col gap-2" title={title}>
-        <span className="font-semibold">{label}</span>
-        {/* A row, so a control that grows (flex-1) takes the width rather than the height. */}
-        <div className="flex">{children}</div>
-      </div>
-    )
-  return (
-    <div className="flex items-center gap-2" title={title}>
+    <div className="flex items-center gap-2">
       <span className="w-20 shrink-0 text-mute">{label}</span>
       {children}
     </div>
   )
 }
 
+interface ControlLook {
+  /** Under a row of a phone's settings, which names it: only the control, big enough for a finger. */
+  phone?: boolean
+}
+
 /**
  * The exercise's time signature, as chips. A change cuts or pads every bar to the new one's beats,
  * as an undoable edit, so it goes through the editor like the sticking settings.
  */
-export function TimeSignatureChoice({ large = false }: { large?: boolean }) {
+export function TimeSignatureChoice({ phone = false }: ControlLook) {
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const dispatch = useAppStore((s) => s.dispatch)
+  const choice = (
+    <Segmented
+      label="Time signature"
+      fill
+      phone={phone}
+      options={TIME_SIGNATURES.map((ts) => ({ value: ts, label: ts, face: <StackedTimeSignature timeSignature={ts} /> }))}
+      value={timeSignature}
+      onChange={(ts: TimeSignature) => dispatch({ type: 'setTimeSignature', timeSignature: ts })}
+    />
+  )
+  if (phone) return choice
   return (
     <div className="flex flex-col gap-2" title="Cuts or pads every bar to the new beats; Ctrl+Z undoes it">
       <div className="flex items-baseline justify-between gap-2">
-        <span className={large ? 'font-semibold' : 'text-mute'}>Time signature</span>
+        <span className="text-mute">Time signature</span>
         {meter(timeSignature).compound && <span className="text-xs text-mute">beats in threes</span>}
       </div>
-      <Segmented
-        label="Time signature"
-        fill
-        options={TIME_SIGNATURES.map((ts) => ({ value: ts, label: ts, face: <StackedTimeSignature timeSignature={ts} /> }))}
-        value={timeSignature}
-        onChange={(ts: TimeSignature) => dispatch({ type: 'setTimeSignature', timeSignature: ts })}
-      />
+      {choice}
     </div>
   )
 }
@@ -281,11 +133,11 @@ function StackedTimeSignature({ timeSignature }: { timeSignature: TimeSignature 
   )
 }
 
-/** A setting's name over its control, as in the Time group; `large`, on a phone, the name is bold. */
-function Stacked({ label, large, title, children }: { label: string; large: boolean; title?: string; children: ReactNode }) {
+/** A setting's name over its control, as in the Time group. */
+function Stacked({ label, title, children }: { label: string; title?: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2" title={title}>
-      <span className={large ? 'font-semibold' : 'text-mute'}>{label}</span>
+      <span className="text-mute">{label}</span>
       {children}
     </div>
   )
@@ -296,17 +148,16 @@ function Stacked({ label, large, title, children }: { label: string; large: bool
  * that fit the time signature, grouped by style, each with a line saying what it plays and a strip
  * of dots, one per eighth. The quiet note under it says what the pick also changed.
  */
-export function PatternPicker({ large = false }: { large?: boolean }) {
+export function PatternPicker() {
   const current = useAppStore((s) => kitEditor(s).exercise.practice.pattern)
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const setPattern = useAppStore((s) => s.setPattern)
   const picked = patternById(current)
   return (
-    <Stacked label="Pattern" large={large}>
+    <Stacked label="Pattern">
       <div className="flex">
         <Menu
           label={`Pattern: ${picked.name}`}
-          large={large}
           items={patternsFor(timeSignature).flatMap(({ family, patterns }) =>
             patterns.map((p) => ({
               label: p.name,
@@ -327,11 +178,37 @@ export function PatternPicker({ large = false }: { large?: boolean }) {
               }
             />
           }
-          buttonClassName={`flex-1 ${selectButtonClass(large)}`}
+          buttonClassName={`flex-1 ${selectButtonClass()}`}
         />
       </div>
       <PatternNoteLine />
     </Stacked>
+  )
+}
+
+/** The same patterns in the phone's settings, listed in place: each its name and its strip. */
+export function PatternList() {
+  const current = useAppStore((s) => kitEditor(s).exercise.practice.pattern)
+  const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
+  const setPattern = useAppStore((s) => s.setPattern)
+  const options = patternsFor(timeSignature).flatMap(({ patterns }) =>
+    patterns.map((p) => ({
+      value: p.id,
+      label: p.name,
+      title: p.description,
+      face: (
+        <span className="flex items-center justify-between px-2.5">
+          {p.name}
+          {p.strip && <PatternStrip strip={p.strip} />}
+        </span>
+      ),
+    })),
+  )
+  return (
+    <>
+      <Segmented label="Pattern" fill phone className="flex-col" options={options} value={current} onChange={setPattern} />
+      <PatternNoteLine phone />
+    </>
   )
 }
 
@@ -353,7 +230,7 @@ const SUGGESTION_NAMES: Record<PatternSuggestion, (practice: { swing: number; hi
 }
 
 /** What picking the pattern also changed, in a quiet line, with Undo (putting it back) and ✕. */
-function PatternNoteLine() {
+function PatternNoteLine({ phone = false }: ControlLook) {
   const note = useAppStore((s) => s.patternNote)
   const practice = useAppStore((s) => kitEditor(s).exercise.practice)
   const exerciseId = useAppStore((s) => s.editor.exercise.id)
@@ -363,9 +240,9 @@ function PatternNoteLine() {
   if (!note || note.exerciseId !== exerciseId || note.pattern !== practice.pattern) return null
   const changes = note.suggested.map((setting) => SUGGESTION_NAMES[setting](practice))
   return (
-    <p role="status" className="flex items-baseline gap-2 text-xs text-mute">
+    <p role="status" className={`flex gap-2 text-mute ${phone ? 'items-center text-[13px]' : 'items-baseline text-xs'}`}>
       <span className="flex-1">Set {changes.join(' and ')}.</span>
-      <button type="button" onMouseDown={keepFocus} onClick={undo} className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-accent">
+      <button type="button" onMouseDown={keepFocus} onClick={undo} className={`cursor-pointer border-0 bg-transparent font-semibold text-accent ${phone ? 'h-11 px-2' : 'p-0'}`}>
         Undo
       </button>
       <button
@@ -374,21 +251,11 @@ function PatternNoteLine() {
         title="Dismiss"
         onMouseDown={keepFocus}
         onClick={dismiss}
-        className="flex cursor-pointer border-0 bg-transparent p-0 text-mute hover:text-ink"
+        className={`flex cursor-pointer border-0 bg-transparent p-0 text-mute hover:text-ink ${phone ? '-mr-3 size-11 items-center justify-center' : ''}`}
       >
         <CloseIcon />
       </button>
     </p>
-  )
-}
-
-/** The Feet sub-heading in the Groove group: small and quiet, with a hairline to its right. */
-function FeetHeading() {
-  return (
-    <h4 className="mt-1 flex items-center gap-2 text-xs font-normal text-mute">
-      Feet
-      <span aria-hidden className="h-px flex-1 bg-line" />
-    </h4>
   )
 }
 
@@ -398,14 +265,10 @@ export const BASS_DRUM_OPTIONS: SegmentedOption<BassDrum>[] = [
 ]
 
 /** The bass drum under every bar, with any pattern or none: off, or feathered, softly on every beat. */
-function BassDrumChoice({ large = false }: { large?: boolean }) {
+export function BassDrumChoice({ phone }: ControlLook) {
   const bassDrum = useAppStore((s) => kitEditor(s).exercise.practice.bassDrum)
   const setBassDrum = useAppStore((s) => s.setBassDrum)
-  return (
-    <Stacked label="Bass drum" large={large}>
-      <Segmented label="Bass drum" fill options={BASS_DRUM_OPTIONS} value={bassDrum} onChange={setBassDrum} />
-    </Stacked>
-  )
+  return <Segmented label="Bass drum" fill phone={phone} options={BASS_DRUM_OPTIONS} value={bassDrum} onChange={setBassDrum} />
 }
 
 export const HIHAT_FOOT_OPTIONS: Record<HihatFoot, { label: string; title: string }> = {
@@ -417,33 +280,25 @@ export const HIHAT_FOOT_OPTIONS: Record<HihatFoot, { label: string; title: strin
 }
 
 /** The hi-hat foot played in every bar, with any pattern or none, offering only what fits the meter (ADR 0010). */
-export function HihatFootChoice({ large = false }: { large?: boolean }) {
+export function HihatFootChoice({ phone = false }: ControlLook) {
   const hihatFoot = useAppStore((s) => kitEditor(s).exercise.practice.hihatFoot)
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const setHihatFoot = useAppStore((s) => s.setHihatFoot)
-  return (
-    <Stacked label="Hi-hat foot" large={large} title="The hi-hat pedal played under every bar">
-      <Segmented
-        label="Hi-hat foot"
-        fill
-        options={hihatFootOptions(timeSignature).map((option) => ({ value: option, ...HIHAT_FOOT_OPTIONS[option] }))}
-        value={hihatFoot}
-        onChange={setHihatFoot}
-      />
-    </Stacked>
+  const choice = (
+    <Segmented
+      label="Hi-hat foot"
+      fill
+      phone={phone}
+      options={hihatFootOptions(timeSignature).map((option) => ({ value: option, ...HIHAT_FOOT_OPTIONS[option] }))}
+      value={hihatFoot}
+      onChange={setHihatFoot}
+    />
   )
-}
-
-/** The Groove group's rows: the pattern (none on a rudiment, whose hands are busy), then the feet under their sub-heading. */
-function GrooveRows({ large = false }: { large?: boolean }) {
-  const rudiment = useRudimentOpen()
+  if (phone) return choice
   return (
-    <>
-      {!rudiment && <PatternPicker large={large} />}
-      <FeetHeading />
-      <BassDrumChoice large={large} />
-      <HihatFootChoice large={large} />
-    </>
+    <Stacked label="Hi-hat foot" title="The hi-hat pedal played under every bar">
+      {choice}
+    </Stacked>
   )
 }
 
@@ -462,9 +317,9 @@ const swingFromPercent = (percent: number) =>
 /**
  * The swing amount, as chips: Straight, Triplet, Dotted, or Custom, which shows a slider and the %
  * under them. An amount that isn't a preset reads as Custom, and Custom stays open on this exercise
- * once picked, even when the slider lands on a preset. `large`, on a phone, the name is bold.
+ * once picked, even when the slider lands on a preset.
  */
-export function Swing({ large = false }: { large?: boolean }) {
+export function Swing({ phone = false }: ControlLook) {
   const swing = useAppStore((s) => kitEditor(s).exercise.practice.swing)
   const exerciseId = useAppStore((s) => s.editor.exercise.id)
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
@@ -483,17 +338,19 @@ export function Swing({ large = false }: { large?: boolean }) {
   }
   return (
     <div
-      className={`flex flex-col ${large ? 'gap-2.5' : 'gap-2'}`}
+      className="flex flex-col gap-2"
       title={compound ? `Each beat of ${timeSignature} is already three eighths, so nothing is swung` : undefined}
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <span className={large ? 'font-semibold' : 'text-mute'}>Swing</span>
-        {compound && <span className="text-xs text-mute">not used in {timeSignature}</span>}
-      </div>
-      <Segmented label="Swing" fill disabled={compound} options={SWING_CHOICES} value={custom ? 'custom' : preset.swing} onChange={choose} />
+      {(!phone || compound) && (
+        <div className="flex items-baseline justify-between gap-2">
+          {!phone && <span className="text-mute">Swing</span>}
+          {compound && <span className="text-xs text-mute">{phone ? 'Not' : 'not'} used in {timeSignature}</span>}
+        </div>
+      )}
+      <Segmented label="Swing" fill phone={phone} disabled={compound} options={SWING_CHOICES} value={custom ? 'custom' : preset.swing} onChange={choose} />
       {custom && (
         <div inert={compound} className={`flex items-center gap-2 ${compound ? 'opacity-40' : ''}`}>
-          <Slider label="Swing amount" min={MIN_SWING} max={MAX_SWING} step={0.005} value={swing} reset={MIN_SWING} onChange={setSwing} className="flex-1" />
+          <Slider label="Swing amount" min={MIN_SWING} max={MAX_SWING} step={0.005} value={swing} reset={MIN_SWING} onChange={setSwing} className={`flex-1 ${phone ? 'h-11' : ''}`} />
           <ValueField
             label="Swing %"
             value={swing * 100}
@@ -502,7 +359,7 @@ export function Swing({ large = false }: { large?: boolean }) {
             max={MAX_SWING * 100}
             decimals={1}
             onChange={(percent) => setSwing(swingFromPercent(percent))}
-            className="w-16 sm:w-14"
+            className={phone ? `w-16 ${phoneFieldClass}` : 'w-14'}
           />
         </div>
       )}
@@ -518,9 +375,8 @@ const MIX_TITLES: Partial<Record<Layer, string>> = {
 /**
  * A playback layer in the mix: its volume on this device, 100% being its usual level, and a button
  * that mutes it, so the drummer can practice against any combination; both apply while playing.
- * `large`, on a phone, its name and percent sit over the slider and a finger-sized mute.
  */
-function MixRow({ layer, large = false }: { layer: Layer; large?: boolean }) {
+export function MixRow({ layer, phone = false }: { layer: Layer } & ControlLook) {
   const setting: VolumeSetting = `${layer}Volume`
   const mute = `${layer}Muted` as const
   const label = layer[0].toUpperCase() + layer.slice(1)
@@ -539,7 +395,7 @@ function MixRow({ layer, large = false }: { layer: Layer; large?: boolean }) {
       value={volume}
       reset={DEFAULT_DEVICE_SETTINGS[setting]}
       onChange={(value, { dragging }) => setVolume(value, dragging)}
-      className={`flex-1 ${muted ? 'opacity-40' : ''}`}
+      className={`flex-1 ${phone ? 'h-11' : ''} ${muted ? 'opacity-40' : ''}`}
     />
   )
   const percent = (
@@ -551,39 +407,26 @@ function MixRow({ layer, large = false }: { layer: Layer; large?: boolean }) {
       max={MAX_VOLUME * 100}
       decimals={0}
       onChange={(percent) => setVolume(percent / 100)}
-      className="w-14 sm:w-12"
+      className={phone ? `w-14 ${phoneFieldClass}` : 'w-12'}
     />
   )
   const muteButton = (
     <Button
       variant="ghost"
       icon
-      size={large ? 'lg' : 'md'}
+      size={phone ? 'lg' : 'md'}
       aria-label={`Mute the ${layer}`}
       aria-pressed={muted}
       title={muted ? `Unmute the ${layer}` : `Mute the ${layer}`}
       onClick={() => setDeviceSettings({ [mute]: !muted })}
-      className="-mr-1 aria-pressed:text-danger!"
+      className={`aria-pressed:text-danger! ${phone ? '-mr-3 [&>svg]:size-5' : '-mr-1'}`}
     >
       {muted ? <SpeakerMutedIcon /> : <SpeakerIcon />}
     </Button>
   )
-  if (large)
-    return (
-      <div className="flex flex-col gap-1" title={title}>
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-semibold">{label}</span>
-          {percent}
-        </div>
-        <div className="flex items-center gap-2">
-          {slider}
-          {muteButton}
-        </div>
-      </div>
-    )
   return (
     <div className="flex items-center gap-2" title={title}>
-      <span className="w-14 text-mute">{label}</span>
+      {!phone && <span className="w-14 text-mute">{label}</span>}
       {slider}
       {percent}
       {muteButton}
@@ -629,24 +472,13 @@ function FitNotationChoice() {
 }
 
 /** Whether the notation card counts the beats while an exercise plays, on this device. */
-function BeatCountSwitch({ large = false }: { large?: boolean }) {
+function BeatCountSwitch() {
   const beatCount = useAppStore((s) => s.device.beatCount)
   const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
   return (
     <div className="flex items-center justify-between gap-2" title="While an exercise plays, count the beats in the notation's corner">
-      <span className={large ? 'font-semibold' : 'text-mute'}>Beat count</span>
+      <span className="text-mute">Beat count</span>
       <Switch label="Beat count" labelHidden checked={beatCount} onChange={(on) => setDeviceSettings({ beatCount: on })} />
-    </div>
-  )
-}
-
-function StandFlashSwitch() {
-  const flash = useAppStore((s) => s.device.standFlash)
-  const setDeviceSettings = useAppStore((s) => s.setDeviceSettings)
-  return (
-    <div className="flex items-center justify-between gap-2">
-      <span className="font-semibold">Flash on beat 1 in Stand view</span>
-      <Switch label="Flash on beat 1 in Stand view" labelHidden checked={flash} onChange={(standFlash) => setDeviceSettings({ standFlash })} />
     </div>
   )
 }
@@ -657,12 +489,16 @@ const NOTATION_SIZES: SegmentedOption<boolean>[] = [
 ]
 
 /** Clears every sticking override in one undoable step; shown only when there are some. */
-export function ResetOverrides() {
+export function ResetOverrides({ phone = false }: ControlLook) {
   const count = useAppStore((s) => overrideCount(kitEditor(s).exercise))
   const dispatch = useAppStore((s) => s.dispatch)
   if (count === 0) return null
   return (
-    <Button onClick={() => dispatch({ type: 'resetOverrides' })} className="self-end">
+    <Button
+      size={phone ? 'lg' : 'sm'}
+      onClick={() => dispatch({ type: 'resetOverrides' })}
+      className={phone ? 'mt-1 mb-2 w-full border-transparent! bg-bg!' : 'self-end'}
+    >
       Reset {count} changed {count === 1 ? 'hand' : 'hands'}
     </Button>
   )
@@ -682,15 +518,8 @@ export const LEAD_HANDS: SegmentedOption<Hand>[] = [
   { value: 'L', label: 'L' },
 ]
 
-interface ChoiceLook {
-  /** The name over full-width buttons. */
-  stacked?: boolean
-  /** On a phone, where the name is bold. */
-  large?: boolean
-}
-
 /** The sticking mode; a change is an undoable edit. */
-export function StickingModeChoice(look: ChoiceLook) {
+export function StickingModeChoice(look: ControlLook) {
   const sticking = useAppStore((s) => kitEditor(s).exercise.sticking)
   const dispatch = useAppStore((s) => s.dispatch)
   return (
@@ -705,28 +534,22 @@ export function StickingModeChoice(look: ChoiceLook) {
 }
 
 /** The hand an exercise leads with, on either instrument. On the darbuka it swaps the hands of every stroke. */
-export function LeadHandChoice(look: ChoiceLook) {
+export function LeadHandChoice(look: ControlLook) {
   const leadHand = useAppStore((s) => s.editor.exercise.leadHand)
   const setLeadHand = useAppStore((s) => s.setLeadHand)
   return <Choice label="Lead hand" options={LEAD_HANDS} value={leadHand} onChange={setLeadHand} {...look} />
 }
 
-/** A row of buttons choosing one value of an exercise setting. */
+/** A row of buttons choosing one value of an exercise setting, beside its name. */
 function Choice<T extends string>({
   label,
   options,
   value,
   onChange,
-  stacked = false,
-  large = false,
-}: { label: string; options: SegmentedOption<T>[]; value: T; onChange: (value: T) => void } & ChoiceLook) {
-  const buttons = <Segmented label={label} fill={stacked} options={options} value={value} onChange={onChange} />
-  if (stacked)
-    return (
-      <Stacked label={label} large={large}>
-        {buttons}
-      </Stacked>
-    )
+  phone = false,
+}: { label: string; options: SegmentedOption<T>[]; value: T; onChange: (value: T) => void } & ControlLook) {
+  const buttons = <Segmented label={label} fill={phone} phone={phone} options={options} value={value} onChange={onChange} />
+  if (phone) return buttons
   return (
     <div className="flex items-center justify-between gap-2">
       <span className="text-mute">{label}</span>
