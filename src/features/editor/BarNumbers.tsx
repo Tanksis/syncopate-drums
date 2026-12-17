@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { useAppStore } from '@/app/store'
 import { keepFocus } from '@/components/keepFocus'
+import { PlusIcon } from '@/components/icons'
 
-const cell = 'h-9 cursor-pointer touch-manipulation rounded-md border font-semibold tabular-nums'
+const cell = 'h-11 cursor-pointer touch-manipulation rounded-lg border-0 font-mono text-[15px] focus-visible:-outline-offset-2'
 
 /**
  * The bars of the kit's exercise while editing on a phone held upright, over the sliding line: a finger-sized number for
- * each, scrolling sideways to keep the one being edited in view, and a + that stays put and adds a bar at the end.
+ * each, the one being edited filled, scrolling sideways to keep it in view, and a + that stays put and adds a bar at the end.
  */
 export function BarNumbers() {
   const count = useAppStore((s) => s.editor.exercise.bars.length)
@@ -19,8 +20,8 @@ export function BarNumbers() {
     row.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [current, count])
   return (
-    <div role="group" aria-label="Bars" className="flex shrink-0 gap-1.5 px-2 py-1">
-      <div ref={row} className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none]">
+    <div role="group" aria-label="Bars" className="flex shrink-0 gap-0.5 px-2">
+      <div ref={row} className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none]">
         {Array.from({ length: count }, (_, bar) => {
           // Shift+arrows on a keyboard select several bars, which the bin and the bar menu act on.
           const selected = selection !== null && bar >= selection.first && bar <= selection.last
@@ -34,8 +35,8 @@ export function BarNumbers() {
               tabIndex={-1}
               onMouseDown={keepFocus}
               onClick={() => goTo(bar)}
-              className={`${cell} min-w-11 flex-1 ${
-                bar === current ? 'border-selection bg-select text-ink' : selected ? 'border-accent bg-transparent text-ink' : 'border-line bg-transparent text-mute'
+              className={`${cell} min-w-11 flex-1 pl-3 text-left ${
+                bar === current ? 'bg-soft font-semibold text-ink' : selected ? 'bg-soft text-mute' : 'bg-transparent text-mute'
               }`}
             >
               {bar + 1}
@@ -53,9 +54,9 @@ export function BarNumbers() {
           goTo(count - 1)
           dispatch({ type: 'addBar' })
         }}
-        className={`${cell} w-11 shrink-0 border-dashed border-edge bg-transparent text-mute`}
+        className={`${cell} grid w-11 shrink-0 place-items-center bg-transparent text-mute [&>svg]:size-4`}
       >
-        +
+        <PlusIcon />
       </button>
     </div>
   )

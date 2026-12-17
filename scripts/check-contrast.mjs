@@ -33,7 +33,7 @@ const ratio = (a, b) => {
 
 const TEXT = 4.5
 const MARK = 3
-const chrome = ['bg', 'card', 'panel', 'well', 'soft']
+const chrome = ['bg', 'card', 'panel', 'soft']
 /** [foreground, backgrounds, minimum, what it is]: the pairs the chrome draws, in either mode. */
 const CHROME_PAIRS = [
   ['ink', [...chrome, 'display', 'hover', 'select', 'selection-tint', 'loop-band'], TEXT, 'text'],

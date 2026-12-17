@@ -28,7 +28,7 @@ const ROW_LOOK: Record<Row, { name: string; disc: string; hold: string }> = {
  * 16ths | trip switch puts it on the sixteenth or the triplet grid, and its ⋯ menu (not on a
  * built-in exercise) switches the grid, rests the beat, or ties a bar's first beat over the
  * barline. Turned sideways, all four sit in one row, and tapping a cell turns a hit on or off.
- * Held upright (`portrait`, ADR 0020) the beats are four dark cards, two to a row, packed tight so
+ * Held upright (`portrait`, ADR 0020) the beats are four trays on the phone's ground, two to a row, packed tight so
  * every position is at least 38 px across on a 360 px phone. A card has one control, its grid, whose menu
  * has the rest of the ⋯ menu too. Tapping an empty or held cell adds a hit and selects it, tapping a hit
  * selects it (its options are in the `NoteStrip`), tapping the selected note, which is ringed, removes it, and
@@ -153,7 +153,7 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
                 }}
                 className={
                   portrait
-                    ? 'relative flex min-w-0 flex-col gap-0.5 rounded-lg bg-well p-1 pt-0'
+                    ? 'relative flex min-w-0 flex-col gap-0.5 rounded-lg bg-soft p-1 pt-0'
                     : `relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-xl border p-2 ${looped || selected ? 'bg-card/60' : 'bg-card'} ${
                         current ? 'border-accent ring-2 ring-accent dark:ring-0' : 'border-line'
                       }`
@@ -166,7 +166,7 @@ export function BeatStrip({ phone, bar }: { phone?: PhoneOrientation; bar?: numb
                       type="button"
                       aria-label={`Go to beat ${beat + 1}`}
                       onMouseDown={keepFocus}
-                      className="h-7 flex-1 cursor-pointer rounded border-0 bg-transparent p-0 text-left text-lg/none font-bold text-ink focus-visible:-outline-offset-2"
+                      className="h-7 flex-1 cursor-pointer rounded border-0 bg-transparent p-0 text-left font-mono text-[15px]/none font-semibold text-ink focus-visible:-outline-offset-2"
                     >
                       {beat + 1}
                     </button>
@@ -363,7 +363,7 @@ function Cell({
       onContextMenu={(e) => e.preventDefault()}
       className={`group/cell relative flex min-w-0 flex-1 cursor-pointer touch-none items-center justify-center rounded border select-none [-webkit-touch-callout:none] hover:border-accent ${
         selected ? 'border-selection ring-2 ring-selection' : heard ? 'border-accent' : 'border-edge'
-      } ${heard ? 'bg-accent-tint' : selected ? 'bg-select' : 'bg-card'
+      } ${heard ? 'bg-accent-tint' : selected ? 'bg-select' : tight ? 'bg-bg' : 'bg-card'
       } ${!tall ? 'h-10' : tight ? 'h-11 [@media(max-height:700px)]:h-10' : 'h-11'}`}
     >
       {position === 'hold' && <span className={`${holdLine} right-1/2 ${first ? (tight ? '-left-[9px]' : '-left-[14px]') : tight ? '-left-[2px]' : '-left-[3px]'}`} />}

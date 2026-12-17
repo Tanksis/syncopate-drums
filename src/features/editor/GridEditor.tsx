@@ -24,8 +24,8 @@ import { useEditorKeys } from './useEditorKeys'
  * The bar editor: the bar tabs, undo, redo and the bar menu over the cursor bar's beat cards. Given
  * `onDone`, it's the phone layout's sheet over the lower part of the screen, its transport and tab
  * bars too. Held upright, the kit's is as tall as what it holds: the beat cards two to a row (on most phones they fit;
- * else they scroll), the selected note's options, and Play, the bin and bar menu, with the header and the bar numbers over the
- * notation. The darbuka's, and either turned sideways (`orientation`), has a grab handle and a fixed height, the cards
+ * else they scroll) on the phone's one ground, the selected note's options, and Play, the bin and bar menu, with the header and the bar numbers over the
+ * notation. The darbuka's, and either turned sideways (`orientation`), is a panel with a grab handle and a fixed height, the cards
  * in one row with a small ‹ and › either side when sideways, and a row at its foot of the bar dots and +, the bin and the
  * bar menu, with undo, redo and a cross there too when sideways. A swipe on the cards goes to another bar (`BarPager`).
  * The cross, the back arrow in the upright phone's header, or a drag down on the handle or the cards, closes the sheet (`onDone`). It is drawn in place
@@ -40,6 +40,9 @@ const EDITOR_SHEET_HEIGHT: Record<PhoneOrientation, string> = { portrait: '62dvh
 
 /** The kit's held upright is never so tall that the header, the bar numbers and a small line of notation don't fit over it. */
 const KIT_SHEET_MOST = 'calc(100dvh - 12.75rem - env(safe-area-inset-top))'
+
+/** The upright kit's cards: 8 px of ground round them, over which they fade as they scroll under the notation or the note's options. A note brought into view stops clear of the fade. */
+const FADED = 'scroll-py-2 px-2 pt-2 [mask-image:linear-gradient(transparent,black_0.5rem,black_calc(100%-0.5rem),transparent)]'
 
 /** The kit's bar editor's height (`BarEditor`: its toolbar, the gap and the grid in its border), for the darbuka's. */
 const BAR_EDITOR_HEIGHT = 'h-[calc(13.5rem+2px)]'
@@ -92,7 +95,7 @@ function EditorSheet({
   const row = useMemo(
     () => (
       // Most of the home indicator's room is left out, so the cards fit: on the iPhone in Chrome the browser's bar sits under the sheet anyway.
-      <div className="flex shrink-0 items-center border-t border-line px-2 pt-0.5 pb-[max(0.25rem,calc(env(safe-area-inset-bottom)-1.375rem))]">
+      <div className={`flex shrink-0 items-center px-2 pb-[max(0.25rem,calc(env(safe-area-inset-bottom)-1.375rem))] ${kitUpright ? 'pt-2' : 'border-t border-line pt-0.5'}`}>
         {kitUpright && (
           <div className="flex-1">
             <PlayBar />
@@ -113,9 +116,11 @@ function EditorSheet({
       aria-label="Grid editor"
       aria-hidden={!open || undefined}
       // Sideways, it covers the screen beside the rail (48 px), not the rail, and keeps clear of a notch on the right.
-      className={`fixed right-0 bottom-0 z-20 flex flex-col ${kitUpright ? '' : 'rounded-t-2xl'} ${
+      className={`fixed right-0 bottom-0 z-20 flex flex-col ${
+        kitUpright ? 'bg-bg' : 'rounded-t-2xl border-t border-line bg-panel shadow-[0_-6px_18px_color-mix(in_srgb,var(--shade)_8%,transparent)]'
+      } ${
         orientation === 'landscape' ? 'left-[calc(3rem+env(safe-area-inset-left))] pr-[env(safe-area-inset-right)]' : 'left-0'
-      } border-t border-line bg-panel shadow-[0_-6px_18px_color-mix(in_srgb,var(--shade)_8%,transparent)] ${drag || pull ? '' : slideTransition}`}
+      } ${drag || pull ? '' : slideTransition}`}
       style={{ ...(kitUpright ? { maxHeight: KIT_SHEET_MOST } : { height: EDITOR_SHEET_HEIGHT[orientation] }), transform }}
     >
       {!kitUpright && (
@@ -124,8 +129,8 @@ function EditorSheet({
         </div>
       )}
       <div className={`relative flex min-h-0 flex-col ${kitUpright ? '' : 'flex-1'}`}>
-        {/* The beat cards, centred between the ‹ and ›. */}
-        <div ref={cards} className={`min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain pb-2 ${kitUpright ? 'px-2 pt-2' : `flex-1 ${portrait ? 'px-2.5' : 'px-6'}`}`}>
+        {/* The beat cards, centred between the ‹ and ›. The kit's upright fade out over its 8 px margins, seen only where they scroll. */}
+        <div ref={cards} className={`min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain pb-2 ${kitUpright ? FADED : `flex-1 ${portrait ? 'px-2.5' : 'px-6'}`}`}>
           <div className={kit || portrait ? '' : 'flex gap-3'}>
             {!kitUpright && <div className="mb-2 empty:hidden">{kit ? <EditorHint tap /> : <StrokeChoices phone={orientation} />}</div>}
             {/* Sideways, the bars slide beside the darbuka's strokes, not over them. */}
