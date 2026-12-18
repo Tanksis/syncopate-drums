@@ -11,10 +11,10 @@ import { MAX_VOLUME, isKitExercise } from '@/core'
  * The layers in the header's Mix row, by the names it shows them under. Groove, which only the kit
  * has, is first: the row ends at the header's right, so Click and Line keep their places without it.
  */
-const LAYERS: { layer: Layer; name: string; title: string }[] = [
-  { layer: 'groove', name: 'Groove', title: 'The pattern and the feet' },
-  { layer: 'click', name: 'Click', title: 'The click' },
-  { layer: 'exercise', name: 'Line', title: "The exercise's own notes" },
+const LAYERS: { layer: Layer; name: string }[] = [
+  { layer: 'groove', name: 'Groove' },
+  { layer: 'click', name: 'Click' },
+  { layer: 'exercise', name: 'Line' },
 ]
 
 /** How long the pointer rests on a button before its panel opens, so one passing over opens nothing. */
@@ -34,7 +34,7 @@ const WHEEL_STEP_PX = 40
  * The header's Mix row: a toggle per layer (Groove, Click, Line, the darbuka's without Groove), its
  * dot lit while the layer plays and its volume as a percentage, or Off when muted. A click mutes or
  * unmutes it, and never anything else. Resting the pointer on one, or reaching it with the keyboard,
- * opens its volume under it: a slider and a percentage to type. The wheel and the arrow keys on it set
+ * opens its volume right under it: a slider and a percentage to type. The wheel and the arrow keys on it set
  * the volume too. The mutes and volumes are the device's. Under 1280 px wide the percentages are only in
  * the panels, to leave the header room.
  */
@@ -122,7 +122,6 @@ export function HeaderMix({ className = '' }: { className?: string }) {
 function MixToggle({
   layer,
   name,
-  title,
   open,
   onEnter,
   onLeave,
@@ -131,7 +130,6 @@ function MixToggle({
 }: {
   layer: Layer
   name: string
-  title: string
   open: boolean
   onEnter: (e: PointerEvent) => void
   onLeave: (e: PointerEvent) => void
@@ -194,31 +192,28 @@ function MixToggle({
       </button>
       {open && (
         // The padding joins it to the button, so the pointer never crosses a gap on its way.
-        <div className="absolute top-full right-0 z-30 pt-1.5">
-          <div role="group" aria-label={`${name} volume`} className="flex w-64 flex-col gap-2 rounded-lg border border-line bg-card p-3 text-xs shadow-popover">
-            <span className="text-mute">{title}</span>
-            <div className="flex items-center gap-2.5">
-              <Slider
-                label={`${name} volume`}
-                min={0}
-                max={MAX_VOLUME}
-                step={0.01}
-                value={volume}
-                reset={1}
-                onChange={(value, { dragging }) => (value !== volume || !dragging) && setVolume(value, dragging)}
-                className={`h-6 flex-1 ${muted ? 'opacity-50' : ''}`}
-              />
-              <ValueField
-                label={`${name} volume %`}
-                value={volume * 100}
-                unit="%"
-                min={0}
-                max={MAX_VOLUME * 100}
-                decimals={0}
-                onChange={(value) => setVolume(value / 100)}
-                className="w-14"
-              />
-            </div>
+        <div className="absolute top-full left-1/2 z-30 -translate-x-1/2 pt-1">
+          <div role="group" aria-label={`${name} volume`} className="flex w-56 items-center gap-2 rounded-lg border border-line bg-card p-2 shadow-popover">
+            <Slider
+              label={`${name} volume`}
+              min={0}
+              max={MAX_VOLUME}
+              step={0.01}
+              value={volume}
+              reset={1}
+              onChange={(value, { dragging }) => (value !== volume || !dragging) && setVolume(value, dragging)}
+              className={`h-6 flex-1 ${muted ? 'opacity-50' : ''}`}
+            />
+            <ValueField
+              label={`${name} volume %`}
+              value={volume * 100}
+              unit="%"
+              min={0}
+              max={MAX_VOLUME * 100}
+              decimals={0}
+              onChange={(value) => setVolume(value / 100)}
+              className="w-12"
+            />
           </div>
         </div>
       )}

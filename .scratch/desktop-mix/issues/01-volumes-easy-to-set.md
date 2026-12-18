@@ -2,7 +2,7 @@
 
 **The owner, 18 December 2026:** "the audio mix on desktop is very hard to control due to the sliding mechanism, but i still like the clean UI of it."
 
-**Status:** needs-info (a mockup for the owner to approve)
+**Status:** done (#264)
 
 **Depends on:** None
 
@@ -20,10 +20,16 @@ From `src/features/playback/HeaderMix.tsx`:
 
 The row looks as it does now, and a click still mutes. Pointing at a button, or focusing it, opens a small panel right under it with the app's own slider, a percentage you can type in, and double-click for 100%.
 
-- [ ] A mockup to try, approved by the owner
-- [ ] Nothing else in the header moves when the panel opens
-- [ ] It doesn't open when the pointer only passes over, and doesn't close while dragging
-- [ ] The mouse wheel over a button changes its volume, and the arrow keys still do
-- [ ] Dragging sideways on the button goes, so a click always mutes
-- [ ] The percentage shows at every width the row does
-- [ ] The phone doesn't change
+- [x] A mockup to try, approved by the owner
+- [x] Nothing else in the header moves when the panel opens
+- [x] It doesn't open when the pointer only passes over, and doesn't close while dragging
+- [x] The mouse wheel over a button changes its volume, and the arrow keys still do
+- [x] Dragging sideways on the button goes, so a click always mutes
+- [x] The percentage shows from 1280 px wide. Under that the header has no room for it, so it shows in the panel.
+- [x] The phone doesn't change
+
+## Built
+
+The owner, on the first version: "Looks good but just show the slider right below the button - it doesnt have to say "the click" for example." So the panel is only the slider and the percentage, centred under its button. Moving the volume of a layer that's off turns it on.
+
+![The panel under Click](../mix-panel.png)
