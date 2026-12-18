@@ -2,7 +2,7 @@
 // Either sidebar collapses to a rail; below 1000 px both open over the notation, and at 1024 px and
 // below Practice's settings are drawers. The editor appears only in editing mode below the notation.
 // The header's switch shows the Metronome beside the settings, without the Browser.
-// Below 640 px, the phone layout: a column of header, notation, transport bar and tab bar, with the
+// Below 640 px, the phone layout: a column of header, notation, Practice's panel and tab bar, with the
 // editor sheet sliding up over the foot of it, and the sidebars sliding in over the whole screen.
 // Turned sideways, the header and tab bar give way to a rail of icons down the left.
 
@@ -277,12 +277,12 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
           {/* Sideways there's no header: the name sits over the notation, and the rail's lit icon names the Metronome. */}
           {landscape && practicing && !editing && (
             <div className="relative flex shrink-0 gap-3 pt-1.5 pr-[max(1rem,var(--safe-right))] pl-3 text-sm text-ink">
-              {/* Finger-sized, over the notation's empty top margin, so the row stays low. */}
-              <div className="relative z-10 -mt-1.5 flex h-6.5 min-w-0 text-base font-semibold [&_button]:h-11 [&_button]:text-ink [&>span]:leading-11 [&>span]:text-ink">
+              {/* Finger-sized, over the notation's empty top margin and the first visit's sheet, so the row stays low. */}
+              <div className="relative z-21 -mt-1.5 flex h-6.5 min-w-0 text-base font-semibold [&_button]:h-11 [&_button]:text-ink [&>span]:leading-11 [&>span]:text-ink">
                 <ExerciseName plain className="max-w-full" />
               </div>
               {/* Out of the row, which keeps its height: it stands out over the notation's top margin. */}
-              <SaveFailed className="absolute top-1 right-[max(0.5rem,var(--safe-right))] z-10 max-w-3/4" />
+              <SaveFailed className="absolute top-1 right-[max(0.5rem,var(--safe-right))] z-21 max-w-3/4" />
             </div>
           )}
           {/* Swipe left for settings or right for Home, but not over the sliding line, which a swipe on the grid moves. */}
