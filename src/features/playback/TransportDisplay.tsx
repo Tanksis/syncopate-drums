@@ -14,11 +14,9 @@ const STOPPED = '– . – . –'
  * The header's transport display: a recessed panel of figures in the mono face, each under a small
  * label. POSITION is where the drummer is (bar . beat . sixteenth, `positionLabel`), or where a
  * paused playback resumes; TEMPO the BPM, set here too (`TempoFigure`); METER the time signature, or LOOP the bars while a loop
- * range is set. Tabular figures in fixed widths, so nothing shifts as they change. `compact`, in the
- * Stand view, has no METER, and its TEMPO is only to read.
+ * range is set. Tabular figures in fixed widths, so nothing shifts as they change.
  */
-export function TransportDisplay({ compact = false }: { compact?: boolean }) {
-  const bpm = useAppStore((s) => s.editor.exercise.practice.bpm)
+export function TransportDisplay() {
   const timeSignature = useAppStore((s) => s.editor.exercise.timeSignature)
   const loopRange = useAppStore((s) => s.editor.exercise.practice.loopRange)
   const barCount = useAppStore((s) => s.editor.exercise.bars.length)
@@ -27,19 +25,13 @@ export function TransportDisplay({ compact = false }: { compact?: boolean }) {
     <div
       role="group"
       aria-label="Transport"
-      className={`flex h-11 shrink-0 items-center rounded-md border border-line bg-display font-mono tabular-nums ${compact ? 'gap-3 px-2.5' : 'gap-2 px-1.5 min-[760px]:gap-5 min-[760px]:px-4'}`}
+      className="flex h-11 shrink-0 items-center gap-2 rounded-md border border-line bg-display px-1.5 font-mono tabular-nums min-[760px]:gap-5 min-[760px]:px-4"
     >
-      <Figure label="Position" className={compact ? 'w-[7.5rem] max-[680px]:w-24' : 'w-24 [word-spacing:-0.4em]'}>
+      <Figure label="Position" className="w-24 [word-spacing:-0.4em]">
         <Position />
       </Figure>
-      {compact ? (
-        <Figure label="Tempo" className="w-16">
-          {bpm.toFixed(2)}
-        </Figure>
-      ) : (
-        <TempoFigure />
-      )}
-      {compact ? null : loop ? (
+      <TempoFigure />
+      {loop ? (
         <Figure label="Loop" className="w-16">
           {loop.first === loop.last ? `${loop.first + 1}` : `${loop.first + 1}–${loop.last + 1}`}
         </Figure>

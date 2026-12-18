@@ -38,10 +38,10 @@ export function PracticePanel() {
  */
 export function SidewaysPracticePanel({ onEdit, onCopy }: { onEdit?: () => void; onCopy?: () => void }) {
   return (
-    <div className="flex shrink-0 gap-2 pr-[max(0.5rem,var(--safe-right))] pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-2">
+    <div className="flex shrink-0 gap-2 pr-[max(0.5rem,var(--safe-right))] max-[640px]:gap-1.5 pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-2">
       <div aria-label="Transport" role="toolbar" className="flex min-w-0 flex-1 overflow-hidden rounded-xl bg-soft">
-        <div className="flex min-w-0 flex-1 gap-1 p-0.5">
-          <PlayPauseButton className="h-11 w-17 max-[640px]:w-13" />
+        <div className="flex min-w-0 flex-1 gap-1 p-0.5 max-[640px]:gap-0.5">
+          <PlayPauseButton className="h-11 w-17 max-[640px]:w-11" />
           <Tempo stepClass="w-11!" />
         </div>
         <div className="grid w-1/2 shrink-0 grid-cols-5 [&>button]:h-12 max-[640px]:w-[57%] max-[640px]:[&>button]:pl-1.5 max-[640px]:[&>button]:tracking-tight">

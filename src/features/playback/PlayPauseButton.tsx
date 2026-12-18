@@ -2,11 +2,7 @@ import { useAppStore } from '@/app/store'
 import { keepFocus } from '@/components/keepFocus'
 import { togglePause } from './transport'
 
-/** Play: a square button, big enough for a thumb, that a long press doesn't select or call out. */
-const roundButtonClass =
-  'flex shrink-0 cursor-pointer touch-manipulation select-none items-center justify-center rounded-lg border font-semibold [-webkit-touch-callout:none]'
-
-/** The phone's play/pause, big enough for a thumb. */
+/** The phone's play/pause, big enough for a thumb. A long press doesn't select it or call it out. */
 export function PlayPauseButton({ className }: { className: string }) {
   const playing = useAppStore((s) => s.playing)
   return (
@@ -16,7 +12,7 @@ export function PlayPauseButton({ className }: { className: string }) {
       // Keep focus off the buttons, so Space pauses rather than clicking them.
       onMouseDown={keepFocus}
       onClick={togglePause}
-      className={`${roundButtonClass} ${className} border-play-button-edge bg-play-button text-lg/none text-on-play-button active:opacity-80`}
+      className={`flex shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-lg border font-semibold select-none [-webkit-touch-callout:none] ${className} border-play-button-edge bg-play-button text-lg/none text-on-play-button active:opacity-80`}
     >
       <span aria-hidden>{playing ? '❚❚' : '▶'}</span>
     </button>
