@@ -95,27 +95,30 @@ export function PatternDialog({
             </span>
           )}
         </label>
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-mute">Grid</span>
-          {/* A click keeps focus in the pattern field, so Enter still fills. */}
-          <Segmented label="Grid" options={GRIDS.map((option) => ({ value: option.grid, label: option.name }))} value={grid} onChange={setGrid} />
+        {/* Side by side on a phone held sideways, so the buttons stay in sight. */}
+        <div className="flex flex-col gap-3 [@media(max-height:420px)_and_(pointer:coarse)]:flex-row [@media(max-height:420px)_and_(pointer:coarse)]:justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-mute">Grid</span>
+            {/* A click keeps focus in the pattern field, so Enter still fills. */}
+            <Segmented label="Grid" options={GRIDS.map((option) => ({ value: option.grid, label: option.name }))} value={grid} onChange={setGrid} />
+          </div>
+          {askBars && (
+            <label className="flex items-center justify-between gap-2">
+              <span className="text-mute">Bars</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAX_BARS}
+                value={barsText}
+                aria-invalid={!barsValid}
+                onChange={(e) => setBarsText(e.currentTarget.value)}
+                onKeyDown={submitOnEnter}
+                className="w-20 rounded-md border border-edge bg-card px-2 py-1 text-base outline-none focus:border-accent aria-invalid:border-danger"
+              />
+            </label>
+          )}
         </div>
-        {askBars && (
-          <label className="flex items-center justify-between gap-2">
-            <span className="text-mute">Bars</span>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={MAX_BARS}
-              value={barsText}
-              aria-invalid={!barsValid}
-              onChange={(e) => setBarsText(e.currentTarget.value)}
-              onKeyDown={submitOnEnter}
-              className="w-20 rounded-md border border-edge bg-card px-2 py-1 text-base outline-none focus:border-accent aria-invalid:border-danger"
-            />
-          </label>
-        )}
       </div>
     </Dialog>
   )

@@ -223,13 +223,14 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
   if (saveFailed && !messageRoom) setMessageRoom(true)
   // Editing, the notation is one sliding line, in what room the sheet leaves.
   const sliding = editing
-  // The failed-save message lies over the notation's foot, but for a phone held sideways while practicing, which shows it beside the name.
-  const messageOver = !landscape || editing
-  const room = [editing && underSheet, messageRoom && messageOver && SAVE_FAILED_HEIGHT].filter(Boolean).join(' + ')
+  // The failed-save message lies over the notation's foot, but for a phone held sideways, which shows it beside the
+  // name, and for editing, where it lies over the bar numbers (`EditingBars`), as the sliding line has no room to give.
+  const messageOver = !landscape && !editing
+  const room = editing ? underSheet : messageRoom && messageOver ? SAVE_FAILED_HEIGHT : undefined
   return (
     <div className="relative flex h-dvh overflow-hidden">
       {landscape && !editing && (
-        <nav aria-label="Screens" className="flex w-[calc(3rem+var(--safe-left))] shrink-0 flex-col items-center gap-1 pt-1 pb-1.5 pl-[var(--safe-left)]">
+        <nav aria-label="Screens" className="flex w-[calc(3rem+var(--safe-left))] shrink-0 flex-col items-center pt-0.5 pb-1 pl-[var(--safe-left)]">
           <ScreenTabs place="rail" />
           {/* These are the screen's own, so not over Home. */}
           {practicing && !browsing && (
@@ -252,7 +253,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
       <div className={`relative flex min-w-0 flex-1 flex-col overflow-hidden ${landscape && editing ? 'pr-[var(--safe-right)] pl-[var(--safe-left)]' : ''}`}>
         <div inert={browsing} className="contents">
           {practicing && editing && (
-            <PhoneEditingHeader name={<ExerciseName plain className="w-full justify-start! text-left" />} bars={landscape ? <BarNumbers /> : undefined} onBack={closeEditor} />
+            <PhoneEditingHeader name={<ExerciseName plain className="w-full justify-start! text-left" />} bars={landscape ? <EditingBars /> : undefined} onBack={closeEditor} />
           )}
           {!landscape && practicing && !editing && (
             <PhonePracticeHeader
@@ -272,14 +273,14 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
               </PhoneHeaderButton>
             </header>
           )}
-          <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
-          {!practicing && <SaveFailed className="border-b border-line bg-card py-1.5 pr-[max(0.75rem,var(--safe-right))] pl-3" />}
+          <NotSaving className="px-3 py-1 text-xs" />
+          {!practicing && <SaveFailed className="mx-2 my-1 mr-[max(0.5rem,var(--safe-right))] shrink-0" />}
           {/* Sideways there's no header: the name sits over the notation, and the rail's lit icon names the Metronome. */}
           {landscape && practicing && !editing && (
-            <div className="flex shrink-0 gap-3 pt-1.5 pr-[max(1rem,var(--safe-right))] pl-3 text-sm text-ink">
+            <div className="relative flex shrink-0 gap-3 pt-1.5 pr-[max(1rem,var(--safe-right))] pl-3 text-sm text-ink">
               <ExerciseName className="max-w-full" />
-              {/* Shorter than the name, so the row keeps its height; its buttons stand out over the notation's top margin. */}
-              <SaveFailed className="relative z-10 ml-auto h-5 max-w-3/4 min-w-0" />
+              {/* Out of the row, which keeps its height: it stands out over the notation's top margin. */}
+              <SaveFailed className="absolute top-1 right-[max(0.5rem,var(--safe-right))] z-10 max-w-3/4" />
             </div>
           )}
           {/* Swipe left for settings or right for Home, but not over the sliding line, which a swipe on the grid moves. */}
@@ -288,19 +289,19 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
               <MetronomeScreen landscape={landscape} />
             ) : (
               <>
-                {sliding && !landscape && <BarNumbers />}
-                <NotationView sliding={sliding} coveredBottom={room && !sliding ? `calc(${room})` : undefined} />
-                {/* The sliding line is drawn to fit over them, so nothing on it is covered. */}
-                {sliding && <div aria-hidden className="shrink-0" style={{ height: `calc(${room})` }} />}
-                {/* Over the notation's foot, above the transport bar or the editor sheet. */}
+                {sliding && !landscape && <EditingBars />}
+                <NotationView sliding={sliding} coveredBottom={sliding ? undefined : room} />
+                {/* The sliding line is drawn to fit over the sheet, so nothing on it is covered. */}
+                {sliding && <div aria-hidden className="shrink-0" style={{ height: room }} />}
+                {/* Over the notation's foot, above the transport. */}
                 {messageOver && (
-                  <div className="absolute inset-x-0 z-10" style={{ bottom: editing ? underSheet : 0, height: saveFailed ? SAVE_FAILED_HEIGHT : 0 }}>
-                    <SaveFailed className="h-full border-t border-line bg-card px-3" />
+                  <div className="absolute inset-x-0 bottom-0 z-10" style={{ height: saveFailed ? SAVE_FAILED_HEIGHT : 0 }}>
+                    <SaveFailed className="mx-2" />
                   </div>
                 )}
                 <FirstRunSheet examples />
-                {/* Over the failed-save message, when that's there too. */}
-                {!kit && <DarbukaSoundsMessage className={saveFailed && messageOver ? 'bottom-15' : 'bottom-3'} />}
+                {/* Above the failed-save message, when that's there too. While editing it's over the bar numbers instead. */}
+                {!kit && !editing && <DarbukaSoundsMessage className={saveFailed && messageOver ? 'bottom-13' : 'bottom-1'} />}
               </>
             )}
           </div>
@@ -329,9 +330,9 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
           className={`absolute inset-x-0 top-0 z-25 pt-[env(safe-area-inset-top)] ${landscape ? 'bottom-0 pr-[var(--safe-right)]' : selecting ? 'bottom-0' : ABOVE_TAB_BAR}`}
         >
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
+            <NotSaving className="px-3.5 py-1 text-xs" />
             {/* The screen's own is under this one, and a failed save is why a change of instrument stays where it is. */}
-            <SaveFailed className="shrink-0 border-b border-line bg-card px-3 py-1.5" />
+            <SaveFailed className="mx-2 my-1 shrink-0" />
             <div className="flex min-h-0 flex-1">{home}</div>
           </div>
         </SidebarFullScreen>
@@ -342,6 +343,24 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
       <SidebarFullScreen side="right" open={settings.state === 'overlay'} pull={Math.min(0, screenSwipe.offset.x)} onClose={settings.onCollapse}>
         {onMetronome ? <PhoneMetronomeSettings onDone={settings.onCollapse} /> : <PhoneSettings onDone={settings.onCollapse} />}
       </SidebarFullScreen>
+    </div>
+  )
+}
+
+/**
+ * The bar numbers while editing, with a failed save or missing darbuka sounds over them until it's put right, so the
+ * sliding line keeps its size and its place. With both, the failed save comes first. A swipe, the notation and the bar menu still reach every bar.
+ */
+function EditingBars() {
+  const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
+  const covered = useAppStore((s) => s.failedSaves.length > 0 || (!isKitExercise(s.editor.exercise) && s.darbukaSounds !== 'ok'))
+  return (
+    <div className="relative shrink-0">
+      <div inert={covered} className={covered ? 'invisible' : ''}>
+        <BarNumbers />
+      </div>
+      {!kit && <DarbukaSoundsMessage className="inset-y-0" />}
+      <SaveFailed className="absolute inset-x-2 inset-y-0 z-30" />
     </div>
   )
 }
@@ -372,7 +391,7 @@ function PhoneHeaderButton({
   label: string
   expanded: boolean
   onClick: () => void
-  /** On the rail down the side of a phone turned sideways, where it's as small as the screen tabs beside it. */
+  /** On the rail down the side of a phone turned sideways, where it's as quiet as the screen tabs over it. */
   rail?: boolean
   className?: string
   children: ReactNode
@@ -385,7 +404,7 @@ function PhoneHeaderButton({
       aria-label={label}
       aria-expanded={expanded}
       onClick={onClick}
-      className={`active:bg-hover ${rail ? 'size-10! text-mute' : ''} ${className}`}
+      className={`active:bg-hover ${rail ? 'text-mute' : ''} ${className}`}
     >
       <span aria-hidden className="flex [&>svg]:size-5">
         {children}

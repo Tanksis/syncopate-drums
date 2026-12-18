@@ -12,7 +12,7 @@ import { ClicksPerBeatEditor } from './Clicks'
  */
 export function RhythmSheet({ onDone }: { onDone: () => void }) {
   return (
-    <Sheet title="Rhythm" onDone={onDone}>
+    <Sheet title="Rhythm" onDone={onDone} scrollBody>
       <TimeSignature />
       <ClicksPerBeatEditor />
     </Sheet>
