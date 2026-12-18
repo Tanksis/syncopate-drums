@@ -38,7 +38,7 @@ export function WriteBarOne({ home = false }: { home?: boolean }) {
 /**
  * The first visit's sheet (ADR 0020): four empty bars, faded, under "Write a line from your book",
  * a line of help, and Write bar 1, which starts editing on bar 1. It covers the sheet it sits on
- * (its parent, positioned). `examples` adds the example links under it, on a phone, where there's
+ * (its parent, positioned). On a short screen, a phone held sideways, the bars and the help go, and what's left scrolls if it still doesn't fit. `examples` adds the example links under it, on a phone, where there's
  * no strip under the sheet for them.
  */
 export function FirstRunSheet({ examples = false }: { examples?: boolean }) {
@@ -46,12 +46,15 @@ export function FirstRunSheet({ examples = false }: { examples?: boolean }) {
   const phone = usePhoneWindow()
   if (!firstRun) return null
   return (
-    <div data-sheet={phone ? undefined : ''} className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-paper px-6 text-center text-ink">
+    <div data-sheet={phone ? undefined : ''} className="absolute inset-0 z-20 flex flex-col items-center gap-4 overflow-y-auto bg-paper px-6 py-3 text-center text-ink [@media(max-height:420px)]:gap-3">
+      {/* Centred, or from the top when it doesn't fit, so none of it is out of reach. */}
+      <div aria-hidden className="mt-auto" />
       <EmptyBars />
       <h2 className="m-0 text-xl font-bold">Write a line from your book</h2>
-      <p className="m-0 max-w-md text-mute">Click a square in the grid to add a hit. The notation writes itself as you go, with the sticking underneath.</p>
+      <p className="m-0 max-w-md text-mute [@media(max-height:420px)]:hidden">Click a square in the grid to add a hit. The notation writes itself as you go, with the sticking underneath.</p>
       <WriteBarOne />
       {examples && <ExampleLinks className="flex-wrap justify-center" />}
+      <div aria-hidden className="mb-auto" />
     </div>
   )
 }
@@ -82,7 +85,7 @@ export function ExampleLinks({ className = '' }: { className?: string }) {
 /** Four empty bars of a five-line staff, faded: the sheet the drummer is about to fill. */
 function EmptyBars() {
   return (
-    <div aria-hidden className="flex w-full max-w-2xl opacity-30">
+    <div aria-hidden className="flex w-full max-w-2xl shrink-0 opacity-30 [@media(max-height:420px)]:hidden">
       {[0, 1, 2, 3].map((bar) => (
         <div key={bar} className="flex h-10 flex-1 flex-col justify-between border-r border-ink first:border-l">
           {[0, 1, 2, 3, 4].map((line) => (
