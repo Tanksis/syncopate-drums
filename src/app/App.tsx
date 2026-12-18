@@ -278,7 +278,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
           {landscape && practicing && !editing && (
             <div className="relative flex shrink-0 gap-3 pt-1.5 pr-[max(1rem,var(--safe-right))] pl-3 text-sm text-ink">
               {/* Finger-sized, over the notation's empty top margin, so the row stays low. */}
-              <div className="relative z-10 -mt-1.5 flex h-6.5 min-w-0 text-base font-semibold [&_button]:h-11 [&_button]:text-ink">
+              <div className="relative z-10 -mt-1.5 flex h-6.5 min-w-0 text-base font-semibold [&_button]:h-11 [&_button]:text-ink [&>span]:leading-11 [&>span]:text-ink">
                 <ExerciseName plain className="max-w-full" />
               </div>
               {/* Out of the row, which keeps its height: it stands out over the notation's top margin. */}

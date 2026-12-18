@@ -44,7 +44,7 @@ export function SidewaysPracticePanel({ onEdit, onCopy }: { onEdit?: () => void;
           <PlayPauseButton className="h-11 w-17 max-[640px]:w-11" />
           <Tempo stepClass="w-11!" />
         </div>
-        <div className="grid w-1/2 shrink-0 grid-cols-5 [&>button]:h-12 max-[640px]:w-[57%] max-[640px]:[&>button]:pl-1.5 max-[640px]:[&>button]:tracking-tight">
+        <div className="grid w-1/2 shrink-0 grid-cols-5 [&>button]:h-12 max-[640px]:w-[56%] max-[640px]:[&>button]:pl-1.5 max-[640px]:[&>button]:tracking-tight">
           <PresetCells />
           <ClickCell />
           <LoopCell />
