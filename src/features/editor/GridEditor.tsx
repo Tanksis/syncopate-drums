@@ -119,7 +119,7 @@ function EditorSheet({
       className={`fixed right-0 bottom-0 z-20 flex flex-col ${
         kitUpright ? 'bg-bg' : 'rounded-t-2xl border-t border-line bg-panel shadow-[0_-6px_18px_color-mix(in_srgb,var(--shade)_8%,transparent)]'
       } ${
-        orientation === 'landscape' ? 'left-[calc(3rem+env(safe-area-inset-left))] pr-[env(safe-area-inset-right)]' : 'left-0'
+        orientation === 'landscape' ? 'left-[calc(3rem+var(--safe-left))] pr-[var(--safe-right)]' : 'left-0'
       } ${drag || pull ? '' : slideTransition}`}
       style={{ ...(kitUpright ? { maxHeight: KIT_SHEET_MOST } : { height: EDITOR_SHEET_HEIGHT[orientation] }), transform }}
     >

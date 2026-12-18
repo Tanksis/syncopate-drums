@@ -54,7 +54,7 @@ export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) 
   const sheet = rhythmOpen && <RhythmSheet onDone={() => setRhythmOpen(false)} />
   if (landscape)
     return (
-      <main aria-label="Metronome" className="relative flex min-h-0 flex-1 items-center gap-2 touch-pan-y overflow-auto bg-bg pr-[max(0.5rem,env(safe-area-inset-right))] pl-2 min-[760px]:gap-6 min-[760px]:pl-6">
+      <main aria-label="Metronome" className="relative flex min-h-0 flex-1 items-center gap-2 touch-pan-y overflow-auto bg-bg pr-[max(0.5rem,var(--safe-right))] pl-2 min-[760px]:gap-6 min-[760px]:pl-6">
         <Flash />
         <FitDial beat={beat} bpm={bpm} className="h-full w-[42%] min-w-0 max-w-80" />
         <div className="flex min-w-80 flex-1 flex-col gap-2.5 py-2 [@media(max-height:335px)]:gap-1 [@media(max-height:335px)]:py-1">

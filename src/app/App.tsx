@@ -226,7 +226,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
   return (
     <div className="relative flex h-dvh overflow-hidden">
       {landscape && (
-        <nav aria-label="Screens" className="flex w-[calc(3rem+env(safe-area-inset-left))] shrink-0 flex-col items-center gap-1 pt-1 pb-1.5 pl-[env(safe-area-inset-left)]">
+        <nav aria-label="Screens" className="flex w-[calc(3rem+var(--safe-left))] shrink-0 flex-col items-center gap-1 pt-1 pb-1.5 pl-[var(--safe-left)]">
           <ScreenTabs place="rail" />
           {/* These are the screen's own, so not over Home. */}
           {practicing && !browsing && (
@@ -266,10 +266,10 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
             </header>
           )}
           <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />
-          {!practicing && <SaveFailed className="border-b border-line bg-card py-1.5 pr-[max(0.75rem,env(safe-area-inset-right))] pl-3" />}
+          {!practicing && <SaveFailed className="border-b border-line bg-card py-1.5 pr-[max(0.75rem,var(--safe-right))] pl-3" />}
           {/* Sideways there's no header: the name sits over the notation, and the rail's lit icon names the Metronome. */}
           {landscape && practicing && (
-            <div className="flex shrink-0 gap-3 pt-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-3 text-sm text-ink">
+            <div className="flex shrink-0 gap-3 pt-1.5 pr-[max(1rem,var(--safe-right))] pl-3 text-sm text-ink">
               <ExerciseName className="max-w-full" />
               {/* Shorter than the name, so the row keeps its height; its buttons stand out over the notation's top margin. */}
               <SaveFailed className="relative z-10 ml-auto h-5 max-w-3/4 min-w-0" />
@@ -326,7 +326,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
           // Selecting exercises, a stray swipe would lose the ticks; Cancel is the way out.
           onClose={selecting ? undefined : () => setBrowsing(false)}
           onOpened={stopExercise}
-          className={`absolute inset-x-0 top-0 z-25 pt-[env(safe-area-inset-top)] ${landscape ? 'bottom-0 pr-[env(safe-area-inset-right)]' : selecting ? 'bottom-0' : ABOVE_TAB_BAR}`}
+          className={`absolute inset-x-0 top-0 z-25 pt-[env(safe-area-inset-top)] ${landscape ? 'bottom-0 pr-[var(--safe-right)]' : selecting ? 'bottom-0' : ABOVE_TAB_BAR}`}
         >
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <NotSaving className="border-b border-line bg-card px-3 py-1 text-xs" />

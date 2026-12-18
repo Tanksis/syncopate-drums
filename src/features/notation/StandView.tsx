@@ -28,7 +28,7 @@ export function StandView() {
 
   return (
     <main aria-label="Stand view" className="flex h-dvh flex-col overflow-hidden bg-bg">
-      <header className="relative flex shrink-0 items-center gap-3 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 max-[680px]:gap-2 pr-[max(0.75rem,env(safe-area-inset-right))] pl-[max(0.75rem,env(safe-area-inset-left))]">
+      <header className="relative flex shrink-0 items-center gap-3 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 max-[680px]:gap-2 pr-[max(0.75rem,var(--safe-right))] pl-[max(0.75rem,var(--safe-left))]">
         {flash && count?.beat === 0 && (
           <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-accent motion-safe:animate-[stand-flash_180ms_ease-out_forwards]" />
         )}
@@ -61,7 +61,7 @@ export function StandView() {
           ))}
         </div>
       </header>
-      <div className="relative flex min-h-0 flex-1 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
+      <div className="relative flex min-h-0 flex-1 pr-[var(--safe-right)] pb-[env(safe-area-inset-bottom)] pl-[var(--safe-left)]">
         <NotationView standPage={page} />
         {!kit && <DarbukaSoundsMessage className="bottom-[calc(0.75rem+env(safe-area-inset-bottom))]" />}
       </div>

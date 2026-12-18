@@ -154,6 +154,19 @@
   --shade: #000000;
 }
 
+/*
+ * The room to leave at the screen's sides for the camera, or none where the browser already has (sideInsets.ts).
+ * Use these, not env(safe-area-inset-left) or -right.
+ */
+:root {
+  --safe-left: env(safe-area-inset-left);
+  --safe-right: env(safe-area-inset-right);
+}
+:root[data-browser-insets] {
+  --safe-left: 0px;
+  --safe-right: 0px;
+}
+
 /* The phone layout (PHONE in useMediaQuery.ts): one ground behind everything, the notation included. */
 @media (width < 640px), (height < 500px) and (pointer: coarse) {
   :root {

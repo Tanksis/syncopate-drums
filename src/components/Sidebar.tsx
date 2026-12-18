@@ -111,7 +111,7 @@ export function SidebarFullScreen({
   pull,
   onClose,
   onOpened,
-  className = 'fixed inset-0 z-30 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]',
+  className = 'fixed inset-0 z-30 pt-[env(safe-area-inset-top)] pr-[var(--safe-right)] pb-[env(safe-area-inset-bottom)] pl-[var(--safe-left)]',
   children,
 }: {
   side: Side

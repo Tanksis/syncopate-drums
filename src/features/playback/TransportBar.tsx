@@ -27,7 +27,7 @@ export function TransportBar({ onEdit, onCopy, slim = false }: { onEdit?: () => 
       aria-label="Transport"
       role="toolbar"
       className={`flex shrink-0 items-center gap-3 ${
-        slim ? 'pt-1 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(0.25rem,calc(env(safe-area-inset-bottom)-0.75rem))] pl-4' : 'px-3 py-2'
+        slim ? 'pt-1 pr-[max(1rem,var(--safe-right))] pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-4' : 'px-3 py-2'
       }`}
     >
       <PlayPauseButton className={slim ? 'size-11' : 'size-12'} />
