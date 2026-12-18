@@ -21,9 +21,10 @@ function appBuild(): string {
   return commit ? `${version}+${commit}` : version
 }
 
-// Served from GitHub Pages at https://tanksis.github.io/syncopate-drums/
-export default defineConfig({
-  base: '/syncopate-drums/',
+// Served from GitHub Pages at https://tanksis.github.io/syncopate-drums/, and from the root of the iPhone app (`--mode ios`, ADR 0024).
+export default defineConfig(({ mode }) => ({
+  base: mode === 'ios' ? '/' : '/syncopate-drums/',
+  build: { outDir: mode === 'ios' ? 'dist-ios' : 'dist' },
   plugins: [react(), tailwindcss()],
   define: { __APP_BUILD__: JSON.stringify(appBuild()) },
   resolve: {
@@ -32,4 +33,4 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
   },
-})
+}))

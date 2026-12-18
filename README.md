@@ -27,7 +27,7 @@ The app is live, released as v0.1.0; v1.0.0 will be the public launch. Since v0.
 
 ## Stack
 
-TypeScript, Vite and React 19 with Zustand; Tailwind CSS 4; VexFlow 5 for notation; a custom Web Audio scheduler (timed by a worker) with CC0 drum samples from Virtuosity Drums; IndexedDB via `idb`; self-hosted Fontsource fonts; Vitest. All shipped dependencies are MIT, ISC or CC0, and the fonts OFL-1.1. GitHub Actions runs the tests and deploys to GitHub Pages.
+TypeScript, Vite and React 19 with Zustand; Tailwind CSS 4; VexFlow 5 for notation; a custom Web Audio scheduler (timed by a worker) with CC0 drum samples from Virtuosity Drums; IndexedDB via `idb`; self-hosted Fontsource fonts; Vitest. All shipped dependencies are MIT, ISC or CC0, and the fonts OFL-1.1, but for tslib (0BSD), in the iPhone app. GitHub Actions runs the tests and deploys to GitHub Pages.
 
 ## Development
 
@@ -41,6 +41,18 @@ npm run typecheck    # TypeScript across the core, app and config
 npm run build        # type check + production build into dist/
 npm run preview      # serve the production build
 ```
+
+### The iPhone app
+
+The same web app in a [Capacitor](docs/adr/0024-an-iphone-app-around-the-web-app.md) shell. Building it needs a Mac with Xcode 26 or later.
+
+```sh
+npm install
+npm run ios          # build the web app into the Xcode project; again after every change
+npx cap open ios     # open it in Xcode
+```
+
+In Xcode, choose the App target, then Signing & Capabilities, and pick your team. Plug in the iPhone, choose it at the top and press Run. The first time, the iPhone asks for Developer Mode (Settings > Privacy & Security).
 
 The code is split into:
 
