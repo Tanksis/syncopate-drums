@@ -6,6 +6,8 @@
 // editor sheet sliding up over the foot of it, and the sidebars sliding in over the whole screen.
 // Turned sideways, the header and tab bar give way to a rail of icons down the left.
 
+import { TitleBar } from '@/app/TitleBar'
+import { IN_DESKTOP_APP } from '@/app/desktop'
 import type { ReactNode, RefObject } from 'react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BarNumbers } from '@/features/editor/BarNumbers'
@@ -52,6 +54,15 @@ import { useSwipe } from '@/components/useSwipe'
 import { HelpIcon, PencilIcon, SettingsIcon } from '@/components/icons'
 import { isBuiltIn, isKitExercise } from '@/core'
 
+function WorkstationHeader({ children }: { children: ReactNode }) {
+  if (IN_DESKTOP_APP) return <TitleBar>{children}</TitleBar>
+  return (
+    <header className="flex shrink-0 items-center gap-1.5 border-b border-line bg-card px-2 min-[900px]:gap-3 min-[900px]:px-4">
+      {children}
+    </header>
+  )
+}
+
 export function App() {
   const layout = useWorkstationLayout()
   const sidebars = useSidebars(layout)
@@ -70,6 +81,7 @@ export function App() {
   if (phone)
     return (
       <>
+        {IN_DESKTOP_APP && <TitleBar />}
         <PhoneLayout settings={sidebars.settings} onHelp={openHelp} />
         <TurnAnnouncer />
         {help}
@@ -79,8 +91,8 @@ export function App() {
     <div className="flex h-dvh flex-col">
       {/* One header on both screens: the name and the switch first, so they never move when the screen does. On
           Practice, Play, the transport display and the Mix row follow. */}
-      <header className="flex shrink-0 items-center gap-1.5 border-b border-line bg-card px-2 min-[900px]:gap-3 min-[900px]:px-4">
-        <Wordmark />
+      <WorkstationHeader>
+        <Wordmark compact={IN_DESKTOP_APP} />
         <ScreenTabs place="header" />
         {!onMetronome && (
           <>
@@ -88,10 +100,10 @@ export function App() {
             <TransportDisplay />
           </>
         )}
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 min-[900px]:gap-3">
-          {/* Under 1200 px the Mix row folds into the speaker's panel. */}
-          {!onMetronome && <HeaderMix className="hidden min-[1200px]:flex" />}
-          <div className={onMetronome ? 'contents' : 'contents min-[1200px]:hidden'}>
+        <div className={`flex min-w-0 flex-1 items-center justify-end gap-1.5 ${IN_DESKTOP_APP ? 'min-[1100px]:gap-3' : 'min-[900px]:gap-3'}`}>
+          {/* Leave room to drag the desktop window even with three Mix layers. */}
+          {!onMetronome && <HeaderMix className={IN_DESKTOP_APP ? 'hidden min-[1440px]:flex' : 'hidden min-[1200px]:flex'} />}
+          <div className={onMetronome ? 'contents' : IN_DESKTOP_APP ? 'contents min-[1440px]:hidden' : 'contents min-[1200px]:hidden'}>
             <SoundButton />
           </div>
           <Button size="md" icon aria-label="Help" title="Help and about" onClick={openHelp}>
@@ -100,7 +112,7 @@ export function App() {
           <AppearanceButton />
           <SettingsToggle {...sidebars.settings} />
         </div>
-      </header>
+      </WorkstationHeader>
       <NotSaving className="border-b border-line bg-card px-4 py-1" />
       <TurnAnnouncer />
       {help}
@@ -227,7 +239,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
   const messageOver = !landscape && !editing
   const room = editing ? underSheet : messageRoom && messageOver ? SAVE_FAILED_HEIGHT : undefined
   return (
-    <div className="relative flex h-dvh overflow-hidden">
+    <div className={`relative flex overflow-hidden ${IN_DESKTOP_APP ? 'h-[calc(100dvh-2.75rem)] [contain:layout]' : 'h-dvh'}`}>
       {landscape && !editing && (
         <nav aria-label="Screens" className="flex w-[calc(3rem+var(--safe-left))] shrink-0 flex-col items-center pt-0.5 pb-1 pl-[var(--safe-left)]">
           <ScreenTabs place="rail" />

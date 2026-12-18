@@ -1,3 +1,4 @@
+import { TitleBar } from '@/app/TitleBar'
 import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
 import { DARBUKA_ENABLED } from '@/app/darbuka'
@@ -105,8 +106,10 @@ export function HelpPage({ onClose }: { onClose: () => void }) {
       aria-label="Help"
       className={`border-line p-0 text-ink backdrop:bg-shade/30 ${
         phone
-          ? 'm-0 h-dvh max-h-none bg-bg w-full max-w-none border-0 pt-[env(safe-area-inset-top)] pr-[var(--safe-right)] pb-[env(safe-area-inset-bottom)] pl-[var(--safe-left)]'
-          : 'm-auto bg-panel h-[min(44rem,calc(100dvh-4rem))] w-[42rem] max-w-[calc(100vw-2rem)] rounded-lg border shadow-popover'
+          ? `m-0 h-dvh max-h-none bg-bg w-full max-w-none border-0 pr-[var(--safe-right)] pb-[env(safe-area-inset-bottom)] pl-[var(--safe-left)] ${IN_DESKTOP_APP ? 'pt-11' : 'pt-[env(safe-area-inset-top)]'}`
+          : IN_DESKTOP_APP
+            ? 'top-11 m-auto h-[min(44rem,calc(100dvh-4rem))] w-[42rem] rounded-lg border bg-panel shadow-popover'
+            : 'm-auto bg-panel h-[min(44rem,calc(100dvh-4rem))] w-[42rem] max-w-[calc(100vw-2rem)] rounded-lg border shadow-popover'
       }`}
     >
       <div className="flex h-full flex-col">
@@ -133,6 +136,7 @@ export function HelpPage({ onClose }: { onClose: () => void }) {
           {tab === 'guide' ? <Guide /> : <Overview phone={phone} />}
         </div>
       </div>
+      {IN_DESKTOP_APP && <TitleBar modal />}
     </dialog>
   )
 }

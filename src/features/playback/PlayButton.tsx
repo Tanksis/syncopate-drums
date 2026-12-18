@@ -1,3 +1,4 @@
+import { IN_DESKTOP_APP } from '@/app/desktop'
 import { useAppStore } from '@/app/store'
 import { keepFocus } from '@/components/keepFocus'
 import { togglePlayback } from './transport'
@@ -16,7 +17,7 @@ export function PlayButton() {
       // Keep focus off the button, so Space pauses rather than clicking it.
       onMouseDown={keepFocus}
       onClick={togglePlayback}
-      className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md border border-play-button-edge bg-play-button text-base/none text-on-play-button hover:opacity-90"
+      className={`flex ${IN_DESKTOP_APP ? 'size-8' : 'size-10'} shrink-0 cursor-pointer items-center justify-center rounded-md border border-play-button-edge bg-play-button text-base/none text-on-play-button hover:opacity-90`}
     >
       <span aria-hidden>{playing ? '■' : '▶'}</span>
     </button>

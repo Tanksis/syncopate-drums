@@ -4,6 +4,7 @@
 
 use tauri::{Manager, WebviewWindow};
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+use tauri_plugin_window_state::StateFlags;
 
 /// Asks where to save a text file, and writes it there. Cancelling writes nothing; a write that
 /// fails says so.
@@ -41,18 +42,22 @@ fn main() {
                 let _ = window.set_focus();
             }
         }))
-        // Shows the window, hidden until then, where it was last left.
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        // Restore geometry before the frontend shows the window.
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                // The frontend shows the window after it has drawn. Restoring visibility here
+                // would expose a blank window during startup. Decorations are platform-owned.
+                .with_state_flags(
+                    StateFlags::SIZE
+                        | StateFlags::POSITION
+                        | StateFlags::MAXIMIZED
+                        | StateFlags::FULLSCREEN,
+                )
+                .build(),
+        )
         .plugin(tauri_plugin_dialog::init())
         // Opens links in the browser.
         .plugin(tauri_plugin_opener::init())
-        // Should putting it back where it was fail, it shows all the same.
-        .setup(|app| {
-            if let Some(window) = app.get_webview_window("main") {
-                window.show()?;
-            }
-            Ok(())
-        })
         .invoke_handler(tauri::generate_handler![save_file])
         .run(tauri::generate_context!())
         .expect("Syncopate! could not start");
