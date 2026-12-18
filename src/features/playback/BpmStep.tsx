@@ -10,7 +10,7 @@ const REPEAT_EVERY = 70
 
 /**
  * A button that changes the tempo by `step`, again and again while it's held, and saves once it's
- * let go: the phone's transport bar and the desktop header each give it their own look. It moves
+ * let go: the phone's panel and the desktop header each give it their own look. It moves
  * the open exercise's tempo, or the metronome's own.
  */
 export function BpmStep({

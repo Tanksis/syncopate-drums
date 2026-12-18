@@ -38,7 +38,7 @@ const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   {
     title: 'Loop a hard bar',
     desktop: 'Click the bar on the bar ruler over the sheet, or drag across several (a double-click loops all bars again). Raise the BPM as it comes clean, and log it with Played it clean under the sheet.',
-    phone: 'Tap Loop under Play and choose the bar. Raise the BPM as it comes clean. Tap the line under the exercise’s name to log a clean run.',
+    phone: 'Tap Loop in the panel with Play and choose the bar. Raise the BPM as it comes clean. Tap the line under the exercise’s name, or the trophy at the left when sideways, to log a clean run.',
   },
 ]
 
