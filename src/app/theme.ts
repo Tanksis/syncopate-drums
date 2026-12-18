@@ -1,3 +1,4 @@
+import { IN_IPHONE_APP, matchStatusBar } from '@/app/native'
 import { useAppStore } from '@/app/store'
 import { PHONE, SYSTEM_DARK, useSystemDark } from '@/app/useMediaQuery'
 import { drawnMode } from '@/core'
@@ -36,6 +37,7 @@ export function followTheme() {
     root.dataset.theme = mode
     root.style.colorScheme = mode
     matchTop()
+    if (IN_IPHONE_APP) matchStatusBar(mode).catch(() => {}) // the bar keeps the phone's own style
   }
   const mirror = (theme: string) => {
     try {
