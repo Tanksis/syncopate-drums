@@ -21,9 +21,11 @@ function appBuild(): string {
   return commit ? `${version}+${commit}` : version
 }
 
-// Served from GitHub Pages at https://tanksis.github.io/syncopate-drums/
-export default defineConfig({
-  base: '/syncopate-drums/',
+// Served from GitHub Pages at https://tanksis.github.io/syncopate-drums/; the desktop app carries its own copy.
+export default defineConfig(({ mode }) => ({
+  base: mode === 'desktop' ? '/' : '/syncopate-drums/',
+  build: { outDir: mode === 'desktop' ? 'dist-desktop' : 'dist' },
+  server: { watch: { ignored: ['**/src-tauri/**'] } },
   plugins: [react(), tailwindcss()],
   define: { __APP_BUILD__: JSON.stringify(appBuild()) },
   resolve: {
@@ -32,4 +34,4 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
   },
-})
+}))
