@@ -2,7 +2,6 @@ import { useMemo } from 'react'
 import { useAppStore } from '@/app/store'
 import { isKitExercise, loopBars, loopLabel, meter, standPages } from '@/core'
 import { DarbukaSoundsMessage } from '@/features/playback/DarbukaSoundsMessage'
-import { TransportDisplay } from '@/features/playback/TransportDisplay'
 import { stopExercise } from '@/features/playback/transport'
 import { useTurn } from '@/features/playback/useTurn'
 import { useBeatCount } from './BeatCount'
@@ -40,7 +39,11 @@ export function StandView() {
           <span aria-hidden className="size-3 rounded-xs bg-current" />
           <span className="max-[680px]:sr-only">Stop</span>
         </button>
-        <TransportDisplay compact />
+        {/* The tempo alone, as in Practice's panel. */}
+        <div className="flex h-11 w-17 shrink-0 flex-col items-center justify-center rounded-md bg-soft font-mono leading-none tabular-nums">
+          <span className="text-[10px] tracking-wider text-mute uppercase">Tempo</span>
+          <span className="text-xl/6">{practice.bpm}</span>
+        </div>
         <div className="min-w-0 flex-1">
           <h1 className="m-0 truncate text-base font-semibold">{name}</h1>
           <div className="truncate text-sm text-mute tabular-nums">{count?.countIn && 'Count-in · '}{label}</div>
@@ -52,8 +55,8 @@ export function StandView() {
           {[0, 1, 2, 3].map((beat) => (
             <span
               key={beat}
-              className={`grid size-8 place-items-center max-[680px]:size-6 rounded-sm border text-lg font-semibold tabular-nums ${
-                count?.beat === beat ? 'border-accent bg-accent text-on-accent' : beat < beats ? 'border-edge bg-display text-mute' : 'border-line bg-display'
+              className={`grid size-8 place-items-center rounded-md text-lg/none font-semibold tabular-nums ${
+                count?.beat === beat ? 'bg-accent text-on-accent' : beat < beats ? 'bg-soft text-mute' : ''
               }`}
             >
               {beat < beats && beat + 1}

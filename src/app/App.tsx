@@ -26,8 +26,7 @@ import { TurnAnnouncer } from '@/features/notation/TurnLabel'
 import { StandView } from '@/features/notation/StandView'
 import { stopExercise } from '@/features/playback/transport'
 import { PlayButton } from '@/features/playback/PlayButton'
-import { PracticePanel } from '@/features/playback/PracticePanel'
-import { TransportBar } from '@/features/playback/TransportBar'
+import { PracticePanel, SidewaysPracticePanel } from '@/features/playback/PracticePanel'
 import { PhoneEditingHeader, PhonePracticeHeader } from '@/app/PhoneHeader'
 import { CleanRunsSheet, CleanRunsStrip } from '@/features/playback/CleanRuns'
 import { DarbukaSoundsMessage } from '@/features/playback/DarbukaSoundsMessage'
@@ -181,7 +180,7 @@ const ABOVE_TAB_BAR = 'bottom-[calc(3.75rem+env(safe-area-inset-bottom))] [clip-
  *
  * Turned sideways, the screen is short, so the header and tab bar go: a rail down the left holds
  * the tabs and the screen's clean runs and settings, the exercise's name sits over the notation,
- * and the transport bar is drawn slimmer. While editing the rail gives way, as the tab bar does upright, to the editing header,
+ * and the transport's panel is one row, with Edit beside it. While editing the rail gives way, as the tab bar does upright, to the editing header,
  * which holds the bar numbers too. Turning the phone keeps the screen, the open sheet and the cursor bar, since it is this same
  * layout either way.
  */
@@ -278,7 +277,10 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
           {/* Sideways there's no header: the name sits over the notation, and the rail's lit icon names the Metronome. */}
           {landscape && practicing && !editing && (
             <div className="relative flex shrink-0 gap-3 pt-1.5 pr-[max(1rem,var(--safe-right))] pl-3 text-sm text-ink">
-              <ExerciseName className="max-w-full" />
+              {/* Finger-sized, over the notation's empty top margin, so the row stays low. */}
+              <div className="relative z-10 -mt-1.5 flex h-6.5 min-w-0 text-base font-semibold [&_button]:h-11 [&_button]:text-ink">
+                <ExerciseName plain className="max-w-full" />
+              </div>
               {/* Out of the row, which keeps its height: it stands out over the notation's top margin. */}
               <SaveFailed className="absolute top-1 right-[max(0.5rem,var(--safe-right))] z-10 max-w-3/4" />
             </div>
@@ -310,7 +312,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
         <div ref={footer} {...footerSwipe.props} inert={editing} className="flex shrink-0 touch-pan-x flex-col">
           <div inert={browsing} className="contents">
             {practicing && landscape && (
-              <TransportBar slim onEdit={builtIn || editing ? undefined : openEditor} onCopy={builtIn ? copyToLibrary : undefined} />
+              <SidewaysPracticePanel onEdit={builtIn || editing ? undefined : openEditor} onCopy={builtIn ? copyToLibrary : undefined} />
             )}
             {practicing && !landscape && <PracticePanel />}
           </div>

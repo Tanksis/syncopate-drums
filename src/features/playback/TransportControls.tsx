@@ -1,7 +1,5 @@
 import { useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
-import { keepFocus } from '@/components/keepFocus'
-import { MetronomeIcon, MetronomeOffIcon } from '@/components/icons'
 import { MAX_BPM, MIN_BPM } from '@/core'
 
 /**
@@ -60,10 +58,6 @@ export function BpmInput({ className, title, selectOnFocus = false }: { classNam
   )
 }
 
-/** A neutral fill and solid border when on, and dashed in grey when off: the Click toggle. */
-const toggleOn = 'border-solid border-edge bg-select font-semibold text-ink'
-const toggleOff = 'border-dashed border-edge bg-card text-mute hover:text-ink'
-
 /** Whether the click plays, and how to flip it: the same setting as Mix's Click mute, kept for this device. */
 export function useClick() {
   const muted = useAppStore((s) => s.device.clickMuted)
@@ -73,25 +67,4 @@ export function useClick() {
     title: muted ? 'Turn the click on' : 'Turn the click off (the count-in still plays)',
     toggle: () => setDeviceSettings({ clickMuted: !muted }),
   }
-}
-
-/** The phone's Click toggle: a tile with the metronome over "Click", or crossed out over "Off". `slim` is a little lower. */
-export function ClickTile({ slim = false }: { slim?: boolean }) {
-  const click = useClick()
-  return (
-    <button
-      type="button"
-      aria-label="Click"
-      aria-pressed={click.on}
-      title={click.title}
-      onMouseDown={keepFocus}
-      onClick={click.toggle}
-      className={`flex w-13 shrink-0 cursor-pointer touch-manipulation flex-col items-center justify-center gap-px rounded-xl border text-[11px] font-semibold select-none ${
-        slim ? 'h-11' : 'h-12'
-      } ${click.on ? toggleOn : toggleOff}`}
-    >
-      {click.on ? <MetronomeIcon /> : <MetronomeOffIcon />}
-      <span>{click.on ? 'Click' : 'Off'}</span>
-    </button>
-  )
 }
