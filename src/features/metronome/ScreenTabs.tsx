@@ -123,7 +123,7 @@ function PhoneTabs({ rail }: { rail: boolean }) {
       aria-label="Screen"
       aria-orientation={rail ? 'vertical' : undefined}
       onKeyDown={onKeyDown}
-      className={rail ? 'flex flex-col gap-1' : 'grid shrink-0 grid-cols-3 pb-[env(safe-area-inset-bottom)]'}
+      className={rail ? 'flex flex-col' : 'grid shrink-0 grid-cols-3 pb-[env(safe-area-inset-bottom)]'}
     >
       {tabs.map((t) => (
         <button
@@ -136,7 +136,7 @@ function PhoneTabs({ rail }: { rail: boolean }) {
           tabIndex={t.id === current ? 0 : -1}
           onClick={() => choose(t.id)}
           className={`flex cursor-pointer touch-manipulation items-center justify-center border-0 bg-transparent text-mute aria-selected:text-ink ${
-            rail ? 'size-10 rounded-md active:bg-hover aria-selected:bg-select' : 'h-15 flex-col gap-0.5 text-xs aria-selected:font-bold'
+            rail ? 'size-11 rounded-md active:bg-hover aria-selected:bg-select' : 'h-15 flex-col gap-0.5 text-xs aria-selected:font-bold'
           }`}
         >
           <span aria-hidden className={`flex ${rail ? '[&>svg]:size-5' : '[&>svg]:size-5.5'}`}>

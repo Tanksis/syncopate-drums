@@ -1,6 +1,7 @@
 import { usePhoneWindow } from '@/app/useMediaQuery'
 import { useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
+import { phoneMessageClass } from '@/components/phoneMessage'
 import { loadDarbukaSounds } from './transport'
 
 /**
@@ -14,15 +15,15 @@ export function DarbukaSoundsMessage({ className = 'bottom-3' }: { className?: s
   const phone = usePhoneWindow()
   const shown = sounds !== 'ok'
   return (
-    <div className={`pointer-events-none absolute inset-x-0 z-20 flex justify-center px-3 ${className}`}>
-      <div className={shown ? 'pointer-events-auto flex items-center gap-3 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink shadow-popover' : 'sr-only'}>
+    <div className={`pointer-events-none absolute inset-x-0 z-20 flex justify-center ${phone ? 'px-2' : 'px-3'} ${className}`}>
+      <div className={shown ? `pointer-events-auto flex ${phone ? `${phoneMessageClass} w-full max-w-md justify-between` : 'items-center gap-3 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink shadow-popover'}` : 'sr-only'}>
         <p role="status" className="m-0">
           {sounds === 'failed' && 'Couldn’t load the darbuka sounds'}
           {sounds === 'retrying' && 'Loading the darbuka sounds…'}
         </p>
         {/* Still there while it loads, so keyboard focus isn't lost if that fails too. */}
         {shown && (
-          <Button size={phone ? 'lg' : 'md'} onClick={() => void loadDarbukaSounds()}>
+          <Button variant={phone ? 'ghost' : 'secondary'} size={phone ? 'lg' : 'md'} className={phone ? 'text-ink!' : ''} onClick={() => void loadDarbukaSounds()}>
             Try again
           </Button>
         )}

@@ -74,7 +74,7 @@ export function ExerciseRow({
           </span>
         )}
         <BestCleanBpm runs={runs} />
-        <PatternStripView exercise={exercise} width={STRIP_WIDTH} height={STRIP_HEIGHT} open={open} />
+        <PatternStripView exercise={exercise} width={STRIP_WIDTH} height={STRIP_HEIGHT} open={open} onTint />
         <span className="w-8 shrink-0 text-right text-[13px] text-mute tabular-nums">{exercise.timeSignature}</span>
       </button>
     </li>
@@ -117,10 +117,12 @@ export function LibraryFilters({
         label={active ? 'Filter, active' : 'Filter'}
         panelLabel="Filter exercises"
         icon={<>Filter{active ? <CheckIcon /> : <ChevronIcon />}</>}
+        // Sideways there's little room over or under it, so it's wider and lower.
+        panelClassName="min-[540px]:w-112"
         buttonClassName={`${buttonClass({ variant: 'ghost', size: 'lg' })} gap-1! px-2.5! font-normal! text-ink! max-[360px]:px-2! ${active ? 'bg-accent-tint! [&>svg]:text-accent' : '[&>svg]:text-mute'}`}
       >
         {(close) => (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 min-[540px]:grid min-[540px]:grid-cols-2 min-[540px]:items-center">
             <label className="flex flex-col gap-1 font-semibold">
               Book
               <select
@@ -134,7 +136,7 @@ export function LibraryFilters({
               </select>
             </label>
             {book && (
-              <div className="flex gap-2">
+              <div className="flex gap-2 min-[540px]:order-last min-[540px]:col-span-2">
                 <Button
                   size="lg"
                   className="flex-1"

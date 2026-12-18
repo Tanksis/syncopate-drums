@@ -61,6 +61,7 @@ const SHEET_PAIRS = [
   ['ink', ['paper', 'selection-tint', 'loop-band'], TEXT, 'text on the sheet'],
   ['note', ['paper', 'selection-tint', 'loop-band'], TEXT, 'the notation'],
   ['staff', ['paper', 'selection-tint'], MARK, 'the staff and bar lines'],
+  ...['note-kick', 'snare', 'hihat'].map((stroke) => [stroke, ['selection-tint'], MARK, `the ${stroke} stroke on the open exercise’s row`]),
   ['mute', ['paper'], TEXT, 'captions'],
   ['selection', ['paper'], TEXT, 'the playing note and a changed hand'],
   // The current bar's wash is paler than the panel, but the light blue reaches only 4.1:1 on it: the

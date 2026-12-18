@@ -19,7 +19,7 @@ export function Sheet({ title, onDone, scrollBody = false, children }: { title: 
           <h2 className="m-0 text-base font-semibold">{title}</h2>
           <LeaveButton way="close" label={`Close ${title.toLowerCase()}`} onClick={onDone} />
         </div>
-        {scrollBody ? <div className="-mx-4 flex min-h-0 flex-col gap-4 overflow-y-auto px-4 py-1">{children}</div> : children}
+        {scrollBody ? <div className="-mx-4 flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pt-1 pb-3 [mask-image:linear-gradient(to_top,transparent,black_0.75rem)]">{children}</div> : children}
       </div>
     </dialog>
   )

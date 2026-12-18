@@ -21,9 +21,9 @@ const LOOK: Record<StripMark['kind'], { fill: string; height: number }> = {
  *
  * A darbuka exercise has a mark per stroke, in the stroke's colour whether it's open or not: the open
  * one has thick blue lines under its bars, and the plain card colour behind it, as the dark Dum is too
- * faint on a selected row. It's labelled with its strokes' names, so they don't depend on colour.
+ * faint on a selected row. `onTint`, in the phone's rows, has no such box: its Dum is the notation's, which is lighter in dark. It's labelled with its strokes' names, so they don't depend on colour.
  */
-export function PatternStripView({ exercise, width, height, open = false }: { exercise: Exercise; width: number; height: number; open?: boolean }) {
+export function PatternStripView({ exercise, width, height, open = false, onTint = false }: { exercise: Exercise; width: number; height: number; open?: boolean; onTint?: boolean }) {
   const strip = useMemo(() => patternStrip(exercise), [exercise])
   if (strip.bars === 0) return null
   const kit = isKitExercise(exercise)
@@ -37,7 +37,7 @@ export function PatternStripView({ exercise, width, height, open = false }: { ex
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
-      className={`max-w-full shrink-0 ${open ? 'text-selection' : 'text-mute'} ${open && !kit ? 'bg-card ring-2 ring-card' : ''}`}
+      className={`max-w-full shrink-0 ${open ? 'text-selection' : 'text-mute'} ${open && !kit && !onTint ? 'bg-card ring-2 ring-card' : ''}`}
     >
       {Array.from({ length: strip.bars }, (_, bar) => (
         <rect key={bar} x={bar * (barWidth + BAR_GAP)} y={height - line.height} width={barWidth} height={line.height} fill="currentColor" opacity={line.opacity} />
@@ -47,7 +47,7 @@ export function PatternStripView({ exercise, width, height, open = false }: { ex
         const w = Math.max(1.5, (mark.length / strip.barTicks) * barWidth - 1)
         const { fill, height: share } = LOOK[mark.kind]
         const h = markHeight * share
-        return <rect key={i} x={x} y={markHeight - h} width={w} height={h} rx={Math.min(1, w / 2)} className={fill} />
+        return <rect key={i} x={x} y={markHeight - h} width={w} height={h} rx={Math.min(1, w / 2)} className={open && onTint && mark.kind === 'D' ? 'fill-(--note-kick)' : fill} />
       })}
     </svg>
   )

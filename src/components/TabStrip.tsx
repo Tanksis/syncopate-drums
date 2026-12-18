@@ -4,7 +4,7 @@ import { useRef } from 'react'
 /**
  * A row of tabs over the panel they switch, underlining the chosen one. Tab reaches the chosen tab,
  * and the arrow keys, Home and End move the choice. `id` names the pair: the panel is `${id}-panel`,
- * labelled by `${id}-${tab}`.
+ * labelled by `${id}-${tab}`. A `phone`'s has no lines: the chosen tab is in the text's colour and bolder, as Home's are.
  */
 export function TabStrip<T extends string>({
   id,
@@ -12,6 +12,7 @@ export function TabStrip<T extends string>({
   tabs,
   tab,
   onChange,
+  phone = false,
   className = '',
 }: {
   id: string
@@ -19,6 +20,7 @@ export function TabStrip<T extends string>({
   tabs: readonly { id: T; name: string }[]
   tab: T
   onChange: (tab: T) => void
+  phone?: boolean
   className?: string
 }) {
   const list = useRef<HTMLDivElement>(null)
@@ -39,7 +41,7 @@ export function TabStrip<T extends string>({
       role="tablist"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className={`grid grid-flow-col auto-cols-[minmax(max-content,1fr)] border-b border-line ${className}`}
+      className={`${phone ? 'flex shrink-0' : 'grid grid-flow-col auto-cols-[minmax(max-content,1fr)] border-b border-line'} ${className}`}
     >
       {tabs.map((t) => (
         <button
@@ -51,7 +53,9 @@ export function TabStrip<T extends string>({
           aria-controls={`${id}-panel`}
           tabIndex={t.id === tab ? 0 : -1}
           onClick={() => onChange(t.id)}
-          className="-mb-px h-11 cursor-pointer touch-manipulation border-0 border-b-3 border-solid border-transparent bg-transparent font-semibold text-mute aria-selected:border-ink aria-selected:text-ink"
+          className={`h-11 cursor-pointer touch-manipulation border-0 bg-transparent text-mute aria-selected:text-ink ${
+            phone ? 'px-1.5 text-[15px] not-first:ml-2.5 aria-selected:font-semibold' : '-mb-px border-b-3 border-solid border-transparent font-semibold aria-selected:border-ink'
+          }`}
         >
           {t.name}
         </button>

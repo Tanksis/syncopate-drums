@@ -164,7 +164,7 @@ export function Browser({
   if (selecting && onSelecting) return <SelectExercises instrument={instrument} onDone={() => onSelecting(false)} />
   if (fullScreen) {
     return (
-      <aside aria-label={name} className="flex min-h-0 w-full flex-col [&_dialog_button]:min-h-11 [&_dialog_input]:min-h-11">
+      <aside aria-label={name} className="flex min-h-0 w-full flex-col">
         <header className="flex h-13 shrink-0 items-center gap-1 pr-1.5 pl-3.5">
           <HomeWordmark ref={heading} />
           <InstrumentSwitch />
@@ -605,7 +605,7 @@ function Collections({
               <Menu label="More library actions" large={fullScreen} icon={<MoreIcon />} buttonClassName={fullScreen ? `${buttonClass({ variant: 'ghost', size: 'lg', icon: true })} text-ink!` : toolClass(false)} items={more} />
             </div>
             {imported !== null && (
-              <p role="status" className="m-0 flex items-center gap-1.5 text-xs text-mute">
+              <p role="status" className={`m-0 flex items-center gap-1.5 text-xs text-mute ${fullScreen ? 'pl-1.5' : ''}`}>
                 <span className="flex-1">{importedMessage(imported, instrument)}</span>
                 <Button variant="ghost" size={fullScreen ? 'lg' : 'sm'} icon aria-label="Dismiss" onClick={onDismissImported}>
                   <CloseIcon />
