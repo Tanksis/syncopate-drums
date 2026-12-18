@@ -24,8 +24,8 @@ export function dropPageHabits(): void {
   if (!IN_DESKTOP_APP) return
   window.addEventListener('keydown', (e) => isPageKey(e) && e.preventDefault())
   window.addEventListener('contextmenu', (e) => {
-    // A text field keeps its menu, for Copy and Paste.
-    if (!(e.target instanceof HTMLInputElement && e.target.type === 'text')) e.preventDefault()
+    // A field to type in keeps its menu, for Copy and Paste.
+    if (!(e.target instanceof Element && e.target.matches('input:not([type=range], [type=checkbox], [type=radio]), textarea'))) e.preventDefault()
   })
   document.documentElement.classList.add('select-none', '[&_input]:select-text')
 }

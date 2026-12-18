@@ -14,7 +14,7 @@ The third was chosen.
 
 ## Consequences
 
-- `src-tauri/` holds the native part. It does three things: keeps one window, remembers where it was, and asks where to save an export. The page can ask for nothing else (`capabilities/main.json`).
+- `src-tauri/` holds the native part. It does three things: keeps one window, remembers where it was, and asks where to save an export. Beyond its own window, the page can ask only to save that file and to open the app's two websites, the feedback form and its own (`capabilities/main.json`).
 - `vite build --mode desktop` builds the app for it. What differs is in `src/app/desktop.ts`, behind a constant fixed at build time, so the website ships none of Tauri.
 - The app's files are inside it, so it opens offline. It changes only when a new version is installed.
 - It keeps its own library, apart from the browser's. Export and Import move exercises between them until syncing is built. The library is stored under the app's identifier and address (`io.github.tanksis.syncopate`, `tauri.localhost`), so changing either would leave it behind.

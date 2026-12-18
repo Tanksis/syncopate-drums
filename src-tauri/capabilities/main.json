@@ -8,6 +8,16 @@
   "permissions": [
     "core:default",
     "core:window:allow-set-theme",
-    "opener:default"
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://tally.so/*"
+        },
+        {
+          "url": "https://tanksis.github.io/*"
+        }
+      ]
+    }
   ]
 }

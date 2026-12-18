@@ -46,6 +46,13 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         // Opens links in the browser.
         .plugin(tauri_plugin_opener::init())
+        // Should putting it back where it was fail, it shows all the same.
+        .setup(|app| {
+            if let Some(window) = app.get_webview_window("main") {
+                window.show()?;
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![save_file])
         .run(tauri::generate_context!())
         .expect("Syncopate! could not start");
