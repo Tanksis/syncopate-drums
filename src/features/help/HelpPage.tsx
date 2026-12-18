@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
 import { DARBUKA_ENABLED } from '@/app/darbuka'
+import { IN_DESKTOP_APP, WEBSITE } from '@/app/desktop'
 import { APP_BUILD, feedbackUrl } from '@/app/feedback'
 import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Button } from '@/components/Button'
@@ -194,13 +195,13 @@ function Overview({ phone }: { phone: boolean }) {
           >
             Send feedback
           </a>
-          <span className="text-mute">: a short form, opened in a new tab with this version filled in.</span>
+          <span className="text-mute">{IN_DESKTOP_APP ? ': a short form, opened in your browser' : ': a short form, opened in a new tab'} with this version filled in.</span>
         </p>
         {DARBUKA_ENABLED && (
           <p className={`m-0 text-mute ${PROSE}`}>
             Darbuka sounds from FreePats World Percussion, recorded by Xavimart, Gonzalo and Roberto (CC0 1.0). The two rim sounds cue Tek and Ka. The recordings don’t identify the hands.{' '}
             <a
-              href={`${import.meta.env.BASE_URL}darbuka/CREDITS.txt`}
+              href={`${IN_DESKTOP_APP ? WEBSITE : import.meta.env.BASE_URL}darbuka/CREDITS.txt`}
               target="_blank"
               rel="noopener"
               className="rounded-sm font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"

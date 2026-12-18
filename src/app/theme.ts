@@ -1,5 +1,7 @@
+import { IN_DESKTOP_APP, matchTitleBar } from '@/app/desktop'
 import { useAppStore } from '@/app/store'
 import { PHONE, SYSTEM_DARK, useSystemDark } from '@/app/useMediaQuery'
+import type { Theme } from '@/core'
 import { drawnMode } from '@/core'
 
 /**
@@ -37,7 +39,8 @@ export function followTheme() {
     root.style.colorScheme = mode
     matchTop()
   }
-  const mirror = (theme: string) => {
+  const mirror = (theme: Theme) => {
+    if (IN_DESKTOP_APP) matchTitleBar(theme).catch(() => {}) // the bar keeps the system's mode
     try {
       localStorage.setItem(THEME_MIRROR_KEY, theme)
       localStorage.removeItem(OLD_LOOK_MIRROR_KEY)

@@ -7,10 +7,13 @@ const allowed = new Set(['MIT', 'ISC', 'CC0-1.0'])
 const fontsAllowed = new Set([...allowed, 'OFL-1.1'])
 const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'))
 
+/** A package offered under a choice of licences (`Apache-2.0 OR MIT`) passes if one of them does. */
+const passes = (license, among) => (license ?? '').replace(/[()]/g, '').split(' OR ').some((one) => among.has(one))
+
 const name = (path) => path.replace(/^.*node_modules\//, '')
 const bad = Object.entries(lock.packages)
   .filter(([path, pkg]) => path !== '' && !pkg.dev)
-  .filter(([path, pkg]) => !(name(path).startsWith('@fontsource/') ? fontsAllowed : allowed).has(pkg.license))
+  .filter(([path, pkg]) => !passes(pkg.license, name(path).startsWith('@fontsource/') ? fontsAllowed : allowed))
   .map(([path, pkg]) => `${name(path)}: ${pkg.license ?? 'unknown'}`)
 
 if (bad.length) {

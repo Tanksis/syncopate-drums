@@ -1,6 +1,6 @@
 # The same library everywhere, and a desktop app
 
-**Status:** proposed, 18 December 2026. Waiting for the owner's go-ahead.
+**Status:** the desktop app is under way. Syncing is proposed, waiting for the owner's go-ahead.
 
 ## What the owner asked for
 
@@ -11,7 +11,9 @@
 
 ## The order
 
-Syncing comes first. A desktop app keeps its own storage, so without syncing it opens on an empty library. Syncing also helps at once: the website on the phone, the laptop and the PC share one library before any new app exists.
+**The owner, 18 December 2026: the desktop app first, then syncing.** So steps 4 and 5 below come before step 1. Until syncing is built, Export and Import move exercises into the desktop app.
+
+Why syncing was proposed first: a desktop app keeps its own storage, so without syncing it opens on an empty library. Syncing also helps at once: the website on the phone, the laptop and the PC share one library before any new app exists.
 
 ## Today
 

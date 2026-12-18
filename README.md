@@ -7,7 +7,7 @@
 
 A drum practice app for working through rhythm books such as Ted Reed's *Syncopation*, on a laptop or a phone. You enter a line on a grid, one beat at a time, and see it on a drum staff with the sticking printed under the notes. You can add a jazz groove or a hi-hat foot on top and play along: looping hard bars, at any tempo, with swing. A separate Metronome screen covers practice that isn't an exercise.
 
-It runs in the browser at **https://tanksis.github.io/syncopate-drums/**.
+It runs in the browser at **https://tanksis.github.io/syncopate-drums/**, and as a desktop app for Windows (the Mac is next).
 
 ## Status
 
@@ -40,7 +40,11 @@ npx vitest           # tests, in watch mode (npx vitest run for a single run)
 npm run typecheck    # TypeScript across the core, app and config
 npm run build        # type check + production build into dist/
 npm run preview      # serve the production build
+npm run desktop      # build the desktop app and its installer, into src-tauri/target/release/bundle/
+npm run desktop:dev  # the desktop app, reloading as you edit
 ```
+
+The desktop app needs [Rust and Tauri's other prerequisites](https://v2.tauri.app/start/prerequisites/). GitHub builds it too: run the Desktop app workflow and download it from the run's page.
 
 The code is split into:
 
@@ -49,6 +53,7 @@ The code is split into:
 - `src/features/<area>/`: one folder per screen area (`editor`, `notation`, `playback`, `library`, `metronome`, `settings`).
 - `src/components/`: small shared presentational components.
 - `src/styles/index.css`: the Tailwind entry and the theme tokens.
+- `src-tauri/`: the desktop app's native part (ADR 0025).
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the type check, a licence check and Vitest on every pull request into `main` and every push to it. A push to `main` deploys to GitHub Pages only if those pass.
 
