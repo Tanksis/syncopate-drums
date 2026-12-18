@@ -100,17 +100,18 @@ function HeaderButton({
 }
 
 /**
- * The phone's header while editing, held upright: a back arrow, which closes the editor, the exercise's
- * name (`name`), and Undo and Redo.
+ * The phone's header while editing: a back arrow, which closes the editor, the exercise's name (`name`), and Undo and Redo.
+ * Sideways it is lower, and the bar numbers (`bars`) sit between the name and Undo.
  */
-export function PhoneEditingHeader({ name, onBack }: { name: ReactNode; onBack: () => void }) {
+export function PhoneEditingHeader({ name, bars, onBack }: { name: ReactNode; bars?: ReactNode; onBack: () => void }) {
   const canUndo = useAppStore((s) => s.editor.history.undo.length > 0)
   const canRedo = useAppStore((s) => s.editor.history.redo.length > 0)
   const dispatch = useAppStore((s) => s.dispatch)
   return (
-    <header className={headerClass}>
+    <header className={bars ? 'flex h-11 shrink-0 items-center gap-1 px-1' : headerClass}>
       <LeaveButton way="back" label="Back to Practice" onClick={onBack} />
-      <div className="flex min-w-0 flex-1 text-base font-semibold text-ink [&_button]:text-ink">{name}</div>
+      <div className={`flex min-w-0 text-base font-semibold text-ink [&_button]:text-ink ${bars ? 'max-w-40 shrink-0' : 'flex-1'}`}>{name}</div>
+      {bars && <div className="min-w-0 flex-1">{bars}</div>}
       <HeaderButton label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={() => dispatch({ type: 'undo' })}>
         <UndoIcon />
       </HeaderButton>

@@ -33,7 +33,7 @@ const LIMBS = { value: 'limbs', label: 'Limbs', title: 'The line as written, and
  * When the exercise isn't played as written, a Written | Played switch sits at the top left, in the
  * same padding, and switching moves nothing: each line is laid out for both versions (ADR 0016).
  * A darbuka exercise is always played as written, so it has no switch and no Limbs view.
- * `sliding` (editing the kit on a phone held upright) draws every bar on one line, the bar being edited in the middle, which follows
+ * `sliding` (editing on a phone) draws every bar on one line, the bar being edited in the middle, which follows
  * a swipe on the grid under it (`linePosition`). It keeps the view chosen, without the switch, and a tap on
  * another bar goes there.
  */

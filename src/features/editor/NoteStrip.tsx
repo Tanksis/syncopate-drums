@@ -16,11 +16,15 @@ const MARKS: { mark: PhoneMark; label: string }[] = [
   { mark: 'drag', label: 'Drag' },
 ]
 
-const tile =
+/** The phone editor's panel under the trays, of the note's options or the darbuka's strokes. */
+export const OPTIONS_PANEL = 'mx-2 flex h-13 shrink-0 overflow-hidden rounded-xl'
+
+/** One of its cells, lit while pressed. */
+export const OPTION_CELL =
   'flex h-full min-w-0 flex-1 cursor-pointer touch-manipulation flex-col items-center justify-center gap-0.5 border-0 border-l border-solid border-line bg-transparent px-0 first-of-type:border-l-0 text-[11px]/none text-mute select-none active:bg-hover aria-pressed:bg-select aria-pressed:font-semibold aria-pressed:text-ink focus-visible:-outline-offset-2'
 
 /**
- * The selected note's options on a phone held upright, between the squares and the bar's actions: one panel, its cells drawn as the signs they
+ * The selected note's options on a phone, under the squares (beside Play sideways): one panel, its cells drawn as the signs they
  * put on the staff: its marks (the snare's), its hand and Remove. A tap turns a mark on or off, or swaps the
  * hand. With no note selected it says how to add one. It's always there and one height, so selecting a note moves nothing.
  */
@@ -33,7 +37,7 @@ export function NoteStrip() {
   const hand = info?.hand
   const shownHand = hand && (hand.override ?? hand.computed)
   return (
-    <section aria-label="Selected note" className={`mx-2 flex h-13 shrink-0 items-center overflow-hidden rounded-xl ${info ? 'bg-soft' : ''}`}>
+    <section aria-label="Selected note" className={`${OPTIONS_PANEL} items-center ${info ? 'bg-soft' : ''}`}>
       {!info || !selection ? (
         <p className="m-0 flex-1 text-center text-sm text-mute">Tap a square to add a note. Drag a note to hold it.</p>
       ) : (
@@ -84,7 +88,7 @@ export function NoteStrip() {
 
 function Tile({ label, pressed, onClick, children }: { label?: string; pressed?: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" aria-label={label} aria-pressed={pressed} onMouseDown={keepFocus} onClick={onClick} className={tile}>
+    <button type="button" aria-label={label} aria-pressed={pressed} onMouseDown={keepFocus} onClick={onClick} className={OPTION_CELL}>
       {children}
     </button>
   )

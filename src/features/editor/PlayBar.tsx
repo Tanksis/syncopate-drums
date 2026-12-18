@@ -2,7 +2,7 @@ import { useAppStore } from '@/app/store'
 import { keepFocus } from '@/components/keepFocus'
 import { togglePlayback } from '@/features/playback/transport'
 
-/** Plays the bar being edited over and over (`play` in the transport), or stops, at the foot of the drum kit's editor on a phone held upright. */
+/** Plays the bar being edited over and over (`play` in the transport), or stops, at the foot of the phone's editor. */
 export function PlayBar() {
   const playing = useAppStore((s) => s.playing)
   const bar = useAppStore((s) => s.editor.cursor.bar)
