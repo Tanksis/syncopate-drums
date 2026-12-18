@@ -349,7 +349,7 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
 
 /**
  * The bar numbers while editing, with a failed save or missing darbuka sounds over them until it's put right, so the
- * sliding line keeps its size and its place. A swipe, the notation and the bar menu still reach every bar.
+ * sliding line keeps its size and its place. With both, the failed save comes first. A swipe, the notation and the bar menu still reach every bar.
  */
 function EditingBars() {
   const kit = useAppStore((s) => isKitExercise(s.editor.exercise))

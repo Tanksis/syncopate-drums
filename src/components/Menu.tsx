@@ -75,8 +75,8 @@ export function Menu({
   const enabledItems = () => [...(popover.current?.querySelectorAll<HTMLElement>('[role^=menuitem]:not(:disabled)') ?? [])]
 
   // Under the button, or over it if it would run off the bottom of the window, or on the roomier
-  // side, cut short to scroll, if it fits on neither (a `large` one tries two columns first, for a phone held sideways); opened from the keyboard, the focus goes to
-  // the ticked item, or the first.
+  // side, cut short to scroll, if it fits on neither (a `large` one tries two columns first, for a
+  // phone held sideways); opened from the keyboard, the focus goes to the ticked item, or the first.
   useLayoutEffect(() => {
     const menu = popover.current
     if (!anchor || !menu) return
@@ -181,37 +181,40 @@ export function Menu({
             aria-label={label}
             onKeyDown={onMenuKeyDown}
             style={align === 'left' ? { left: anchor.left } : { right: anchor.right }}
-            className="fixed z-30 flex w-max max-w-[calc(100vw-0.5rem)] min-w-44 flex-col data-columns:block data-columns:columns-2 overflow-y-auto overscroll-contain rounded-lg border border-line bg-card p-1 text-sm shadow-popover"
+            className="fixed z-30 flex w-max max-w-[calc(100vw-0.5rem)] min-w-44 flex-col overflow-y-auto overscroll-contain rounded-lg border border-line bg-card p-1 text-sm shadow-popover"
           >
-            {/* By place, as two items may share a label (two folders of one name). */}
-            {items.map((item, index) => (
-              <Fragment key={index}>
-                {index > 0 && item.group !== items[index - 1].group && (
-                  <div className="mt-1 break-after-avoid border-t border-line in-data-columns:mt-0 in-data-columns:border-transparent px-2 pt-1.5 pb-0.5 text-xs text-mute">{item.group}</div>
-                )}
-                <button
-                  type="button"
-                  role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
-                  aria-checked={item.checked}
-                  disabled={item.disabled}
-                  tabIndex={-1}
-                  onMouseDown={keepFocus}
-                  onClick={() => {
-                    close()
-                    item.onSelect()
-                  }}
-                  className={`flex w-full cursor-pointer break-inside-avoid flex-wrap items-center gap-x-2 rounded px-2 text-left whitespace-nowrap ${large ? 'py-3 text-base' : 'py-1.5'} enabled:hover:bg-hover focus-visible:bg-hover focus-visible:-outline-offset-2 disabled:cursor-default disabled:opacity-40`}
-                >
-                  <span aria-hidden className="flex w-4 shrink-0 text-accent">
-                    {item.checked && <CheckIcon />}
-                  </span>
-                  {item.label}
-                  {item.hint && <span className="ml-auto pl-3 text-mute">{item.hint}</span>}
-                  {item.aside && <span className="ml-auto pl-3">{item.aside}</span>}
-                  {item.detail && <span className="basis-full pl-5 text-xs text-mute">{item.detail}</span>}
-                </button>
-              </Fragment>
-            ))}
+            {/* Inside the box that scrolls, so columns too tall for it scroll down, not sideways. */}
+            <div className="flex flex-col in-data-columns:block in-data-columns:columns-2">
+              {/* By place, as two items may share a label (two folders of one name). */}
+              {items.map((item, index) => (
+                <Fragment key={index}>
+                  {index > 0 && item.group !== items[index - 1].group && (
+                    <div className="mt-1 break-after-avoid border-t border-line px-2 in-data-columns:mt-0 in-data-columns:border-transparent pt-1.5 pb-0.5 text-xs text-mute">{item.group}</div>
+                  )}
+                  <button
+                    type="button"
+                    role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+                    aria-checked={item.checked}
+                    disabled={item.disabled}
+                    tabIndex={-1}
+                    onMouseDown={keepFocus}
+                    onClick={() => {
+                      close()
+                      item.onSelect()
+                    }}
+                    className={`flex w-full cursor-pointer break-inside-avoid flex-wrap items-center gap-x-2 rounded px-2 text-left whitespace-nowrap ${large ? 'py-3 text-base' : 'py-1.5'} enabled:hover:bg-hover focus-visible:bg-hover focus-visible:-outline-offset-2 disabled:cursor-default disabled:opacity-40`}
+                  >
+                    <span aria-hidden className="flex w-4 shrink-0 text-accent">
+                      {item.checked && <CheckIcon />}
+                    </span>
+                    {item.label}
+                    {item.hint && <span className="ml-auto pl-3 text-mute">{item.hint}</span>}
+                    {item.aside && <span className="ml-auto pl-3">{item.aside}</span>}
+                    {item.detail && <span className="basis-full pl-5 text-xs text-mute">{item.detail}</span>}
+                  </button>
+                </Fragment>
+              ))}
+            </div>
           </div>,
           // A dialog is drawn over the body, so a menu in one stays in it.
           button.current?.closest('dialog') ?? document.body,
