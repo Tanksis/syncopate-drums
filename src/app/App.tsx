@@ -264,8 +264,9 @@ function PhoneDesk({ settings, onHelp, orientation }: PhoneProps & { orientation
             />
           )}
           {!landscape && onMetronome && (
-            <header className="flex shrink-0 items-center gap-1 px-1 pt-[env(safe-area-inset-top)]">
-              <h1 className="m-0 min-w-0 flex-1 pl-3 text-lg font-semibold">Metronome</h1>
+            // No title: the dial and the lit tab say which screen this is. The heading stays for screen readers.
+            <header className="flex shrink-0 items-center justify-end gap-1 px-1 pt-[env(safe-area-inset-top)]">
+              <h1 className="sr-only">Metronome</h1>
               <PhoneHeaderButton label="Open settings" expanded={settings.state === 'overlay'} onClick={settings.onOpen}>
                 <SettingsIcon />
               </PhoneHeaderButton>
