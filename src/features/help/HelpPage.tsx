@@ -28,7 +28,7 @@ const QUICK_START: { title: string; desktop: string; phone: string }[] = [
   {
     title: 'Enter the hits',
     desktop: 'Press Edit under the notation, then click the squares in the bar editor under the notation: the top row is the snare, the bottom row the kick. A click adds a hit, inside a held note too. Clicking a hit selects it, so you can change it in the settings on the right; clicking it again, or Delete, removes it. Drag a note along to change how long it’s written. Type a sticking such as RLRK and press Fill bar to write the whole bar. Done editing closes it.',
-    phone: 'On Practice, press Edit if the editor is closed. Tap the squares in the top row for the snare and the bottom row for the kick. Held upright, tap a hit to see its options under the squares: an accent, a ghost note, a flam, a drag or the other hand. Tap it again to remove it. Each beat’s menu changes it between 16ths and triplets. Swipe across the squares for the next bar, or tap a bar in the notation or its number above. Drag a note along to hold it longer. On the drum kit, Play bar at the foot repeats the bar you’re editing, with the squares lighting up as they sound. Your loop stays as you set it. The back arrow at the top closes the editor (turned sideways, the cross at the foot).',
+    phone: 'On Practice, press Edit if the editor is closed. Tap the squares in the top row for the snare and the bottom row for the kick. Tap a hit to see its options under the squares (beside Play bar when sideways): an accent, a ghost note, a flam, a drag or the other hand. Tap it again to remove it. Each beat’s menu changes it between 16ths and triplets. Swipe across the squares for the next bar, or tap a bar in the notation or its number above. Drag a note along to hold it longer. On the darbuka, choose Dum, Tek, Ka or Hold under the steps, then tap the steps. Play bar at the foot repeats the bar you’re editing, with the squares lighting up as they sound. Your loop stays as you set it. The back arrow at the top closes the editor.',
   },
   {
     title: 'Press play',
@@ -68,7 +68,7 @@ const WORDS: [word: string, meaning: string][] = [
   ['Gap', 'On the Metronome, alternate bars of click and silence to check your timing. Choose the lengths under Trainer in Metronome settings (More on desktop).'],
   ['Ramp', 'On the Metronome, raise the tempo every few bars and hold at a target. Set Add, Every and Target under Trainer in Metronome settings (More on desktop).'],
   ['Count-in', 'One bar of click before the exercise starts, turned on and off under Playback in Settings.'],
-  ['Editing', 'Edit opens the bar editor under the notation. On a phone held upright, the drum kit’s notation is one long line that follows you from bar to bar. On the desktop it stays open across exercises. Built-ins hide it until you open one of your own or choose Copy to edit. Done editing (on a phone, the back arrow), Esc or switching to the Metronome ends editing.'],
+  ['Editing', 'Edit opens the bar editor under the notation. On a phone the notation is one long line that follows you from bar to bar. On the desktop it stays open across exercises. Built-ins hide it until you open one of your own or choose Copy to edit. Done editing (on a phone, the back arrow), Esc or switching to the Metronome ends editing.'],
 ]
 
 const PHONE_WORDS: [word: string, meaning: string][] = [

@@ -3,53 +3,35 @@ import { darbukaEditor, useAppStore } from '@/app/store'
 import type { PhoneOrientation } from '@/app/useMediaQuery'
 import { useCoarsePointer } from '@/app/useMediaQuery'
 import { Button } from '@/components/Button'
-import { LeaveButton } from '@/components/LeaveButton'
-import { keepFocus } from '@/components/keepFocus'
 import { usePullDown } from '@/components/usePullDown'
 import { slideTransition } from '@/components/useSlide'
-import { useSwipe } from '@/components/useSwipe'
 import { isKitEditor } from '@/core'
 import { BarActions } from './BarActions'
-import { BarDots, BarTabs } from './BarTabs'
+import { BarTabs } from './BarTabs'
 import { BarEditor } from './BarEditor'
 import { BarPager } from './BarPager'
 import { CheatSheet } from './CheatSheet'
-import { DarbukaBarEditor, StrokeChoices } from './DarbukaBar'
+import { DarbukaBarEditor, StrokePanel } from './DarbukaBar'
 import { EditorHint } from './EditorHint'
 import { NoteStrip } from './NoteStrip'
 import { PlayBar } from './PlayBar'
 import { useEditorKeys } from './useEditorKeys'
 
-/**
- * The bar editor: the bar tabs, undo, redo and the bar menu over the cursor bar's beat cards. Given
- * `onDone`, it's the phone layout's sheet over the lower part of the screen, its transport and tab
- * bars too. Held upright, the kit's is as tall as what it holds: the beat cards two to a row (on most phones they fit;
- * else they scroll) on the phone's one ground, the selected note's options, and Play, the bin and bar menu, with the header and the bar numbers over the
- * notation. The darbuka's, and either turned sideways (`orientation`), is a panel with a grab handle and a fixed height, the cards
- * in one row with a small ‹ and › either side when sideways, and a row at its foot of the bar dots and +, the bin and the
- * bar menu, with undo, redo and a cross there too when sideways. A swipe on the cards goes to another bar (`BarPager`).
- * The cross, the back arrow in the upright phone's header, or a drag down on the handle or the cards, closes the sheet (`onDone`). It is drawn in place
- * while `open`, and below the screen, to slide in and out, while not. `onHeight` hears how tall it is. Otherwise it's docked under
- * the notation. It is absent while practicing and appears below the notation while editing.
- */
-/**
- * How tall the phone's editor sheet is, from the bottom of the screen, but for the kit's held upright. Turned sideways the screen is
- * short, so the sheet takes more of it, leaving a strip of the notation over it.
- */
-const EDITOR_SHEET_HEIGHT: Record<PhoneOrientation, string> = { portrait: '62dvh', landscape: '76dvh' }
-
-/** The kit's held upright is never so tall that the header, the bar numbers and a small line of notation don't fit over it. */
-const KIT_SHEET_MOST = 'calc(100dvh - 12.75rem - env(safe-area-inset-top))'
-
-/** The upright kit's cards: 8 px of ground round them, over which they fade as they scroll under the notation or the note's options. A note brought into view stops clear of the fade. */
-const FADED = 'scroll-py-2 px-2 pt-2 [mask-image:linear-gradient(transparent,black_0.5rem,black_calc(100%-0.5rem),transparent)]'
+/** Held upright the sheet leaves room over it for the header, the bar numbers and a short line of notation, and sideways for the header and the line. */
+const SHEET_MOST: Record<PhoneOrientation, string> = {
+  portrait: 'calc(100dvh - 12.75rem - env(safe-area-inset-top))',
+  landscape: 'calc(100dvh - 7rem - env(safe-area-inset-top))',
+}
 
 /** The kit's bar editor's height (`BarEditor`: its toolbar, the gap and the grid in its border), for the darbuka's. */
 const BAR_EDITOR_HEIGHT = 'h-[calc(13.5rem+2px)]'
 
+/** The trays: 8 px of ground round them, over which they fade as they scroll under the notation or the panel under them. A note brought into view stops clear of the fade. */
+const FADED = 'scroll-py-2 px-2 pt-2 [mask-image:linear-gradient(transparent,black_0.5rem,black_calc(100%-0.5rem),transparent)]'
+
 /**
  * The phone's editor sheet: see `GridEditor`. Fixed to the screen's foot, as the full-screen panels
- * are. It follows a drag down on its handle, or on the beat cards while they're scrolled to the top,
+ * are, as tall as what it holds. It follows a drag down on the trays while they're scrolled to the top,
  * and closes past a little way or on a flick. While closed, `pull` (px, up is negative) is a finger
  * pulling it up from below.
  */
@@ -66,14 +48,11 @@ function EditorSheet({
   onDone: () => void
   onHeight?: (height: number) => void
 }) {
-  const swipe = useSwipe({ down: onDone })
   const sheet = useRef<HTMLElement>(null)
   const cards = useRef<HTMLDivElement>(null)
-  const cardsPull = usePullDown(cards, onDone)
-  const drag = swipe.offset.y || cardsPull
+  const drag = usePullDown(cards, onDone)
   const portrait = orientation === 'portrait'
   const kit = useAppStore((s) => isKitEditor(s.editor))
-  const kitUpright = kit && portrait
   // Before the screen is drawn, so the notation over it is laid out once.
   useLayoutEffect(() => {
     const el = sheet.current
@@ -84,7 +63,7 @@ function EditorSheet({
     observer.observe(el)
     return () => observer.disconnect()
   }, [onHeight])
-  const noteSelection = useAppStore((s) => (portrait && isKitEditor(s.editor) ? s.editor.noteSelection : null))
+  const noteSelection = useAppStore((s) => (isKitEditor(s.editor) ? s.editor.noteSelection : null))
   // A note selected below the fold, on a short screen, is brought into view.
   const selectedKey = noteSelection && JSON.stringify(noteSelection)
   useEffect(() => {
@@ -92,22 +71,25 @@ function EditorSheet({
   }, [selectedKey])
   // Made once, so following a finger moves the sheet without drawing its contents again.
   const pager = useMemo(() => <BarPager orientation={orientation} />, [orientation])
+  const panel = useMemo(() => (kit ? <NoteStrip /> : <StrokePanel />), [kit])
   const row = useMemo(
     () => (
-      // Most of the home indicator's room is left out, so the cards fit: on the iPhone in Chrome the browser's bar sits under the sheet anyway.
-      <div className={`flex shrink-0 items-center px-2 pb-[max(0.25rem,calc(env(safe-area-inset-bottom)-1.375rem))] ${kitUpright ? 'pt-2' : 'border-t border-line pt-0.5'}`}>
-        {kitUpright && (
-          <div className="flex-1">
-            <PlayBar />
-          </div>
-        )}
-        {/* One, whichever way the phone is held, so turning it keeps a pattern being typed. */}
-        <BarActions large noHistory={portrait} dots={kitUpright ? undefined : <BarDots />} />
-        {/* Held upright, the way back is in the header, with Undo and Redo. */}
-        {!portrait && <LeaveButton way="close" label="Close the editor" onClick={onDone} />}
+      // Upright, most of the home indicator's room is left out, so the trays fit: on the iPhone in Chrome the browser's bar sits under
+      // the sheet anyway. Sideways the indicator sits over the middle of the row, so it gets all of it.
+      <div
+        className={`flex shrink-0 items-center gap-2 px-2 ${
+          portrait ? 'pt-2 pb-[max(0.25rem,calc(env(safe-area-inset-bottom)-1.375rem))]' : 'pb-[max(0.25rem,env(safe-area-inset-bottom))]'
+        }`}
+      >
+        <div className={portrait ? 'flex-1' : ''}>
+          <PlayBar />
+        </div>
+        {/* Sideways the panel goes between Play and the bar's actions, leaving the notation room. */}
+        {!portrait && <div className="min-w-0 flex-1 [&>*]:mx-0">{panel}</div>}
+        <BarActions large />
       </div>
     ),
-    [onDone, portrait, kitUpright],
+    [portrait, panel],
   )
   const transform = open ? `translateY(${drag}px)` : `translateY(max(0px, calc(100% + ${Math.min(0, pull)}px)))`
   return (
@@ -115,63 +97,16 @@ function EditorSheet({
       ref={sheet}
       aria-label="Grid editor"
       aria-hidden={!open || undefined}
-      // Sideways, it covers the screen beside the rail (48 px), not the rail, and keeps clear of a notch on the right.
-      className={`fixed right-0 bottom-0 z-20 flex flex-col ${
-        kitUpright ? 'bg-bg' : 'rounded-t-2xl border-t border-line bg-panel shadow-[0_-6px_18px_color-mix(in_srgb,var(--shade)_8%,transparent)]'
-      } ${
-        orientation === 'landscape' ? 'left-[calc(3rem+var(--safe-left))] pr-[var(--safe-right)]' : 'left-0'
-      } ${drag || pull ? '' : slideTransition}`}
-      style={{ ...(kitUpright ? { maxHeight: KIT_SHEET_MOST } : { height: EDITOR_SHEET_HEIGHT[orientation] }), transform }}
+      // Sideways it keeps clear of the camera, at either side.
+      className={`fixed inset-x-0 bottom-0 z-20 flex flex-col bg-bg ${portrait ? '' : 'pr-[var(--safe-right)] pl-[var(--safe-left)]'} ${drag || pull ? '' : slideTransition}`}
+      style={{ maxHeight: SHEET_MOST[orientation], transform }}
     >
-      {!kitUpright && (
-        <div {...swipe.props} className="flex h-[18px] shrink-0 touch-pan-x items-center justify-center select-none">
-          <span aria-hidden className="h-1 w-10 rounded-full bg-edge/60" />
-        </div>
-      )}
-      <div className={`relative flex min-h-0 flex-col ${kitUpright ? '' : 'flex-1'}`}>
-        {/* The beat cards, centred between the ‹ and ›. The kit's upright fade out over its 8 px margins, seen only where they scroll. */}
-        <div ref={cards} className={`min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain pb-2 ${kitUpright ? FADED : `flex-1 ${portrait ? 'px-2.5' : 'px-6'}`}`}>
-          <div className={kit || portrait ? '' : 'flex gap-3'}>
-            {!kitUpright && <div className="mb-2 empty:hidden">{kit ? <EditorHint tap /> : <StrokeChoices phone={orientation} />}</div>}
-            {/* Sideways, the bars slide beside the darbuka's strokes, not over them. */}
-            <div className={kit || portrait ? '' : 'min-w-0 flex-1 overflow-x-clip px-1'}>{pager}</div>
-          </div>
-        </div>
-        {/* Held upright the cards take the width; the numbers over the notation, or the darbuka's ruler and dots, move between bars. */}
-        {!portrait && <BarStep side="left" />}
-        {!portrait && <BarStep side="right" />}
+      <div ref={cards} className={`min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain pb-2 ${FADED}`}>
+        {pager}
       </div>
-      {kitUpright && <NoteStrip />}
+      {portrait && panel}
       {row}
     </section>
-  )
-}
-
-/**
- * The phone's small ‹ or ›, beside the beat cards, which goes to the bar before or after. It has only the
- * cards' margin to sit in, so it reaches up and down for a finger instead.
- */
-function BarStep({ side }: { side: 'left' | 'right' }) {
-  const barCount = useAppStore((s) => s.editor.exercise.bars.length)
-  const current = useAppStore((s) => s.editor.cursor.bar)
-  const dispatch = useAppStore((s) => s.dispatch)
-  const to = side === 'left' ? current - 1 : current + 1
-  const label = side === 'left' ? 'Previous bar' : 'Next bar'
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={to < 0 || to >= barCount}
-      tabIndex={-1}
-      onMouseDown={keepFocus}
-      onClick={() => dispatch({ type: 'moveTo', bar: to, beat: 0 })}
-      className={`absolute top-1/2 flex h-24 w-6 -translate-y-1/2 cursor-pointer touch-manipulation items-center justify-center text-xl/none text-mute hover:text-accent disabled:cursor-default disabled:opacity-25 disabled:hover:text-mute ${
-        side === 'left' ? 'left-0' : 'right-0'
-      }`}
-    >
-      <span aria-hidden>{side === 'left' ? '‹' : '›'}</span>
-    </button>
   )
 }
 
@@ -186,6 +121,17 @@ function ClearBar() {
   )
 }
 
+/**
+ * The bar editor: the bar tabs, undo, redo and the bar menu over the cursor bar's beat cards. Given
+ * `onDone`, it's the phone layout's sheet over the lower part of the screen, its transport and tab bars too, either way the
+ * phone is held and on either instrument, on the phone's one ground (ADR 0023). It is as tall as what it holds: a tray for each
+ * beat (the kit's, two to a row upright, else they scroll; the darbuka's steps), the selected note's options or the strokes to
+ * choose from, and Play bar, the bin and the bar menu. Sideways the trays are in one row and the options sit beside Play.
+ * The header over the notation holds the back arrow, the name, the bar numbers (over the notation upright) and Undo and Redo.
+ * A swipe on the trays goes to another bar (`BarPager`). The back arrow, or a drag down on the trays, closes the sheet
+ * (`onDone`). It is drawn in place while `open`, and below the screen, to slide in and out, while not. `onHeight` hears how
+ * tall it is. Otherwise it's docked under the notation. It is absent while practicing and appears below the notation while editing.
+ */
 export function GridEditor({
   onDone,
   orientation = 'portrait',

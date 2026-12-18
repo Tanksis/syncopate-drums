@@ -92,7 +92,7 @@ Found while building it:
 - In Sliding on a 390 × 664 screen the notation gets about 150 px. The staff and stems fit, but the sticking letters under it, and a tuplet bracket below the staff, are cut off. They have to show when built.
 - Adding a note, a mark and Play leave the line where it was; the swipe, a bar number, + and a tap on a bar in the notation move it.
 
-Still to design: the same for the darbuka (in the prototype, but not checked), and the phone turned sideways, where the sheet leaves only the tops of the notes showing.
+The darbuka's and the sideways editor were drawn and built in [phone-look ticket 06](../phone-look/issues/06-editor.md).
 
 ## Next
 

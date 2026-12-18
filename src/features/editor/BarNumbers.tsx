@@ -6,7 +6,7 @@ import { PlusIcon } from '@/components/icons'
 const cell = 'h-11 cursor-pointer touch-manipulation rounded-lg border-0 font-mono text-[15px] focus-visible:-outline-offset-2'
 
 /**
- * The bars of the kit's exercise while editing on a phone held upright, over the sliding line: a finger-sized number for
+ * The bars of the exercise while editing on a phone, over the sliding line, or in the header sideways: a finger-sized number for
  * each, the one being edited filled, scrolling sideways to keep it in view, and a + that stays put and adds a bar at the end.
  */
 export function BarNumbers() {
