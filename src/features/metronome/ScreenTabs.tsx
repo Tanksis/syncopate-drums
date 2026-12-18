@@ -1,3 +1,4 @@
+import { IN_DESKTOP_APP } from '@/app/desktop'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { useRef } from 'react'
 import type { PhoneScreen } from '@/app/screen'
@@ -64,13 +65,14 @@ function HeaderTabs() {
       role="tablist"
       aria-label="Screen"
       onKeyDown={onKeyDown}
-      className="flex h-15 shrink-0"
+      className={IN_DESKTOP_APP ? 'flex h-11 shrink-0 max-[1100px]:[&>button]:min-w-10 max-[1100px]:[&>button]:px-2' : 'flex h-15 shrink-0'}
     >
       {SCREENS.map((s) => (
         <button
           key={s}
           type="button"
           role="tab"
+          title={IN_DESKTOP_APP ? SCREEN_TABS[s].name : undefined}
           aria-selected={s === screen}
           tabIndex={s === screen ? 0 : -1}
           onMouseDown={(e) => {
@@ -84,7 +86,7 @@ function HeaderTabs() {
           <span aria-hidden className="flex group-aria-selected:text-accent [&>svg]:size-5">
             {SCREEN_TABS[s].icon}
           </span>
-          {SCREEN_TABS[s].name}
+          {IN_DESKTOP_APP ? <span className="max-[1100px]:sr-only">{SCREEN_TABS[s].name}</span> : SCREEN_TABS[s].name}
         </button>
       ))}
     </div>

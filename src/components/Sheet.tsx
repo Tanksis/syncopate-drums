@@ -1,3 +1,5 @@
+import { TitleBar } from '@/app/TitleBar'
+import { IN_DESKTOP_APP } from '@/app/desktop'
 import type { ReactNode } from 'react'
 import { LeaveButton } from './LeaveButton'
 import { useModalDialog } from './useModalDialog'
@@ -12,7 +14,7 @@ export function Sheet({ title, onDone, scrollBody = false, children }: { title: 
     <dialog
       {...modal}
       aria-label={title}
-      className="mx-0 mt-auto mb-0 w-full max-w-full rounded-t-2xl border-0 border-t border-line bg-panel p-0 text-ink shadow-popover backdrop:bg-shade/30"
+      className={`mx-0 mt-auto mb-0 w-full max-w-full rounded-t-2xl border-0 border-t border-line bg-panel p-0 text-ink shadow-popover backdrop:bg-shade/30 ${IN_DESKTOP_APP ? 'max-h-[calc(100dvh-2.75rem)]' : ''}`}
     >
       <div className={`flex flex-col gap-4 px-4 pt-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] ${scrollBody ? 'max-h-[calc(100dvh-2.5rem)]' : ''}`}>
         <div className="-mt-1.5 -mr-3 flex items-center justify-between gap-2">
@@ -21,6 +23,7 @@ export function Sheet({ title, onDone, scrollBody = false, children }: { title: 
         </div>
         {scrollBody ? <div className="-mx-4 flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pt-1 pb-3 [mask-image:linear-gradient(to_top,transparent,black_0.75rem)]">{children}</div> : children}
       </div>
+      {IN_DESKTOP_APP && <TitleBar modal />}
     </dialog>
   )
 }

@@ -1,3 +1,4 @@
+import { IN_DESKTOP_APP } from '@/app/desktop'
 import { useMemo } from 'react'
 import { useAppStore } from '@/app/store'
 import { isKitExercise, loopBars, loopLabel, meter, standPages } from '@/core'
@@ -26,7 +27,7 @@ export function StandView() {
   const label = loopLabel({ first: Math.min(...visible), last: Math.max(...visible) }, bars.length)
 
   return (
-    <main aria-label="Stand view" className="flex h-dvh flex-col overflow-hidden bg-bg">
+    <main aria-label="Stand view" className={`flex flex-col overflow-hidden bg-bg ${IN_DESKTOP_APP ? 'h-[calc(100dvh-2.75rem)]' : 'h-dvh'}`}>
       <header className="relative flex shrink-0 items-center gap-3 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 max-[680px]:gap-2 pr-[max(0.75rem,var(--safe-right))] pl-[max(0.75rem,var(--safe-left))]">
         {flash && count?.beat === 0 && (
           <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-accent motion-safe:animate-[stand-flash_180ms_ease-out_forwards]" />

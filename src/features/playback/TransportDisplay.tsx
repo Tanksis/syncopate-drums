@@ -1,3 +1,4 @@
+import { IN_DESKTOP_APP } from '@/app/desktop'
 import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 import { useAppStore } from '@/app/store'
@@ -25,7 +26,7 @@ export function TransportDisplay() {
     <div
       role="group"
       aria-label="Transport"
-      className="flex h-11 shrink-0 items-center gap-2 rounded-md border border-line bg-display px-1.5 font-mono tabular-nums min-[760px]:gap-5 min-[760px]:px-4"
+      className={`flex ${IN_DESKTOP_APP ? 'h-9' : 'h-11'} shrink-0 items-center gap-2 rounded-md border border-line bg-display px-1.5 font-mono tabular-nums min-[760px]:gap-5 min-[760px]:px-4`}
     >
       <Figure label="Position" className="w-24 [word-spacing:-0.4em]">
         <Position />
@@ -59,7 +60,7 @@ function TempoFigure() {
           selectOnFocus
           title="Click to type a tempo"
           // With its margins it's as tall as the other figures' line, so their labels and digits line up.
-          className="my-[3px] block h-5.5 w-full [appearance:textfield] rounded-none border-0 border-b border-dashed border-edge bg-transparent p-0 text-center hover:border-accent focus-visible:outline-offset-0 [&::-webkit-inner-spin-button]:appearance-none"
+          className={`${IN_DESKTOP_APP ? 'h-[18px]' : 'my-[3px] h-5.5'} block w-full [appearance:textfield] rounded-none border-0 border-b border-dashed border-edge bg-transparent p-0 text-center hover:border-accent focus-visible:outline-offset-0 [&::-webkit-inner-spin-button]:appearance-none`}
         />
       </Figure>
       <BpmStep step={1} className={stepClass}>
@@ -73,7 +74,7 @@ function Figure({ label, className, children }: { label: string; className: stri
   return (
     <div className={`flex flex-col leading-tight ${className}`}>
       <span className="text-[10px] tracking-wider text-mute uppercase">{label}</span>
-      <span className="text-lg whitespace-nowrap text-ink">{children}</span>
+      <span className={`whitespace-nowrap text-ink ${IN_DESKTOP_APP ? 'text-base/[18px]' : 'text-lg'}`}>{children}</span>
     </div>
   )
 }

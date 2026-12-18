@@ -30,11 +30,16 @@ export function dropPageHabits(): void {
   document.documentElement.classList.add('select-none', '[&_input]:select-text')
 }
 
-/** Draws the window's title bar in the mode; `auto` leaves it to the system. */
+export async function desktopWindow() {
+  if (!IN_DESKTOP_APP) throw new Error('Window controls require the desktop app')
+  const { getCurrentWindow } = await import('@tauri-apps/api/window')
+  return getCurrentWindow()
+}
+
+/** Match the native controls and webview to the theme. Auto follows the system. */
 export async function matchTitleBar(theme: Theme): Promise<void> {
   if (!IN_DESKTOP_APP) return
-  const { getCurrentWindow } = await import('@tauri-apps/api/window')
-  await getCurrentWindow().setTheme(theme === 'auto' ? null : theme)
+  await (await desktopWindow()).setTheme(theme === 'auto' ? null : theme)
 }
 
 /** Asks where to save a text file, in the system's own window. */
