@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, PointerEvent, ReactNode } from 'react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
@@ -10,7 +10,7 @@ import { BeatBlocks } from './BeatBlocks'
 import { DIAL_SIZE, Dial } from './Dial'
 import { RhythmSheet } from './RhythmSheet'
 import { MiniClicks } from './Clicks'
-import { GapButton } from './Trainer'
+import { MetronomePanel } from './MetronomePanel'
 import { Flash } from './BeatVisuals'
 import { useMetronomeBeat } from './useMetronomeBeat'
 
@@ -19,17 +19,17 @@ const stepClass = 'size-13 short:size-11 rounded-md border-edge bg-card text-2xl
 
 /**
  * The phone's Metronome screen (ADR 0020), three things on it: the beat blocks with the bounce at
- * the top; the tempo wheel in the middle, − and + beside it; Play in thumb reach, with Tap and Gap beside
- * it. Meter and Clicks open the rhythm sheet. The phone's Metronome settings hold the click sound,
- * volume, visual and trainer. The wheel takes the room the rest leaves, and on a
- * short screen the rest is drawn smaller. Turned sideways (`landscape`), the wheel is on the left,
- * as tall as the screen allows, and the rest is stacked beside it.
+ * the top; the tempo wheel in the middle, − and + beside it; and at the foot the panel Practice has
+ * (`MetronomePanel`): Play and Tap over Meter, Clicks and Gap. Meter and Clicks open the rhythm sheet.
+ * The phone's Metronome settings hold the click sound, volume, visual and trainer. The wheel takes
+ * the room the rest leaves. Turned sideways (`landscape`), the wheel is on the left, as tall as the
+ * screen allows, with the blocks and the panel beside it, and − and + move into the panel either side of Tap.
  */
 export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) {
   const { beat, phase, bpm } = useMetronomeBeat()
   const tap = useTapTempo()
   const [rhythmOpen, setRhythmOpen] = useState(false)
-  const buttons = <RoundButtons onRhythm={() => setRhythmOpen(true)} />
+  const panel = <MetronomePanel tap={tap} phase={phase} onRhythm={() => setRhythmOpen(true)} steps={landscape} />
   const blocks = <BeatBlocks beat={beat} tall={landscape} />
   const steps = (dial: ReactNode) => (
     <div className="flex h-full min-h-0 w-full items-center justify-center gap-1">
@@ -42,33 +42,15 @@ export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) 
       </BpmStep>
     </div>
   )
-  const play = (
-    <div className={`flex items-center justify-center ${landscape ? 'gap-1.5 min-[760px]:gap-3' : 'gap-3 pb-5 short:pb-3'}`}>
-      <TapTempo tap={tap} className={landscape ? 'w-14 min-[760px]:w-22' : 'w-22'}>
-        Tap
-      </TapTempo>
-      <PlayButton />
-      <GapButton phase={phase} />
-    </div>
-  )
   const sheet = rhythmOpen && <RhythmSheet onDone={() => setRhythmOpen(false)} />
   if (landscape)
     return (
       <main aria-label="Metronome" className="relative flex min-h-0 flex-1 items-center gap-2 touch-pan-y overflow-auto bg-bg pr-[max(0.5rem,var(--safe-right))] pl-2 min-[760px]:gap-6 min-[760px]:pl-6">
         <Flash />
         <FitDial beat={beat} bpm={bpm} className="h-full w-[42%] min-w-0 max-w-80" />
-        <div className="flex min-w-80 flex-1 flex-col gap-2.5 py-2 [@media(max-height:335px)]:gap-1 [@media(max-height:335px)]:py-1">
+        <div className="flex min-w-80 flex-1 flex-col gap-2.5 py-2 [&>[role=toolbar]]:mx-0 [@media(max-height:335px)]:gap-1 [@media(max-height:335px)]:py-1">
           {blocks}
-          {buttons}
-          <div className="flex items-center justify-center gap-1.5 min-[760px]:gap-3">
-            <BpmStep step={-1} tempo="metronome" className={stepClass}>
-              <span aria-hidden>−</span>
-            </BpmStep>
-            {play}
-            <BpmStep step={1} tempo="metronome" className={stepClass}>
-              <span aria-hidden>+</span>
-            </BpmStep>
-          </div>
+          {panel}
         </div>
         {sheet}
       </main>
@@ -77,15 +59,14 @@ export function MetronomeScreen({ landscape = false }: { landscape?: boolean }) 
     <main aria-label="Metronome" className="relative flex min-h-0 flex-1 flex-col touch-pan-y overflow-auto bg-bg">
       <Flash />
       <div className="px-4 pt-1">{blocks}</div>
-      <div className="px-4 pt-3 short:pt-2">{buttons}</div>
       <div className="flex min-h-0 flex-[1_1_0] items-center justify-center px-2">{steps(<FitDial beat={beat} bpm={bpm} className="h-full min-w-0 flex-1 py-3 short:py-2" />)}</div>
-      {play}
+      {panel}
       {sheet}
     </main>
   )
 }
 
-/** Meter and Clicks open the rhythm controls. On the desktop, More opens the trainer. */
+/** The desktop's Meter and Clicks, which open the rhythm controls, and More, which opens the trainer. */
 export function RoundButtons({ onRhythm, onMore, large = false }: { onRhythm: () => void; onMore?: () => void; large?: boolean }) {
   const { beats, noteValue, clicks, clickLevels } = useAppStore((s) => s.device.metronome)
   return (
@@ -154,7 +135,7 @@ function FitDial({ beat, bpm, className }: { beat: number | undefined; bpm: numb
 }
 
 /** Plays the metronome from beat 1, stopping an exercise that's playing, or stops it; `className` sizes it. */
-export function PlayButton({ className = 'size-19 short:size-16' }: { className?: string }) {
+export function PlayButton({ className = 'size-19 short:size-16 text-2xl/none' }: { className?: string }) {
   const playing = useAppStore((s) => s.metronomePlaying)
   return (
     <button
@@ -162,7 +143,7 @@ export function PlayButton({ className = 'size-19 short:size-16' }: { className?
       aria-label={playing ? 'Stop' : 'Play'}
       onMouseDown={keepFocus}
       onClick={toggleMetronome}
-      className={`flex ${className} shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-lg border border-play-button-edge bg-play-button text-2xl/none text-on-play-button select-none active:opacity-80`}
+      className={`flex ${className} shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-lg border border-play-button-edge bg-play-button text-on-play-button select-none active:opacity-80`}
     >
       <span aria-hidden>{playing ? '■' : '▶'}</span>
     </button>
@@ -182,16 +163,18 @@ export function useTapTempo(): () => void {
   }, [])
 }
 
-/** The button that taps the tempo (`useTapTempo`'s `tap`). */
+/** A Tap button's handlers, for `useTapTempo`'s `tap`: a tap counts as the finger lands, not as it lifts; the keyboard (detail 0) clicks. */
+export function tapPress(tap: () => void) {
+  return {
+    onPointerDown: (e: PointerEvent<HTMLButtonElement>) => e.button === 0 && tap(),
+    onClick: (e: MouseEvent<HTMLButtonElement>) => e.detail === 0 && tap(),
+  }
+}
+
+/** The desktop's button that taps the tempo (`useTapTempo`'s `tap`). */
 export function TapTempo({ tap, className, children }: { tap: () => void; className: string; children: ReactNode }) {
   return (
-    <Button
-      size="lg"
-      // A tap counts as the finger lands, not as it lifts; the keyboard (detail 0) clicks.
-      onPointerDown={(e) => e.button === 0 && tap()}
-      onClick={(e) => e.detail === 0 && tap()}
-      className={className}
-    >
+    <Button size="lg" {...tapPress(tap)} className={className}>
       {children}
     </Button>
   )

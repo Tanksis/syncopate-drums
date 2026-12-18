@@ -55,7 +55,7 @@ export function MetronomePage({ onPanel }: { onPanel: () => void }) {
         <TapTempo tap={tap} className="w-22">
           Tap
         </TapTempo>
-        <PlayButton className="size-16" />
+        <PlayButton className="size-16 text-2xl/none" />
         <GapButton phase={phase} />
       </div>
       <p className="m-0 flex gap-5 text-[13px] text-mute">

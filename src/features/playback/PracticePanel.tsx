@@ -17,11 +17,11 @@ import { PRESETS, usePresetPress, useTempoPresets } from './TempoPresets'
  */
 export function PracticePanel() {
   return (
-    <div aria-label="Transport" role="toolbar" className="mx-2 mb-1 shrink-0 overflow-hidden rounded-xl bg-soft">
+    <div aria-label="Transport" role="toolbar" className={panelClass}>
       <div className="flex gap-1.5 p-1.5">
         <PlayPauseButton className="h-11 w-17" />
         <div role="group" aria-label="Tempo" className="flex h-11 min-w-0 flex-1 items-center rounded-md bg-display font-mono tabular-nums">
-          <BpmStep step={-1} className={stepClass}>
+          <BpmStep step={-1} className={panelStepClass}>
             <MinusIcon />
           </BpmStep>
           {/* All of it is the number's, to tap. */}
@@ -32,7 +32,7 @@ export function PracticePanel() {
               className="block h-6 w-full [appearance:textfield] rounded-none border-0 bg-transparent p-0 text-center text-xl text-ink focus-visible:outline-offset-0 [&::-webkit-inner-spin-button]:appearance-none"
             />
           </label>
-          <BpmStep step={1} className={stepClass}>
+          <BpmStep step={1} className={panelStepClass}>
             <PlusIcon />
           </BpmStep>
         </div>
@@ -46,12 +46,16 @@ export function PracticePanel() {
   )
 }
 
-const stepClass = 'h-11 w-14 rounded-md border-transparent bg-transparent text-ink active:text-accent [&>svg]:size-4'
+/** The phone's panel at the foot of Practice and the Metronome. */
+export const panelClass = 'mx-2 mb-1 shrink-0 overflow-hidden rounded-xl bg-soft'
 
-const cellClass = 'flex h-11 min-w-0 cursor-pointer overflow-hidden touch-manipulation select-none flex-col justify-center border-0 border-l border-solid border-line pl-2.5 first:border-l-0 text-left font-mono tabular-nums [-webkit-touch-callout:none]'
+export const panelStepClass = 'h-11 w-14 rounded-md border-transparent bg-transparent text-ink active:text-accent [&>svg]:size-4'
+
+/** A cell of the panel's strip. */
+export const cellClass = 'flex h-11 min-w-0 cursor-pointer overflow-hidden touch-manipulation select-none flex-col justify-center border-0 border-l border-solid border-line pl-2.5 first:border-l-0 text-left font-mono tabular-nums [-webkit-touch-callout:none]'
 
 /** A cell's small name over its value. */
-function CellFace({ name, value, lit = false }: { name: string; value: ReactNode; lit?: boolean }) {
+export function CellFace({ name, value, lit = false }: { name: string; value: ReactNode; lit?: boolean }) {
   return (
     <>
       <span className={`text-[10px] tracking-wider uppercase ${lit ? 'text-ink' : 'text-mute'}`}>{name}</span>
@@ -95,13 +99,18 @@ function ClickCell() {
         name="Click"
         value={
           <>
-            <span aria-hidden className={`size-1.5 rounded-full ${click.on ? 'bg-accent' : 'border border-edge'}`} />
+            <Lamp on={click.on} />
             {click.on ? 'On' : 'Off'}
           </>
         }
       />
     </button>
   )
+}
+
+/** A cell's lamp, lit while what it switches is on. */
+export function Lamp({ on }: { on: boolean }) {
+  return <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${on ? 'bg-accent' : 'border border-edge'}`} />
 }
 
 /** The bars that loop, in the loop's colour while some do; a tap opens the bar picker. */
