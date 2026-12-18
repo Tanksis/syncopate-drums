@@ -7,6 +7,7 @@
 - The app on the desktop "without the webapp, similair to discord", on Windows and Mac, not built with Electron.
 - The same grooves and history in every app: "it should leave off where i was whether i was on phone, laptop, or pc".
 - For everyone in the end, for the owner alone first.
+- Later, a "community browser" where people post the comping they've been practicing, for others to copy.
 
 ## The order
 
@@ -111,7 +112,25 @@ Each is useful on its own.
 5. **The desktop app on the Mac.**
 6. **Open to everyone.** Our own email sender, as Supabase's [only writes to the project's team, twice an hour](https://supabase.com/docs/guides/auth/auth-smtp); deleting your account in the app; a privacy page; limits on size and use; the paid plan; signed installers.
 
-The [native iPhone app](../native-ios/spec.md) comes after and uses the same store.
+7. **The community browser**, below.
+
+The [native iPhone app](../native-ios/spec.md) uses the same store. It can come before or after step 7.
+
+## The community browser
+
+An idea so far, not a design. It needs accounts for everyone, so it can't come before step 6. What it means for the steps before it:
+
+- **A post is a separate, public copy**, in its own table. The private library stays private, and no rule ever opens it to others.
+- **Posting sends the notes, tempo and groove**, never clean runs, folders or the email address. Posts carry a name the drummer picks.
+- **Copying puts an ordinary exercise in your Library**, yours to change, saying whose it was. It doesn't change when the original does.
+- **A post is checked like an import**, as it comes from a stranger.
+
+Finding one: by instrument, style, time signature, tempo and how hard it is, with Play before you copy. No comments or messages at first, as they bring most of the moderation.
+
+Two things to settle before building it:
+
+- **Moderation.** For an app with posts, Apple asks for [a filter, a way to report, blocking, and contact details](https://developer.apple.com/app-store/review/guidelines/#user-generated-content). Someone has to answer the reports.
+- **Other people's music.** The app is for typing in lines from drum books, and a published line may not be the drummer's to post. It needs a rule people agree to before posting, and a way to take a post down.
 
 ## Must not be lost
 
