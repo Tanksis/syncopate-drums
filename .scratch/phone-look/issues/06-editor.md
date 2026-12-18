@@ -2,7 +2,7 @@
 
 **What to build:** The upright kit editor as drawn.
 
-**Status:** done (#248, and the darbuka’s and sideways in #PR)
+**Status:** done (#248, and the darbuka’s and sideways in #251)
 
 **Depends on:** 02
 
