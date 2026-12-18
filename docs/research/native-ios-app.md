@@ -5,7 +5,7 @@ Researched: 2026-12-18. Scope: how Syncopate! could become a fully native iPhone
 ## TL;DR
 
 - **Build the screens, sound and storage in Swift, and keep the music logic in TypeScript.** It runs in JavaScriptCore, the JavaScript engine built into iOS, with no web view. Everything the drummer sees and touches is native.
-- **No hard part has to be rewritten first.** Our core ran without a browser and without a JIT well inside a frame. VexFlow laid out a bar with no browser too, and gave back plain lines, rectangles and glyphs that Swift can draw.
+- **No hard part has to be rewritten first.** Our core ran without a browser or a JIT, inside a frame for short exercises. Long ones may need care. VexFlow laid out a bar with no browser too, and gave back plain lines, rectangles and glyphs that Swift can draw.
 - **Notion took the same road:** wrapper first, then native one screen at a time, starting with the one where speed showed most, with the hardest part left for last.
 
 ## How web-first apps do it
@@ -47,7 +47,7 @@ About 21,400 lines without tests.
 | What to draw (`staffParts` and `sticking`) | 0.4 | 4.8 |
 | Schedule the next 100 ms of sound | 0.03 | 0.12 |
 
-A frame is 16.7 ms at 60 Hz and 8.3 ms at 120 Hz. This is V8 on a PC, not Apple's engine on an iPhone, so phase 1 measures it again. The core uses nothing from a browser but `localeCompare`.
+A frame is 16.7 ms at 60 Hz and 8.3 ms at 120 Hz. This is V8 on a PC, not Apple's engine on an iPhone. In the 2020 benchmark linked above, Apple's engine without a JIT was about half as fast as Node without one. By that measure an edit and its redraw take about 2 ms in 2 bars, but about 16 ms in 16, a whole frame, before VexFlow's layout. So phase 1 measures it on the phone with a long exercise. If it's too slow, work out only the bars that changed, off the main thread, or port those few functions to Swift. The core uses nothing from a browser but `localeCompare`.
 
 The alternative is porting it to Swift: 6,500 lines and 1,196 tests, then every rule changed twice for good. It can still be done later, a module at a time, with the TypeScript as the check.
 
@@ -86,6 +86,6 @@ Exercises stay JSON in the shape the core already reads, migrates and checks, as
 
 ## Not known yet
 
-- The timings on a real iPhone
+- The timings on a real iPhone, above all for long exercises, and how long VexFlow's layout takes there
 - How close the notation comes with Bravura's real widths
 - Whether native sound is noticeably tighter than Web Audio on the owner's phone

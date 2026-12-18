@@ -33,7 +33,7 @@ Each ends with something to try on the iPhone. Nothing after phase 1 starts unti
 1. **One screen, to decide.** Practice, upright, with a few built-in exercises: real notation, Play, tempo, the click, haptics. The questions it answers:
    - Does it feel like an app you'd open more?
    - Is the notation as good as the website's, side by side?
-   - Does an edit and its redraw fit in a frame on the phone, and is the click steady when recorded for five minutes?
+   - Does an edit and its redraw feel instant on the phone, in a 16-bar exercise too, and is the click steady when recorded for five minutes?
 2. **Practice, whole.** Loop, presets, groove, swing, count-in, call and response, clean runs, the darbuka, Stand view sideways, sound with the phone locked.
 3. **Home.** The library, folders, search, Rudiments, Examples and Rhythms, Select, Import and Export, saving on the phone. From here it can replace the website for practice.
 4. **The editor.** The beat grid, note options, bars, undo, and the darbuka's steps. Last of the big ones, as it has the most gestures.
