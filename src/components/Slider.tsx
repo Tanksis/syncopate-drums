@@ -5,6 +5,7 @@ import { useDoubleTap } from './useDoubleTap'
  * A slider in the accent. While a pointer drags it, `onChange` is told it's `dragging`, so the value
  * plays at once but is saved once the drag ends; arrow keys on it save at once. Once a drag ends the
  * keyboard goes back to the app, and a double-click or double-tap puts it back to `reset`, given one.
+ * `vertical` stands it up, its highest value at the top.
  */
 export function Slider({
   label,
@@ -13,6 +14,7 @@ export function Slider({
   max,
   step,
   reset,
+  vertical = false,
   onChange,
   className = '',
 }: {
@@ -22,6 +24,7 @@ export function Slider({
   max: number
   step?: number
   reset?: number
+  vertical?: boolean
   onChange: (value: number, options: { dragging: boolean }) => void
   className?: string
 }) {
@@ -43,7 +46,7 @@ export function Slider({
         onChange(tapped && reset !== undefined ? reset : Number(e.currentTarget.value), { dragging: false })
         e.currentTarget.blur()
       }}
-      className={`min-w-0 cursor-pointer touch-manipulation accent-accent ${className}`}
+      className={`min-w-0 cursor-pointer touch-manipulation accent-accent ${vertical ? '[direction:rtl] [writing-mode:vertical-lr]' : ''} ${className}`}
     />
   )
 }

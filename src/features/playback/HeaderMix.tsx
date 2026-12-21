@@ -1,6 +1,8 @@
-import type { KeyboardEvent, PointerEvent, WheelEvent } from 'react'
+import type { KeyboardEvent, WheelEvent } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/app/store'
+import { Button } from '@/components/Button'
+import { SpeakerIcon } from '@/components/icons'
 import { Slider } from '@/components/Slider'
 import { ValueField } from '@/components/ValueField'
 import { keepFocus } from '@/components/keepFocus'
@@ -17,11 +19,6 @@ const LAYERS: { layer: Layer; name: string }[] = [
   { layer: 'exercise', name: 'Line' },
 ]
 
-/** How long the pointer rests on a button before its panel opens, so one passing over opens nothing. */
-const OPEN_DELAY_MS = 150
-/** How long the panel stays once the pointer has left, so a slip off its edge doesn't lose it. */
-const CLOSE_DELAY_MS = 300
-
 /** What a mouse wheel's notch, or an arrow key, changes a volume by. */
 const STEP = 0.05
 /**
@@ -30,112 +27,71 @@ const STEP = 0.05
  */
 const WHEEL_STEP_PX = 40
 
+/** How near 100% a dragged fader catches on it. The arrow keys, the wheel and typing don't. */
+const CATCH = 0.03
+const caught = (value: number) => (Math.abs(value - 1) <= CATCH ? 1 : value)
+
 /**
  * The header's Mix row: a toggle per layer (Groove, Click, Line, the darbuka's without Groove), its
  * dot lit while the layer plays and its volume as a percentage, or Off when muted. A click mutes or
- * unmutes it, and never anything else. Resting the pointer on one, or reaching it with the keyboard,
- * opens its volume right under it: a slider and a percentage to type. The wheel and the arrow keys on it set
- * the volume too. The mutes and volumes are the device's. Under 1280 px wide the percentages are only in
- * the panels, to leave the header room.
+ * unmutes it, and never anything else. The speaker before them opens their volumes in one panel, each
+ * layer's under its own button: a fader marked at 100%, and a percentage to type. It opens and closes
+ * only when asked, at once: on the speaker again, `Esc` or a press outside, never as the pointer moves.
+ * The wheel and the arrow keys on a toggle set its volume too. The mutes and volumes are the device's.
+ * Under 1280 px wide the percentages are only in the panel, to leave the header room.
  */
 export function HeaderMix({ className = '' }: { className?: string }) {
   const kit = useAppStore((s) => isKitExercise(s.editor.exercise))
-  const [open, setOpen] = useState<Layer | null>(null)
+  const [open, setOpen] = useState(false)
   const row = useRef<HTMLDivElement>(null)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const inside = useRef(false)
 
-  /** Opens a layer's panel, or with null closes it, after a wait that any later call replaces. */
-  const later = (layer: Layer | null, ms: number) => {
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setOpen(layer), ms)
-  }
-  const now = (layer: Layer | null) => {
-    clearTimeout(timer.current)
-    setOpen(layer)
-  }
-  /** Closes the panel soon, unless the pointer is back or a field in the row is being typed in. */
-  const leave = () => {
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => {
-      if (!inside.current && !row.current?.contains(document.activeElement)) setOpen(null)
-    }, CLOSE_DELAY_MS)
+  const close = () => {
+    // A percentage still being typed is applied as its field loses the focus, so before the field goes.
+    const focused = document.activeElement
+    if (focused instanceof HTMLInputElement && row.current?.contains(focused)) focused.blur()
+    setOpen(false)
   }
 
-  useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => {
     if (!open) return
-    const onPointerDown = (e: globalThis.PointerEvent) => {
-      if (!(e.target instanceof Node && row.current?.contains(e.target))) now(null)
-    }
-    // A slider let go away from its panel: the panel goes too.
-    const onPointerUp = () => {
-      if (!inside.current) leave()
+    const onPointerDown = (e: PointerEvent) => {
+      if (!(e.target instanceof Node && row.current?.contains(e.target))) close()
     }
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
       // A field's own Esc puts its value back.
       if (e.key !== 'Escape' || (e.target instanceof HTMLInputElement && e.target.type === 'text')) return
       e.preventDefault()
       e.stopPropagation()
-      now(null)
+      // The focus would go with the fader it's on, so it goes back to the speaker.
+      const onFader = document.activeElement instanceof HTMLInputElement && row.current?.contains(document.activeElement)
+      close()
+      if (onFader) row.current?.querySelector('button')?.focus()
     }
     window.addEventListener('pointerdown', onPointerDown, { capture: true })
-    window.addEventListener('pointerup', onPointerUp)
     window.addEventListener('keydown', onKeyDown, { capture: true })
     return () => {
       window.removeEventListener('pointerdown', onPointerDown, { capture: true })
-      window.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('keydown', onKeyDown, { capture: true })
     }
   }, [open])
 
   return (
     <div ref={row} role="group" aria-label="Mix" className={`items-center gap-1.5 ${className}`}>
-      <span aria-hidden className="mr-1 hidden text-[10px] tracking-wider text-mute uppercase min-[1400px]:inline">
-        Mix
-      </span>
-      {LAYERS.filter(({ layer }) => kit || layer !== 'groove').map((layer) => (
-        <MixToggle
-          key={layer.layer}
-          {...layer}
-          open={open === layer.layer}
-          onEnter={(e) => {
-            if (e.pointerType !== 'mouse') return
-            inside.current = true
-            // A slider dragged over a neighbour keeps its own panel.
-            if (e.buttons === 0) later(layer.layer, open ? 0 : OPEN_DELAY_MS)
-          }}
-          onLeave={(e) => {
-            inside.current = false
-            if (e.buttons === 0) leave()
-          }}
-          onOpen={() => now(layer.layer)}
-          onBlurred={() => {
-            if (!inside.current) leave()
-          }}
-        />
-      ))}
+      <Button size="md" icon aria-label="Volumes" title="Volumes" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))}>
+        <SpeakerIcon />
+      </Button>
+      <div className="relative flex gap-1.5">
+        {/* The panel's card, behind the faders: each of those hangs from its own button, to line up with it. */}
+        {open && <div className="absolute inset-x-0 top-full z-30 mt-1.5 h-52 rounded-lg border border-line bg-card shadow-popover" />}
+        {LAYERS.filter(({ layer }) => kit || layer !== 'groove').map((layer) => (
+          <MixToggle key={layer.layer} {...layer} open={open} />
+        ))}
+      </div>
     </div>
   )
 }
 
-function MixToggle({
-  layer,
-  name,
-  open,
-  onEnter,
-  onLeave,
-  onOpen,
-  onBlurred,
-}: {
-  layer: Layer
-  name: string
-  open: boolean
-  onEnter: (e: PointerEvent) => void
-  onLeave: (e: PointerEvent) => void
-  onOpen: () => void
-  onBlurred: () => void
-}) {
+function MixToggle({ layer, name, open }: { layer: Layer; name: string; open: boolean }) {
   const setting: VolumeSetting = `${layer}Volume`
   const mute = `${layer}Muted` as const
   const volume = useAppStore((s) => s.device[setting])
@@ -148,9 +104,12 @@ function MixToggle({
   const setVolume = (value: number, dragging = false) =>
     setDeviceSettings({ [setting]: Math.min(MAX_VOLUME, Math.max(0, Math.round(value * 100) / 100)), ...(muted && { [mute]: false }) }, { dragging })
 
+  /** Whether the volume is in sight, so the wheel and the arrow keys never change one unseen. */
+  const inSight = () => open || window.matchMedia('(min-width: 1280px)').matches
+
   const onWheel = (e: WheelEvent) => {
     // With Ctrl it's the browser's zoom.
-    if (e.ctrlKey) return
+    if (e.ctrlKey || !inSight()) return
     const px = e.deltaMode === 0 ? e.deltaY : Math.sign(e.deltaY) * WHEEL_STEP_PX
     if (Math.sign(px) === Math.sign(scrolled.current)) scrolled.current = 0 // It turned back.
     scrolled.current -= px
@@ -161,23 +120,18 @@ function MixToggle({
   }
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     const step = { ArrowUp: STEP, ArrowRight: STEP, ArrowDown: -STEP, ArrowLeft: -STEP }[e.key]
-    if (step === undefined) return
+    if (step === undefined || !inSight()) return
     e.preventDefault()
     setVolume(volume + step)
   }
 
   return (
-    <div className="relative" onPointerEnter={onEnter} onPointerLeave={onLeave} onWheel={onWheel} onBlur={onBlurred}>
+    <div className="relative" onWheel={onWheel}>
       <button
         type="button"
         aria-label={`${name}, ${muted ? 'off' : `${percent}%`}`}
         aria-pressed={!muted}
         onMouseDown={keepFocus}
-        onFocus={(e) => e.currentTarget.matches(':focus-visible') && onOpen()}
-        onPointerUp={(e) => {
-          // A finger can't rest on it, so a tap opens the panel as well.
-          if (e.pointerType !== 'mouse') onOpen()
-        }}
         onClick={() => setDeviceSettings({ [mute]: !muted })}
         onKeyDown={onKeyDown}
         className={`flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-xs select-none ${
@@ -191,30 +145,42 @@ function MixToggle({
         </span>
       </button>
       {open && (
-        // The padding joins it to the button, so the pointer never crosses a gap on its way.
-        <div className="absolute top-full left-1/2 z-30 -translate-x-1/2 pt-1">
-          <div role="group" aria-label={`${name} volume`} className="flex w-56 items-center gap-2 rounded-lg border border-line bg-card p-2 shadow-popover">
+        <div role="group" aria-label={`${name} volume`} className="absolute inset-x-0 top-full z-30 mt-1.5 flex h-52 flex-col items-center gap-2 pt-2">
+          <div className="relative h-40 w-full">
+            {/* 100%, either side of the track. The thumb is 16 px, so its middle stops 8 px from each end. */}
+            <span
+              aria-hidden
+              className="absolute left-1/2 flex w-9 -translate-x-1/2 translate-y-1/2 justify-between"
+              style={{ bottom: `calc(8px + (100% - 16px) * ${1 / MAX_VOLUME})` }}
+            >
+              <span className="h-px w-2 bg-edge" />
+              <span className="h-px w-2 bg-edge" />
+            </span>
             <Slider
+              vertical
               label={`${name} volume`}
               min={0}
               max={MAX_VOLUME}
               step={0.01}
               value={volume}
               reset={1}
-              onChange={(value, { dragging }) => (value !== volume || !dragging) && setVolume(value, dragging)}
-              className={`h-6 flex-1 ${muted ? 'opacity-50' : ''}`}
-            />
-            <ValueField
-              label={`${name} volume %`}
-              value={volume * 100}
-              unit="%"
-              min={0}
-              max={MAX_VOLUME * 100}
-              decimals={0}
-              onChange={(value) => setVolume(value / 100)}
-              className="w-12"
+              onChange={(value, { dragging }) => {
+                const next = dragging ? caught(value) : value
+                if (next !== volume || !dragging) setVolume(next, dragging)
+              }}
+              className={`relative h-full w-full ${muted ? 'opacity-50' : ''}`}
             />
           </div>
+          <ValueField
+            label={`${name} volume %`}
+            value={volume * 100}
+            unit="%"
+            min={0}
+            max={MAX_VOLUME * 100}
+            decimals={0}
+            onChange={(value) => setVolume(value / 100)}
+            className="w-12"
+          />
         </div>
       )}
     </div>
