@@ -5,7 +5,7 @@ import { useResolvedTheme } from '@/app/theme'
 import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Segmented } from '@/components/Segmented'
 import type { Exercise } from '@/core'
-import { isKitEditor, isKitExercise, limbLanes, meter, playedAsWritten } from '@/core'
+import { drawnAlike, isKitEditor, isKitExercise, limbLanes, meter, playedAsWritten } from '@/core'
 import { useTurn } from '@/features/playback/useTurn'
 import { BeatCount, useBeatCount } from './BeatCount'
 import { LimbsReadout } from './LimbsReadout'
@@ -45,7 +45,11 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage, s
   standPage?: (number | null)[]
   sliding?: boolean
 }) {
-  const exercise = useAppStore((s): Exercise => s.editor.exercise)
+  const opened = useAppStore((s): Exercise => s.editor.exercise)
+  // The tempo, name and clean runs aren't drawn, so changing one keeps the drawing.
+  const drawnRef = useRef(opened)
+  if (!drawnAlike(drawnRef.current, opened)) drawnRef.current = opened
+  const exercise = drawnRef.current
   const kit = isKitExercise(exercise) ? exercise : null
   // The beat the cursor is in: a darbuka's step or a kit's beat.
   const cursorBar = useAppStore((s) => s.editor.cursor.bar)
