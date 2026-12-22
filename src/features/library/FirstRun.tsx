@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { useAppStore } from '@/app/store'
 import { usePhoneWindow } from '@/app/useMediaQuery'
 import { Button } from '@/components/Button'
@@ -24,7 +25,7 @@ export function WriteBarOne({ home = false }: { home?: boolean }) {
     <Button
       variant="primary"
       size="lg"
-      className={home ? 'w-full min-[540px]:w-auto min-[540px]:px-5 border-accent! bg-accent! text-on-accent!' : phone ? 'border-transparent!' : ''}
+      className={home ? 'w-full min-[540px]:w-auto min-[540px]:px-5 border-accent! bg-accent! text-on-accent!' : phone ? 'border-transparent!' : 'border-accent! bg-accent! text-on-accent!'}
       onClick={() => {
         if (home) setDeviceSettings({ screen: 'practice' })
         dispatch({ type: 'moveTo', bar: 0, beat: 0 })
@@ -66,18 +67,32 @@ export function FirstRunSheet({ examples = false }: { examples?: boolean }) {
  * The examples, to hear what the app does first, each by its name without the "Example:" the
  * library lists it with. Under the sheet on a first visit, in the clean runs' place. A `phone`'s are
  * filled and big enough for a finger, and not blue, which there marks what's chosen or playing.
+ * In a row of fixed height, a name that doesn't fit wraps out of sight whole, and is inert: out of the
+ * Tab order and not read out.
  */
 export function ExampleLinks({ phone = false, className = '' }: { phone?: boolean; className?: string }) {
   const openExercise = useAppStore((s) => s.openExercise)
+  const row = useRef<HTMLParagraphElement>(null)
+  useLayoutEffect(() => {
+    const el = row.current!
+    const fit = () => {
+      for (const link of el.querySelectorAll('button')) link.inert = link.offsetTop - el.offsetTop >= el.clientHeight
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(el)
+    void document.fonts.ready.then(fit)
+    return () => observer.disconnect()
+  }, [])
   return (
-    <p className={`m-0 flex shrink-0 items-center text-sm text-mute ${phone ? 'gap-1.5' : 'gap-x-3 gap-y-1'} ${className}`}>
+    <p ref={row} className={`m-0 flex shrink-0 items-center text-sm text-mute ${phone ? 'gap-1.5' : 'gap-x-3 gap-y-1'} ${className}`}>
       <span className={phone ? 'w-full' : 'contents'}>Or hear what it does first:</span>
       {exampleExercises().map((example) => (
         <button
           key={example.id}
           type="button"
           onClick={() => openExercise(example.id)}
-          className={`cursor-pointer border-0 text-sm ${phone ? 'h-11 touch-manipulation rounded-md bg-soft px-3 text-ink active:bg-select' : 'bg-transparent p-0 text-accent underline-offset-2 hover:underline'}`}
+          className={`cursor-pointer border-0 text-sm ${phone ? 'h-11 touch-manipulation rounded-md bg-soft px-3 text-ink active:bg-select' : 'bg-transparent p-0 text-accent underline-offset-2 hover:underline focus-visible:-outline-offset-2'}`}
         >
           {example.name.replace(/^Example: /, '')}
         </button>
