@@ -120,12 +120,12 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage, s
 
   useLayoutEffect(() => {
     if (!fontsReady || area.width === 0 || ((standPage || sliding) && area.height <= 0)) return
-    // While playing, the cursor isn't drawn, so only the playhead line marks the music, and the view
-    // follows the playback rather than the cursor.
+    // The cursor is drawn only while editing. While playing it isn't, so only the playhead line marks
+    // the music, and the view follows the playback rather than the cursor.
     const drawing = (drawingRef.current = drawExercise(
       staffRef.current!,
       exercise,
-      playing ? null : { bar: cursorBar, beat: cursorBeat },
+      playing || !editing ? null : { bar: cursorBar, beat: cursorBeat },
       { ...area, grow, standPage, editLine: sliding },
       shows,
       paged ? page : undefined,
@@ -136,7 +136,7 @@ export function NotationView({ corner, coveredBottom, grow = false, standPage, s
     if (paged) scrollerRef.current!.scrollTop = 0
     // Keep the cursor's line in view as typing runs past the bottom.
     if (!playing) scrollLineIntoView(scrollerRef.current!, staffRef.current!, drawing.line(cursorBar), coverRef.current?.offsetHeight)
-  }, [exercise, cursorBar, cursorBeat, area, grow, fontsReady, fontsLoaded, playing, theme, phone, shows, limbs, limbBars, paged, page, standPage, sliding])
+  }, [exercise, cursorBar, cursorBeat, area, grow, fontsReady, fontsLoaded, playing, editing, theme, phone, shows, limbs, limbBars, paged, page, standPage, sliding])
 
   useEffect(() => {
     if (!sliding) return

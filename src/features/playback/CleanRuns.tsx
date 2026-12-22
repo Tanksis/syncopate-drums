@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { cleanRunsOf, useAppStore } from '@/app/store'
 import { Button } from '@/components/Button'
 import { CloseIcon, TrashIcon, TrophyIcon } from '@/components/icons'
 import { Menu } from '@/components/Menu'
+import { Popover } from '@/components/Popover'
 import { Sheet } from '@/components/Sheet'
 import type { CleanRun } from '@/core'
 import { bestCleanBpm, cleanRunDay, newestFirst, oldestFirst } from '@/core'
@@ -20,10 +21,35 @@ const dayOf = (run: CleanRun) => new Date(run.at).toLocaleDateString(undefined, 
 const trophyClass = (logged: boolean) => (logged ? 'text-accent' : '')
 
 /**
+ * Hides the chips that don't fit in the strip's list, oldest first, so none is cut in half, and shows
+ * the list's first item, the "+N" button, when any are hidden. Returns how many are hidden. A hidden
+ * chip is out of the Tab order and isn't read out.
+ */
+function fitChips(list: HTMLUListElement): number {
+  const more = list.firstElementChild as HTMLElement
+  const chips = [...list.querySelectorAll<HTMLElement>('[data-run]')]
+  for (const item of [more, ...chips]) item.hidden = false
+  const gap = parseFloat(getComputedStyle(list).columnGap)
+  const widths = chips.map((chip) => chip.getBoundingClientRect().width)
+  const room = list.clientWidth + 0.5
+  let hidden = 0
+  if (widths.reduce((sum, width) => sum + gap + width, -gap) > room) {
+    // From the newest back, in the room the button leaves.
+    let used = more.getBoundingClientRect().width
+    hidden = chips.length
+    while (hidden > 0 && used + gap + widths[hidden - 1] <= room) used += gap + widths[--hidden]
+  }
+  more.hidden = hidden === 0
+  for (const chip of chips.slice(0, hidden)) chip.hidden = true
+  return hidden
+}
+
+/**
  * The clean runs under the sheet (ADR 0020): a chip per run, "64 · 5 Dec", oldest first, the best
  * in the selection blue, each with a menu to remove it, then "Played it clean at 72", logging one
- * at the tempo now. It scrolls sideways when the runs don't fit, keeping the latest in view. In a
- * narrow row (its container, the row under the sheet) the words are cut short, to leave room for Edit.
+ * at the tempo now. When the runs don't all fit, the newest are shown, after a "+N" button for the
+ * older ones that opens the list of them all. In a narrow row (its container, the row under the
+ * sheet) the words are cut short, to leave room for Edit.
  */
 export function CleanRunsStrip() {
   const runs = useOpenCleanRuns()
@@ -32,21 +58,38 @@ export function CleanRunsStrip() {
   const removeCleanRun = useAppStore((s) => s.removeCleanRun)
   const best = bestCleanBpm(runs)
   const now = Date.now()
-  const chip = 'flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md border px-2 font-mono text-xs whitespace-nowrap tabular-nums'
+  const list = useRef<HTMLUListElement>(null)
+  const [hidden, setHidden] = useState(0)
+  // Before paint, after every render, as a chip's words may have changed.
+  useLayoutEffect(() => setHidden(fitChips(list.current!)))
+  // And when the list's width changes, which its chips don't affect, or the fonts arrive.
+  useLayoutEffect(() => {
+    const el = list.current!
+    const fit = () => setHidden(fitChips(el))
+    const observer = new ResizeObserver(fit)
+    observer.observe(el)
+    void document.fonts.ready.then(fit)
+    return () => observer.disconnect()
+  }, [])
+  const older = `${hidden} older clean ${hidden === 1 ? 'run' : 'runs'}`
+  // The focus ring is drawn inside a chip, as the list clips what's outside it.
+  const chip = 'flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md border px-2 font-mono text-xs whitespace-nowrap tabular-nums focus-visible:-outline-offset-2'
   return (
-    <div className="flex h-8 shrink-0 items-center gap-2">
+    <div className="flex h-8 min-w-0 items-center gap-2">
       <span className="flex shrink-0 items-center gap-1 text-xs text-mute [&>svg]:size-3.5">
         <TrophyIcon />
-        <span className="hidden @min-[45rem]:inline">Clean runs</span>
+        <span className="hidden @min-[56rem]:inline">Clean runs</span>
       </span>
-      <ul
-        aria-label="Clean runs, oldest first"
-        ref={(list) => list?.scrollTo({ left: list.scrollWidth })}
-        className="m-0 flex min-w-0 list-none items-center gap-1.5 overflow-x-auto p-0 [scrollbar-width:none]"
-      >
-        {runs.length === 0 && <li className="text-xs whitespace-nowrap text-mute">Played it through without a slip? Log the tempo, and see how it climbs.</li>}
+      <ul ref={list} aria-label="Clean runs, oldest first" className="m-0 flex h-7 min-w-0 flex-1 list-none items-center gap-1.5 overflow-hidden p-0">
+        <li className="shrink-0">
+          {/* One width whatever the count, so the chips' room doesn't depend on it. */}
+          <Popover label={older} panelLabel={PANEL_TITLE} icon={`+${hidden}`} buttonClassName={`${chip} w-11 justify-center border-edge bg-card text-mute hover:border-accent`}>
+            <CleanRunsPanel />
+          </Popover>
+        </li>
+        {runs.length === 0 && <li className="text-xs whitespace-nowrap text-mute">None yet</li>}
         {oldestFirst(runs).map((run) => (
-          <li key={run.at} className="shrink-0">
+          <li key={run.at} data-run="" className="shrink-0">
             <Menu
               label={`${run.bpm} BPM, ${dayOf(run)}${run.bpm === best ? ', the best' : ''}`}
               align="left"
@@ -63,8 +106,8 @@ export function CleanRunsStrip() {
         ))}
       </ul>
       <Button size="sm" onClick={logCleanRun} title="Log a clean run at the tempo now" className="shrink-0 gap-1.5">
-        <span className="hidden @min-[45rem]:inline">Played it clean at {bpm}</span>
-        <span className="@min-[45rem]:hidden">Clean at {bpm}</span>
+        <span className="hidden @min-[56rem]:inline">Played it clean at {bpm}</span>
+        <span className="@min-[56rem]:hidden">Clean at {bpm}</span>
       </Button>
     </div>
   )

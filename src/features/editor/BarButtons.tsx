@@ -20,7 +20,7 @@ export function BarButtons() {
       </Button>
       <Button
         size="sm"
-        variant="danger"
+        className="text-danger! enabled:hover:border-danger!"
         disabled={editor.exercise.bars.length === 1}
         onClick={() => dispatch({ type: 'deleteBar' })}
         title={`Delete ${barRange(first, last)} (Ctrl+Backspace)`}

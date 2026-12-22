@@ -135,7 +135,7 @@ export function App() {
             {/* The exercise's bar: its name, and at the right, in the same height, a save that failed. */}
             <div className="flex h-12 items-center gap-3 border-b border-line px-4">
               <div className="flex min-w-[10ch] flex-1">
-                <ExerciseName />
+                <ExerciseName className="max-w-full text-base font-semibold [&]:text-ink" />
               </div>
               <SaveFailed className="max-w-3/4 min-w-0" />
             </div>
@@ -570,7 +570,7 @@ function UnderSheet() {
   return (
     <div className="@container flex h-8 min-w-0 shrink-0 items-center gap-3">
       {firstRun ? (
-        <ExampleLinks className="h-8 min-w-0 flex-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none]" />
+        <ExampleLinks className="h-8 min-w-0 flex-1 flex-wrap overflow-hidden leading-8 whitespace-nowrap [&_button]:h-8" />
       ) : (
         <>
           <TempoPresetRow />
@@ -637,7 +637,7 @@ function ExerciseName({ className = '', plain = false }: { className?: string; p
       <span className="truncate">{name}</span>
       {/* `plain` on the phone, where the pencil beside it edits the exercise. */}
       {!plain && (
-        <span className="flex shrink-0 group-hover:text-accent">
+        <span className="flex shrink-0 text-mute group-hover:text-accent">
           <PencilIcon />
         </span>
       )}
